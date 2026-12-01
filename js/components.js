@@ -119,6 +119,29 @@
       </div>`;
   }
 
+  /* Brand watermarks: faint lion and "YORK" lettering.
+     Add to any section, e.g. <section data-wm="lion:left york:bottom-right">
+     Positions: left, right, top-right, top-left, bottom-left, bottom-right. */
+  document.querySelectorAll("[data-wm]").forEach((sec) => {
+    sec.classList.add("has-wm");
+    const dark = sec.matches(".section--navy, .section--red, .page-hero, .cta");
+    sec.dataset.wm.trim().split(/\s+/).reverse().forEach((token) => {
+      const [kind, pos = "right"] = token.split(":");
+      let el;
+      if (kind === "lion") {
+        el = document.createElement("img");
+        el.src = `assets/img/lion-${dark ? "white" : "navy"}.svg`;
+        el.alt = "";
+        el.className = `wm-lion wm-${pos}`;
+      } else if (kind === "york") {
+        el = document.createElement("div");
+        el.textContent = "YORK";
+        el.className = `ghost wm-${pos}`;
+      }
+      if (el) { el.setAttribute("aria-hidden", "true"); sec.prepend(el); }
+    });
+  });
+
   /* Back-to-top + page veil */
   const top = document.createElement("button");
   top.className = "to-top";

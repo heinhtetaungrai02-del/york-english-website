@@ -24,7 +24,7 @@
     <section class="page-hero" aria-labelledby="page-title">
       <div class="ghost" aria-hidden="true">YORK</div>
       <img class="lion-mark" src="assets/img/lion-white.svg" alt="" aria-hidden="true">
-      <div class="wrap page-hero-grid">
+      <div class="wrap">
         <div>
           <p class="crumb reveal"><a href="index.html">Home</a> / About us</p>
           <h1 id="page-title" class="display">
@@ -34,42 +34,11 @@
           <span class="dash reveal" style="--d:.2s;margin-top:1.6rem"></span>
           <p class="lead reveal" style="--d:.25s">Education is more than what you know. It is also who you become.</p>
         </div>
-        <div class="page-hero-art reveal" style="--d:.15s">
-          <!-- Original illustration: a pop-up book opening into a world of places -->
-          <svg viewBox="0 0 460 400" role="img" aria-labelledby="about-art-t">
-            <title id="about-art-t">Illustration of an open book with a city, bridge and sun rising out of its pages</title>
-            <circle cx="230" cy="190" r="170" fill="#0D2a55"/>
-            <circle class="float" cx="330" cy="96" r="34" fill="#FFC845"/>
-            <g fill="#fff"><circle class="twinkle" cx="90" cy="80" r="3"/><circle class="twinkle float-d2" cx="390" cy="200" r="2.5"/><circle class="twinkle float-d1" cx="60" cy="230" r="2"/></g>
-            <!-- buildings rising from the gutter -->
-            <rect x="150" y="170" width="34" height="120" fill="#2F6FEB"/>
-            <path d="M150 170l17-26 17 26z" fill="#2F6FEB"/>
-            <rect x="188" y="120" width="30" height="170" fill="#E9EEF4"/>
-            <g fill="#071B3A" opacity=".35"><rect x="195" y="134" width="6" height="8"/><rect x="205" y="134" width="6" height="8"/><rect x="195" y="152" width="6" height="8"/><rect x="205" y="152" width="6" height="8"/><rect x="195" y="170" width="6" height="8"/><rect x="205" y="170" width="6" height="8"/></g>
-            <rect x="222" y="150" width="38" height="140" fill="#E50920"/>
-            <path d="M222 150a19 19 0 0 1 38 0z" fill="#FF6B5A"/>
-            <rect x="264" y="190" width="30" height="100" fill="#12B5A6"/>
-            <path d="M264 190l15-34 15 34z" fill="#7FE3C4"/>
-            <!-- bridge -->
-            <path d="M70 262q90-70 180 0" fill="none" stroke="#FFC845" stroke-width="6"/>
-            <path d="M70 262h180" stroke="#FFC845" stroke-width="6"/>
-            <g stroke="#FFC845" stroke-width="3"><path d="M100 262v-30M130 262v-46M160 262v-52M190 262v-46M220 262v-30"/></g>
-            <!-- book -->
-            <path d="M40 286l190 22 190-22v40l-190 22-190-22z" fill="#16386b"/>
-            <path d="M48 276l182 26v40L48 318z" fill="#fff"/>
-            <path d="M412 276l-182 26v40l182-24z" fill="#E9EEF4"/>
-            <path d="M80 300l110 14M80 312l90 12M280 314l100-13M280 326l80-11" stroke="#C9D3E0" stroke-width="4" stroke-linecap="round"/>
-            <!-- plane & bubble -->
-            <g class="float-b"><path d="M330 160l56-10-30 46-8-20z" fill="#fff"/><path d="M348 176l8 20 4-18z" fill="#C9D3E0"/></g>
-            <path class="trail" d="M120 140c60-50 140-40 206 14" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="2" stroke-dasharray="5 8"/>
-            <g class="float float-d3"><rect x="60" y="150" width="78" height="36" rx="18" fill="#7B5CFF"/><path d="M118 182l10 14 0-16z" fill="#7B5CFF"/><text x="99" y="174" text-anchor="middle" font-family="Montserrat, sans-serif" font-weight="800" font-size="14" fill="#fff">Hello</text></g>
-          </svg>
-        </div>
       </div>
     </section>
 
     <!-- ============ OUR STORY ============ -->
-    <section class="section" id="story" aria-labelledby="story-title">
+    <section class="section" id="story" aria-labelledby="story-title" data-wm="york:bottom-left">
       <div class="wrap story-grid">
         <div class="sticky">
           <p class="eyebrow reveal">Our story</p>
@@ -90,7 +59,7 @@
     </section>
 
     <!-- ============ MISSION & VISION ============ -->
-    <section class="section section--grey" aria-label="Mission and vision">
+    <section class="section section--grey" aria-label="Mission and vision" data-wm="lion:top-right">
       <div class="wrap mv-grid">
         <article class="mv-card navy reveal" id="mission">
           <svg class="mv-art" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="96" fill="#0D2a55"/><circle cx="100" cy="100" r="70" fill="#16386b"/><circle cx="100" cy="100" r="44" fill="#E50920"/><circle cx="100" cy="100" r="18" fill="#fff"/></svg>
@@ -143,7 +112,7 @@
     </section>
 
     <!-- ============ CORE VALUES ============ -->
-    <section class="section" id="values" aria-labelledby="values-title">
+    <section class="section" id="values" aria-labelledby="values-title" data-wm="lion:bottom-left">
       <div class="wrap story-grid">
         <div class="sticky">
           <p class="eyebrow reveal">Our core values</p>
@@ -211,5 +180,6 @@
   <footer id="site-footer"></footer>
   <script src="js/components.js"></script>
   <script src="js/main.js"></script>
+  <script src="js/motion.js"></script>
 </body>
 </html>

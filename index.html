@@ -25,7 +25,6 @@
     <!-- ============ HERO ============ -->
     <section class="hero" aria-labelledby="hero-title">
       <img class="petals" src="assets/img/petals.svg" alt="" aria-hidden="true">
-      <img class="lion-mark" src="assets/img/lion-navy.svg" alt="" aria-hidden="true">
       <div class="wrap">
         <div class="hero-grid">
           <div>
@@ -40,6 +39,11 @@
               <a class="btn" href="programmes.html">Explore our programmes <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
               <a class="btn btn--ghost" href="about.html">Discover YORK ENGLISH</a>
             </div>
+            <ul class="hero-points reveal" style="--d:.45s" aria-label="Highlights">
+              <li style="--c:#2F6FEB">Programmes from A1 to C1</li>
+              <li style="--c:#0FA394">Interactive learning</li>
+              <li style="--c:#E50920">Myanmar &amp; Singapore</li>
+            </ul>
           </div>
 
           <!-- Original illustration: a small world of languages -->
@@ -164,8 +168,7 @@
     </div>
 
     <!-- ============ INTRO ============ -->
-    <section class="section" aria-labelledby="intro-title">
-      <div class="ghost" style="top:8%;right:-6%" aria-hidden="true">YORK</div>
+    <section class="section" aria-labelledby="intro-title" data-wm="lion:left">
       <div class="wrap split split--wide-left" style="position:relative;z-index:1">
         <div>
           <p class="eyebrow reveal">Welcome to YORK ENGLISH</p>
@@ -187,14 +190,14 @@
         <div class="stats reveal">
           <div class="stat"><b>4</b><span>Core skills developed together</span></div>
           <div class="stat"><b>A1<i>→</i>C1</b><span>Programmes for every level</span></div>
-          <div class="stat"><b data-count="8">8</b><span>Core values that guide us</span></div>
-          <div class="stat"><b data-count="2">2</b><span>Offices: Myanmar &amp; Singapore</span></div>
+          <div class="stat"><b>8</b><span>Core values that guide us</span></div>
+          <div class="stat"><b>2</b><span>Offices: Myanmar &amp; Singapore</span></div>
         </div>
       </div>
     </section>
 
     <!-- ============ FEATURED PROGRAMMES ============ -->
-    <section class="section section--grey" aria-labelledby="prog-title">
+    <section class="section section--grey" aria-labelledby="prog-title" data-wm="york:bottom-left">
       <div class="wrap">
         <div class="sec-head">
           <div>
@@ -233,7 +236,7 @@
     </section>
 
     <!-- ============ WHY CHOOSE ============ -->
-    <section class="section" aria-labelledby="why-title">
+    <section class="section" aria-labelledby="why-title" data-wm="york:top-right">
       <div class="wrap">
         <div class="split">
           <div class="reveal">
@@ -286,6 +289,7 @@
   <script src="js/programmes.js"></script>
   <script src="js/quiz.js"></script>
   <script src="js/main.js"></script>
+  <script src="js/motion.js"></script>
   <script>
     (function () {
       const arena = YorkArena(document.getElementById("preview-arena"), {

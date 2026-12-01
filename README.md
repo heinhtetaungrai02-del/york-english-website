@@ -21,6 +21,12 @@ Static website for YORK ENGLISH. Plain HTML, CSS and JavaScript with no build st
 - **Colours, fonts, spacing:** CSS variables at the top of `css/style.css`.
 - **Logo and lion emblem:** `assets/img/` (`logo.svg`, `logo-white.svg`, `lion-*.svg`, `favicon.svg`). They were traced from the brand board. Replace them with the official vector files if you have them, keeping the same file names.
 
+## Watermarks & motion
+- **Faint lion / YORK watermarks:** add `data-wm` to any section, e.g. `<section data-wm="lion:left york:bottom-right">`.
+  Positions: `left`, `right`, `top-left`, `top-right`, `bottom-left`, `bottom-right`.
+- **Motion** (`js/motion.js`): custom cursor, magnetic buttons, 3D card tilt, scroll progress bar and parallax.
+  Cursor/tilt/magnet run only on mouse or trackpad devices; everything switches off for visitors who prefer reduced motion.
+
 ## Google Analytics & cookie banner
 Put the GA4 Measurement ID (e.g. `G-ABC123XYZ`) in `analyticsId` at the top of `js/components.js`.
 When it is set, a consent banner appears for new visitors; analytics cookies are only set after **Accept**

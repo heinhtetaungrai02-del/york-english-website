@@ -19,6 +19,7 @@ Static website for YORK ENGLISH. Plain HTML, CSS and JavaScript with no build st
 - **Quiz questions:** `js/quiz.js` (`BANK`). Each question is `{ q, a: [4 options], c: correct index, x: explanation }`.
 - **Sentence scramble / word match content:** `js/quiz.js` (`SENTENCES`, `PAIRS`).
 - **Colours, fonts, spacing:** CSS variables at the top of `css/style.css`.
+- **Logo film (homepage "Watch" section):** `js/logo-film.js` draws the 8-second logo animation and its background tune live on a canvas when the visitor presses play. To export it as an MP4/WebM video (white, navy or transparent; 16:9, 1:1 or 9:16), open `logo-animation/york-logo-animation.html` in Chrome and click **Record video**.
 - **Logo and lion emblem:** `assets/img/` (`logo.svg`, `logo-white.svg`, `lion-*.svg`, `favicon.svg`). They were traced from the brand board. Replace them with the official vector files if you have them, keeping the same file names.
 
 ## Watermarks & motion

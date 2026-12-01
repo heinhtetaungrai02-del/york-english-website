@@ -213,6 +213,32 @@
       </div>
     </section>
 
+    <!-- ============ LOGO FILM ============ -->
+    <section class="section" aria-labelledby="film-title">
+      <div class="wrap">
+        <div class="sec-head">
+          <div>
+            <p class="eyebrow reveal">Watch</p>
+            <h2 id="film-title" class="display display--md reveal-line" style="color:var(--navy)"><span>This is YORK ENGLISH.</span></h2>
+          </div>
+          <div class="reveal" style="--d:.1s">
+            <p class="lead">Connect with the world. Grow beyond borders. Press play and turn your sound on.</p>
+          </div>
+        </div>
+        <figure class="logo-film reveal" data-logo-film>
+          <canvas role="img" aria-label="Animated YORK ENGLISH logo. The letters and the lion appear, followed by the slogan: Connect with the world. Grow beyond borders."></canvas>
+          <button class="logo-film__play" type="button" aria-label="Play the YORK ENGLISH logo film with sound">
+            <span class="logo-film__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg></span>
+            <span class="logo-film__label">Play with sound</span>
+          </button>
+          <button class="logo-film__mute" type="button" aria-pressed="false" aria-label="Turn sound off">
+            <svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>
+            <svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z" fill="currentColor"/><path d="M22 9l-6 6M16 9l6 6"/></svg>
+          </button>
+        </figure>
+      </div>
+    </section>
+
     <!-- ============ INTERACTIVE PREVIEW ============ -->
     <section class="section section--navy" aria-labelledby="play-title" style="overflow:hidden">
       <div class="ghost" style="bottom:-4%;left:-3%" aria-hidden="true">PLAY</div>
@@ -290,6 +316,7 @@
   <script src="js/quiz.js"></script>
   <script src="js/main.js"></script>
   <script src="js/motion.js"></script>
+  <script src="js/logo-film.js"></script>
   <script>
     (function () {
       const arena = YorkArena(document.getElementById("preview-arena"), {

@@ -802,6 +802,41 @@ table.simple th { font-family: var(--f-sub); font-size: .72rem; letter-spacing: 
 }
 .tilt.is-tilting::after { opacity: 1; }
 
+/* ---------- Logo film (homepage, js/logo-film.js) ---------- */
+.logo-film {
+  position: relative; margin: 0; overflow: hidden; background: #fff;
+  border: 1px solid var(--grey); border-radius: var(--radius-lg); box-shadow: var(--shadow);
+}
+.logo-film canvas { display: block; width: 100%; aspect-ratio: 16 / 9; }
+@media (max-width: 639px) { .logo-film canvas { aspect-ratio: 4 / 3; } }
+.logo-film__play {
+  position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: .9rem;
+  border: 0; padding: 0; border-radius: inherit; cursor: pointer;
+  background: rgba(255, 255, 255, .3);
+  font-family: var(--f-sub); font-weight: 800; font-size: .8rem; letter-spacing: .1em; text-transform: uppercase; color: var(--navy);
+  transition: opacity .35s var(--ease), visibility .35s;
+}
+.logo-film__label { background: #fff; padding: .45rem 1rem; border-radius: 999px; box-shadow: var(--shadow-sm); }
+.logo-film__icon {
+  width: clamp(64px, 9vw, 92px); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center;
+  background: var(--red); color: #fff; box-shadow: 0 14px 30px -12px rgba(229, 9, 32, .7);
+  transition: transform .3s var(--ease), background .2s;
+}
+.logo-film__icon svg { width: 42%; height: 42%; margin-left: 8%; }
+.logo-film__play:hover .logo-film__icon { transform: scale(1.08); background: var(--red-dark); }
+.logo-film__play:focus-visible { outline-offset: -6px; }
+.logo-film__mute {
+  position: absolute; right: .9rem; bottom: .9rem; width: 42px; height: 42px; border: 0; border-radius: 50%;
+  display: grid; place-items: center; cursor: pointer; background: rgba(7, 27, 58, .08); color: var(--navy);
+  opacity: 0; visibility: hidden; transition: opacity .3s, visibility .3s, background .2s;
+}
+.logo-film__mute:hover { background: rgba(7, 27, 58, .16); }
+.logo-film__mute svg { width: 20px; height: 20px; }
+.logo-film__mute .off, .logo-film__mute[aria-pressed="true"] .on { display: none; }
+.logo-film__mute[aria-pressed="true"] .off { display: block; }
+.logo-film.is-playing .logo-film__play { opacity: 0; visibility: hidden; }
+.logo-film.is-playing .logo-film__mute { opacity: 1; visibility: visible; }
+
 /* ---------- Misc ---------- */
 .to-top { position: fixed; right: 1rem; bottom: 1rem; z-index: 90; width: 48px; height: 48px; border-radius: 50%; border: 0; background: var(--red); color: #fff; display: grid; place-items: center; box-shadow: 0 10px 24px -10px rgba(229,9,32,.8); opacity: 0; transform: translateY(20px); pointer-events: none; transition: all .35s var(--ease); }
 .to-top.is-visible { opacity: 1; transform: none; pointer-events: auto; }

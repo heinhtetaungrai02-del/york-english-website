@@ -124,6 +124,7 @@
       i = 0; score = 0; correct = 0; streak = 0; bestStreak = 0;
       setTitle(o.title);
       setScore();
+      window.yorkTrack && window.yorkTrack("quiz_start", { quiz_topic: o.cat, questions: round.length });
       show();
     }
 
@@ -195,6 +196,7 @@
     function finish() {
       const pct = Math.round((correct / round.length) * 100);
       const msg = pct === 100 ? "Perfect round. Outstanding work!" : pct >= 75 ? "Excellent — you really know this." : pct >= 50 ? "Good effort. A little more practice and you'll master it." : "Every expert started here. Try again and watch your score grow.";
+      window.yorkTrack && window.yorkTrack("quiz_complete", { quiz_topic: o.cat, score, correct, total: round.length, accuracy: pct });
       if (o.record && window.YorkProgress) window.YorkProgress.record({ cat: o.cat, label: o.title, correct, total: round.length, points: score });
       body.innerHTML = `
         <div class="results">
@@ -268,6 +270,7 @@
         solved++;
         target.classList.add("is-right");
         msg.textContent = "Correct! Well built.";
+        window.yorkTrack && window.yorkTrack("game_complete", { game: "sentence_scramble" });
         counter.textContent = `Sentence ${idx + 1} of ${order.length} · Solved ${solved}`;
         if (window.YorkProgress) window.YorkProgress.record({ cat: "games", label: "Sentence Scramble", correct: 1, total: 1, points: tries === 1 ? 300 : 150 });
         tries = 0;
@@ -316,6 +319,7 @@
         [a, b].forEach((x) => { x.classList.add("is-done"); x.disabled = true; });
         found++;
         msg.textContent = found === set.length ? `All matched in ${moves} moves!` : `Nice! ${set.length - found} to go.`;
+        if (found === set.length) window.yorkTrack && window.yorkTrack("game_complete", { game: "word_match", moves });
         if (found === set.length && window.YorkProgress) window.YorkProgress.record({ cat: "games", label: "Word Match", correct: set.length, total: set.length, points: Math.max(100, 600 - (moves - set.length) * 60) });
       } else {
         [a, b].forEach((x) => x.classList.add("is-miss"));

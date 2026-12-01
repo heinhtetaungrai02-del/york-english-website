@@ -132,6 +132,7 @@
       const open = card.classList.toggle("is-open");
       btn.setAttribute("aria-expanded", String(open));
       $(".btn-label", btn).textContent = open ? "Hide details" : "Course details";
+      if (open) window.yorkTrack && window.yorkTrack("view_programme_details", { programme: $("h3", card).textContent });
     });
   });
   const filterWrap = $("[data-filters]");
@@ -266,6 +267,7 @@
         try {
           const r = await fetch(endpoint, { method: "POST", headers: { Accept: "application/json" }, body: new FormData(form) });
           if (!r.ok) throw new Error(r.status);
+          window.yorkTrack && window.yorkTrack("generate_lead", { method: "form", programme: data.programme });
           form.reset();
           show("ok", "<strong>Thank you.</strong> Your enquiry has been sent. Our team will reply within two working days.");
         } catch (err) {
@@ -280,6 +282,7 @@
         `Current level: ${data.level || "Not sure"}`, `Preferred contact: ${data.contact_pref || "Email"}`, "", data.message
       ];
       const mailto = `mailto:${window.YORK_SITE.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join("\n"))}`;
+      window.yorkTrack && window.yorkTrack("generate_lead", { method: "email_app", programme: data.programme });
       window.location.href = mailto;
       show("ok", `<strong>Almost done.</strong> Your email app should open with your enquiry ready to send. If it doesn't, email us at <a href="mailto:${window.YORK_SITE.email}">${window.YORK_SITE.email}</a>.`);
     });

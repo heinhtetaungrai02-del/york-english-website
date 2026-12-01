@@ -5,6 +5,9 @@
    ========================================================= */
 (function () {
   const SITE = {
+    /* Google Analytics 4 Measurement ID, e.g. "G-ABC123XYZ".
+       Leave empty to switch Analytics (and the cookie banner) off. */
+    analyticsId: "",
     email: "nest@yorkedu.study",
     phones: [
       { label: "Myanmar", display: "+959 2020104", tel: "+9592020104" },
@@ -111,7 +114,7 @@
         </div>
         <div class="foot-bottom">
           <span>© ${year} YORK ENGLISH. All rights reserved.</span>
-          <span>Education is more than what you know. It is also who you become.</span>
+          <span class="foot-legal"><a href="privacy.html">Privacy</a>${SITE.analyticsId ? '<button type="button" data-cookie-settings>Cookie settings</button>' : ""}</span>
         </div>
       </div>`;
   }
@@ -127,4 +130,81 @@
   veil.className = "page-veil";
   veil.setAttribute("aria-hidden", "true");
   document.body.appendChild(veil);
+
+  /* ---------- Google Analytics 4 with consent ----------
+     - Nothing loads unless SITE.analyticsId is set.
+     - Uses Google Consent Mode: analytics cookies stay OFF until the
+       visitor clicks Accept. Advertising features are always denied.
+     - The visitor's choice is saved on their device; "Cookie settings"
+       in the footer lets them change it. */
+  const GA_ID = SITE.analyticsId;
+  const CONSENT_KEY = "york-consent-v1";
+  const readConsent = () => { try { return JSON.parse(localStorage.getItem(CONSENT_KEY) || "null"); } catch (e) { return null; } };
+
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { window.dataLayer.push(arguments); }
+  window.yorkTrack = function (name, params) { if (GA_ID) gtag("event", name, params || {}); };
+
+  let banner = null;
+  function removeGaCookies() {
+    const host = location.hostname;
+    const root = host.split(".").slice(-2).join(".");
+    document.cookie.split(";").map((c) => c.split("=")[0].trim()).filter((n) => n === "_ga" || n.startsWith("_ga_")).forEach((n) => {
+      [host, "." + host, "." + root, ""].forEach((d) => {
+        document.cookie = `${n}=; Max-Age=0; path=/${d ? "; domain=" + d : ""}`;
+      });
+    });
+  }
+  function setConsent(granted) {
+    try { localStorage.setItem(CONSENT_KEY, JSON.stringify({ analytics: granted, at: new Date().toISOString() })); } catch (e) {}
+    gtag("consent", "update", { analytics_storage: granted ? "granted" : "denied" });
+    if (!granted) removeGaCookies();
+    hideBanner();
+  }
+  function hideBanner() { if (banner) { banner.classList.remove("is-open"); const b = banner; setTimeout(() => b.remove(), 300); banner = null; } }
+  function showBanner() {
+    if (banner || !GA_ID) return;
+    banner = document.createElement("div");
+    banner.className = "consent";
+    banner.setAttribute("role", "dialog");
+    banner.setAttribute("aria-labelledby", "consent-title");
+    banner.setAttribute("aria-describedby", "consent-text");
+    banner.innerHTML = `
+      <p class="consent-title" id="consent-title">Cookies &amp; privacy</p>
+      <p id="consent-text">We'd like to use Google Analytics cookies to understand how visitors use our website, so we can improve it. We don't use advertising cookies. <a href="privacy.html">Read our privacy policy</a>.</p>
+      <div class="consent-actions">
+        <button class="btn btn--navy" type="button" data-consent="reject">Reject</button>
+        <button class="btn" type="button" data-consent="accept">Accept</button>
+      </div>`;
+    document.body.appendChild(banner);
+    banner.querySelector('[data-consent="accept"]').addEventListener("click", () => setConsent(true));
+    banner.querySelector('[data-consent="reject"]').addEventListener("click", () => setConsent(false));
+    requestAnimationFrame(() => banner && banner.classList.add("is-open"));
+  }
+  window.YorkConsent = { open: showBanner, read: readConsent };
+  document.querySelectorAll("[data-cookie-settings]").forEach((b) => b.addEventListener("click", showBanner));
+
+  if (GA_ID) {
+    const saved = readConsent();
+    gtag("consent", "default", {
+      ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied",
+      analytics_storage: saved && saved.analytics ? "granted" : "denied",
+      wait_for_update: 500
+    });
+    gtag("js", new Date());
+    gtag("config", GA_ID);
+    const s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(GA_ID);
+    document.head.appendChild(s);
+    if (!saved) showBanner();
+
+    /* Email / phone link clicks */
+    document.addEventListener("click", (e) => {
+      const a = e.target.closest('a[href^="mailto:"], a[href^="tel:"]');
+      if (!a) return;
+      const isMail = a.getAttribute("href").startsWith("mailto:");
+      window.yorkTrack("contact_click", { method: isMail ? "email" : "phone", link_text: a.textContent.trim().slice(0, 60), page: page || "home" });
+    });
+  }
 })();

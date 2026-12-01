@@ -21,6 +21,16 @@ Static website for YORK ENGLISH. Plain HTML, CSS and JavaScript with no build st
 - **Colours, fonts, spacing:** CSS variables at the top of `css/style.css`.
 - **Logo and lion emblem:** `assets/img/` (`logo.svg`, `logo-white.svg`, `lion-*.svg`, `favicon.svg`). They were traced from the brand board. Replace them with the official vector files if you have them, keeping the same file names.
 
+## Google Analytics & cookie banner
+Put the GA4 Measurement ID (e.g. `G-ABC123XYZ`) in `analyticsId` at the top of `js/components.js`.
+When it is set, a consent banner appears for new visitors; analytics cookies are only set after **Accept**
+(Google Consent Mode, advertising features always off). "Cookie settings" in the footer reopens the banner.
+Tracked events: `generate_lead`, `quiz_start`, `quiz_complete`, `game_complete`, `view_programme_details`, `contact_click`.
+Leave `analyticsId` empty to switch Analytics and the banner off.
+
+## Search engines
+`sitemap.xml` and `robots.txt` are at the site root. Add any new page to `sitemap.xml`.
+
 ## Enquiry form
 By default the form opens the visitor's email app with the enquiry pre-filled to nest@yorkedu.study.
 To receive submissions directly instead, create a form endpoint (for example with Formspree) and paste its URL into

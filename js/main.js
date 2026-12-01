@@ -1,0 +1,287 @@
+/* =========================================================
+   YORK ENGLISH — Site behaviour
+   Navigation, scroll reveals, accordions, filters, tabs,
+   modal, enquiry form and the shared progress store.
+   ========================================================= */
+(function () {
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---------- Progress store (localStorage) ---------- */
+  const KEY = "york-progress-v1";
+  const Progress = {
+    read() {
+      try { return Object.assign(Progress.blank(), JSON.parse(localStorage.getItem(KEY) || "{}")); }
+      catch (e) { return Progress.blank(); }
+    },
+    blank() { return { xp: 0, games: 0, correct: 0, answered: 0, best: {}, cats: {}, days: [], log: [], goals: {} }; },
+    save(d) { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) { /* storage unavailable */ } },
+    record(entry) {
+      // entry: { cat, label, correct, total, points }
+      const d = Progress.read();
+      d.xp += entry.points || 0;
+      d.games += 1;
+      d.correct += entry.correct || 0;
+      d.answered += entry.total || 0;
+      const c = d.cats[entry.cat] || { correct: 0, total: 0, games: 0 };
+      c.correct += entry.correct || 0; c.total += entry.total || 0; c.games += 1;
+      d.cats[entry.cat] = c;
+      d.best[entry.cat] = Math.max(d.best[entry.cat] || 0, entry.points || 0);
+      const today = new Date().toISOString().slice(0, 10);
+      if (!d.days.includes(today)) d.days.push(today);
+      d.log.unshift({ cat: entry.cat, label: entry.label, correct: entry.correct, total: entry.total, points: entry.points, at: Date.now() });
+      d.log = d.log.slice(0, 20);
+      Progress.save(d);
+      return d;
+    },
+    reset() { try { localStorage.removeItem(KEY); } catch (e) {} }
+  };
+  window.YorkProgress = Progress;
+
+  /* ---------- Header scroll state + back to top ---------- */
+  const header = $(".site-header");
+  const toTop = $(".to-top");
+  const onScroll = () => {
+    const y = window.scrollY;
+    header && header.classList.toggle("is-scrolled", y > 8);
+    toTop && toTop.classList.toggle("is-visible", y > 900);
+  };
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+  toTop && toTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" }));
+
+  /* ---------- Mobile menu ---------- */
+  const menuBtn = $(".menu-btn");
+  const setMenu = (open) => {
+    document.body.classList.toggle("menu-open", open);
+    menuBtn.setAttribute("aria-expanded", String(open));
+    menuBtn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+  };
+  if (menuBtn) {
+    menuBtn.addEventListener("click", () => setMenu(!document.body.classList.contains("menu-open")));
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && document.body.classList.contains("menu-open")) { setMenu(false); menuBtn.focus(); } });
+    window.addEventListener("resize", () => { if (window.innerWidth >= 1080) setMenu(false); });
+  }
+
+  /* ---------- Page transitions (same-site links only) ---------- */
+  if (!reduceMotion) {
+    document.addEventListener("click", (e) => {
+      const a = e.target.closest("a[href]");
+      if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target === "_blank") return;
+      const href = a.getAttribute("href");
+      if (!href || href.startsWith("#") || /^(mailto|tel|https?):/i.test(href) || a.hasAttribute("download")) return;
+      const url = new URL(href, location.href);
+      if (url.pathname === location.pathname) return; // same page anchor
+      e.preventDefault();
+      document.body.classList.add("is-leaving");
+      setTimeout(() => { location.href = url.href; }, 360);
+    });
+    window.addEventListener("pageshow", (e) => { if (e.persisted) document.body.classList.remove("is-leaving"); });
+  }
+
+  /* ---------- Scroll reveal ---------- */
+  const revealEls = $$(".reveal, .reveal-line");
+  if ("IntersectionObserver" in window && !reduceMotion) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((en) => { if (en.isIntersecting) { en.target.classList.add("is-in"); io.unobserve(en.target); } });
+    }, { threshold: 0, rootMargin: "0px 0px -40px 0px" });
+    revealEls.forEach((el) => io.observe(el));
+  } else {
+    revealEls.forEach((el) => el.classList.add("is-in"));
+  }
+
+  /* ---------- Count-up numbers ---------- */
+  const counters = $$("[data-count]");
+  const runCount = (el) => {
+    const end = parseFloat(el.dataset.count);
+    if (reduceMotion) { el.textContent = end; return; }
+    const t0 = performance.now(), dur = 1400;
+    const step = (t) => {
+      const p = Math.min(1, (t - t0) / dur);
+      el.textContent = Math.round(end * (1 - Math.pow(1 - p, 3)));
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  };
+  if (counters.length && "IntersectionObserver" in window) {
+    const co = new IntersectionObserver((entries) => {
+      entries.forEach((en) => { if (en.isIntersecting) { runCount(en.target); co.unobserve(en.target); } });
+    }, { threshold: 0.6 });
+    counters.forEach((c) => co.observe(c));
+  }
+
+  /* ---------- Accordions ---------- */
+  $$("[data-accordion]").forEach((acc) => {
+    const single = acc.dataset.accordion === "single";
+    $$(".acc-item", acc).forEach((item) => {
+      const btn = $(".acc-btn", item);
+      btn.addEventListener("click", () => {
+        const open = !item.classList.contains("is-open");
+        if (single) $$(".acc-item.is-open", acc).forEach((o) => { if (o !== item) { o.classList.remove("is-open"); $(".acc-btn", o).setAttribute("aria-expanded", "false"); } });
+        item.classList.toggle("is-open", open);
+        btn.setAttribute("aria-expanded", String(open));
+      });
+    });
+  });
+
+  /* ---------- Programme cards: expand details + level filter ---------- */
+  $$("[data-prog-toggle]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const card = btn.closest(".prog-card");
+      const open = card.classList.toggle("is-open");
+      btn.setAttribute("aria-expanded", String(open));
+      $(".btn-label", btn).textContent = open ? "Hide details" : "Course details";
+    });
+  });
+  const filterWrap = $("[data-filters]");
+  if (filterWrap) {
+    const chips = $$(".chip", filterWrap);
+    const cards = $$(".prog-card[data-levels]");
+    const count = $("[data-filter-count]");
+    chips.forEach((chip) => chip.addEventListener("click", () => {
+      chips.forEach((c) => c.setAttribute("aria-pressed", String(c === chip)));
+      const f = chip.dataset.filter;
+      let shown = 0;
+      cards.forEach((card) => {
+        const ok = f === "all" || card.dataset.levels.split(" ").includes(f);
+        card.classList.toggle("is-hidden", !ok);
+        if (ok) shown++;
+      });
+      if (count) count.textContent = `${shown} programme${shown === 1 ? "" : "s"}`;
+    }));
+  }
+
+  /* ---------- Tabs ---------- */
+  $$("[data-tabs]").forEach((tabs) => {
+    const buttons = $$('[role="tab"]', tabs);
+    const select = (btn, focus) => {
+      buttons.forEach((b) => {
+        const on = b === btn;
+        b.setAttribute("aria-selected", String(on));
+        b.tabIndex = on ? 0 : -1;
+        const panel = document.getElementById(b.getAttribute("aria-controls"));
+        if (panel) panel.hidden = !on;
+      });
+      if (focus) btn.focus();
+      if (history.replaceState) history.replaceState(null, "", "#" + btn.id.replace("tab-", ""));
+    };
+    buttons.forEach((b, i) => {
+      b.addEventListener("click", () => select(b));
+      b.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+          e.preventDefault();
+          const n = buttons[(i + (e.key === "ArrowRight" ? 1 : -1) + buttons.length) % buttons.length];
+          select(n, true);
+        }
+      });
+    });
+    const fromHash = buttons.find((b) => b.id === "tab-" + location.hash.slice(1));
+    if (fromHash) select(fromHash);
+  });
+
+  /* ---------- Flip cards ---------- */
+  $$(".vocab-card").forEach((c) => c.addEventListener("click", () => {
+    c.classList.toggle("is-flipped");
+    c.setAttribute("aria-pressed", String(c.classList.contains("is-flipped")));
+  }));
+
+  /* ---------- Modal (resource reader) ---------- */
+  const modal = $("#modal");
+  if (modal) {
+    const box = $(".modal-box", modal);
+    const body = $("[data-modal-body]", modal);
+    let lastFocus = null;
+    const close = () => { modal.hidden = true; document.body.style.overflow = ""; lastFocus && lastFocus.focus(); };
+    $$("[data-open]").forEach((btn) => btn.addEventListener("click", () => {
+      const tpl = document.getElementById(btn.dataset.open);
+      if (!tpl) return;
+      lastFocus = btn;
+      body.innerHTML = tpl.innerHTML;
+      modal.hidden = false;
+      document.body.style.overflow = "hidden";
+      $(".modal-close", modal).focus();
+    }));
+    $(".modal-close", modal).addEventListener("click", close);
+    modal.addEventListener("click", (e) => { if (!box.contains(e.target)) close(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !modal.hidden) close(); });
+  }
+
+  /* ---------- Enquiry form ----------
+     Works on GitHub Pages without a backend:
+     - If the <form> has data-endpoint (e.g. a Formspree URL), it POSTs there.
+     - Otherwise it opens the visitor's email app with the enquiry pre-filled. */
+  const form = $("#enquiry-form");
+  if (form) {
+    const status = $(".form-status", form);
+    const params = new URLSearchParams(location.search);
+    if (params.get("programme")) {
+      const sel = form.elements.programme;
+      const val = params.get("programme");
+      if (sel && Array.from(sel.options).some((o) => o.value === val)) sel.value = val;
+    }
+    const rules = {
+      name: (v) => v.trim().length >= 2 || "Please enter your full name.",
+      email: (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) || "Please enter a valid email address.",
+      phone: (v) => !v.trim() || /^[+\d][\d\s\-()]{6,}$/.test(v.trim()) || "Please enter a valid phone number.",
+      programme: (v) => !!v || "Please choose a programme or topic.",
+      message: (v) => v.trim().length >= 10 || "Please tell us a little more (at least 10 characters).",
+      consent: (_, el) => el.checked || "Please confirm we may contact you."
+    };
+    const check = (name) => {
+      const el = form.elements[name];
+      if (!el) return true;
+      const res = rules[name](el.value, el);
+      const field = el.closest(".field") || el.closest(".check");
+      const err = field && $(".err", field);
+      const ok = res === true;
+      field && field.classList.toggle("has-error", !ok);
+      el.setAttribute("aria-invalid", String(!ok));
+      if (err) err.textContent = ok ? "" : res;
+      return ok;
+    };
+    Object.keys(rules).forEach((n) => {
+      const el = form.elements[n];
+      el && el.addEventListener("blur", () => check(n));
+      el && el.addEventListener("change", () => { if ((el.closest(".field") || el.closest(".check") || {}).classList?.contains("has-error")) check(n); });
+    });
+    const show = (cls, msg) => { status.hidden = false; status.className = "form-status " + cls; status.innerHTML = msg; };
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (form.elements._gotcha && form.elements._gotcha.value) return; // bot trap
+      const results = Object.keys(rules).map(check);
+      if (results.includes(false)) {
+        const firstBad = form.querySelector('[aria-invalid="true"]');
+        firstBad && firstBad.focus();
+        show("bad", "Please check the highlighted fields.");
+        return;
+      }
+      const data = Object.fromEntries(new FormData(form).entries());
+      delete data._gotcha;
+      const endpoint = form.dataset.endpoint;
+      const btn = form.querySelector('button[type="submit"]');
+      if (endpoint) {
+        btn.disabled = true;
+        try {
+          const r = await fetch(endpoint, { method: "POST", headers: { Accept: "application/json" }, body: new FormData(form) });
+          if (!r.ok) throw new Error(r.status);
+          form.reset();
+          show("ok", "<strong>Thank you.</strong> Your enquiry has been sent. Our team will reply within two working days.");
+        } catch (err) {
+          show("bad", `Sorry, we couldn't send your enquiry just now. Please email us at <a href="mailto:${window.YORK_SITE.email}">${window.YORK_SITE.email}</a>.`);
+        } finally { btn.disabled = false; }
+        return;
+      }
+      const subject = `Enquiry: ${data.programme} — ${data.name}`;
+      const lines = [
+        `Name: ${data.name}`, `Email: ${data.email}`, `Phone: ${data.phone || "-"}`,
+        `Location: ${data.location || "-"}`, `Programme / topic: ${data.programme}`,
+        `Current level: ${data.level || "Not sure"}`, `Preferred contact: ${data.contact_pref || "Email"}`, "", data.message
+      ];
+      const mailto = `mailto:${window.YORK_SITE.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join("\n"))}`;
+      window.location.href = mailto;
+      show("ok", `<strong>Almost done.</strong> Your email app should open with your enquiry ready to send. If it doesn't, email us at <a href="mailto:${window.YORK_SITE.email}">${window.YORK_SITE.email}</a>.`);
+    });
+  }
+})();

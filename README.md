@@ -1,0 +1,41 @@
+# YORK ENGLISH — Website
+
+Static website for YORK ENGLISH. Plain HTML, CSS and JavaScript with no build step, ready for GitHub Pages.
+
+## Pages
+| File | Page |
+|---|---|
+| `index.html` | Home |
+| `about.html` | About Us: story, mission, vision, philosophy, values, the YORK promise |
+| `programmes.html` | Programmes with level filters and CEFR guide |
+| `learning.html` | Quiz arena (vocabulary, grammar, general knowledge, geography) and learning games |
+| `resources.html` | Materials, grammar guides, vocabulary cards, articles, videos |
+| `progress.html` | Student progress (saved in the visitor's browser) |
+| `contact.html` | Contact details and enquiry form |
+
+## Where to edit things
+- **Navigation, email, phone numbers, footer, enquiry band:** `js/components.js` (the `SITE` object at the top).
+- **Programmes (names, levels, objectives, course details):** `js/programmes.js` (`PROGRAMMES` array).
+- **Quiz questions:** `js/quiz.js` (`BANK`). Each question is `{ q, a: [4 options], c: correct index, x: explanation }`.
+- **Sentence scramble / word match content:** `js/quiz.js` (`SENTENCES`, `PAIRS`).
+- **Colours, fonts, spacing:** CSS variables at the top of `css/style.css`.
+- **Logo and lion emblem:** `assets/img/` (`logo.svg`, `logo-white.svg`, `lion-*.svg`, `favicon.svg`). They were traced from the brand board. Replace them with the official vector files if you have them, keeping the same file names.
+
+## Enquiry form
+By default the form opens the visitor's email app with the enquiry pre-filled to nest@yorkedu.study.
+To receive submissions directly instead, create a form endpoint (for example with Formspree) and paste its URL into
+`data-endpoint=""` on the `<form>` in `contact.html`.
+
+## Videos
+The video cards in `resources.html` are marked "Coming soon". When the videos are ready, link each card to its video.
+
+## Deploy to GitHub Pages
+1. Push this folder to a GitHub repository.
+2. In the repository, open **Settings → Pages**.
+3. Under **Build and deployment**, choose **Deploy from a branch**, select `main` and `/ (root)`, then save.
+
+## Preview locally
+```bash
+python3 -m http.server 8000
+```
+Then open http://localhost:8000.

@@ -1,0 +1,129 @@
+/* =========================================================
+   YORK ENGLISH — Programme data (single source of truth)
+   Used by the home page (featured) and programmes page (all).
+   Edit programmes here. levels: beginner | intermediate | advanced | young | exam
+   ========================================================= */
+(function () {
+  const ART = {
+    general: `<rect width="320" height="200" fill="#2F6FEB"/><circle cx="250" cy="40" r="90" fill="#3D8BFF"/><circle cx="160" cy="118" r="62" fill="#1D4FD1"/><path d="M118 92c14-8 30-4 38 6s4 22-8 26-22 14-14 26c-20-2-34-18-34-36 0-8 6-16 18-22zM176 70c14 2 30 14 34 30-10 4-22-2-28 6s-2 20-12 22c-6-12 4-24-2-34s0-22 8-24z" fill="#7FE3C4"/><ellipse cx="160" cy="118" rx="100" ry="26" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2" stroke-dasharray="4 6" transform="rotate(-14 160 118)"/><g><rect x="214" y="46" width="76" height="34" rx="17" fill="#fff"/><path d="M226 78l-6 12 16-10z" fill="#fff"/><text x="252" y="68" text-anchor="middle" font-family="Montserrat,sans-serif" font-weight="800" font-size="13" fill="#071B3A">Hello!</text></g><g><rect x="28" y="132" width="70" height="30" rx="15" fill="#FFC845"/><path d="M86 160l8 10-2-14z" fill="#FFC845"/><text x="63" y="152" text-anchor="middle" font-family="Montserrat,sans-serif" font-weight="800" font-size="12" fill="#071B3A">Hola</text></g><circle cx="40" cy="40" r="3" fill="#fff"/><circle cx="292" cy="160" r="4" fill="#FFC845"/>`,
+    speaking: `<rect width="320" height="200" fill="#FF6B5A"/><g fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"><path d="M150 70a40 40 0 0 1 0 60" opacity=".9"/><path d="M172 50a70 70 0 0 1 0 100" opacity=".6"/><path d="M194 30a100 100 0 0 1 0 140" opacity=".35"/></g><rect x="70" y="58" width="80" height="62" rx="20" fill="#071B3A"/><path d="M92 118l-10 22 30-22z" fill="#071B3A"/><g fill="#fff"><circle cx="94" cy="89" r="6"/><circle cx="110" cy="89" r="6"/><circle cx="126" cy="89" r="6"/></g><rect x="214" y="118" width="70" height="44" rx="16" fill="#FFC845"/><path d="M264 160l12 14-2-18z" fill="#FFC845"/><path d="M230 134h38M230 146h24" stroke="#071B3A" stroke-width="5" stroke-linecap="round"/><circle cx="270" cy="40" r="22" fill="#FF8E80"/><circle cx="40" cy="170" r="30" fill="#FF8E80"/>`,
+    ielts: `<rect width="320" height="200" fill="#7B5CFF"/><circle cx="270" cy="170" r="80" fill="#6A49F0"/><rect x="92" y="38" width="120" height="146" rx="8" fill="#5536D6" transform="rotate(-8 152 111)"/><rect x="104" y="30" width="120" height="146" rx="8" fill="#fff"/><path d="M122 58h70M122 76h84M122 94h60" stroke="#C9D3E0" stroke-width="7" stroke-linecap="round"/><path d="M122 122l10 10 20-22" fill="none" stroke="#12B5A6" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M162 122h40M162 142h30" stroke="#C9D3E0" stroke-width="7" stroke-linecap="round"/><circle cx="246" cy="64" r="30" fill="#FFC845"/><circle cx="246" cy="64" r="22" fill="#fff"/><path d="M246 50v14l9 7" stroke="#071B3A" stroke-width="4" stroke-linecap="round" fill="none"/><text x="52" y="70" font-family="Bebas Neue,Impact,sans-serif" font-size="44" fill="#fff" opacity=".9">7.5</text><text x="34" y="160" font-family="Bebas Neue,Impact,sans-serif" font-size="30" fill="#FFC845">B2+</text>`,
+    academic: `<rect width="320" height="200" fill="#0FA394"/><circle cx="60" cy="30" r="70" fill="#12B5A6"/><g transform="translate(96 108)"><rect x="0" y="40" width="130" height="20" rx="3" fill="#071B3A"/><rect x="10" y="20" width="118" height="20" rx="3" fill="#FFC845"/><rect x="-6" y="0" width="122" height="20" rx="3" fill="#FF6B5A"/><path d="M8 46h100M18 26h90M2 6h96" stroke="#fff" stroke-opacity=".5" stroke-width="2"/></g><path d="M100 70l64-26 64 26-64 26z" fill="#071B3A"/><path d="M128 82v22c0 8 16 14 36 14s36-6 36-14V82l-36 14z" fill="#16386b"/><path d="M220 74v34" stroke="#FFC845" stroke-width="4"/><circle cx="220" cy="112" r="6" fill="#FFC845"/><circle cx="276" cy="50" r="5" fill="#fff"/><circle cx="292" cy="140" r="8" fill="#7FE3C4"/>`,
+    business: `<rect width="320" height="200" fill="#0D2a55"/><circle cx="250" cy="60" r="36" fill="#E50920"/><g fill="#16386b"><rect x="20" y="96" width="40" height="104"/><rect x="66" y="70" width="34" height="130"/><rect x="106" y="110" width="44" height="90"/><rect x="156" y="56" width="30" height="144"/><rect x="192" y="88" width="46" height="112"/><rect x="244" y="120" width="56" height="80"/></g><g fill="#3D8BFF" opacity=".7"><rect x="74" y="82" width="6" height="8"/><rect x="86" y="82" width="6" height="8"/><rect x="74" y="98" width="6" height="8"/><rect x="164" y="70" width="5" height="8"/><rect x="174" y="70" width="5" height="8"/><rect x="164" y="86" width="5" height="8"/><rect x="200" y="100" width="6" height="8"/><rect x="214" y="100" width="6" height="8"/></g><path d="M26 150l52-24 44 12 58-44 52 14 60-50" fill="none" stroke="#FFC845" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="292" cy="58" r="8" fill="#FFC845"/>`,
+    young: `<rect width="320" height="200" fill="#FFC845"/><circle cx="262" cy="52" r="28" fill="#fff"/><path d="M0 160c60-40 110-40 170-10s110 20 150-10v60H0z" fill="#12B5A6"/><path d="M0 178c70-26 140-20 200 0s90 6 120-8v30H0z" fill="#0FA394"/><path d="M92 40l34 28-28 34-34-28z" fill="#E50920"/><path d="M92 40l6 62M64 74l62-6" stroke="#fff" stroke-width="2"/><path d="M98 102c10 16-6 26 4 40s-4 20 2 30" fill="none" stroke="#071B3A" stroke-width="2"/><g font-family="Bebas Neue,Impact,sans-serif" font-size="34"><text x="188" y="120" fill="#071B3A">A</text><text x="214" y="132" fill="#E50920">B</text><text x="240" y="118" fill="#2F6FEB">C</text></g><circle cx="40" cy="40" r="5" fill="#fff"/>`,
+    teens: `<rect width="320" height="200" fill="#12B5A6"/><circle cx="60" cy="170" r="90" fill="#0FA394"/><path d="M60 150c60-30 120-70 200-104" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="6 8" stroke-linecap="round"/><path d="M226 40l60-14-30 54-10-22z" fill="#fff"/><path d="M246 58l10 22 4-18z" fill="#C9D3E0"/><g fill="#FFC845"><path d="M80 50l5 12 13 1-10 8 3 13-11-7-11 7 3-13-10-8 13-1z"/></g><circle cx="150" cy="40" r="4" fill="#fff"/><circle cx="182" cy="120" r="6" fill="#7B5CFF"/><rect x="110" y="96" width="62" height="42" rx="10" fill="#071B3A"/><path d="M120 110h40M120 122h28" stroke="#7FE3C4" stroke-width="5" stroke-linecap="round"/>`,
+    grammar: `<rect width="320" height="200" fill="#E9EEF4"/><circle cx="270" cy="30" r="70" fill="#fff"/><g font-family="Bebas Neue,Impact,sans-serif" font-size="46" text-anchor="middle"><rect x="70" y="120" width="60" height="60" rx="6" fill="#071B3A"/><text x="100" y="166" fill="#fff">S</text><rect x="134" y="120" width="60" height="60" rx="6" fill="#E50920"/><text x="164" y="166" fill="#fff">V</text><rect x="198" y="120" width="60" height="60" rx="6" fill="#2F6FEB"/><text x="228" y="166" fill="#fff">O</text><rect x="104" y="56" width="60" height="60" rx="6" fill="#FFC845" transform="rotate(-10 134 86)"/><text x="134" y="102" fill="#071B3A" transform="rotate(-10 134 86)">+</text></g><path d="M200 70c20-20 50-20 60 6" fill="none" stroke="#071B3A" stroke-width="3" stroke-dasharray="5 6"/><path d="M256 70l6 10 6-12" fill="none" stroke="#071B3A" stroke-width="3" stroke-linecap="round"/>`
+  };
+
+  const PROGRAMMES = [
+    {
+      id: "general", name: "General English", art: "general", accent: "#2F6FEB",
+      level: "A1 – C1", levels: "beginner intermediate advanced", featured: true,
+      desc: "A complete, level-by-level programme that builds all four skills for everyday communication, study and work.",
+      objectives: ["Communicate confidently in daily situations", "Build accurate grammar and wide vocabulary", "Develop listening, speaking, reading and writing together"],
+      details: { "Who it's for": "Learners at any stage who want strong, well-rounded English.", "Focus": "Speaking, listening, reading, writing, grammar and vocabulary.", "Approach": "Structured lessons, guided practice, interactive quizzes and regular progress reviews.", "Outcome": "Clear progress from one CEFR level to the next." }
+    },
+    {
+      id: "speaking", name: "Speaking & Pronunciation", art: "speaking", accent: "#FF6B5A",
+      level: "A2 – C1", levels: "beginner intermediate advanced",
+      desc: "Focused speaking practice to help learners express ideas clearly, accurately and with confidence.",
+      objectives: ["Speak fluently with natural rhythm and stress", "Express opinions respectfully and persuasively", "Improve clarity and pronunciation"],
+      details: { "Who it's for": "Learners who understand English but want to speak with more confidence.", "Focus": "Fluency, pronunciation, discussion and presentation skills.", "Approach": "Discussions, debates, role-plays and individual feedback.", "Outcome": "Clear, confident and accurate spoken English." }
+    },
+    {
+      id: "ielts", name: "IELTS Preparation", art: "ielts", accent: "#7B5CFF",
+      level: "B1 – C1", levels: "intermediate advanced exam", featured: true,
+      desc: "Strategic preparation for all four IELTS papers, combining exam technique with genuine language development.",
+      objectives: ["Understand every IELTS task type", "Apply proven strategies under timed conditions", "Raise band scores in writing and speaking"],
+      details: { "Who it's for": "Learners preparing for study, work or migration abroad.", "Focus": "Listening, Reading, Writing (Tasks 1 & 2) and Speaking.", "Approach": "Skills lessons, timed practice tests and detailed feedback on writing and speaking.", "Outcome": "Confidence on test day and a clear plan to reach your target band." }
+    },
+    {
+      id: "academic", name: "Academic English", art: "academic", accent: "#0FA394",
+      level: "B2 – C1", levels: "intermediate advanced exam",
+      desc: "Prepares learners for university-level study: academic reading, essay writing, research and seminar skills.",
+      objectives: ["Write structured, well-argued essays", "Read and evaluate academic sources critically", "Take part in seminars and present research"],
+      details: { "Who it's for": "Learners planning undergraduate or postgraduate study in English.", "Focus": "Academic writing, critical reading, note-taking, referencing and presentations.", "Approach": "Project-based tasks modelled on real university assignments.", "Outcome": "The skills and independence to succeed in English-medium study." }
+    },
+    {
+      id: "business", name: "Business English", art: "business", accent: "#16386b",
+      level: "B1 – C1", levels: "intermediate advanced",
+      desc: "Professional English for meetings, emails, presentations and negotiations in international workplaces.",
+      objectives: ["Write clear, professional emails and reports", "Lead meetings and give presentations", "Negotiate and network with confidence"],
+      details: { "Who it's for": "Working professionals and learners preparing for international careers.", "Focus": "Workplace communication, professional writing and presentation skills.", "Approach": "Case studies, simulations and real workplace scenarios.", "Outcome": "Polished, confident English for professional life." }
+    },
+    {
+      id: "young", name: "Young Learners", art: "young", accent: "#E59A00",
+      level: "Ages 7 – 12 · Pre-A1 – A2", levels: "young beginner", featured: true,
+      desc: "Playful, structured lessons that build a strong English foundation, curiosity and good learning habits.",
+      objectives: ["Build core vocabulary and phonics", "Gain confidence in speaking and listening", "Develop curiosity, manners and teamwork"],
+      details: { "Who it's for": "Children aged 7 to 12.", "Focus": "Phonics, vocabulary, simple grammar, reading and speaking.", "Approach": "Stories, games, songs, projects and interactive quizzes.", "Outcome": "A love of English and a solid foundation for future learning." }
+    },
+    {
+      id: "teens", name: "Teens English", art: "teens", accent: "#12B5A6",
+      level: "Ages 13 – 17 · A2 – B2", levels: "young intermediate",
+      desc: "Engaging English for teenagers that builds academic skills, critical thinking and global awareness.",
+      objectives: ["Strengthen grammar, writing and reading", "Discuss real-world topics with confidence", "Prepare for school exams and future study"],
+      details: { "Who it's for": "Teenagers aged 13 to 17.", "Focus": "Integrated skills, critical thinking and global topics.", "Approach": "Projects, debates, media and interactive challenges.", "Outcome": "Confident communicators ready for higher study." }
+    },
+    {
+      id: "grammar", name: "Grammar & Writing Foundations", art: "grammar", accent: "#E50920",
+      level: "A1 – B1", levels: "beginner intermediate",
+      desc: "A clear, step-by-step course that makes English grammar understandable and turns it into accurate writing.",
+      objectives: ["Master essential tenses and sentence structure", "Avoid the most common grammar mistakes", "Write clear paragraphs, emails and short texts"],
+      details: { "Who it's for": "Learners who want a secure grammar foundation.", "Focus": "Tenses, sentence structure, articles, prepositions and paragraph writing.", "Approach": "Short explanations, guided practice and grammar challenges.", "Outcome": "Accurate, confident written English." }
+    }
+  ];
+  window.YORK_PROGRAMMES = PROGRAMMES;
+
+  const chev = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+
+  function card(p, i, opts) {
+    const n = String(i + 1).padStart(2, "0");
+    const details = Object.entries(p.details).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("");
+    return `
+      <article class="prog-card reveal" style="--accent:${p.accent};--d:${(i % 3) * 0.08}s" data-levels="${p.levels}" id="${p.id}">
+        <div class="prog-art">
+          <span class="prog-num">${n}</span>
+          <span class="level-pill">${p.level}</span>
+          <svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${ART[p.art]}</svg>
+        </div>
+        <div class="prog-body">
+          <h3>${p.name}</h3>
+          <p>${p.desc}</p>
+          <p class="obj-title">Learning objectives</p>
+          <ul class="objectives">${p.objectives.map((o) => `<li>${o}</li>`).join("")}</ul>
+          ${opts.compact ? `<a class="btn btn--navy" href="programmes.html#${p.id}">Course details ${window.YORK_ARROW}</a>` : `
+          <div class="prog-details" id="details-${p.id}"><div><dl>${details}</dl></div></div>
+          <div class="prog-actions">
+            <button class="btn btn--navy" type="button" data-prog-toggle aria-expanded="false" aria-controls="details-${p.id}"><span class="btn-label">Course details</span> ${chev}</button>
+            <a class="btn btn--ghost" href="contact.html?programme=${encodeURIComponent(p.name)}#enquire">Enquire</a>
+          </div>`}
+        </div>
+      </article>`;
+  }
+
+  document.querySelectorAll("[data-programmes]").forEach((el) => {
+    const mode = el.dataset.programmes;
+    const list = mode === "featured" ? PROGRAMMES.filter((p) => p.featured) : PROGRAMMES;
+    el.innerHTML = list.map((p, i) => card(p, i, { compact: mode === "featured" })).join("");
+  });
+
+  // Fill programme <select> on contact form
+  const sel = document.querySelector("select[data-programme-options]");
+  if (sel) {
+    PROGRAMMES.forEach((p) => sel.insertAdjacentHTML("beforeend", `<option value="${p.name}">${p.name}</option>`));
+    sel.insertAdjacentHTML("beforeend", '<option value="Level assessment">Level assessment</option><option value="General question">General question</option>');
+  }
+
+  // Open the card a visitor arrived for (programmes.html#ielts)
+  if (location.hash && document.querySelector("[data-programmes='all']")) {
+    const target = document.getElementById(location.hash.slice(1));
+    if (target && target.classList.contains("prog-card")) {
+      requestAnimationFrame(() => {
+        const btn = target.querySelector("[data-prog-toggle]");
+        btn && btn.click();
+        target.scrollIntoView({ block: "center" });
+      });
+    }
+  }
+})();

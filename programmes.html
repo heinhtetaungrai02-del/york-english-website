@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Programmes — YORK ENGLISH</title>
+  <meta name="description" content="General English, Speaking, IELTS, Academic and Business English, Young Learners, Teens and Grammar programmes at YORK ENGLISH. Find the right course for your level.">
+  <meta name="theme-color" content="#071B3A">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600&family=Montserrat:ital,wght@0,500;0,600;0,700;0,800;1,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script>document.documentElement.classList.add("js")</script>
+  <style>
+    .cefr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
+    @media (min-width: 760px) { .cefr { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+    .cefr button {
+      border: 0; border-radius: 12px; min-height: 96px; padding: .8rem; text-align: left; color: #fff; display: flex; flex-direction: column; justify-content: space-between;
+      background: var(--c); box-shadow: inset 0 -5px 0 rgba(0,0,0,.18); transition: transform .25s var(--ease), box-shadow .25s;
+    }
+    .cefr button:nth-child(1) { --c: #5B9BFF; } .cefr button:nth-child(2) { --c: #2F6FEB; }
+    .cefr button:nth-child(3) { --c: #12B5A6; } .cefr button:nth-child(4) { --c: #0FA394; }
+    .cefr button:nth-child(5) { --c: #7B5CFF; } .cefr button:nth-child(6) { --c: #E50920; }
+    .cefr button b { font-family: var(--f-display); font-weight: 400; font-size: 2.4rem; line-height: 1; }
+    .cefr button span { font-family: var(--f-sub); font-weight: 700; font-size: .68rem; letter-spacing: .03em; overflow-wrap: anywhere; text-transform: uppercase; opacity: .9; }
+    .cefr button:hover { transform: translateY(-4px); }
+    .cefr button[aria-selected="true"] { box-shadow: inset 0 -5px 0 rgba(0,0,0,.18), 0 0 0 3px #fff, 0 0 0 6px var(--c); transform: translateY(-4px); }
+    .cefr-panel { margin-top: 1.4rem; background: #fff; border-radius: var(--radius); padding: 1.4rem 1.5rem; border-left: 6px solid var(--red); min-height: 120px; }
+    .cefr-panel h3 { font-family: var(--f-sub); font-weight: 800; color: var(--navy); font-size: 1.15rem; margin-bottom: .4rem; }
+    .cefr-panel p { margin: 0 0 .5rem; color: #2B3A52; }
+    .cefr-panel .fit { font-size: .9rem; color: var(--muted); margin: 0; }
+  </style>
+</head>
+<body data-page="programmes">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header id="site-header"></header>
+
+  <main id="main">
+    <section class="page-hero" aria-labelledby="page-title">
+      <div class="ghost" aria-hidden="true">LEARN</div>
+      <img class="lion-mark" src="assets/img/lion-white.svg" alt="" aria-hidden="true">
+      <div class="wrap">
+        <p class="crumb reveal"><a href="index.html">Home</a> / Programmes</p>
+        <h1 id="page-title" class="display">
+          <span class="reveal-line"><span>Learning</span></span>
+          <span class="reveal-line" style="--d:.08s"><span>programmes</span></span>
+        </h1>
+        <span class="dash reveal" style="--d:.2s;margin-top:1.6rem"></span>
+        <p class="lead reveal" style="--d:.25s">Structured programmes for every age, level and goal. Each one has clear objectives, practical outcomes and a clear next step.</p>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="all-title">
+      <div class="wrap">
+        <div class="sec-head" style="margin-bottom:1.6rem">
+          <div>
+            <p class="eyebrow reveal">Choose your programme</p>
+            <h2 id="all-title" class="display display--sm reveal" style="color:var(--navy)">Filter by level or goal</h2>
+          </div>
+          <p class="note reveal" data-filter-count aria-live="polite" style="text-align:right">8 programmes</p>
+        </div>
+        <div class="filters reveal" data-filters role="group" aria-label="Filter programmes">
+          <button class="chip" type="button" data-filter="all" aria-pressed="true">All</button>
+          <button class="chip" type="button" data-filter="beginner" aria-pressed="false">Beginner · A1–A2</button>
+          <button class="chip" type="button" data-filter="intermediate" aria-pressed="false">Intermediate · B1–B2</button>
+          <button class="chip" type="button" data-filter="advanced" aria-pressed="false">Advanced · C1</button>
+          <button class="chip" type="button" data-filter="young" aria-pressed="false">Young learners &amp; teens</button>
+          <button class="chip" type="button" data-filter="exam" aria-pressed="false">Exam &amp; academic</button>
+        </div>
+        <div class="prog-grid" data-programmes="all"></div>
+      </div>
+    </section>
+
+    <!-- CEFR level guide -->
+    <section class="section section--grey" aria-labelledby="cefr-title">
+      <div class="wrap">
+        <div class="sec-head">
+          <div>
+            <p class="eyebrow reveal">Not sure of your level?</p>
+            <h2 id="cefr-title" class="display display--md reveal-line" style="color:var(--navy)"><span>Six steps to fluency.</span></h2>
+          </div>
+          <p class="lead reveal">Our programmes follow the Common European Framework of Reference (CEFR). Select a level to see what learners can do.</p>
+        </div>
+        <div class="cefr reveal" role="tablist" aria-label="CEFR levels" data-cefr>
+          <button type="button" role="tab" aria-selected="true" data-l="0"><b>A1</b><span>Beginner</span></button>
+          <button type="button" role="tab" aria-selected="false" data-l="1"><b>A2</b><span>Elementary</span></button>
+          <button type="button" role="tab" aria-selected="false" data-l="2"><b>B1</b><span>Intermediate</span></button>
+          <button type="button" role="tab" aria-selected="false" data-l="3"><b>B2</b><span>Upper-int.</span></button>
+          <button type="button" role="tab" aria-selected="false" data-l="4"><b>C1</b><span>Advanced</span></button>
+          <button type="button" role="tab" aria-selected="false" data-l="5"><b>C2</b><span>Proficient</span></button>
+        </div>
+        <div class="cefr-panel reveal" role="tabpanel" aria-live="polite" data-cefr-panel></div>
+        <div class="btn-row mt-2 reveal">
+          <a class="btn" href="contact.html?programme=Level%20assessment#enquire">Request a level assessment <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          <a class="btn btn--ghost" href="learning.html">Try a quick quiz</a>
+        </div>
+      </div>
+    </section>
+
+    <section data-cta data-title="Find the right<br>programme for you."></section>
+  </main>
+
+  <footer id="site-footer"></footer>
+  <script src="js/components.js"></script>
+  <script src="js/programmes.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    (function () {
+      const LEVELS = [
+        { t: "A1 · Beginner", d: "Understand and use familiar everyday expressions and very basic phrases. Introduce yourself and ask simple personal questions.", f: "General English, Young Learners, Grammar & Writing Foundations" },
+        { t: "A2 · Elementary", d: "Communicate in simple, routine tasks. Describe your background, your surroundings and immediate needs.", f: "General English, Speaking & Pronunciation, Teens English, Grammar & Writing Foundations" },
+        { t: "B1 · Intermediate", d: "Deal with most situations while travelling. Describe experiences, events, hopes and ambitions, and give brief reasons for opinions.", f: "General English, Speaking & Pronunciation, Business English, IELTS Preparation" },
+        { t: "B2 · Upper-intermediate", d: "Interact with fluency and spontaneity. Understand complex texts and produce clear, detailed writing on a wide range of subjects.", f: "IELTS Preparation, Academic English, Business English, Teens English" },
+        { t: "C1 · Advanced", d: "Use language flexibly and effectively for social, academic and professional purposes. Produce clear, well-structured, detailed text on complex subjects.", f: "Academic English, IELTS Preparation, Business English, Speaking & Pronunciation" },
+        { t: "C2 · Proficient", d: "Understand virtually everything heard or read. Express yourself spontaneously, very fluently and precisely, even in complex situations.", f: "Advanced study: speak to our team about tailored options" }
+      ];
+      const wrap = document.querySelector("[data-cefr]");
+      const panel = document.querySelector("[data-cefr-panel]");
+      const btns = Array.from(wrap.querySelectorAll("button"));
+      function select(i) {
+        btns.forEach((b, k) => { b.setAttribute("aria-selected", String(k === i)); b.tabIndex = k === i ? 0 : -1; });
+        const L = LEVELS[i];
+        panel.innerHTML = `<h3>${L.t}</h3><p>${L.d}</p><p class="fit"><strong>Suggested programmes:</strong> ${L.f}</p>`;
+      }
+      btns.forEach((b, i) => {
+        b.addEventListener("click", () => select(i));
+        b.addEventListener("keydown", (e) => {
+          if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); const n = (i + (e.key === "ArrowRight" ? 1 : -1) + btns.length) % btns.length; select(n); btns[n].focus(); }
+        });
+      });
+      select(0);
+    })();
+  </script>
+</body>
+</html>

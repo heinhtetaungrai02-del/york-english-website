@@ -81,7 +81,7 @@
   function resize() {
     const rect = canvas.getBoundingClientRect();
     if (!rect.width) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);   // iPhones are 3x: full sharpness
     W = canvas.width = layer.width = Math.round(rect.width * dpr);
     H = canvas.height = layer.height = Math.round(rect.height * dpr);
     L = layout(rect.width < 640);
@@ -395,14 +395,39 @@
     playBtn.setAttribute("aria-label", again ? "Replay the YORK ENGLISH logo film" : "Play the YORK ENGLISH logo film with sound");
   }
 
+  /* iPhone: web audio is muted while the ring/silent switch is on. Asking for a
+     "playback" audio session (Safari 17+), and playing a silent <audio> clip during
+     the film (older iOS), makes the tune play like a normal video would. */
+  let unlockEl = null;
+  function unlockIOSAudio() {
+    try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) { /* not supported */ }
+    if (!unlockEl) {
+      const rate = 8000, samples = 800, buf = new ArrayBuffer(44 + samples * 2), v = new DataView(buf);
+      const str = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+      str(0, "RIFF"); v.setUint32(4, 36 + samples * 2, true); str(8, "WAVE"); str(12, "fmt ");
+      v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+      v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+      str(36, "data"); v.setUint32(40, samples * 2, true);
+      unlockEl = new Audio(URL.createObjectURL(new Blob([buf], { type: "audio/wav" })));
+      unlockEl.loop = true;
+      unlockEl.setAttribute("playsinline", "");
+    }
+    const p = unlockEl.play();
+    if (p && p.catch) p.catch(() => { /* fine: Web Audio still plays when the switch is off */ });
+  }
+  function releaseIOSAudio() { if (unlockEl) unlockEl.pause(); }
+
   async function play() {
     stop();
     const id = ++playId;
     setPlaying(true);
     let lead = 0;
+    unlockIOSAudio();          // must run inside the tap, before any await
     initAudio();
     if (A) {
-      try { await A.resume(); } catch (e) { /* sound unavailable */ }
+      try {
+        await Promise.race([A.resume(), new Promise(res => setTimeout(res, 600))]);
+      } catch (e) { /* sound unavailable: play the picture anyway */ }
       if (id !== playId) return;
       if (A.state === "running") { startBus(); score(A.currentTime + 0.08); lead = 80; }
     }
@@ -414,10 +439,11 @@
       raf = 0;
       root.classList.add("has-played");
       setPlaying(false);
+      setTimeout(() => { if (!raf) releaseIOSAudio(); }, 1200);   // let the last chord ring out
     };
     raf = requestAnimationFrame(tick);
   }
-  function stop() { playId++; if (raf) cancelAnimationFrame(raf); raf = 0; if (A) stopBus(); }
+  function stop() { playId++; if (raf) cancelAnimationFrame(raf); raf = 0; if (A) stopBus(); releaseIOSAudio(); }
 
   playBtn.addEventListener("click", play);
   if (muteBtn) {

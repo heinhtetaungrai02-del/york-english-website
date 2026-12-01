@@ -812,11 +812,12 @@ table.simple th { font-family: var(--f-sub); font-size: .72rem; letter-spacing: 
 .logo-film__play {
   position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: .9rem;
   border: 0; padding: 0; border-radius: inherit; cursor: pointer;
-  background: rgba(255, 255, 255, .3);
+  background: transparent; -webkit-tap-highlight-color: transparent;
   font-family: var(--f-sub); font-weight: 800; font-size: .8rem; letter-spacing: .1em; text-transform: uppercase; color: var(--navy);
   transition: opacity .35s var(--ease), visibility .35s;
 }
 .logo-film__label { background: #fff; padding: .45rem 1rem; border-radius: 999px; box-shadow: var(--shadow-sm); }
+@media (max-width: 639px) { .logo-film__label { display: none; } }
 .logo-film__icon {
   width: clamp(64px, 9vw, 92px); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center;
   background: var(--red); color: #fff; box-shadow: 0 14px 30px -12px rgba(229, 9, 32, .7);

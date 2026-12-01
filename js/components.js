@@ -7,7 +7,7 @@
   const SITE = {
     /* Google Analytics 4 Measurement ID, e.g. "G-ABC123XYZ".
        Leave empty to switch Analytics (and the cookie banner) off. */
-    analyticsId: "",
+    analyticsId: "G-88K71BW966",
     email: "nest@yorkedu.study",
     phones: [
       { label: "Myanmar", display: "+959 2020104", tel: "+9592020104" },
@@ -179,7 +179,7 @@
     document.body.appendChild(banner);
     banner.querySelector('[data-consent="accept"]').addEventListener("click", () => setConsent(true));
     banner.querySelector('[data-consent="reject"]').addEventListener("click", () => setConsent(false));
-    requestAnimationFrame(() => banner && banner.classList.add("is-open"));
+    setTimeout(() => banner && banner.classList.add("is-open"), 30);
   }
   window.YorkConsent = { open: showBanner, read: readConsent };
   document.querySelectorAll("[data-cookie-settings]").forEach((b) => b.addEventListener("click", showBanner));

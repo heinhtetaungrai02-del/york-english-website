@@ -224,6 +224,30 @@
       launch.focus();
     }
   }
+  /* On phones the cookie banner covers the bottom corner: lift the
+     button above it until the visitor has made their choice. */
+  function liftAboveBanner() {
+    const c = document.querySelector(".consent");
+    const open = c && c.classList.contains("is-open");
+    if (!open) { launch.style.bottom = ""; return; }
+    const cr = c.getBoundingClientRect(), lr = launch.getBoundingClientRect();
+    const overlapsSideways = cr.right > lr.left && cr.left < lr.right;
+    launch.style.bottom = overlapsSideways ? `${c.offsetHeight + 16 + 12}px` : "";
+  }
+  let bannerWatch = null, watched = null;
+  function watchBanner() {
+    const c = document.querySelector(".consent");
+    if (c !== watched) {
+      if (bannerWatch) bannerWatch.disconnect();
+      bannerWatch = null; watched = c;
+      if (c) { bannerWatch = new MutationObserver(liftAboveBanner); bannerWatch.observe(c, { attributes: true, attributeFilter: ["class"] }); }
+    }
+    liftAboveBanner();
+  }
+  new MutationObserver(watchBanner).observe(document.body, { childList: true });
+  window.addEventListener("resize", liftAboveBanner);
+  watchBanner();
+
   launch.addEventListener("click", () => setOpen(panel.hidden));
   panel.querySelector(".helper-x").addEventListener("click", () => setOpen(false));
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !panel.hidden) setOpen(false); });

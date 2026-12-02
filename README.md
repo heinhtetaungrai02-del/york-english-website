@@ -13,6 +13,7 @@ Static website for YORK ENGLISH. Plain HTML, CSS and JavaScript with no build st
 | `progress.html` | Student progress (saved in the visitor's browser) |
 | `contact.html` | Contact details and enquiry form |
 | `faq.html` | Frequently asked questions with search (linked in the footer and on Contact) |
+| `level-test.html` | Free adaptive level test (A1–C2, 22 questions, 8-minute limit) with a results analysis, recommended programmes and an optional score report image (for YORK ENGLISH placement only). Linked from the footer, home, Programmes and FAQ |
 | `safety.html` | Student safety: commitments, class rules, online safety, reporting a concern (linked in the footer and FAQ) |
 
 ## Where to edit things
@@ -22,6 +23,7 @@ Static website for YORK ENGLISH. Plain HTML, CSS and JavaScript with no build st
 - **Sentence scramble / word match content:** `js/quiz.js` (`SENTENCES`, `PAIRS`).
 - **FAQ questions and answers:** `faq.html`. Each question is one `acc-item` block; copy a block to add one. Answers with an `EDIT` comment (locations, fees, class times) need your real details.
 - **Student safety rules:** `safety.html`. Only list commitments York English actually keeps; add new ones (e.g. teacher background checks) once they're in place.
+- **Level test questions:** `js/level-test.js` (`BANK` at the top). Each question has a skill (`g` grammar, `v` vocabulary, `r` reading), a level (`l`: 0 = A1 … 5 = C2), a topic and 4 answers with the correct one first (they are shuffled on screen). Keep at least 3 questions per skill and level so the test can adapt.
 - **FAQ helper ("Ask us" chat bubble):** `js/faq-helper.js`. It answers from `faq.html` automatically, so new FAQ questions work straight away. To teach it new words (e.g. "tuition" means fees), add them to `SYNONYMS` at the top. Questions never leave the visitor's device.
 - **Colours, fonts, spacing:** CSS variables at the top of `css/style.css`.
 - **Logo film (homepage "Watch" section):** `js/logo-film.js` draws the 8-second logo animation and its background tune live on a canvas when the visitor presses play. To export it as an MP4/WebM video (white, navy or transparent; 16:9, 1:1 or 9:16), open `logo-animation/york-logo-animation.html` in Chrome and click **Record video**.

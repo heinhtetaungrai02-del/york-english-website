@@ -17,7 +17,7 @@
   /* Words people might use -> the word the FAQ uses */
   const PHRASES = [
     [/how much/g, " fee "], [/sign ?up/g, " join "], [/start learning/g, " join "],
-    [/placement test/g, " level "], [/band score/g, " ielts "], [/study abroad/g, " ielts "],
+    [/placement test/g, " level "], [/(level|english|online) test/g, " level "], [/band score/g, " ielts "], [/study abroad/g, " ielts "],
     [/get in touch/g, " contact "], [/look after/g, " safe "]
   ];
   const SYNONYMS = {

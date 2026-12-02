@@ -102,7 +102,7 @@
           </div>
           <div>
             <h3>Learn</h3>
-            <ul>${SITE.nav.slice(4).map((n) => `<li><a href="${n.href}">${n.label}</a></li>`).join("")}<li><a href="faq.html">FAQ</a></li><li><a href="safety.html">Student safety</a></li></ul>
+            <ul>${SITE.nav.slice(4).map((n) => `<li><a href="${n.href}">${n.label}</a></li>`).join("")}<li><a href="level-test.html">Free level test</a></li><li><a href="faq.html">FAQ</a></li><li><a href="safety.html">Student safety</a></li></ul>
           </div>
           <div>
             <h3>Contact</h3>

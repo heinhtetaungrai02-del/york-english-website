@@ -232,6 +232,16 @@
       const val = params.get("programme");
       if (sel && Array.from(sel.options).some((o) => o.value === val)) sel.value = val;
     }
+    /* From the level test: ?level=B1&message=... */
+    const lvl = params.get("level");
+    if (lvl && form.elements.level) {
+      const band = /^A/.test(lvl) ? "Beginner" : /^B/.test(lvl) ? "Intermediate" : /^C/.test(lvl) ? "Advanced" : "";
+      const opt = Array.from(form.elements.level.options).find((o) => band && o.text.startsWith(band));
+      if (opt) form.elements.level.value = opt.value || opt.text;
+    }
+    if (params.get("message") && form.elements.message && !form.elements.message.value) {
+      form.elements.message.value = params.get("message").slice(0, 600);
+    }
     const rules = {
       name: (v) => v.trim().length >= 2 || "Please enter your full name.",
       email: (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) || "Please enter a valid email address.",

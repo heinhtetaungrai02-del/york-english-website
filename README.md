@@ -52,9 +52,11 @@ Leave `analyticsId` empty to switch Analytics and the banner off.
 - **404 page:** `404.html` is shown by GitHub Pages for any address that doesn't exist. It uses `<base href="/">` so its links work at any depth.
 
 ## Enquiry form
-By default the form opens the visitor's email app with the enquiry pre-filled to nest@yorkedu.study.
-To receive submissions directly instead, create a form endpoint (for example with Formspree) and paste its URL into
-`data-endpoint=""` on the `<form>` in `contact.html`.
+The form in `contact.html` sends enquiries through **Formspree** (`data-endpoint="https://formspree.io/f/mqpqrnrn"`, free plan),
+which emails them to the address on the Formspree account. Manage the form, spam settings and saved enquiries at formspree.io.
+The hidden `_subject` field sets the email subject and `_gotcha` is a spam trap. If you remove the endpoint (`data-endpoint=""`),
+the form falls back to opening the visitor's email app with the enquiry pre-filled to nest@yorkedu.study.
+The privacy policy (`privacy.html`, "Enquiries you send us") mentions Formspree; update it if you change form service.
 
 ## Videos
 The Videos tab in `resources.html` (link straight to it with `resources.html#videos`) shows the lesson videos as playable videos: A day in Oslo (`assets/video/a-day-in-oslo.mp4`, 10 MB, from `lesson-videos/oslo.html`), Bloom's taxonomy (`assets/video/blooms-taxonomy.mp4`, 15 MB, from `lesson-videos/blooms-taxonomy.html`) and phrasal verbs (`assets/video/phrasal-verbs.mp4`, 11 MB, from `lesson-videos/phrasal-verbs.html`), each with a `-poster.jpg`. They are 720p copies of the recordings. To add another lesson, copy the `video-feature` block, keep files around 10–15 MB so they load on mobile data, and remove that lesson's "Coming soon" card if it has one.

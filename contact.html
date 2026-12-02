@@ -98,7 +98,7 @@
              To receive submissions directly (no email app needed), create a free form endpoint
              (e.g. Formspree) and paste its URL into data-endpoint below. Left empty, the form
              opens the visitor's email app with the enquiry pre-filled to nest@yorkedu.study. -->
-        <form class="form reveal" id="enquiry-form" data-endpoint="" novalidate style="--d:.1s">
+        <form class="form reveal" id="enquiry-form" data-endpoint="https://formspree.io/f/mqpqrnrn" novalidate style="--d:.1s">
           <span id="enquire"></span>
           <h2 class="h-sub" style="color:var(--navy);margin-bottom:.3rem">Send an enquiry</h2>
           <p class="note" style="margin-bottom:1.4rem">Fields marked <span style="color:var(--red)">*</span> are required.</p>
@@ -121,6 +121,7 @@
             <select id="f-pref" name="contact_pref"><option>Email</option><option>Phone call</option><option>WhatsApp / messaging</option></select></div>
           <div class="field"><label for="f-msg">Message <span class="req">*</span></label><textarea id="f-msg" name="message" required placeholder="Tell us about your goals, availability and any questions."></textarea><span class="err" aria-live="polite"></span></div>
           <input class="hp" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <input type="hidden" name="_subject" value="New website enquiry — YORK ENGLISH">
           <label class="check"><input type="checkbox" name="consent" required><span>I agree that YORK ENGLISH may contact me about this enquiry. <span class="err" aria-live="polite" style="display:block"></span></span></label>
           <button class="btn" type="submit">Send enquiry <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
           <div class="form-status" role="status" hidden></div>

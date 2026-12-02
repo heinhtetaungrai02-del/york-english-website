@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>YORK ENGLISH — Lesson video: 8 phrasal verbs for every day</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; min-height: 100vh; background: #0E1424; padding: 24px; box-sizing: border-box; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script src="york-video-kit.js"></script>
+<script>
+/* =========================================================
+   Lesson: 8 phrasal verbs for every day (A2–B1), about 90 s.
+   Edit the words, meanings, examples and quiz below; the
+   scenes, timing, music and recording come from york-video-kit.js.
+   ========================================================= */
+const VERBS = [
+  { verb: "WAKE", part: "UP",    meaning: "stop sleeping",           example: "I **wake up** at 6 a.m. every day.",    icon: "alarm",  color: "#2F6FEB" },
+  { verb: "GET",  part: "UP",    meaning: "get out of bed",          example: "She **gets up** and makes breakfast.",  icon: "bed",    color: "#0FA394" },
+  { verb: "PUT",  part: "ON",    meaning: "start wearing clothes",   example: "**Put on** your jacket. It's cold!",    icon: "shirt",  color: "#E59A00" },
+  { verb: "LOOK", part: "FOR",   meaning: "try to find",             example: "I'm **looking for** my keys.",          icon: "search", color: "#7B5CFF" },
+  { verb: "TURN", part: "OFF",   meaning: "stop a light or machine", example: "Please **turn off** the lights.",       icon: "bulb",   color: "#FF6B5A" },
+  { verb: "LOOK", part: "AFTER", meaning: "take care of",            example: "He **looks after** his little sister.", icon: "heart",  color: "#E50920" },
+  { verb: "FIND", part: "OUT",   meaning: "learn new information",   example: "We **found out** the answer online.",   icon: "idea",   color: "#12B5A6" },
+  { verb: "GIVE", part: "UP",    meaning: "stop trying",             example: "Don't **give up**. Keep practising!",   icon: "flag",   color: "#3D8BFF" },
+];
+const QUIZ = [
+  { sentence: "It's cold. **Put on** your coat!",          options: ["Give up", "Put on", "Wake up"],                  answer: 1 },
+  { sentence: "I'm **looking for** my phone. Have you seen it?", options: ["looking for", "looking after", "turning off"], answer: 0 },
+  { sentence: "This is hard, but I won't **give up**.",     options: ["find out", "get up", "give up"],                 answer: 2 },
+];
+
+const { h, BRAND } = YorkVideo;
+const { clamp, easeOut, easeInOut, easeBack, prog, roundRect, setFont, spacing, fitSize, riseText, slabText,
+        layoutRich, drawRich, shadow, drawLogo, LOGO_RATIO } = h;
+
+/* ---------- small helpers ---------- */
+function eyebrow(S, text, x, y, p, align = "center", color = BRAND.red) {
+  if (p <= 0) return;
+  const { ctx, u } = S;
+  ctx.save(); ctx.globalAlpha = clamp(p);
+  setFont(ctx, "sub", 26 * u, 800); spacing(ctx, 5 * u);
+  const tw = ctx.measureText(text).width, dw = 40 * u, g = 16 * u, total = dw + g + tw;
+  const x0 = align === "center" ? x - total / 2 : x, yy = y + (1 - p) * 16 * u;
+  h.slab(ctx, x0, yy - 13 * u, dw, 6 * u, color);
+  ctx.fillStyle = color; ctx.textAlign = "left"; ctx.fillText(text, x0 + dw + g, yy);
+  ctx.restore();
+}
+function fadeOut(S, out) {   // white veil used for card → card exits
+  if (out <= 0) return;
+  const { ctx, W, H } = S;
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = out; ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, H); ctx.restore();
+}
+function circle(ctx, x, y, rad) { ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI * 2); }
+
+/* ---------- icons: white, drawn centred in a coloured circle of radius R ---------- */
+function pen(ctx, R) { ctx.strokeStyle = "#fff"; ctx.fillStyle = "#fff"; ctx.lineWidth = R * 0.075; ctx.lineCap = "round"; ctx.lineJoin = "round"; }
+const ICONS = {
+  alarm(ctx, R, t) {                       // wake up: ringing alarm clock
+    pen(ctx, R);
+    const ringing = t > 0.6 && t < 1.7;
+    ctx.rotate(ringing ? Math.sin(t * 45) * 0.09 : 0);
+    const cr = R * 0.4, cy = R * 0.06;
+    circle(ctx, 0, cy, cr); ctx.stroke();
+    [-1, 1].forEach(s => {
+      ctx.save(); ctx.translate(s * cr * 0.78, cy - cr * 0.82); ctx.rotate(s * 0.65);
+      ctx.beginPath(); ctx.arc(0, 0, cr * 0.32, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.restore();
+      ctx.beginPath(); ctx.moveTo(s * cr * 0.6, cy + cr * 0.8); ctx.lineTo(s * cr * 0.85, cy + cr * 1.12); ctx.stroke();
+      if (ringing) { ctx.beginPath(); ctx.arc(0, cy, cr * 1.42, s > 0 ? -0.45 : Math.PI - 0.45, s > 0 ? 0.45 : Math.PI + 0.45); ctx.stroke(); }
+    });
+    ctx.beginPath(); ctx.moveTo(0, cy - cr * 0.6); ctx.lineTo(0, cy); ctx.lineTo(cr * 0.42, cy + cr * 0.12); ctx.stroke();
+  },
+  bed(ctx, R, t) {                         // get up: bed with a rising arrow
+    pen(ctx, R);
+    const y0 = R * 0.28;
+    ctx.beginPath(); ctx.moveTo(-R * 0.55, -R * 0.12); ctx.lineTo(-R * 0.55, y0 + R * 0.2);
+    ctx.moveTo(-R * 0.55, y0); ctx.lineTo(R * 0.55, y0); ctx.lineTo(R * 0.55, y0 + R * 0.2); ctx.stroke();
+    roundRect(ctx, -R * 0.46, y0 - R * 0.17, R * 0.98, R * 0.15, R * 0.05); ctx.fill();
+    roundRect(ctx, -R * 0.46, y0 - R * 0.32, R * 0.26, R * 0.12, R * 0.05); ctx.fill();
+    const b = Math.sin(t * 4) * R * 0.04 - easeOut(prog(t, 0.5, 0.8)) * R * 0.12;
+    ctx.beginPath(); ctx.moveTo(R * 0.12, -R * 0.02 + b); ctx.lineTo(R * 0.12, -R * 0.52 + b);
+    ctx.moveTo(-R * 0.04, -R * 0.36 + b); ctx.lineTo(R * 0.12, -R * 0.52 + b); ctx.lineTo(R * 0.28, -R * 0.36 + b); ctx.stroke();
+  },
+  shirt(ctx, R, t) {                       // put on: a T-shirt drops into place
+    ctx.translate(0, -(1 - easeBack(prog(t, 0.5, 0.7))) * R * 1.1);
+    ctx.fillStyle = "#fff";
+    const s = R * 0.52;
+    ctx.beginPath();
+    ctx.moveTo(-s * 0.35, -s * 0.8); ctx.lineTo(-s * 0.95, -s * 0.45); ctx.lineTo(-s * 0.7, -s * 0.02); ctx.lineTo(-s * 0.5, -s * 0.16);
+    ctx.lineTo(-s * 0.5, s * 0.85); ctx.lineTo(s * 0.5, s * 0.85); ctx.lineTo(s * 0.5, -s * 0.16); ctx.lineTo(s * 0.7, -s * 0.02);
+    ctx.lineTo(s * 0.95, -s * 0.45); ctx.lineTo(s * 0.35, -s * 0.8); ctx.quadraticCurveTo(0, -s * 0.42, -s * 0.35, -s * 0.8);
+    ctx.closePath(); ctx.fill();
+  },
+  search(ctx, R, t) {                      // look for: a magnifying glass searching around
+    pen(ctx, R);
+    ctx.translate(Math.cos(t * 2.2) * R * 0.12 - R * 0.06, Math.sin(t * 2.9) * R * 0.1 - R * 0.06);
+    ctx.lineWidth = R * 0.09; circle(ctx, 0, 0, R * 0.3); ctx.stroke();
+    ctx.lineWidth = R * 0.13; ctx.beginPath(); ctx.moveTo(R * 0.23, R * 0.23); ctx.lineTo(R * 0.48, R * 0.48); ctx.stroke();
+  },
+  bulb(ctx, R, t) {                        // turn off: the light switches off
+    pen(ctx, R);
+    const on = 1 - prog(t, 2.3, 0.12), cy = -R * 0.12;
+    if (on > 0) {
+      ctx.globalAlpha = on;
+      for (let i = 0; i < 7; i++) {
+        const a = -Math.PI / 2 + (i - 3) * 0.45;
+        ctx.beginPath(); ctx.moveTo(Math.cos(a) * R * 0.46, cy + Math.sin(a) * R * 0.46); ctx.lineTo(Math.cos(a) * R * 0.6, cy + Math.sin(a) * R * 0.6); ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    }
+    ctx.beginPath(); ctx.arc(0, cy, R * 0.3, Math.PI * 0.75, Math.PI * 2.25); ctx.lineTo(R * 0.12, R * 0.25); ctx.lineTo(-R * 0.12, R * 0.25); ctx.closePath();
+    if (on > 0) { ctx.globalAlpha = on; ctx.fillStyle = BRAND.sun; ctx.fill(); ctx.globalAlpha = 1; }
+    ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-R * 0.12, R * 0.35); ctx.lineTo(R * 0.12, R * 0.35); ctx.moveTo(-R * 0.08, R * 0.45); ctx.lineTo(R * 0.08, R * 0.45); ctx.stroke();
+  },
+  heart(ctx, R, t) {                       // look after: a beating heart
+    const k = 1 + 0.08 * Math.max(0, Math.sin(t * 6));
+    ctx.scale(k, k); ctx.fillStyle = "#fff";
+    const s = R * 0.55;
+    ctx.beginPath(); ctx.moveTo(0, s * 0.6);
+    ctx.bezierCurveTo(-s * 1.05, -s * 0.05, -s * 0.55, -s * 0.9, 0, -s * 0.35);
+    ctx.bezierCurveTo(s * 0.55, -s * 0.9, s * 1.05, -s * 0.05, 0, s * 0.6);
+    ctx.fill();
+  },
+  idea(ctx, R, t, color) {                 // find out: "?" flips to "!"
+    pen(ctx, R);
+    roundRect(ctx, -R * 0.46, -R * 0.42, R * 0.92, R * 0.64, R * 0.16); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-R * 0.2, R * 0.2); ctx.lineTo(-R * 0.32, R * 0.46); ctx.lineTo(R * 0.04, R * 0.2); ctx.closePath(); ctx.fill();
+    const f = prog(t, 2.0, 0.3);
+    ctx.save(); ctx.translate(0, -R * 0.1); ctx.scale(Math.max(0.02, Math.abs(Math.cos(f * Math.PI))), 1);
+    setFont(ctx, "display", R * 0.62); ctx.fillStyle = color; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(f < 0.5 ? "?" : "!", 0, R * 0.03); ctx.restore();
+  },
+  flag(ctx, R, t) {                        // give up → don't give up: flag on the summit
+    ctx.fillStyle = "#fff";
+    ctx.beginPath(); ctx.moveTo(-R * 0.58, R * 0.4); ctx.lineTo(-R * 0.08, -R * 0.26); ctx.lineTo(R * 0.1, -R * 0.03);
+    ctx.lineTo(R * 0.22, -R * 0.16); ctx.lineTo(R * 0.6, R * 0.4); ctx.closePath(); ctx.fill();
+    pen(ctx, R); ctx.lineWidth = R * 0.05;
+    const px = -R * 0.08, py = -R * 0.26, rise = easeOut(prog(t, 0.5, 0.8)), top = py - R * 0.4 * rise;
+    ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px, top); ctx.stroke();
+    if (rise > 0.5) {
+      const fw = R * 0.32 * clamp((rise - 0.5) * 2), fh = R * 0.18;
+      ctx.fillStyle = BRAND.red; ctx.beginPath(); ctx.moveTo(px, top);
+      for (let i = 0; i <= 10; i++) { const x = px + fw * i / 10; ctx.lineTo(x, top + Math.sin(t * 7 - i * 0.6) * R * 0.025 * i / 10); }
+      for (let i = 10; i >= 0; i--) { const x = px + fw * i / 10; ctx.lineTo(x, top + fh + Math.sin(t * 7 - i * 0.6) * R * 0.025 * i / 10); }
+      ctx.closePath(); ctx.fill();
+    }
+  },
+};
+
+/* ---------- scenes ---------- */
+const CARD = 6.0, QUIZ_DUR = 5.6, REVEAL = 4.1;
+
+const intro = {
+  dur: 3.4, chrome: false,
+  draw(S, t) {
+    const { ctx, W, H, portrait } = S;
+    const lw = W * (portrait ? 0.82 : 0.56) * (0.94 + 0.06 * easeOut(prog(t, 0, 3.2))), lh = lw * LOGO_RATIO;
+    drawLogo(ctx, t * 1.2, (W - lw) / 2, (H - lh) / 2, lw);
+  },
+};
+
+const title = {
+  dur: 4.5,
+  draw(S, t) {
+    const { ctx, W, H, u, portrait } = S;
+    eyebrow(S, "VOCABULARY · A2–B1", W / 2, H * (portrait ? 0.36 : 0.3), easeOut(prog(t, 0.2, 0.4)));
+    if (portrait) {
+      const s = fitSize(ctx, "8 PHRASAL", "display", 270 * u, W * 0.86), y = H * 0.48;
+      riseText(ctx, "8 PHRASAL", W / 2, y, s, BRAND.navy, prog(t, 0.35, 0.6));
+      riseText(ctx, "VERBS", W / 2, y + s * 0.92, s, BRAND.navy, prog(t, 0.45, 0.6));
+      slabText(ctx, "FOR EVERY DAY", W / 2, y + s * 1.85, s * 0.5, prog(t, 0.8, 0.45), prog(t, 1.0, 0.5));
+    } else {
+      const s = fitSize(ctx, "8 PHRASAL VERBS", "display", 230 * u, W * 0.8), y = H * 0.56;
+      riseText(ctx, "8 PHRASAL VERBS", W / 2, y, s, BRAND.navy, prog(t, 0.35, 0.6));
+      slabText(ctx, "FOR EVERY DAY", W / 2, y + s * 0.8, s * 0.5, prog(t, 0.8, 0.45), prog(t, 1.0, 0.5));
+    }
+    const yD = H * (portrait ? 0.8 : 0.85);
+    VERBS.forEach((v, k) => {
+      const p = easeBack(prog(t, 1.4 + k * 0.07, 0.4));
+      if (p <= 0) return;
+      ctx.fillStyle = v.color; circle(ctx, W / 2 + (k - 3.5) * 46 * u, yD, 11 * u * p); ctx.fill();
+    });
+  },
+};
+
+const concept = {
+  dur: 5.5,
+  draw(S, t) {
+    const { ctx, W, H, u, portrait } = S;
+    eyebrow(S, "THE BASICS", W / 2, H * (portrait ? 0.29 : 0.23), easeOut(prog(t, 0.15, 0.4)));
+    const hs = fitSize(ctx, "WHAT IS A PHRASAL VERB?", "display", 120 * u, W * 0.86);
+    riseText(ctx, "WHAT IS A PHRASAL VERB?", W / 2, H * (portrait ? 0.37 : 0.36), hs, BRAND.navy, prog(t, 0.25, 0.55));
+
+    const items = [
+      { txt: "LOOK", bg: BRAND.navy, at: 0.9 }, { op: "+", at: 1.25 }, { txt: "FOR", bg: BRAND.red, at: 1.45 },
+      { op: "=", at: 1.85 }, { txt: "LOOK FOR", bg: "#fff", fg: BRAND.navy, border: BRAND.navy, at: 2.1 },
+    ];
+    const padX = 0.35, gap = 0.3;
+    const widthOf = s => { setFont(ctx, "display", s); return items.reduce((a, it) => a + (it.op ? ctx.measureText(it.op).width + s * gap * 2 : ctx.measureText(it.txt).width + s * padX * 2), 0); };
+    let fs = 110 * u, tw = widthOf(fs);
+    if (tw > W * 0.9) { fs *= W * 0.9 / tw; tw = widthOf(fs); }
+    const yC = H * (portrait ? 0.5 : 0.55);
+    let x = W / 2 - tw / 2;
+    setFont(ctx, "display", fs);
+    items.forEach(it => {
+      const p = easeBack(prog(t, it.at, 0.45));
+      if (it.op) {
+        const ow = ctx.measureText(it.op).width;
+        if (p > 0) { ctx.save(); ctx.globalAlpha = clamp(p); ctx.fillStyle = BRAND.muted; ctx.textAlign = "center"; ctx.fillText(it.op, x + fs * gap + ow / 2, yC + fs * 0.35); ctx.restore(); }
+        x += ow + fs * gap * 2; return;
+      }
+      const bw = ctx.measureText(it.txt).width + fs * padX * 2, bh = fs * 1.05;
+      if (p > 0) {
+        ctx.save(); ctx.translate(x + bw / 2, yC); ctx.scale(p, p);
+        shadow(ctx, u, true, 0.15); ctx.fillStyle = it.bg; roundRect(ctx, -bw / 2, -bh / 2, bw, bh, 18 * u); ctx.fill(); shadow(ctx, u, false);
+        if (it.border) { ctx.lineWidth = 5 * u; ctx.strokeStyle = it.border; ctx.stroke(); }
+        ctx.fillStyle = it.fg || "#fff"; ctx.textAlign = "center"; ctx.fillText(it.txt, 0, fs * 0.35); ctx.restore();
+      }
+      x += bw;
+    });
+
+    const mp = easeOut(prog(t, 2.7, 0.45));
+    if (mp > 0) {
+      ctx.save(); ctx.globalAlpha = mp; setFont(ctx, "sub", 46 * u, 700); ctx.fillStyle = BRAND.muted; ctx.textAlign = "center";
+      ctx.fillText("= try to find", W / 2, yC + fs * 1.25 + (1 - mp) * 20 * u); ctx.restore();
+    }
+    const rs = (portrait ? 48 : 42) * u; setFont(ctx, "sub", rs, 700);
+    const lines = layoutRich(ctx, "A verb + a small word = **a new meaning**", W * 0.86);
+    drawRich(ctx, lines, W / 2, H * (portrait ? 0.7 : 0.82), rs, rs * 1.5, {
+      align: "center", color: BRAND.navy, hlBg: BRAND.red, hlColor: "#fff",
+      reveal: k => prog(t, 3.3 + k * 0.07, 0.3), hlP: prog(t, 4.0, 0.35),
+    });
+  },
+};
+
+function card(i) {
+  const v = VERBS[i];
+  return {
+    dur: CARD, wipe: i === 0,
+    draw(S, t, dur) {
+      const { ctx, W, H, u, portrait } = S;
+      const L = portrait
+        ? { cx: W / 2, cy: H * 0.3, R: 250 * u, x: W / 2, align: "center", maxW: W * 0.88, yNum: H * 0.5, yVerb: H * 0.6, yMean: H * 0.655, yBox: H * 0.695, verbSize: 220 * u, fMean: 52 * u, fEx: 54 * u }
+        : { cx: W * 0.27, cy: H * 0.53, R: 225 * u, x: W * 0.47, align: "left", maxW: W * 0.46, yNum: H * 0.29, yVerb: H * 0.47, yMean: H * 0.555, yBox: H * 0.615, verbSize: 185 * u, fMean: 44 * u, fEx: 44 * u };
+      const out = i < VERBS.length - 1 ? easeInOut(prog(t, dur - 0.35, 0.35)) : 0;
+      ctx.translate(-out * 80 * u, 0);
+
+      // icon in a coloured circle, with a slowly turning dotted orbit (like the website's illustrations)
+      const pop = easeBack(prog(t, 0.1, 0.55));
+      if (pop > 0) {
+        ctx.save(); ctx.translate(L.cx, L.cy);
+        ctx.save(); ctx.rotate(t * 0.25); ctx.setLineDash([6 * u, 16 * u]); ctx.strokeStyle = BRAND.line; ctx.lineWidth = 3 * u;
+        ctx.globalAlpha = clamp(pop); circle(ctx, 0, 0, L.R * 1.2 * Math.min(1, pop)); ctx.stroke(); ctx.restore();
+        ctx.scale(pop, pop);
+        shadow(ctx, u, true, 0.22); ctx.fillStyle = v.color; circle(ctx, 0, 0, L.R); ctx.fill(); shadow(ctx, u, false);
+        ctx.save(); circle(ctx, 0, 0, L.R * 0.98); ctx.clip(); ICONS[v.icon](ctx, L.R, t, v.color); ctx.restore();
+        ctx.restore();
+      }
+
+      // 01 / 08
+      const label = `${String(i + 1).padStart(2, "0")} / ${String(VERBS.length).padStart(2, "0")}`;
+      eyebrow(S, label, L.x, L.yNum, easeOut(prog(t, 0.3, 0.4)), L.align === "center" ? "center" : "left", v.color);
+
+      // WAKE [UP]
+      const gapE = 0.22, padX = 0.3;
+      const measure = s => { setFont(ctx, "display", s); return ctx.measureText(v.verb).width + s * gapE + s * padX * 2 + ctx.measureText(v.part).width; };
+      let size = L.verbSize, tw = measure(size);
+      if (tw > L.maxW) { size *= L.maxW / tw; tw = measure(size); }
+      setFont(ctx, "display", size);
+      const verbW = ctx.measureText(v.verb).width;
+      const x0 = L.align === "center" ? L.x - tw / 2 : L.x;
+      riseText(ctx, v.verb, x0, L.yVerb, size, BRAND.navy, prog(t, 0.45, 0.5), "left");
+      slabText(ctx, v.part, x0 + verbW + size * gapE, L.yVerb, size, prog(t, 0.7, 0.35), prog(t, 0.85, 0.45), { align: "left" });
+
+      // = meaning
+      const mp = easeOut(prog(t, 1.25, 0.45));
+      if (mp > 0) {
+        ctx.save(); ctx.globalAlpha = mp; setFont(ctx, "sub", L.fMean, 600); ctx.fillStyle = BRAND.muted;
+        ctx.textAlign = L.align; ctx.fillText(`= ${v.meaning}`, L.x, L.yMean + (1 - mp) * 20 * u); ctx.restore();
+      }
+
+      // example sentence card
+      const bp = easeOut(prog(t, 1.65, 0.45));
+      if (bp > 0) {
+        const fs = L.fEx, padB = 34 * u, bar = 10 * u, bw = L.maxW;
+        setFont(ctx, "sub", fs, 700);
+        const lines = layoutRich(ctx, v.example, bw - padB * 2 - bar);
+        const lh = fs * 1.45, bh = (lines.length - 1) * lh + fs * 1.1 + padB * 2;
+        const bx = L.align === "center" ? L.x - bw / 2 : L.x, by = L.yBox + (1 - bp) * 30 * u;
+        ctx.save(); ctx.globalAlpha = bp;
+        shadow(ctx, u, true, 0.12); ctx.fillStyle = "#fff"; roundRect(ctx, bx, by, bw, bh, 22 * u); ctx.fill(); shadow(ctx, u, false);
+        ctx.save(); roundRect(ctx, bx, by, bw, bh, 22 * u); ctx.clip(); ctx.fillStyle = v.color; ctx.fillRect(bx, by, bar, bh); ctx.restore();
+        ctx.restore();
+        const ntok = lines.reduce((a, l) => a + l.tokens.length, 0);
+        setFont(ctx, "sub", fs, 700);
+        drawRich(ctx, lines, L.align === "center" ? bx + bw / 2 + bar / 2 : bx + bar + padB, by + padB + fs * 0.88, fs, lh, {
+          align: L.align === "center" ? "center" : "left", color: BRAND.navy, hlBg: v.color, hlColor: "#fff",
+          reveal: k => prog(t, 1.9 + k * 0.08, 0.3), hlP: prog(t, 1.9 + ntok * 0.08 + 0.1, 0.35),
+        });
+      }
+      fadeOut(S, out);
+    },
+  };
+}
+
+const quizIntro = {
+  dur: 2.6,
+  draw(S, t) {
+    const { ctx, W, H, u, portrait } = S;
+    const s = fitSize(ctx, "QUICK QUIZ!", "display", (portrait ? 260 : 280) * u, W * 0.86);
+    riseText(ctx, "QUICK QUIZ!", W / 2, H * 0.52, s, BRAND.navy, prog(t, 0.15, 0.55));
+    slabText(ctx, "3 QUESTIONS", W / 2, H * 0.52 + s * 0.68, s * 0.36, prog(t, 0.55, 0.4), prog(t, 0.7, 0.45));
+  },
+};
+
+function quiz(qi) {
+  const q = QUIZ[qi];
+  return {
+    dur: QUIZ_DUR, wipe: false,
+    draw(S, t, dur) {
+      const { ctx, W, H, u, portrait } = S;
+      const out = qi < QUIZ.length - 1 ? easeInOut(prog(t, dur - 0.35, 0.35)) : 0;
+      ctx.translate(-out * 80 * u, 0);
+      const rv = prog(t, REVEAL, 0.35);
+
+      eyebrow(S, `QUESTION ${qi + 1} / ${QUIZ.length}`, W / 2, H * (portrait ? 0.25 : 0.22), easeOut(prog(t, 0.1, 0.4)));
+      const fs = (portrait ? 68 : 60) * u; setFont(ctx, "sub", fs, 800);
+      const lines = layoutRich(ctx, q.sentence, W * (portrait ? 0.86 : 0.8));
+      const lh = fs * 1.4, y0 = H * (portrait ? 0.35 : 0.37) - (lines.length - 1) * lh / 2;
+      drawRich(ctx, lines, W / 2, y0, fs, lh, {
+        align: "center", color: BRAND.navy, hlBg: rv > 0 ? BRAND.teal : null, hlColor: "#fff", hlP: rv, hideHl: rv <= 0,
+        reveal: k => prog(t, 0.3 + k * 0.05, 0.3),
+      });
+
+      const n = q.options.length;
+      const ow = portrait ? W * 0.84 : W * 0.25, oh = (portrait ? 150 : 116) * u, gap = portrait ? 44 * u : W * 0.03;
+      const rowW = n * ow + (n - 1) * gap, oy0 = H * (portrait ? 0.48 : 0.55);
+      q.options.forEach((o, k) => {
+        const p = easeBack(prog(t, 0.8 + k * 0.15, 0.45));
+        if (p <= 0) return;
+        const x = portrait ? W / 2 - ow / 2 : W / 2 - rowW / 2 + k * (ow + gap), y = portrait ? oy0 + k * (oh + gap) : oy0;
+        const good = k === q.answer && rv > 0.3;
+        ctx.save();
+        ctx.globalAlpha = rv > 0 && k !== q.answer ? 1 - 0.65 * rv : 1;
+        ctx.translate(x + ow / 2, y + oh / 2);
+        const sc = p * (k === q.answer ? 1 + 0.07 * Math.sin(Math.PI * rv) : 1); ctx.scale(sc, sc);
+        shadow(ctx, u, true, 0.12); ctx.fillStyle = good ? BRAND.teal : "#fff";
+        roundRect(ctx, -ow / 2, -oh / 2, ow, oh, oh / 2); ctx.fill(); shadow(ctx, u, false);
+        ctx.lineWidth = 3 * u; ctx.strokeStyle = good ? BRAND.teal : BRAND.line; ctx.stroke();
+        const br = oh * 0.32, bx = -ow / 2 + oh * 0.5;
+        ctx.fillStyle = good ? "#fff" : BRAND.navy; circle(ctx, bx, 0, br); ctx.fill();
+        ctx.textBaseline = "middle"; ctx.textAlign = "center";
+        setFont(ctx, "sub", br, 800); ctx.fillStyle = good ? BRAND.teal : "#fff"; ctx.fillText("ABC"[k], bx, br * 0.04);
+        const ls = fitSize(ctx, o, "sub", (portrait ? 48 : 40) * u, ow - oh * 1.5, 800);
+        setFont(ctx, "sub", ls, 800); ctx.fillStyle = good ? "#fff" : BRAND.navy; ctx.textAlign = "left";
+        ctx.fillText(o, bx + br + 22 * u, ls * 0.04);
+        if (good) {
+          const cx = ow / 2 - oh * 0.48;
+          ctx.strokeStyle = "#fff"; ctx.lineWidth = 7 * u; ctx.lineCap = "round"; ctx.lineJoin = "round";
+          ctx.beginPath(); ctx.moveTo(cx - 16 * u, 0); ctx.lineTo(cx - 4 * u, 13 * u); ctx.lineTo(cx + 18 * u, -14 * u); ctx.stroke();
+        }
+        ctx.restore();
+      });
+
+      // countdown
+      if (t > 1.1 && rv <= 0) {
+        const tb = prog(t, 1.3, REVEAL - 1.3), bw = portrait ? W * 0.6 : W * 0.4, bh = 14 * u, bx = W / 2 - bw / 2;
+        const by = portrait ? oy0 + n * (oh + gap) + 40 * u : oy0 + oh + 80 * u;
+        ctx.fillStyle = BRAND.grey; roundRect(ctx, bx, by, bw, bh, bh / 2); ctx.fill();
+        if (tb < 1) { ctx.fillStyle = BRAND.red; roundRect(ctx, bx, by, Math.max(bh, bw * (1 - tb)), bh, bh / 2); ctx.fill(); }
+        setFont(ctx, "display", 64 * u); ctx.fillStyle = BRAND.navy; ctx.textAlign = "left";
+        ctx.fillText(String(Math.max(1, Math.ceil((1 - tb) * 3))), bx + bw + 28 * u, by + bh / 2 + 22 * u);
+      }
+      fadeOut(S, out);
+    },
+  };
+}
+
+const recap = {
+  dur: 5,
+  draw(S, t) {
+    const { ctx, W, H, u, portrait } = S;
+    eyebrow(S, "WELL DONE!", W / 2, H * (portrait ? 0.19 : 0.2), easeOut(prog(t, 0.1, 0.4)));
+    const ts = fitSize(ctx, "TODAY'S PHRASAL VERBS", "display", 110 * u, W * 0.86);
+    riseText(ctx, "TODAY'S PHRASAL VERBS", W / 2, H * (portrait ? 0.26 : 0.31), ts, BRAND.navy, prog(t, 0.2, 0.5));
+    const cols = portrait ? 2 : 4, gap = (portrait ? 34 : 28) * u, gw = W * (portrait ? 0.88 : 0.84);
+    const cw = (gw - gap * (cols - 1)) / cols, ch = (portrait ? 190 : 140) * u, top = H * (portrait ? 0.31 : 0.4);
+    VERBS.forEach((v, k) => {
+      const p = easeBack(prog(t, 0.5 + k * 0.1, 0.4));
+      if (p <= 0) return;
+      const c = k % cols, rI = Math.floor(k / cols);
+      const x = W / 2 - gw / 2 + c * (cw + gap), y = top + rI * (ch + gap);
+      ctx.save(); ctx.translate(x + cw / 2, y + ch / 2); ctx.scale(p, p);
+      shadow(ctx, u, true, 0.12); ctx.fillStyle = "#fff"; roundRect(ctx, -cw / 2, -ch / 2, cw, ch, 20 * u); ctx.fill(); shadow(ctx, u, false);
+      ctx.save(); roundRect(ctx, -cw / 2, -ch / 2, cw, ch, 20 * u); ctx.clip(); ctx.fillStyle = v.color; ctx.fillRect(-cw / 2, -ch / 2, 10 * u, ch); ctx.restore();
+      const full = `${v.verb} ${v.part}`, fs = fitSize(ctx, full, "display", (portrait ? 92 : 76) * u, cw - 60 * u);
+      setFont(ctx, "display", fs);
+      const vw = ctx.measureText(v.verb + " ").width, tw = ctx.measureText(full).width;
+      ctx.textAlign = "left"; ctx.fillStyle = BRAND.navy; ctx.fillText(v.verb, -tw / 2 + 5 * u, fs * 0.35);
+      ctx.fillStyle = BRAND.red; ctx.fillText(v.part, -tw / 2 + 5 * u + vw, fs * 0.35);
+      ctx.restore();
+    });
+    const rows = Math.ceil(VERBS.length / cols), fs = (portrait ? 46 : 40) * u;
+    setFont(ctx, "sub", fs, 700);
+    const lines = layoutRich(ctx, "Use **one new phrasal verb** today!", W * 0.86);
+    drawRich(ctx, lines, W / 2, top + rows * (ch + gap) + (portrait ? 90 : 70) * u, fs, fs * 1.5, {
+      align: "center", color: BRAND.navy, hlBg: BRAND.red, hlColor: "#fff",
+      reveal: k => prog(t, 1.6 + k * 0.07, 0.3), hlP: prog(t, 2.2, 0.35),
+    });
+  },
+};
+
+const endCard = {
+  dur: 6, chrome: false,
+  draw(S, t) {
+    const { ctx, W, H, u, portrait } = S;
+    const lw = W * (portrait ? 0.8 : 0.4), lh = lw * LOGO_RATIO, ly = H * (portrait ? 0.3 : 0.17);
+    const p = easeOut(prog(t, 0.2, 0.6));
+    if (p > 0) {
+      ctx.save(); ctx.globalAlpha = p; const s = 0.92 + 0.08 * p;
+      ctx.translate(W / 2, ly + lh / 2); ctx.scale(s, s); drawLogo(ctx, 99, -lw / 2, -lh / 2, lw); ctx.restore();
+    }
+    const yA = ly + lh + (portrait ? 150 : 120) * u;
+    eyebrow(S, "MORE LESSONS AT", W / 2, yA, easeOut(prog(t, 0.8, 0.4)), "center", BRAND.navy);
+    const s2 = fitSize(ctx, "YORKEDU.STUDY", "display", (portrait ? 160 : 150) * u, W * 0.8);
+    slabText(ctx, "YORKEDU.STUDY", W / 2, yA + s2 * 0.98, s2, prog(t, 1.0, 0.45), prog(t, 1.15, 0.5));
+    const sp = easeOut(prog(t, 1.8, 0.5));
+    if (sp > 0) {
+      ctx.save(); ctx.globalAlpha = sp; ctx.fillStyle = BRAND.muted; ctx.textAlign = "center";
+      const slogan = "Connect with the world. Grow beyond borders.";
+      setFont(ctx, "sub", fitSize(ctx, slogan, "sub", (portrait ? 40 : 32) * u, W * 0.88, 600), 600);
+      ctx.fillText(slogan, W / 2, yA + s2 * 0.98 + 110 * u); ctx.restore();
+    }
+  },
+};
+
+const scenes = [intro, title, concept, ...VERBS.map((_, i) => card(i)), quizIntro, ...QUIZ.map((_, i) => quiz(i)), recap, endCard];
+const IDX = { title: 1, concept: 2, card0: 3, quizIntro: 3 + VERBS.length, quiz0: 4 + VERBS.length, recap: 4 + VERBS.length + QUIZ.length };
+IDX.end = IDX.recap + 1;
+
+/* ---------- sound cues (music bed + effects in time with the scenes) ---------- */
+function cues(tl, sfx) {
+  const out = [], at = (k, x, fn) => out.push({ t: tl.starts[k] + x, fn });
+  const scale = [74, 76, 78, 81, 83, 86, 88, 90];
+  at(0, 0, T => sfx.sting(T, 1.2));
+  at(IDX.title, 0.4, T => sfx.impact(T, 0.45));
+  at(IDX.title, 1.0, T => sfx.pop(T, 81));
+  VERBS.forEach((_, k) => at(IDX.title, 1.4 + k * 0.07, T => sfx.pluck(T, scale[k], 0.04)));
+  [[0.9, 74], [1.45, 78], [2.1, 81]].forEach(([x, m]) => at(IDX.concept, x, T => sfx.pop(T, m)));
+  at(IDX.concept, 2.7, T => sfx.ding(T, 86, 0.05));
+  at(IDX.concept, 4.0, T => sfx.pop(T, 86, 0.06));
+  VERBS.forEach((v, i) => {
+    const k = IDX.card0 + i;
+    at(k, 0.15, T => sfx.pop(T, scale[i] - 12));
+    at(k, 0.5, T => sfx.pluck(T, scale[i], 0.07));
+    at(k, 0.75, T => sfx.whoosh(T, 0.035));
+    at(k, 2.4, T => sfx.ding(T, scale[i] + 12, 0.035));
+    if (v.icon === "alarm") for (let j = 0; j < 12; j++) at(k, 0.6 + j * 0.09, T => sfx.tick(T, 0.03));
+    if (v.icon === "bulb") at(k, 2.3, T => sfx.tick(T, 0.08));
+    if (v.icon === "idea") at(k, 2.15, T => sfx.pop(T, 90, 0.07));
+  });
+  at(IDX.quizIntro, 0.2, T => sfx.impact(T, 0.5));
+  at(IDX.quizIntro, 0.6, T => sfx.ding(T, 90, 0.05));
+  QUIZ.forEach((_, i) => {
+    const k = IDX.quiz0 + i;
+    [0, 1, 2].forEach(j => at(k, 0.8 + j * 0.15, T => sfx.pop(T, 74 + j * 4, 0.06)));
+    [1.3, 2.23, 3.17].forEach(x => at(k, x, T => sfx.tick(T, 0.06)));
+    at(k, REVEAL, T => sfx.correct(T));
+  });
+  VERBS.forEach((_, k) => at(IDX.recap, 0.5 + k * 0.1, T => sfx.pluck(T, scale[k], 0.05)));
+  at(IDX.end, 0.2, T => sfx.finale(T));
+  return out.concat(sfx.bed(tl.starts[IDX.title], tl.starts[IDX.end] + 0.1));
+}
+
+window.lesson = YorkVideo.mount({
+  el: document.getElementById("app"),
+  title: "York English · Lesson video · 8 phrasal verbs for every day",
+  label: "VOCABULARY · A2–B1",
+  fileBase: "york-phrasal-verbs",
+  scenes, cues,
+});
+</script>
+</body>
+</html>

@@ -13,8 +13,6 @@ Static website for YORK ENGLISH. Plain HTML, CSS and JavaScript with no build st
 | `progress.html` | Student progress (saved in the visitor's browser) |
 | `contact.html` | Contact details and enquiry form |
 | `faq.html` | Frequently asked questions with search (linked in the footer and on Contact) |
-| `login.html` | Student login and account (only active once Firebase is set up) |
-| `teacher.html` | Teacher dashboard: every student's progress (teachers only) |
 
 ## Where to edit things
 - **Navigation, email, phone numbers, footer, enquiry band:** `js/components.js` (the `SITE` object at the top).
@@ -38,36 +36,6 @@ When it is set, a consent banner appears for new visitors; analytics cookies are
 (Google Consent Mode, advertising features always off). "Cookie settings" in the footer reopens the banner.
 Tracked events: `generate_lead`, `quiz_start`, `quiz_complete`, `game_complete`, `view_programme_details`, `contact_click`.
 Leave `analyticsId` empty to switch Analytics and the banner off.
-
-## Student login (Firebase)
-Students log in with an email and password that **you** create. Their quiz progress is then saved to their
-account (so it follows them to any device), and teachers see everyone's progress on `teacher.html`.
-It is switched off until the `firebase` values in `js/components.js` are filled in. The free Firebase plan (Spark) is enough.
-
-Code: `js/account.js` (login state and progress sync), `js/account-firebase.js` (Firebase connection),
-`firestore.rules` (security rules). Firebase is only downloaded on the login, progress and teacher pages,
-or after a student has logged in, so normal visitors don't load it.
-
-**One-time setup** (about 15 minutes, at https://console.firebase.google.com with the school's Google account):
-1. **Add project** named e.g. `york-english`. Google Analytics for the project is not needed.
-2. **Build > Authentication > Get started > Sign-in method > Email/Password**: turn on the first switch only, then Save.
-3. **Authentication > Settings > Authorized domains**: add `www.yorkedu.study` and `yorkedu.study`.
-4. **Authentication > Settings > User actions**: untick **Enable create (sign-up)** so only you can create accounts.
-5. **Build > Firestore Database > Create database**: location `asia-southeast1 (Singapore)`, start in **production mode**.
-6. **Firestore Database > Rules**: replace everything with the contents of `firestore.rules`, then **Publish**.
-7. **Project settings (gear icon) > General > Your apps > Web (`</>`)**: nickname `York website`, leave Hosting unticked, Register.
-   Copy `apiKey`, `authDomain`, `projectId` and `appId` into `firebase` in `js/components.js` and publish the site.
-   (These values are meant to be public; the security rules protect the data.)
-
-**Add a student:** Authentication > Users > **Add user** > their email and a starting password. Send both to the student.
-They can reset the password themselves with "Forgot your password?" on the login page.
-For students under 18, get a parent's or guardian's agreement first (the privacy policy says so).
-
-**Make someone a teacher:** add them as a user, copy their **User UID** from the Users list, then in
-Firestore Database > **Start collection** `teachers` (or open it) > **Add document** with Document ID = that UID,
-any field (e.g. `role` = `teacher`) > Save. They'll see "Teacher dashboard" after logging in.
-
-**Remove a student:** delete them in Authentication > Users, and delete their document in Firestore > `students`.
 
 ## Search engines
 `sitemap.xml` and `robots.txt` are at the site root. Add any new page to `sitemap.xml`.

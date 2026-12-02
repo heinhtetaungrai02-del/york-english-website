@@ -173,17 +173,23 @@
      detected at all), so we make them much less useful:
      - questions and answers are shuffled for every student
      - the student's name, date and time are watermarked over the test
+     - a friendly reminder shows on the first questions (phones can't detect screenshots)
      - the test hides itself when the window loses focus (screenshot tools on
        computers usually take focus) or when screenshot keys are pressed
      - copying, right-click, text selection and printing are switched off */
+  /* Friendly warnings. Phones give websites no way to notice screenshots,
+     so on phones the same message is shown as a reminder at the start. */
+  const EFFORT = "Just do your real best. There's no pass or fail, and we'll help you find your path from wherever you are.";
   const shield = $(".lt-shield");
-  const shieldMsg = $(".lt-shield p");
   let shieldTimer = null;
-  function showShield(msg, ms) {
-    shieldMsg.textContent = msg;
+  function showShield(title, msg, ms) {
+    $(".lt-shield b").textContent = title;
+    $(".lt-shield p").textContent = msg;
     app.classList.add("is-shielded");
     clearTimeout(shieldTimer);
     if (ms) shieldTimer = setTimeout(() => app.classList.remove("is-shielded"), ms);
+    const ok = $(".lt-shield button");
+    if (window.matchMedia("(hover: hover)").matches) ok.focus({ preventScroll: true });
   }
   const hideShield = () => { clearTimeout(shieldTimer); app.classList.remove("is-shielded"); };
   /* Only while answering questions. The results page can be screenshotted, copied and printed. */
@@ -195,12 +201,12 @@
     const shot = k === "printscreen" || (e.metaKey && e.shiftKey) || ((e.ctrlKey || e.metaKey) && (k === "p" || k === "s"));
     if (shot && testing()) {
       if (k !== "printscreen") e.preventDefault();
-      showShield("Screenshots are switched off for this test.", 2500);
+      showShield("Hey, no screenshots during the test!", EFFORT);
     }
   });
   document.addEventListener("keyup", (e) => {
     if ((e.key || "").toLowerCase() === "printscreen" && testing()) {
-      showShield("Screenshots are switched off for this test.", 2500);
+      showShield("Hey, no screenshots during the test!", EFFORT);
       try { navigator.clipboard && navigator.clipboard.writeText(""); } catch (err) { /* ignore */ }
     }
   });
@@ -209,14 +215,18 @@
 
   let state = null;
   function away() {
-    if (!state || state.done) return;
+    if (!state || state.done || state.paused) return;
+    state.paused = true;
     state.away += 1;
-    showShield("Test paused. Tap here to carry on. The timer's still running!");
+    showShield("Test paused", "Please do it with your real effort: no help and no searching. We'll help you find your path! The timer's still running.");
   }
   window.addEventListener("blur", away);
   document.addEventListener("visibilitychange", () => { if (document.hidden) away(); });
-  window.addEventListener("focus", () => { if (state && !state.done) hideShield(); });
-  shield.addEventListener("click", () => { if (document.hasFocus()) hideShield(); });
+  $(".lt-shield button").addEventListener("click", () => {
+    if (!document.hasFocus()) return;
+    if (state) state.paused = false;
+    hideShield();
+  });
 
   function watermark(name) {
     const d = new Date();
@@ -380,6 +390,7 @@
         <span class="lt-time" aria-label="Time left">${mmss(left())}</span>
       </div>
       <div class="lt-progress"><span style="width:${(n / PLAN.length) * 100}%"></span></div>
+      ${n < 2 ? `<p class="lt-reminder"><img src="assets/img/lion-navy.svg" alt=""><span><b>Do your real best.</b> No help, no searching, no screenshots. We'll help you find your path!</span></p>` : ""}
       <div class="lt-q">
         ${it.p ? `<blockquote class="lt-passage">${esc(it.p)}</blockquote>` : ""}
         <p class="lt-question" id="lt-question">${it.q.replace(/___/g, '<span class="lt-gap">_____</span>')}</p>
@@ -404,7 +415,7 @@
     };
     if (window.matchMedia("(hover: hover)").matches) $(".lt-opt").focus({ preventScroll: true });
   }
-  document.addEventListener("keydown", (e) => { if (state && !state.done && state.keys && app.classList.contains("is-testing")) state.keys(e); });
+  document.addEventListener("keydown", (e) => { if (state && !state.done && state.keys && testing() && !app.classList.contains("is-shielded")) state.keys(e); });
 
   function answer(ok, skip) {
     state.resp.push({ it: state.cur.it, ok, skip, ms: Date.now() - state.cur.shown });

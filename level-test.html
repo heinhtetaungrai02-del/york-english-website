@@ -21,7 +21,11 @@
     .lt-app::after { content: ""; position: absolute; inset: 0; background-image: var(--lt-wm, none); pointer-events: none; z-index: 3; }
     .lt-stage { position: relative; padding: clamp(1.4rem, 4vw, 2.6rem); transition: filter .15s; }
     .lt-shield { position: absolute; inset: 0; z-index: 5; display: none; place-items: center; text-align: center; padding: 2rem; background: rgba(7, 27, 58, .96); color: #fff; }
-    .lt-shield p { font-family: var(--f-sub); font-weight: 700; font-size: 1.1rem; max-width: 28ch; margin: .8rem auto 0; }
+    .lt-shield b { display: block; font-family: var(--f-sub); font-weight: 800; font-size: 1.35rem; margin-top: .9rem; }
+    .lt-shield p { font-size: 1rem; color: #C9D3E0; max-width: 34ch; margin: .6rem auto 1.4rem; }
+    .lt-reminder { display: flex; gap: .8rem; align-items: center; margin: -.6rem 0 1.4rem; padding: .7rem 1rem; background: #E6F7F5; border-radius: 12px; font-size: .92rem; color: #1d3b38; animation: ltIn .3s var(--ease); }
+    .lt-reminder img { width: 30px; flex-shrink: 0; }
+    .lt-reminder b { color: var(--navy); }
     .lt-shield img { width: 70px; margin-inline: auto; opacity: .9; }
     .lt-app.is-shielded .lt-shield { display: grid; }
     .lt-app.is-shielded .lt-stage { filter: blur(14px); }
@@ -159,7 +163,7 @@
         <!-- The test is built by js/level-test.js. Questions are in BANK at the top of that file. -->
         <div class="lt-app" id="lt-app" aria-live="polite">
           <div class="lt-stage"><p>Loading the test…</p></div>
-          <div class="lt-shield"><div><img src="assets/img/lion-white.svg" alt=""><p>Test paused.</p></div></div>
+          <div class="lt-shield" role="alertdialog" aria-live="assertive"><div><img src="assets/img/lion-white.svg" alt=""><b>Test paused</b><p></p><button type="button" class="btn btn--white">OK, carry on</button></div></div>
           <noscript><p style="padding:2rem">Please turn on JavaScript to take the level test.</p></noscript>
         </div>
 

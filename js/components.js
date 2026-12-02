@@ -154,6 +154,12 @@
   veil.setAttribute("aria-hidden", "true");
   document.body.appendChild(veil);
 
+  /* FAQ helper chat bubble (js/faq-helper.js), on every page */
+  const helper = document.createElement("script");
+  helper.src = "js/faq-helper.js";
+  helper.defer = true;
+  document.body.appendChild(helper);
+
   /* ---------- Google Analytics 4 with consent ----------
      - Nothing loads unless SITE.analyticsId is set.
      - Uses Google Consent Mode: analytics cookies stay OFF until the

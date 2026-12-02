@@ -28,6 +28,7 @@ Static website for YORK ENGLISH. Plain HTML, CSS and JavaScript with no build st
 - **Colours, fonts, spacing:** CSS variables at the top of `css/style.css`.
 - **Logo film (homepage "Watch" section):** `js/logo-film.js` draws the 8-second logo animation and its background tune live on a canvas when the visitor presses play. To export it as an MP4/WebM video (white, navy or transparent; 16:9, 1:1 or 9:16), open `logo-animation/york-logo-animation.html` in Chrome and click **Record video**.
 - **Lesson videos:** `lesson-videos/` holds animated lesson-video makers in the York style (logo intro, music, quiz, end card). Open a lesson page (e.g. `lesson-videos/phrasal-verbs.html`) in Chrome, choose 16:9 or 9:16 and click **Record video**. To make a new lesson, copy `phrasal-verbs.html` and edit the `VERBS`/`QUIZ` lists and scenes at the top; the shared engine is `lesson-videos/york-video-kit.js`.
+  - **Voice-over** (`blooms-taxonomy.html`, currently switched off with `VOICE_OVER = false` at the top of the page; the scenes keep the voice's pacing, snapped to the beat of the upbeat `sfx.groove` tune (104 bpm) so every pop-up sound lands on the beat; `sfx.song` is a calmer tune for use under a voice): the narration is in `lesson-videos/blooms-taxonomy.voice.txt`, one line per clip, with the Mac voice (`# voice: Daniel`) and speed at the top. After changing a line or the voice, run `python3 tools/make-voice.py blooms-taxonomy.voice.txt` inside `lesson-videos/` (macOS) and reload the page; the scenes re-time themselves to the new clips. Write tricky words the way they sound (e.g. `eye-elts` for IELTS). Add `# pitch: +200` to make the voice sound younger.
 - **Logo and lion emblem:** `assets/img/` (`logo.svg`, `logo-white.svg`, `lion-*.svg`, `favicon.svg`). They were traced from the brand board. Replace them with the official vector files if you have them, keeping the same file names.
 
 ## Watermarks & motion
@@ -52,7 +53,7 @@ To receive submissions directly instead, create a form endpoint (for example wit
 `data-endpoint=""` on the `<form>` in `contact.html`.
 
 ## Videos
-The Videos tab in `resources.html` (link straight to it with `resources.html#videos`) shows the phrasal verbs lesson as a playable video at the top (`assets/video/phrasal-verbs.mp4` and its poster `phrasal-verbs-poster.jpg`). It is a 720p copy of the recording from `lesson-videos/phrasal-verbs.html`, about 11 MB. To add another lesson, copy the `video-feature` block, keep files around 10–15 MB so they load on mobile data, and remove that lesson's "Coming soon" card if it has one.
+The Videos tab in `resources.html` (link straight to it with `resources.html#videos`) shows the lesson videos as playable videos: Bloom's taxonomy (`assets/video/blooms-taxonomy.mp4`, 15 MB, from `lesson-videos/blooms-taxonomy.html`) and phrasal verbs (`assets/video/phrasal-verbs.mp4`, 11 MB, from `lesson-videos/phrasal-verbs.html`), each with a `-poster.jpg`. They are 720p copies of the recordings. To add another lesson, copy the `video-feature` block, keep files around 10–15 MB so they load on mobile data, and remove that lesson's "Coming soon" card if it has one.
 
 ## Deploy to GitHub Pages
 1. Push this folder to a GitHub repository.

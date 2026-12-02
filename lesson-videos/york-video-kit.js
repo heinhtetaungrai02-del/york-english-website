@@ -239,7 +239,7 @@
         if (hlP > 0 && hlBg) {
           ctx.globalAlpha = clamp(hlP);
           ctx.fillStyle = hlBg;
-          const padX = size * 0.18, wd = (rn.b - rn.a + padX * 2) * easeOut(clamp(hlP));
+          const padX = size * 0.11, wd = (rn.b - rn.a + padX * 2) * easeOut(clamp(hlP));
           roundRect(ctx, x0 + rn.a - padX, base - size * 0.86, wd, size * 1.16, size * 0.16); ctx.fill();
           ctx.globalAlpha = 1;
         }
@@ -261,6 +261,7 @@
 
   /* ---------- audio: synthesised music + sound effects ---------- */
   let A = null, master = null, recDest = null, verb = null, bus = null, NOISE = null;
+  let musicBus = null, voiceBus = null, route = null, VOICE = null, voiceBufs = null, voicePromise = null;
   const hz = m => 440 * Math.pow(2, (m - 69) / 12);
   function initAudio() {
     if (A) return;
@@ -270,7 +271,7 @@
     const comp = A.createDynamicsCompressor();
     comp.threshold.value = -16; comp.ratio.value = 4; comp.attack.value = 0.004; comp.release.value = 0.2;
     master = A.createGain(); master.gain.value = 0.9;
-    const out = A.createGain(); out.gain.value = 0.72;
+    const out = A.createGain(); out.gain.value = 0.6;   // headroom: the loudest hit (logo drum) stays below full scale
     master.connect(comp).connect(out); out.connect(A.destination);
     recDest = A.createMediaStreamDestination(); out.connect(recDest);
     const len = A.sampleRate * 2.4, ir = A.createBuffer(2, len, A.sampleRate);
@@ -280,11 +281,40 @@
     NOISE = A.createBuffer(1, A.sampleRate * 2, A.sampleRate);
     const nd = NOISE.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
   }
-  function startBus() { bus = A.createGain(); bus.connect(master); bus.connect(verb); }
+  function startBus() {
+    bus = A.createGain(); bus.connect(master); bus.connect(verb);
+    musicBus = A.createGain(); musicBus.connect(bus);
+    voiceBus = A.createGain(); voiceBus.connect(master);       // voice: no reverb
+  }
   function stopBus() {
     if (!bus) return;
-    const b = bus; bus = null;
-    b.gain.setTargetAtTime(0, A.currentTime, 0.03); setTimeout(() => b.disconnect(), 400);
+    [bus, voiceBus].forEach(b => { b.gain.setTargetAtTime(0, A.currentTime, 0.03); setTimeout(() => b.disconnect(), 400); });
+    bus = musicBus = voiceBus = null;
+  }
+  /* Music cues play through musicBus so they can be ducked under the voice. */
+  function music(fn) { route = musicBus; try { fn(); } finally { route = null; } }
+  /* Voice-over clips: base64 audio (from tools/make-voice.py), decoded once. */
+  function ensureVoices() {
+    if (!VOICE || !A) return Promise.resolve();
+    if (!voicePromise) {
+      voiceBufs = {};
+      voicePromise = Promise.all(Object.entries(VOICE.clips).map(([id, c]) => {
+        const bin = atob(c.data), bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return new Promise(res => A.decodeAudioData(bytes.buffer, b => { voiceBufs[id] = b; res(); }, () => res()));
+      }));
+    }
+    return voicePromise;
+  }
+  function playVoice(T, id, offset = 0) {
+    const buf = voiceBufs && voiceBufs[id];
+    if (!bus || !buf || offset >= buf.duration) return;
+    const s = A.createBufferSource(); s.buffer = buf;
+    const g = A.createGain(); g.gain.value = VOICE.gain || 1;
+    s.connect(g).connect(voiceBus); s.start(T, offset);
+    const end = T + buf.duration - offset;
+    musicBus.gain.setTargetAtTime(0.32, Math.max(A.currentTime, T - 0.2), 0.08);
+    musicBus.gain.setTargetAtTime(1, end + 0.1, 0.35);
   }
   function tone(T, f, { type = "sine", a = 0.005, d = 0.5, gain = 0.2, to = null, glide = 0.2 } = {}) {
     if (!bus) return;
@@ -292,7 +322,7 @@
     if (to) o.frequency.exponentialRampToValueAtTime(to, T + glide);
     const g = A.createGain();
     g.gain.setValueAtTime(0.0001, T); g.gain.exponentialRampToValueAtTime(gain, T + a); g.gain.exponentialRampToValueAtTime(0.0001, T + a + d);
-    o.connect(g).connect(bus); o.start(T); o.stop(T + a + d + 0.05);
+    o.connect(g).connect(route || bus); o.start(T); o.stop(T + a + d + 0.05);
   }
   function noise(T, dur, { gain = 0.2, type = "bandpass", f0 = 400, f1 = 4000, q = 1.2, a = dur * 0.7 } = {}) {
     if (!bus) return;
@@ -301,7 +331,7 @@
     f.frequency.setValueAtTime(f0, T); f.frequency.exponentialRampToValueAtTime(f1, T + dur);
     const g = A.createGain();
     g.gain.setValueAtTime(0.0001, T); g.gain.exponentialRampToValueAtTime(gain, T + a); g.gain.exponentialRampToValueAtTime(0.0001, T + dur);
-    s.connect(f).connect(g).connect(bus); s.start(T); s.stop(T + dur + 0.05);
+    s.connect(f).connect(g).connect(route || bus); s.start(T); s.stop(T + dur + 0.05);
   }
   function pad(T, dur, notes, { gain = 0.04, lp0 = 600, lp1 = 1800, a = 0.3, r = 0.6 } = {}) {
     if (!bus) return;
@@ -310,7 +340,7 @@
     const g = A.createGain();
     g.gain.setValueAtTime(0.0001, T); g.gain.linearRampToValueAtTime(gain, T + a);
     g.gain.setValueAtTime(gain, T + dur); g.gain.linearRampToValueAtTime(0.0001, T + dur + r);
-    f.connect(g).connect(bus);
+    f.connect(g).connect(route || bus);
     notes.forEach(m => [-7, 7].forEach(det => {
       const o = A.createOscillator(); o.type = "sawtooth"; o.frequency.value = hz(m); o.detune.value = det;
       o.connect(f); o.start(T); o.stop(T + dur + r + 0.1);
@@ -351,6 +381,127 @@
       pad(T, 3.2, [38, 50, 57, 62, 66, 69, 76], { gain: 0.04, lp0: 1800, lp1: 1100, a: 0.05, r: 1.2 });
       bass(T, 38, 3.5, 0.2); bell(T + 0.05, 86, 0.07); bell(T + 1.2, 93, 0.04);
     },
+    /* A voice-over cue: { t, voice } plays clip `id` at time t (and resumes mid-clip when playback starts inside it). */
+    voice: (t, id) => ({ t, voice: id, fn: T => playVoice(T, id) }),
+    /* Relaxed lo-fi tune (84 bpm, D major, same key as the logo sting) with a light pentatonic melody.
+       sections: [{ from, mode }] in time order; mode is "intro" (keys + pad), "groove" (+ bass and soft drums),
+       "melody" (groove + a bell melody on alternate 4-bar phrases) or "break" (soft pad and bass only).
+       The chords run continuously from `from` to `to`, so section changes never break the harmony. */
+    song(from, to, sections = []) {
+      const out = [], beat = 60 / 84, bar = beat * 4, G = 2.6;   // G: overall music level
+      const add = (t, fn) => { if (t < to - 0.05) out.push({ t, fn: T => music(() => fn(T)) }); };
+      const CH = [
+        { keys: [62, 66, 69, 73], bass: 38, pad: [50, 57, 62, 66] },   // Dmaj7
+        { keys: [59, 62, 66, 69], bass: 47, pad: [47, 54, 59, 62] },   // Bm7
+        { keys: [59, 62, 66, 67], bass: 43, pad: [43, 50, 55, 59] },   // Gmaj7
+        { keys: [57, 62, 64, 67], bass: 45, pad: [45, 52, 57, 64], turn: [57, 61, 64, 67] },   // A7sus4 → A7
+      ];
+      const MEL = [   // [beat, midi, length in beats] on the D major pentatonic (D E F# A B)
+        [[0, 81, 1], [1, 78, 0.5], [1.5, 76, 0.5], [2, 78, 1.6]],
+        [[0.5, 74, 0.5], [1, 78, 1], [2, 83, 1.4], [3.5, 81, 0.5]],
+        [[0, 83, 1], [1, 81, 0.5], [1.5, 78, 0.5], [2, 74, 2]],
+        [[0, 76, 1], [1, 81, 1], [2, 83, 0.5], [2.5, 81, 0.5], [3, 76, 1]],
+      ];
+      const keys = (T, notes, g, len) => notes.forEach(m => {
+        tone(T, hz(m), { a: 0.012, d: len, gain: g * G });
+        tone(T, hz(m) * 2, { a: 0.004, d: len * 0.3, gain: g * G * 0.22 });
+      });
+      const mallet = (T, m, g, len) => {
+        tone(T, hz(m), { type: "triangle", a: 0.004, d: Math.max(0.5, len), gain: g * G });
+        tone(T, hz(m) * 2, { a: 0.002, d: 0.35, gain: g * G * 0.3 });
+        tone(T, hz(m) * 3.01, { a: 0.001, d: 0.12, gain: g * G * 0.12 });
+      };
+      const snare = (T, g) => { g *= G; noise(T, 0.16, { gain: g, f0: 1900, f1: 1200, q: 0.9, a: 0.003 }); tone(T, 190, { to: 150, glide: 0.08, d: 0.08, gain: g * 0.5 }); };
+      const modeAt = t => { let m = "groove"; sections.forEach(sc => { if (t >= sc.from - 0.01) m = sc.mode; }); return m; };
+      let k = 0;
+      for (let t = from; t < to - 0.05; t += bar, k++) {
+        const ch = CH[k % 4], mode = modeAt(t), len = Math.min(bar, to - t);
+        const b = x => t + x * beat;
+        add(t, T => pad(T, Math.max(0.3, len - 0.2), ch.pad, { gain: (mode === "break" ? 0.014 : mode === "intro" ? 0.016 : 0.011) * G, lp0: 700, lp1: 1100, a: 0.4, r: 0.5 }));
+        if (mode === "intro" || mode === "break") {
+          add(t, T => keys(T, ch.keys, mode === "break" ? 0.016 : 0.028, bar * 0.9));
+          if (mode === "break") add(t, T => bass(T, ch.bass, bar * 0.85, 0.12 * G));
+          for (let i = 0; i < 4; i++) if (mode === "intro") add(b(i + 0.62), T => hat(T, 0.008 * G));
+          continue;
+        }
+        // keys: soft stabs, with a turnaround to A7 at the end of the 4th bar
+        add(b(0), T => keys(T, ch.keys, 0.024, beat * 1.4));
+        add(b(1.5), T => keys(T, ch.keys, 0.016, beat * 0.9));
+        add(b(2.5), T => keys(T, ch.turn && len > beat * 3 ? ch.turn : ch.keys, 0.02, beat * 1.3));
+        // bass
+        [[0, 0, 1.2, 0.15], [1.5, 0, 0.4, 0.1], [2, 7, 0.9, 0.12], [3.5, 12, 0.4, 0.09]].forEach(([x, iv, d, g]) => add(b(x), T => bass(T, ch.bass + iv, beat * d, g * G)));
+        // drums: kick on 1 and the "and" of 3, soft snare on 2 and 4, swung hats
+        add(b(0), T => kick(T, 0.3 * G)); add(b(2.5), T => kick(T, 0.22 * G));
+        add(b(1), T => snare(T, 0.045)); add(b(3), T => snare(T, 0.045));
+        for (let i = 0; i < 4; i++) { add(b(i), T => hat(T, 0.012 * G)); add(b(i + 0.62), T => hat(T, 0.018 * G)); }
+        // melody on every other 4-bar phrase
+        if (mode === "melody" && Math.floor(k / 4) % 2 === 1)
+          MEL[k % 4].forEach(([x, m, d]) => add(b(x), T => mallet(T, m, 0.045, beat * d)));
+      }
+      return out;
+    },
+    /* Upbeat pop groove (default 104 bpm, D major: D – A – Bm – G) for videos without voice-over.
+       sections: [{ from, mode }] in time order. Modes: "groove" (drums, bouncy bass, offbeat chords),
+       "lift" (+ sparkly arpeggio), "melody" (+ a catchy pentatonic hook on alternate 4-bar phrases,
+       arpeggio in between) and "break" (lighter: kick on 1, soft hats, long bass, pad).
+       A cymbal crash marks each new section and a sweep builds into "melody" sections.
+       The bar grid starts at `from`, so pages can put their animations on the beat. */
+    groove(from, to, sections = [], { bpm = 104 } = {}) {
+      const out = [], beat = 60 / bpm, bar = beat * 4;
+      const add = (t, fn) => { if (t < to - 0.05 && t >= from - 0.01) out.push({ t, fn: T => music(() => fn(T)) }); };
+      const CH = [
+        { stab: [66, 69, 74], bass: 38, arp: [74, 78, 81, 86], pad: [50, 57, 62, 66] },   // D
+        { stab: [64, 69, 73], bass: 45, arp: [73, 76, 81, 85], pad: [45, 52, 57, 61] },   // A
+        { stab: [66, 71, 74], bass: 47, arp: [74, 78, 83, 86], pad: [47, 54, 59, 62] },   // Bm
+        { stab: [67, 71, 74], bass: 43, arp: [74, 79, 83, 86], pad: [43, 50, 55, 59] },   // G
+      ];
+      const HOOK = [   // [beat, midi, length in beats], D major pentatonic, kept in a mid range (D5–B5) so it never gets shrill
+        [[0, 78, 0.5], [0.5, 81, 0.5], [1, 83, 1], [2.5, 81, 0.5], [3, 78, 1]],
+        [[0, 76, 0.5], [0.5, 78, 0.5], [1, 81, 1.5], [3, 76, 1]],
+        [[0, 74, 0.5], [0.5, 78, 0.5], [1, 81, 1], [2.5, 78, 0.5], [3, 74, 1]],
+        [[0, 83, 0.5], [0.5, 81, 0.5], [1, 78, 1], [2, 76, 0.5], [2.5, 74, 1.5]],
+      ];
+      const clap = (T, g) => [0, 0.011, 0.022].forEach((d, i) => noise(T + d, i === 2 ? 0.18 : 0.03, { gain: g, f0: 1500, f1: 1100, q: 1.4, a: 0.002 }));
+      const openHat = (T, g) => noise(T, 0.28, { gain: g, type: "highpass", f0: 7500, f1: 7500, a: 0.004 });
+      const stab = (T, notes, g) => notes.forEach(m => { tone(T, hz(m), { type: "triangle", a: 0.004, d: beat * 0.38, gain: g }); tone(T, hz(m) * 2, { a: 0.002, d: beat * 0.2, gain: g * 0.35 }); });
+      const lead = (T, m, g, len) => {          // soft lead: notes end before the next one starts, few overtones
+        const d = Math.max(0.22, len * 0.85);
+        tone(T, hz(m), { type: "triangle", a: 0.006, d, gain: g });
+        tone(T, hz(m) * 2, { a: 0.004, d: d * 0.5, gain: g * 0.18 });
+      };
+      const crash = T => noise(T, 1.4, { gain: 0.028, type: "highpass", f0: 3800, f1: 2400, a: 0.006 });   // soft cymbal, not shrill
+      const riser = (T, len) => noise(T, len, { gain: 0.045, f0: 300, f1: 6000, q: 1.6, a: len * 0.95 });
+      const modeAt = t => { let m = "groove"; sections.forEach(sc => { if (t >= sc.from - 0.01) m = sc.mode; }); return m; };
+      let k = 0, prevMode = null;
+      for (let t = from; t < to - 0.05; t += bar, k++) {
+        const ch = CH[k % 4], mode = modeAt(t), next = modeAt(t + bar), len = Math.min(bar, to - t);
+        const b = x => t + x * beat;
+        if (mode !== prevMode) add(t, crash);
+        if (next !== mode && next === "melody" && len >= bar) add(t, T => riser(T, bar));
+        prevMode = mode;
+        add(t, T => pad(T, Math.max(0.3, len - 0.15), ch.pad, { gain: mode === "break" ? 0.02 : 0.012, lp0: 800, lp1: 1500, a: 0.2, r: 0.4 }));
+        if (mode === "break") {
+          add(b(0), T => kick(T, 0.42)); add(b(0), T => stab(T, ch.stab, 0.03));
+          add(b(0), T => bass(T, ch.bass, bar * 0.8, 0.16));
+          for (let i = 0; i < 8; i++) add(b(i / 2), T => hat(T, i % 2 ? 0.022 : 0.012));
+          continue;
+        }
+        // drums: kick on 1, 2-and, 3; claps on 2 and 4; 8th hats with an open hat at the end of the bar
+        [0, 1.5, 2].forEach(x => add(b(x), T => kick(T, x ? 0.4 : 0.5)));
+        [1, 3].forEach(x => add(b(x), T => clap(T, 0.085)));
+        for (let i = 0; i < 8; i++) if (i !== 7) add(b(i / 2), T => hat(T, i % 2 ? 0.032 : 0.018));
+        add(b(3.5), T => openHat(T, 0.03));
+        // bouncy octave bass in 8ths
+        for (let i = 0; i < 8; i++) add(b(i / 2), T => bass(T, ch.bass + (i % 2 ? 12 : 0), beat * 0.42, i % 2 ? 0.11 : 0.16));
+        // offbeat chord stabs
+        for (let i = 0; i < 4; i++) add(b(i + 0.5), T => stab(T, ch.stab, 0.028));
+        // arpeggio / hook
+        const hookBar = mode === "melody" && Math.floor(k / 4) % 2 === 1;
+        if (hookBar) HOOK[k % 4].forEach(([x, m, d]) => add(b(x), T => lead(T, m, 0.07, beat * d)));
+        else if (mode === "lift" || mode === "melody") for (let i = 0; i < 8; i++) add(b(i / 2), T => pluck(T, ch.arp[i % 4], 0.022));
+      }
+      return out;
+    },
     /* Light, upbeat background groove in D major (100 bpm) between two times. */
     bed(from, to) {
       const out = [], beat = 0.6, bar = beat * 4;
@@ -363,16 +514,16 @@
       let k = 0;
       for (let t = from; t < to - 0.05; t += bar, k++) {
         const ch = chords[k % 4], len = Math.min(bar, to - t);
-        out.push({ t, fn: T => pad(T, Math.max(0.2, len - 0.1), ch.pad, { gain: 0.016, lp0: 900, lp1: 1300, a: 0.25, r: 0.3 }) });
-        out.push({ t, fn: T => bass(T, ch.bass, beat * 1.8, 0.13) });
-        if (t + beat * 2 < to) out.push({ t: t + beat * 2, fn: T => bass(T, ch.bass, beat * 1.8, 0.11) });
+        out.push({ t, fn: T => music(() => pad(T, Math.max(0.2, len - 0.1), ch.pad, { gain: 0.016, lp0: 900, lp1: 1300, a: 0.25, r: 0.3 })) });
+        out.push({ t, fn: T => music(() => bass(T, ch.bass, beat * 1.8, 0.13)) });
+        if (t + beat * 2 < to) out.push({ t: t + beat * 2, fn: T => music(() => bass(T, ch.bass, beat * 1.8, 0.11)) });
         for (let b = 0; b < 4; b++) {
           const tb = t + b * beat;
           if (tb >= to) break;
-          if (b % 2 === 0) out.push({ t: tb, fn: T => kick(T, 0.2) });
-          out.push({ t: tb + beat / 2, fn: T => hat(T, 0.016) });
-          out.push({ t: tb, fn: T => pluck(T, ch.arp[b], 0.02) });
-          out.push({ t: tb + beat / 2, fn: T => pluck(T, ch.arp[(b + 2) % 4], 0.013) });
+          if (b % 2 === 0) out.push({ t: tb, fn: T => music(() => kick(T, 0.2)) });
+          out.push({ t: tb + beat / 2, fn: T => music(() => hat(T, 0.016)) });
+          out.push({ t: tb, fn: T => music(() => pluck(T, ch.arp[b], 0.02)) });
+          out.push({ t: tb + beat / 2, fn: T => music(() => pluck(T, ch.arp[(b + 2) % 4], 0.013)) });
         }
       }
       return out;
@@ -402,6 +553,7 @@
 
   function mount(opts) {
     const { el, title, label, fileBase = "york-lesson", scenes } = opts;
+    if (opts.voice) VOICE = opts.voice;
     const style = document.createElement("style"); style.textContent = CSS; document.head.appendChild(style);
     el.innerHTML = `
       <div class="yv">
@@ -508,7 +660,16 @@
         if (A) {
           try { await Promise.race([A.resume(), new Promise(res => setTimeout(res, 600))]); } catch (e) { /* no sound */ }
           if (id !== playId) return;
-          if (A.state === "running") { startBus(); lead = 80; audioStart = A.currentTime + lead / 1000 - from; }
+          if (A.state === "running") {
+            await ensureVoices();
+            if (id !== playId) return;
+            startBus(); lead = 80; audioStart = A.currentTime + lead / 1000 - from;
+            // resume any voice clip that is already speaking at `from`
+            cues.forEach(c => {
+              const b = c.voice && voiceBufs && voiceBufs[c.voice];
+              if (b && c.t < from - 0.01 && from < c.t + b.duration) playVoice(audioStart + from, c.voice, from - c.t);
+            });
+          }
         }
       }
       cueIdx = 0; while (cueIdx < cues.length && cues[cueIdx].t < from - 0.01) cueIdx++;
@@ -558,12 +719,12 @@
       let audio = false;
       if (soundBox.checked) {
         initAudio();
-        if (A) { try { await A.resume(); } catch (e) { /* no sound */ } audio = A.state === "running"; }
+        if (A) { try { await A.resume(); } catch (e) { /* no sound */ } audio = A.state === "running"; if (audio) await ensureVoices(); }
       }
       const mime = pickMime(audio);
       if (!mime) { statusEl.textContent = "This browser can't record canvas video. Try Chrome."; return; }
       const ext = mime.startsWith("video/mp4") ? "mp4" : "webm";
-      const tracks = [...canvas.captureStream(60).getVideoTracks()];
+      const tracks = [...canvas.captureStream(30).getVideoTracks()];
       if (audio) tracks.push(...recDest.stream.getAudioTracks());
       const rec = new MediaRecorder(new MediaStream(tracks), { mimeType: mime, videoBitsPerSecond: 10_000_000, audioBitsPerSecond: 192_000 });
       const chunks = [];
@@ -572,9 +733,9 @@
         const blob = new Blob(chunks, { type: mime.split(";")[0] });
         const url = URL.createObjectURL(blob), name = `${fileBase}-${W}x${H}.${ext}`;
         statusEl.innerHTML = `Done · <a href="${url}" download="${name}">Download ${name}</a> (${(blob.size / 1e6).toFixed(1)} MB${audio ? ", with sound" : ", no sound"})`;
-        [recBtn, playBtn, restartBtn, sizeSel, scrub].forEach(x => x.disabled = false);
+        [recBtn, playBtn, restartBtn, sizeSel, scrub, soundBox].forEach(x => x.disabled = false);
       };
-      [recBtn, playBtn, restartBtn, sizeSel, scrub].forEach(x => x.disabled = true);
+      [recBtn, playBtn, restartBtn, sizeSel, scrub, soundBox].forEach(x => x.disabled = true);
       statusEl.textContent = `Recording ${W}×${H} ${ext.toUpperCase()}${audio ? " with sound" : ""}… ${fmt(total)} long. Keep this tab visible.`;
       render(0); rec.start();
       setTimeout(() => play(0, () => setTimeout(() => rec.stop(), 60)), 30);

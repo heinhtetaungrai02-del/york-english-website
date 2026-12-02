@@ -1,0 +1,65 @@
+# Voice-over script for blooms-taxonomy.html
+# After editing, run:  python3 tools/make-voice.py blooms-taxonomy.voice.txt
+# Write words the way they should SOUND:
+#   Mingalaba -> "Ming-gah-lah-bah"   IELTS -> "eye-elts"   years in words
+# voice: Daniel
+# rate: 158
+
+hello: Ming-gah-lah-bah, and hello from York English!
+hello2: Today, let's learn Bloom's taxonomy: six steps to better thinking.
+
+what1: Bloom's taxonomy is a ladder of thinking skills.
+what2: It was created by Benjamin Bloom and his team in nineteen fifty-six, and updated in two thousand and one.
+what3: We start at the bottom, and climb, step by step, to the top.
+
+levels: Here are the six levels.
+lv1: Remember.
+lv2: Understand.
+lv3: Apply.
+lv4: Analyse.
+lv5: Evaluate.
+lv6: Create.
+
+l1_name: Level one: Remember.
+l1_mean: Recall facts and basic ideas.
+l1_words: Use words like: list, name, and define.
+l1_ex: For example: name three famous places in Yangon.
+
+l2_name: Level two: Understand.
+l2_mean: Explain ideas in your own words.
+l2_words: Use words like: explain, describe, and summarise.
+l2_ex: For example: describe a tram ride in Melbourne.
+
+l3_name: Level three: Apply.
+l3_mean: Use what you learned in a new situation.
+l3_words: Use words like: use, solve, and show.
+l3_ex: For example: use the past tense to tell a friend about your weekend.
+
+l4_name: Level four: Analyse.
+l4_mean: Break ideas into parts, and compare them.
+l4_words: Use words like: compare, contrast, and examine.
+l4_ex: For example: compare public transport in Yangon and Melbourne.
+
+l5_name: Level five: Evaluate.
+l5_mean: Make a judgement, and give reasons.
+l5_words: Use words like: judge, argue, and recommend.
+l5_ex: For example: what is the best way to learn new words? Explain why.
+
+l6_name: Level six: Create.
+l6_mean: Put ideas together to make something new.
+l6_words: Use words like: design, plan, and invent.
+l6_ex: For example: plan a three-day trip from Yangon to Melbourne.
+
+order1: The first three levels build a strong base.
+order2: The top three are higher-order thinking skills.
+order3: You need them for exams like eye-elts, for university, and for work.
+
+quiz: Quick quiz! Which level is it?
+q1: Compare two cities.
+a1: Analyse!
+q2: Design a poster for your class.
+a2: Create!
+
+tip: Next time you study, don't stop at remembering. Try to climb one step higher!
+
+end: York English. Connect with the world. Grow beyond borders.

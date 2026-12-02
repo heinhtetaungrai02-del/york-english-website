@@ -1,0 +1,679 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>YORK ENGLISH — Lesson video: Bloom's taxonomy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@600;700;800&family=Noto+Sans+Myanmar:wght@700&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; min-height: 100vh; background: #0E1424; padding: 24px; box-sizing: border-box; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script src="york-video-kit.js"></script>
+<!-- Voice-over clips. Edit blooms-taxonomy.voice.txt, then run: python3 tools/make-voice.py blooms-taxonomy.voice.txt -->
+<script src="blooms-taxonomy.voice.js"></script>
+<script>
+/* =========================================================
+   Lesson: Bloom's taxonomy, six steps to better thinking (all levels).
+   With voice-over: each scene lasts as long as its voice clips
+   (see blooms-taxonomy.voice.txt), so the timing follows the voice.
+   Light Myanmar + Melbourne touches: "Mingalaba" and "G'day" greetings,
+   Yangon / Melbourne skylines, and local examples.
+   ========================================================= */
+const LEVELS = [
+  { name: "REMEMBER",   meaning: "Recall facts and basic ideas.",             words: ["list", "name", "define"],          example: "Name three famous places in Yangon.",                   place: "YANGON",             color: "#3D8BFF" },
+  { name: "UNDERSTAND", meaning: "Explain ideas in your own words.",          words: ["explain", "describe", "summarise"], example: "Describe a tram ride in Melbourne.",                     place: "MELBOURNE",          color: "#0FA394" },
+  { name: "APPLY",      meaning: "Use what you learned in a new situation.",  words: ["use", "solve", "show"],            example: "Use the past tense to tell a friend about your weekend.", place: null,               color: "#E2A72E" },
+  { name: "ANALYSE",    meaning: "Break ideas into parts and compare them.",  words: ["compare", "contrast", "examine"],  example: "Compare public transport in Yangon and Melbourne.",     place: "YANGON · MELBOURNE", color: "#FF6B5A" },
+  { name: "EVALUATE",   meaning: "Make a judgement and give reasons.",        words: ["judge", "argue", "recommend"],     example: "What is the best way to learn new words? Explain why.",  place: null,                color: "#7B5CFF" },
+  { name: "CREATE",     meaning: "Put ideas together to make something new.", words: ["design", "plan", "invent"],        example: "Plan a three-day trip from Yangon to Melbourne.",        place: "YANGON → MELBOURNE", color: "#E50920" },
+];
+const QUIZ = [
+  { task: "Compare two cities.",             options: ["Remember", "Analyse", "Create"], answer: 1, vq: "q1", va: "a1" },
+  { task: "Design a poster for your class.", options: ["Apply", "Evaluate", "Create"],   answer: 2, vq: "q2", va: "a2" },
+];
+/* Voice-over on/off. When off, the scenes keep the same pacing (timed from the voice clips)
+   so viewers have time to read, and the music carries the video. */
+const VOICE_OVER = false;
+const GOLD = "#D9A441";          // a thanaka / pagoda gold, used lightly
+const MYANMAR_FONT = '"Noto Sans Myanmar", "Myanmar Sangam MN", "Myanmar Text", sans-serif';
+
+const { h, BRAND } = YorkVideo;
+const { clamp, easeOut, easeInOut, easeBack, prog, roundRect, setFont, spacing, fitSize, riseText, slabText,
+        layoutRich, drawRich, shadow, drawLogo, LOGO_RATIO } = h;
+
+/* ---------- voice timing ---------- */
+const VO = (window.YORK_VOICE && window.YORK_VOICE.clips) || {};
+const vd = id => (VO[id] ? VO[id].dur : 1.2);
+/* Beat grid of the music. Without voice-over, every scene lasts a whole number of bars and
+   every pop-up lands on a beat (or half beat), so the sound effects play in time with the tune. */
+const BPM = 104, BEAT = 60 / BPM, BAR = BEAT * 4;
+const beats = n => n * BEAT;
+const snap = x => (VOICE_OVER ? x : Math.round(x / (BEAT / 2)) * (BEAT / 2));
+const sceneDur = d => (VOICE_OVER ? d : Math.max(1, Math.ceil(d / BAR - 0.25)) * BAR);
+/* Lay clips out one after another: [[id, gapBefore], ...] → { at: {id: start}, end } */
+function seq(list, lead = 0.5) {
+  let t = lead; const at = {};
+  list.forEach(([id, gap = 0.3]) => { t += gap; at[id] = snap(t); t += vd(id); });
+  return { at, end: t };
+}
+
+/* ---------- small helpers ---------- */
+function circle(ctx, x, y, rad) { ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI * 2); }
+function eyebrow(S, text, x, y, p, align = "center", color = BRAND.red) {
+  if (p <= 0) return;
+  const { ctx, u } = S;
+  ctx.save(); ctx.globalAlpha = clamp(p);
+  setFont(ctx, "sub", 26 * u, 800); spacing(ctx, 5 * u);
+  const tw = ctx.measureText(text).width, dw = 40 * u, g = 16 * u, total = dw + g + tw;
+  const x0 = align === "center" ? x - total / 2 : x, yy = y + (1 - p) * 16 * u;
+  h.slab(ctx, x0, yy - 13 * u, dw, 6 * u, color);
+  ctx.fillStyle = color; ctx.textAlign = "left"; ctx.fillText(text, x0 + dw + g, yy);
+  ctx.restore();
+}
+function fadeOut(S, out) {
+  if (out <= 0) return;
+  const { ctx, W, H } = S;
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = out; ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, H); ctx.restore();
+}
+/* Plain wrapped text that fades in word by word from `start`. Returns the height used. */
+function words(S, text, x, y, size, weight, color, t, start, { align = "center", maxW, lineH = 1.4, speed = 0.06 } = {}) {
+  const { ctx } = S;
+  setFont(ctx, "sub", size, weight);
+  const lines = layoutRich(ctx, text, maxW);
+  drawRich(ctx, lines, x, y, size, size * lineH, { align, color, hlBg: null, reveal: k => prog(t, start + k * speed, 0.3) });
+  return lines.length * size * lineH;
+}
+/* A pill with text; p pops it in. Returns its width. */
+function pill(S, text, cx, cy, size, p, { bg = "#fff", fg = BRAND.navy, border = null, font = null, padX = 0.9 } = {}) {
+  const { ctx, u } = S;
+  ctx.save();
+  ctx.font = font ? `700 ${size}px ${font}` : `800 ${size}px ${YorkVideo.FONT.sub}`;
+  const tw = ctx.measureText(text).width, pw = tw + size * padX * 2, ph = size * 2;
+  if (p > 0) {
+    ctx.translate(cx, cy); const s = easeBack(clamp(p)); ctx.scale(s, s);
+    shadow(ctx, u, true, 0.12); ctx.fillStyle = bg; roundRect(ctx, -pw / 2, -ph / 2, pw, ph, ph / 2); ctx.fill(); shadow(ctx, u, false);
+    if (border) { ctx.lineWidth = 3 * u; ctx.strokeStyle = border; ctx.stroke(); }
+    ctx.fillStyle = fg; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(text, 0, size * 0.06);
+  }
+  ctx.restore();
+  return pw;
+}
+function pin(ctx, x, y, r, color) {     // map pin
+  ctx.fillStyle = color; ctx.beginPath();
+  ctx.arc(x, y - r * 1.2, r, Math.PI * 0.8, Math.PI * 2.2); ctx.lineTo(x, y); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = "#fff"; circle(ctx, x, y - r * 1.2, r * 0.42); ctx.fill();
+}
+
+/* ---------- the pyramid (k = 0 is the bottom level) ---------- */
+function pyramid(S, cx, topY, baseW, height, o = {}) {
+  const { ctx, u } = S, n = 6, gap = (o.gap ?? 10) * u, lh = (height - gap * (n - 1)) / n, topW = baseW * 0.16;
+  const wAt = y => topW + (baseW - topW) * ((y - topY) / height);
+  const rows = [];
+  for (let k = 0; k < n; k++) {
+    const yB = topY + height - k * (lh + gap), yT = yB - lh, wB = wAt(yB), wT = wAt(yT);
+    rows.push({ yT, yB, wT, wB, mid: (yT + yB) / 2 });
+    const p = o.reveal ? o.reveal(k) : 1;
+    if (p <= 0) continue;
+    const on = o.on ? o.on(k) : 1;                     // 1 = coloured, 0 = grey
+    const a = o.alpha ? o.alpha(k) : 1;
+    const pulse = o.pulse ? o.pulse(k) : 0;
+    ctx.save(); ctx.globalAlpha = a;
+    ctx.translate(cx, (yT + yB) / 2); const s = easeBack(clamp(p)) * (1 + 0.04 * pulse); ctx.scale(s, s);
+    const hy = lh / 2;
+    ctx.beginPath(); ctx.moveTo(-wT / 2, -hy); ctx.lineTo(wT / 2, -hy); ctx.lineTo(wB / 2, hy); ctx.lineTo(-wB / 2, hy); ctx.closePath();
+    if (on > 0.5) shadow(ctx, u, true, 0.14);
+    ctx.fillStyle = BRAND.grey; ctx.fill();
+    if (on > 0) { ctx.globalAlpha = a * on; ctx.fillStyle = LEVELS[k].color; ctx.fill(); }
+    shadow(ctx, u, false); ctx.globalAlpha = a;
+    if (o.labels !== false) {
+      const fs = fitSize(ctx, LEVELS[k].name, "display", lh * 0.62, wT * 0.78);
+      setFont(ctx, "display", fs); ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillStyle = on > 0.5 ? "#fff" : BRAND.muted; ctx.fillText(LEVELS[k].name, 0, fs * 0.04);
+    }
+    ctx.restore();
+  }
+  return rows;
+}
+
+/* ---------- stairs with a climbing dot ---------- */
+function stairs(S, x, yBase, w, hgt, t, start, climbStart, climbDur, stepGap = 0.08) {
+  const { ctx, u } = S, n = 6, sw = w / n, gp = 8 * u;
+  for (let k = 0; k < n; k++) {
+    const p = easeBack(prog(t, start + k * stepGap, 0.4));
+    if (p <= 0) continue;
+    const sh = hgt * (k + 1) / n;
+    ctx.save(); ctx.translate(x + k * sw + sw / 2, yBase); ctx.scale(1, p);
+    ctx.fillStyle = LEVELS[k].color; roundRect(ctx, -sw / 2 + gp / 2, -sh, sw - gp, sh, 10 * u); ctx.fill(); ctx.restore();
+  }
+  const c = clamp((t - climbStart) / climbDur) * (n - 1);
+  if (t < climbStart - 0.3) return;
+  const k = Math.floor(c), f = c - k, r = 20 * u;
+  const top = j => yBase - hgt * (Math.min(j, n - 1) + 1) / n;
+  const px = x + (k + f) * sw + sw / 2, py = top(k) + (top(k + 1) - top(k)) * easeInOut(f) - r - Math.sin(f * Math.PI) * 30 * u;
+  ctx.save(); ctx.globalAlpha = clamp((t - climbStart + 0.3) / 0.3);
+  shadow(ctx, u, true, 0.2); ctx.fillStyle = BRAND.navy; circle(ctx, px, py, r); ctx.fill(); shadow(ctx, u, false);
+  ctx.lineWidth = 5 * u; ctx.strokeStyle = "#fff"; ctx.stroke(); ctx.restore();
+}
+
+/* ---------- Yangon + Melbourne skyline silhouettes ---------- */
+function stupa(ctx, k) {                 // Shwedagon-style pagoda, base at (0,0), height ~k
+  let y = 0;
+  [[0.95, 0.06], [0.78, 0.06], [0.62, 0.05]].forEach(([w, hh]) => { ctx.fillRect(-w * k / 2, y - hh * k, w * k, hh * k); y -= hh * k; });
+  const b1 = y - 0.3 * k;
+  ctx.beginPath(); ctx.moveTo(-0.27 * k, y);
+  ctx.bezierCurveTo(-0.27 * k, y - 0.17 * k, -0.1 * k, b1 + 0.07 * k, -0.08 * k, b1); ctx.lineTo(0.08 * k, b1);
+  ctx.bezierCurveTo(0.1 * k, b1 + 0.07 * k, 0.27 * k, y - 0.17 * k, 0.27 * k, y); ctx.closePath(); ctx.fill();
+  y = b1;
+  for (let i = 0; i < 4; i++) { const w = (0.15 - 0.022 * i) * k, hh = 0.024 * k; ctx.fillRect(-w / 2, y - hh, w, hh); y -= hh; }
+  ctx.beginPath(); ctx.moveTo(-0.05 * k, y); ctx.quadraticCurveTo(-0.065 * k, y - 0.13 * k, 0, y - 0.3 * k);
+  ctx.quadraticCurveTo(0.065 * k, y - 0.13 * k, 0.05 * k, y); ctx.closePath(); ctx.fill();
+  y -= 0.28 * k;
+  ctx.beginPath(); ctx.moveTo(-0.035 * k, y); ctx.lineTo(0.035 * k, y); ctx.lineTo(0.012 * k, y - 0.035 * k); ctx.lineTo(-0.012 * k, y - 0.035 * k); ctx.closePath(); ctx.fill();
+  ctx.fillRect(-0.006 * k, y - 0.09 * k, 0.012 * k, 0.06 * k);
+  circle(ctx, 0, y - 0.095 * k, 0.012 * k); ctx.fill();
+}
+function palm(ctx, k) {                  // palm tree, base at (0,0), height k
+  ctx.lineCap = "round"; ctx.lineWidth = k * 0.05;
+  ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(k * 0.12, -k * 0.5, k * 0.05, -k); ctx.stroke();
+  ctx.lineWidth = k * 0.04;
+  [-2.6, -2.0, -1.2, -0.5, 0.1].forEach(a => {
+    ctx.beginPath(); ctx.moveTo(k * 0.05, -k);
+    ctx.quadraticCurveTo(k * 0.05 + Math.cos(a) * k * 0.3, -k + Math.sin(a) * k * 0.3 - k * 0.08, k * 0.05 + Math.cos(a) * k * 0.45, -k + Math.sin(a) * k * 0.2 + k * 0.12);
+    ctx.stroke();
+  });
+}
+function eureka(ctx, k) {                // Eureka Tower: tall slim tower with a stepped crown; base (0,0), height k
+  ctx.fillRect(-0.07 * k, -0.86 * k, 0.14 * k, 0.86 * k);
+  ctx.fillRect(-0.055 * k, -0.95 * k, 0.11 * k, 0.09 * k);
+  ctx.fillRect(-0.035 * k, -1.0 * k, 0.07 * k, 0.05 * k);
+  ctx.fillRect(-0.004 * k, -1.08 * k, 0.008 * k, 0.08 * k);
+  ctx.save(); ctx.globalAlpha *= 2.2; ctx.fillStyle = GOLD;                 // its famous gold top
+  ctx.fillRect(-0.07 * k, -0.86 * k, 0.14 * k, 0.1 * k); ctx.fillRect(-0.055 * k, -0.95 * k, 0.11 * k, 0.09 * k); ctx.restore();
+}
+function cbd(ctx, k) {                   // a few city towers; base (0,0), height k
+  ctx.fillRect(-0.32 * k, -0.55 * k, 0.15 * k, 0.55 * k);
+  ctx.fillRect(-0.15 * k, -0.72 * k, 0.13 * k, 0.72 * k); ctx.fillRect(-0.09 * k, -0.8 * k, 0.01 * k, 0.08 * k);
+  ctx.fillRect(0.0 * k, -0.42 * k, 0.16 * k, 0.42 * k);
+}
+function flinders(ctx, k) {              // Flinders Street Station: long building, central dome, clock tower; base (0,0), height k
+  ctx.fillRect(-0.62 * k, -0.3 * k, 1.24 * k, 0.3 * k);                    // main building
+  ctx.fillRect(-0.2 * k, -0.42 * k, 0.4 * k, 0.12 * k);                     // dome drum
+  ctx.beginPath(); ctx.arc(0, -0.42 * k, 0.17 * k, Math.PI, 0); ctx.fill();   // dome
+  ctx.fillRect(-0.015 * k, -0.66 * k, 0.03 * k, 0.08 * k);                  // dome spire
+  ctx.fillRect(0.44 * k, -0.78 * k, 0.12 * k, 0.48 * k);                    // clock tower
+  ctx.beginPath(); ctx.moveTo(0.42 * k, -0.78 * k); ctx.lineTo(0.5 * k, -0.92 * k); ctx.lineTo(0.58 * k, -0.78 * k); ctx.closePath(); ctx.fill();
+  ctx.save(); ctx.globalCompositeOperation = "destination-out";             // arched entrances
+  [-0.5, -0.36, 0.26].forEach(x => { ctx.beginPath(); ctx.moveTo(x * k, 0); ctx.lineTo(x * k, -0.12 * k); ctx.arc((x + 0.05) * k, -0.12 * k, 0.05 * k, Math.PI, 0); ctx.lineTo((x + 0.1) * k, 0); ctx.closePath(); ctx.fill(); });
+  ctx.beginPath(); ctx.arc(0.5 * k, -0.68 * k, 0.035 * k, 0, Math.PI * 2); ctx.fill();   // clock face
+  ctx.restore();
+}
+function tram(ctx, k) {                  // a Melbourne tram; base (0,0), length k
+  const hgt = k * 0.3;
+  roundRect(ctx, -k / 2, -hgt - k * 0.04, k, hgt, k * 0.06); ctx.fill();
+  ctx.lineWidth = k * 0.012;
+  ctx.beginPath(); ctx.moveTo(-k * 0.05, -hgt - k * 0.04); ctx.lineTo(k * 0.08, -hgt - k * 0.2); ctx.lineTo(-k * 0.12, -hgt - k * 0.26); ctx.stroke();   // pantograph
+  [-0.32, 0.32].forEach(x => { circle(ctx, x * k, -k * 0.035, k * 0.04); ctx.fill(); });
+  ctx.save(); ctx.globalCompositeOperation = "destination-out";             // windows
+  for (let i = 0; i < 6; i++) { roundRect(ctx, -k * 0.44 + i * k * 0.148, -hgt + k * 0.02, k * 0.11, hgt * 0.38, k * 0.02); ctx.fill(); }
+  ctx.restore();
+}
+function skyline(S, baseY, hgt, t, start, { labels = false } = {}) {
+  const { ctx, W, u, portrait } = S;
+  const items = [
+    // Yangon (left), in pagoda gold
+    { x: 0.07, f: palm, k: 0.42, c: GOLD, a: 0.28, stroke: true },
+    { x: 0.13, f: stupa, k: 0.45, c: GOLD, a: 0.3 },
+    { x: 0.23, f: stupa, k: 1.0, c: GOLD, a: 0.42 },
+    { x: 0.33, f: stupa, k: 0.55, c: GOLD, a: 0.3 },
+    { x: 0.4, f: palm, k: 0.5, c: GOLD, a: 0.28, stroke: true },
+    // Melbourne (right), in navy
+    { x: 0.59, f: cbd, k: 0.95, c: BRAND.navy, a: 0.11 },
+    { x: 0.655, f: eureka, k: 1.05, c: BRAND.navy, a: 0.15 },
+    { x: 0.79, f: flinders, k: 0.85, c: BRAND.navy, a: 0.18 },
+    { x: 0.93, f: tram, k: 0.62, c: BRAND.navy, a: 0.22, stroke: true },
+  ];
+  items.forEach((it, i) => {
+    const p = easeOut(prog(t, start + i * 0.08, 0.7));
+    if (p <= 0) return;
+    const x = portrait ? W * (0.5 + (it.x - 0.5) * 1.05) : W * it.x, k = hgt * it.k;
+    ctx.save(); ctx.globalAlpha = it.a * p; ctx.translate(x, baseY + (1 - p) * hgt * 0.35);
+    ctx.fillStyle = it.c; ctx.strokeStyle = it.c; it.f(ctx, k); ctx.restore();
+  });
+  if (labels) {
+    const p = easeOut(prog(t, start + 0.7, 0.5));
+    if (p > 0) {
+      ctx.save(); ctx.globalAlpha = p * 0.8; setFont(ctx, "sub", (portrait ? 26 : 20) * u, 800); spacing(ctx, 4 * u); ctx.textAlign = "center";
+      ctx.fillStyle = "#A8781E"; ctx.fillText("YANGON", portrait ? W * 0.24 : W * 0.23, baseY - hgt * 1.08);
+      ctx.fillStyle = BRAND.muted; ctx.fillText("MELBOURNE", portrait ? W * 0.76 : W * 0.77, baseY - hgt * 1.08);
+      ctx.restore();
+    }
+  }
+}
+
+/* =========================================================
+   Scenes. Each one lists its voice clips; its length follows them.
+   ========================================================= */
+const intro = {
+  dur: 3.4, chrome: false, vo: {},
+  draw(S, t) {
+    const { ctx, W, H, portrait } = S;
+    const lw = W * (portrait ? 0.82 : 0.56) * (0.94 + 0.06 * easeOut(prog(t, 0, 3.2))), lh = lw * LOGO_RATIO;
+    drawLogo(ctx, t * 1.2, (W - lw) / 2, (H - lh) / 2, lw);
+  },
+};
+
+const TQ = seq([["hello", 0], ["hello2", 0.35]], 0.55);
+const title = {
+  dur: sceneDur(TQ.end + 0.9), vo: TQ.at,
+  draw(S, t) {
+    const { ctx, W, H, u, portrait } = S, a = TQ.at;
+    skyline(S, H - 8 * u, H * (portrait ? 0.14 : 0.2), t, 0.1);
+    const py = H * (portrait ? 0.26 : 0.2), ps = (portrait ? 40 : 34) * u;
+    const w1 = 330 * u, gapP = 24 * u;
+    pill(S, "မင်္ဂလာပါ", W / 2 - gapP / 2 - w1 / 2, py, ps, prog(t, a.hello, 0.45), { bg: GOLD, fg: BRAND.navy, font: MYANMAR_FONT, padX: 0.8 });
+    pill(S, "G'DAY!", W / 2 + gapP / 2 + w1 / 2 - 40 * u, py, ps, prog(t, a.hello + beats(2), 0.45), { bg: BRAND.navy, fg: "#fff" });
+    const g = easeOut(prog(t, a.hello + 0.25, 0.4));
+    if (g > 0) {
+      ctx.save(); ctx.globalAlpha = g; setFont(ctx, "sub", (portrait ? 28 : 24) * u, 700); ctx.fillStyle = BRAND.muted; ctx.textAlign = "center";
+      ctx.fillText("Mingalaba!  ·  G'day!  ·  Hello from Yangon and Melbourne", W / 2, py + ps * 2.1); ctx.restore();
+    }
+    eyebrow(S, "THINKING SKILLS", W / 2, H * (portrait ? 0.4 : 0.38), easeOut(prog(t, a.hello2, 0.4)));
+    if (portrait) {
+      const s = fitSize(ctx, "TAXONOMY", "display", 270 * u, W * 0.86), y = H * 0.52;
+      riseText(ctx, "BLOOM'S", W / 2, y, s, BRAND.navy, prog(t, a.hello2 + beats(1), 0.6));
+      riseText(ctx, "TAXONOMY", W / 2, y + s * 0.92, s, BRAND.navy, prog(t, a.hello2 + beats(1) + 0.15, 0.6));
+      const ss = fitSize(ctx, "6 STEPS TO BETTER THINKING", "display", s * 0.42, W * 0.8);
+      slabText(ctx, "6 STEPS TO BETTER THINKING", W / 2, y + s * 1.85, ss, prog(t, a.hello2 + beats(4), 0.45), prog(t, a.hello2 + beats(4) + 0.2, 0.5));
+    } else {
+      const s = fitSize(ctx, "BLOOM'S TAXONOMY", "display", 220 * u, W * 0.8), y = H * 0.57;
+      riseText(ctx, "BLOOM'S TAXONOMY", W / 2, y, s, BRAND.navy, prog(t, a.hello2 + beats(1), 0.6));
+      slabText(ctx, "6 STEPS TO BETTER THINKING", W / 2, y + s * 0.78, s * 0.42, prog(t, a.hello2 + beats(4), 0.45), prog(t, a.hello2 + beats(4) + 0.2, 0.5));
+    }
+  },
+};
+
+const WQ = seq([["what1", 0], ["what2", 0.4], ["what3", 0.45]], 0.5);
+const what = {
+  dur: sceneDur(WQ.end + 1.1), vo: WQ.at,
+  draw(S, t, dur) {
+    const { ctx, W, H, u, portrait } = S, a = WQ.at;
+    eyebrow(S, "WHAT IS IT?", W / 2, H * (portrait ? 0.2 : 0.18), easeOut(prog(t, 0.15, 0.4)));
+    if (portrait) {
+      const s = fitSize(ctx, "THINKING SKILLS", "display", 150 * u, W * 0.88);
+      riseText(ctx, "A LADDER OF", W / 2, H * 0.28, s, BRAND.navy, prog(t, a.what1, 0.55));
+      riseText(ctx, "THINKING SKILLS", W / 2, H * 0.28 + s * 0.92, s, BRAND.navy, prog(t, a.what1 + 0.15, 0.55));
+    } else {
+      const s = fitSize(ctx, "A LADDER OF THINKING SKILLS", "display", 130 * u, W * 0.86);
+      riseText(ctx, "A LADDER OF THINKING SKILLS", W / 2, H * 0.32, s, BRAND.navy, prog(t, a.what1, 0.55));
+    }
+    // 1956 → 2001 timeline, then it makes way for the stairs
+    const tlOut = easeInOut(prog(t, a.what3 - 0.2, 0.4));
+    if (tlOut < 1) {
+      ctx.save(); ctx.globalAlpha = 1 - tlOut;
+      const y = H * (portrait ? 0.5 : 0.58), x1 = W * (portrait ? 0.26 : 0.32), x2 = W * (portrait ? 0.74 : 0.68);
+      const lp = easeInOut(prog(t, a.what2 + 0.5, 1.6));
+      ctx.strokeStyle = BRAND.line; ctx.lineWidth = 6 * u; ctx.lineCap = "round";
+      if (lp > 0) { ctx.beginPath(); ctx.moveTo(x1, y); ctx.lineTo(x1 + (x2 - x1) * lp, y); ctx.stroke(); }
+      [[x1, "1956", "Benjamin Bloom", "and his team", a.what2, BRAND.navy], [x2, "2001", "Updated", "version", a.what2 + beats(6), BRAND.red]].forEach(([x, yr, l1, l2, at, col]) => {
+        const p = easeBack(prog(t, at, 0.45));
+        if (p <= 0) return;
+        ctx.save(); ctx.translate(x, y); ctx.scale(p, p);
+        ctx.fillStyle = col; circle(ctx, 0, 0, 22 * u); ctx.fill(); ctx.fillStyle = "#fff"; circle(ctx, 0, 0, 9 * u); ctx.fill();
+        setFont(ctx, "display", (portrait ? 120 : 110) * u); ctx.fillStyle = col; ctx.textAlign = "center"; ctx.fillText(yr, 0, -50 * u);
+        setFont(ctx, "sub", (portrait ? 36 : 32) * u, 700); ctx.fillStyle = BRAND.navy; ctx.fillText(l1, 0, 80 * u);
+        setFont(ctx, "sub", (portrait ? 32 : 28) * u, 600); ctx.fillStyle = BRAND.muted; ctx.fillText(l2, 0, 122 * u);
+        ctx.restore();
+      });
+      ctx.restore();
+    }
+    if (t > a.what3 - 0.2) {
+      const sw = W * (portrait ? 0.8 : 0.42), sh = H * (portrait ? 0.3 : 0.36);
+      const yb = H * (portrait ? 0.78 : 0.88);
+      stairs(S, W / 2 - sw / 2, yb, sw, sh, t, a.what3, a.what3 + 0.9, vd("what3") - 0.6, VOICE_OVER ? 0.08 : BEAT / 4);
+      const lp = easeOut(prog(t, a.what3 + 0.3, 0.4));
+      if (lp > 0) {
+        ctx.save(); ctx.globalAlpha = lp; setFont(ctx, "sub", (portrait ? 34 : 28) * u, 800); spacing(ctx, 3 * u);
+        ctx.fillStyle = BRAND.muted; ctx.textAlign = "left"; ctx.fillText("START HERE", W / 2 - sw / 2, yb + 48 * u);
+        ctx.textAlign = "right"; ctx.fillStyle = BRAND.red; ctx.fillText("THE TOP", W / 2 + sw / 2, yb - sh - 24 * u); ctx.restore();
+      }
+    }
+  },
+};
+
+const LQ = seq([["levels", 0], ...LEVELS.map((_, k) => [`lv${k + 1}`, k ? 0.32 : 0.45])], 0.45);
+const pyramidScene = {
+  dur: sceneDur(LQ.end + 1.3), vo: LQ.at,
+  draw(S, t) {
+    const { ctx, W, H, u, portrait } = S, a = LQ.at;
+    eyebrow(S, "BLOOM'S TAXONOMY", W / 2, H * (portrait ? 0.17 : 0.15), easeOut(prog(t, 0.15, 0.4)));
+    const ts = fitSize(ctx, "THE SIX LEVELS", "display", (portrait ? 150 : 110) * u, W * 0.86);
+    riseText(ctx, "THE SIX LEVELS", W / 2, H * (portrait ? 0.25 : 0.26), ts, BRAND.navy, prog(t, a.levels, 0.55));
+    const L = portrait ? { top: H * 0.31, hgt: H * 0.56, bw: W * 0.92 } : { top: H * 0.31, hgt: H * 0.6, bw: W * 0.56 };
+    pyramid(S, W / 2, L.top, L.bw, L.hgt, {
+      reveal: k => prog(t, a[`lv${k + 1}`] - 0.1, 0.45),
+      pulse: k => Math.sin(Math.PI * prog(t, a[`lv${k + 1}`], 0.5)),
+    });
+  },
+};
+
+function levelScene(k) {
+  const lv = LEVELS[k], id = `l${k + 1}`;
+  const Q = seq([[`${id}_name`, 0], [`${id}_mean`, 0.25], [`${id}_words`, 0.35], [`${id}_ex`, 0.4]], 0.4);
+  return {
+    dur: sceneDur(Q.end + 1.1), vo: Q.at, wipe: k === 0,
+    draw(S, t, dur) {
+      const { ctx, W, H, u, portrait } = S, a = Q.at;
+      const out = k < LEVELS.length - 1 ? easeInOut(prog(t, dur - 0.35, 0.35)) : 0;
+      ctx.translate(-out * 80 * u, 0);
+      // mini pyramid: this level in colour, the ones below done (soft colour), the ones above still grey
+      const P = portrait ? { cx: W / 2, top: H * 0.1, bw: W * 0.62, hgt: H * 0.26 } : { cx: W * 0.25, top: H * 0.2, bw: W * 0.36, hgt: H * 0.62 };
+      pyramid(S, P.cx, P.top, P.bw, P.hgt, {
+        gap: 7, reveal: j => prog(t, 0.05 + j * 0.04, 0.4),
+        on: j => (j === k ? easeOut(prog(t, 0.3, 0.4)) : j < k ? 0.35 : 0),
+        alpha: j => (j > k ? 0.55 : 1),
+        pulse: j => (j === k ? Math.sin(Math.PI * prog(t, a[`${id}_name`] + beats(0.5), 0.6)) : 0),
+      });
+      const T = portrait
+        ? { x: W / 2, align: "center", maxW: W * 0.88, yNum: H * 0.43, yName: H * 0.52, yMean: H * 0.575, yKey: H * 0.645, yChips: H * 0.685, yCard: H * 0.735, nameSize: 220 * u, fMean: 46 * u, fChip: 40 * u, fEx: 46 * u }
+        : { x: W * 0.47, align: "left", maxW: W * 0.47, yNum: H * 0.22, yName: H * 0.38, yMean: H * 0.455, yKey: H * 0.545, yChips: H * 0.6, yCard: H * 0.665, nameSize: 190 * u, fMean: 40 * u, fChip: 34 * u, fEx: 38 * u };
+      eyebrow(S, `LEVEL ${k + 1} / 6`, T.x, T.yNum, easeOut(prog(t, a[`${id}_name`], 0.4)), T.align, lv.color);
+      const ns = fitSize(ctx, lv.name, "display", T.nameSize, T.maxW);
+      riseText(ctx, lv.name, T.x, T.yName, ns, BRAND.navy, prog(t, a[`${id}_name`] + beats(0.5), 0.55), T.align);
+      const mh = words(S, lv.meaning, T.x, T.yMean, T.fMean, 600, BRAND.muted, t, a[`${id}_mean`], { align: T.align, maxW: T.maxW, speed: 0.08 });
+      const dy = mh - T.fMean * 1.4;           // a two-line meaning pushes the rest down
+      T.yKey += dy; T.yChips += dy; T.yCard += dy;
+      // key words
+      const kp = easeOut(prog(t, a[`${id}_words`], 0.35));
+      if (kp > 0) {
+        ctx.save(); ctx.globalAlpha = kp; setFont(ctx, "sub", 22 * u, 800); spacing(ctx, 4 * u); ctx.fillStyle = lv.color; ctx.textAlign = T.align;
+        ctx.fillText("KEY WORDS", T.x, T.yKey); ctx.restore();
+      }
+      setFont(ctx, "sub", T.fChip, 800);
+      const cw = lv.words.map(w => ctx.measureText(w).width + T.fChip * 1.8), cg = 18 * u, rowW = cw.reduce((s, x) => s + x, 0) + cg * (cw.length - 1);
+      let cx = T.align === "center" ? T.x - rowW / 2 : T.x;
+      lv.words.forEach((w, i) => {
+        pill(S, w, cx + cw[i] / 2, T.yChips, T.fChip, prog(t, a[`${id}_words`] + beats(1 + i), 0.4), { bg: lv.color, fg: "#fff" });
+        cx += cw[i] + cg;
+      });
+      // example card
+      const bp = easeOut(prog(t, a[`${id}_ex`], 0.45));
+      if (bp > 0) {
+        const fs = T.fEx, padB = 30 * u, bar = 10 * u, bw = T.maxW;
+        setFont(ctx, "sub", fs, 700);
+        const lines = layoutRich(ctx, lv.example, bw - padB * 2 - bar);
+        const lh = fs * 1.4, top = 44 * u, bh = top + (lines.length - 1) * lh + fs * 1.1 + padB * 2;
+        const bx = T.align === "center" ? T.x - bw / 2 : T.x, by = T.yCard + (1 - bp) * 30 * u;
+        ctx.save(); ctx.globalAlpha = bp;
+        shadow(ctx, u, true, 0.12); ctx.fillStyle = "#fff"; roundRect(ctx, bx, by, bw, bh, 22 * u); ctx.fill(); shadow(ctx, u, false);
+        ctx.save(); roundRect(ctx, bx, by, bw, bh, 22 * u); ctx.clip(); ctx.fillStyle = lv.color; ctx.fillRect(bx, by, bar, bh); ctx.restore();
+        setFont(ctx, "sub", 20 * u, 800); spacing(ctx, 4 * u); ctx.fillStyle = BRAND.muted; ctx.textAlign = "left";
+        ctx.fillText("FOR EXAMPLE", bx + bar + padB, by + padB + 16 * u);
+        if (lv.place) {
+          setFont(ctx, "sub", 20 * u, 800); ctx.textAlign = "right"; ctx.fillStyle = lv.place.includes("MELBOURNE") && !lv.place.includes("YANGON") ? BRAND.navy : "#A8781E";
+          const px = bx + bw - padB; ctx.fillText(lv.place, px, by + padB + 16 * u);
+          const pw = ctx.measureText(lv.place).width; pin(ctx, px - pw - 22 * u, by + padB + 20 * u, 10 * u, GOLD);
+        }
+        spacing(ctx, 0); ctx.restore();
+        setFont(ctx, "sub", fs, 700);
+        drawRich(ctx, lines, T.align === "center" ? bx + bw / 2 + bar / 2 : bx + bar + padB, by + padB + top + fs * 0.88, fs, lh, {
+          align: T.align === "center" ? "center" : "left", color: BRAND.navy, hlBg: null,
+          reveal: j => prog(t, a[`${id}_ex`] + 0.9 + j * 0.12, 0.3),
+        });
+      }
+      fadeOut(S, out);
+    },
+  };
+}
+
+const OQ = seq([["order1", 0], ["order2", 0.4], ["order3", 0.35]], 0.5);
+const orderScene = {
+  dur: sceneDur(OQ.end + 1.2), vo: OQ.at,
+  draw(S, t) {
+    const { ctx, W, H, u, portrait } = S, a = OQ.at;
+    const low = easeOut(prog(t, a.order1, 0.4)), high = easeOut(prog(t, a.order2, 0.4));
+    const P = portrait ? { cx: W / 2, top: H * 0.1, bw: W * 0.8, hgt: H * 0.38 } : { cx: W * 0.32, top: H * 0.17, bw: W * 0.44, hgt: H * 0.7 };
+    const rows = pyramid(S, P.cx, P.top, P.bw, P.hgt, {
+      gap: 8, reveal: j => prog(t, 0.05 + j * 0.05, 0.4),
+      on: j => (j < 3 ? low : high), alpha: j => (j < 3 ? 1 : 0.55 + 0.45 * high),
+    });
+    const tx = portrait ? W * 0.08 : W * 0.6, tw = portrait ? W * 0.84 : W * 0.34;
+    const block = (yMid, p, color, eb, head, sub, chips, chipAt) => {
+      if (p <= 0) return;
+      ctx.save(); ctx.globalAlpha = p;
+      if (!portrait) {   // bracket pointing at the layers
+        ctx.strokeStyle = color; ctx.lineWidth = 5 * u; ctx.lineCap = "round";
+        const x = W * 0.56, y1 = yMid[0], y2 = yMid[1];
+        ctx.beginPath(); ctx.moveTo(x - 18 * u, y1); ctx.lineTo(x, y1); ctx.lineTo(x, y2); ctx.lineTo(x - 18 * u, y2); ctx.stroke();
+      }
+      const yc = (yMid[0] + yMid[1]) / 2;
+      setFont(ctx, "sub", 22 * u, 800); spacing(ctx, 4 * u); ctx.fillStyle = color; ctx.textAlign = "left";
+      ctx.fillText(eb, tx, yc - 70 * u); spacing(ctx, 0);
+      const hs = fitSize(ctx, head, "display", (portrait ? 96 : 84) * u, tw);
+      setFont(ctx, "display", hs); ctx.fillStyle = BRAND.navy; ctx.fillText(head, tx, yc + 4 * u);
+      if (sub) { setFont(ctx, "sub", (portrait ? 34 : 30) * u, 600); ctx.fillStyle = BRAND.muted; ctx.fillText(sub, tx, yc + 56 * u); }
+      ctx.restore();
+      if (chips) {
+        setFont(ctx, "sub", (portrait ? 32 : 28) * u, 800);
+        let x = tx;
+        chips.forEach((c, i) => {
+          const fs = (portrait ? 32 : 28) * u, w = ctx.measureText(c).width + fs * 1.8;
+          pill(S, c, x + w / 2, yc + 70 * u, fs, prog(t, chipAt + i * BEAT, 0.4), { bg: BRAND.red, fg: "#fff" });
+          x += w + 14 * u; setFont(ctx, "sub", fs, 800);
+        });
+      }
+    };
+    const span = (k0, k1) => [rows[k1].yT, rows[k0].yB];
+    if (portrait) {
+      block([H * 0.6, H * 0.6], low, LEVELS[0].color, "LEVELS 1–3", "LOWER-ORDER THINKING", "A strong base", null);
+      block([H * 0.74, H * 0.74], high, BRAND.red, "LEVELS 4–6", "HIGHER-ORDER THINKING", null, ["IELTS", "UNIVERSITY", "WORK"], a.order3 + beats(2));
+    } else {
+      block(span(0, 2), low, LEVELS[0].color, "LEVELS 1–3", "LOWER-ORDER THINKING", "A strong base", null);
+      block(span(3, 5), high, BRAND.red, "LEVELS 4–6", "HIGHER-ORDER THINKING", null, ["IELTS", "UNIVERSITY", "WORK"], a.order3 + beats(2));
+    }
+  },
+};
+
+const QIQ = seq([["quiz", 0]], 0.35);
+const quizIntro = {
+  dur: sceneDur(QIQ.end + 0.6), vo: QIQ.at,
+  draw(S, t) {
+    const { ctx, W, H, u, portrait } = S;
+    const s = fitSize(ctx, "QUICK QUIZ!", "display", (portrait ? 260 : 280) * u, W * 0.86);
+    riseText(ctx, "QUICK QUIZ!", W / 2, H * 0.5, s, BRAND.navy, prog(t, 0.2, 0.55));
+    slabText(ctx, "WHICH LEVEL IS IT?", W / 2, H * 0.5 + s * 0.7, s * 0.34, prog(t, QIQ.at.quiz + 0.8, 0.4), prog(t, QIQ.at.quiz + 0.95, 0.45));
+  },
+};
+
+const COUNT = VOICE_OVER ? 3.0 : beats(6);   // 3-2-1 countdown, one number every 2 beats
+function quizScene(qi) {
+  const q = QUIZ[qi];
+  const Q = seq([[q.vq, 0]], 0.5);
+  const cStart = snap(Q.end + 0.3), reveal = cStart + COUNT, aAt = reveal + 0.1;
+  const vo = Object.assign({}, Q.at, { [q.va]: aAt });
+  return {
+    dur: sceneDur(aAt + vd(q.va) + 1.3), vo, wipe: false, reveal,
+    draw(S, t, dur) {
+      const { ctx, W, H, u, portrait } = S;
+      const out = qi < QUIZ.length - 1 ? easeInOut(prog(t, dur - 0.35, 0.35)) : 0;
+      ctx.translate(-out * 80 * u, 0);
+      const rv = prog(t, reveal, 0.35);
+      eyebrow(S, `QUESTION ${qi + 1} / ${QUIZ.length}`, W / 2, H * (portrait ? 0.22 : 0.2), easeOut(prog(t, 0.1, 0.4)));
+      // the task, in a quote card
+      const qp = easeOut(prog(t, 0.25, 0.45));
+      if (qp > 0) {
+        const fs = (portrait ? 64 : 60) * u; setFont(ctx, "sub", fs, 800);
+        const text = `“${q.task}”`, tw = Math.min(ctx.measureText(text).width, W * 0.84), bw = tw + 120 * u, bh = fs * 2.4;
+        const cy = H * (portrait ? 0.32 : 0.37);
+        ctx.save(); ctx.globalAlpha = qp; ctx.translate(W / 2, cy + (1 - qp) * 30 * u);
+        shadow(ctx, u, true, 0.12); ctx.fillStyle = "#fff"; roundRect(ctx, -bw / 2, -bh / 2, bw, bh, 26 * u); ctx.fill(); shadow(ctx, u, false);
+        ctx.lineWidth = 3 * u; ctx.strokeStyle = BRAND.line; ctx.stroke();
+        setFont(ctx, "sub", fitSize(ctx, text, "sub", fs, W * 0.84, 800), 800);
+        ctx.fillStyle = BRAND.navy; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(text, 0, 0);
+        ctx.restore();
+      }
+      // options
+      const n = q.options.length;
+      const ow = portrait ? W * 0.8 : W * 0.25, oh = (portrait ? 140 : 112) * u, gap = portrait ? 36 * u : W * 0.03;
+      const rowW = n * ow + (n - 1) * gap, oy0 = H * (portrait ? 0.43 : 0.56);
+      q.options.forEach((o, k) => {
+        const p = easeBack(prog(t, Q.at[q.vq] + beats(1 + k * 0.5), 0.45));
+        if (p <= 0) return;
+        const lvl = LEVELS.find(l => l.name === o.toUpperCase());
+        const x = portrait ? W / 2 - ow / 2 : W / 2 - rowW / 2 + k * (ow + gap), y = portrait ? oy0 + k * (oh + gap) : oy0;
+        const good = k === q.answer && rv > 0.3;
+        ctx.save();
+        ctx.globalAlpha = rv > 0 && k !== q.answer ? 1 - 0.65 * rv : 1;
+        ctx.translate(x + ow / 2, y + oh / 2);
+        const sc = p * (k === q.answer ? 1 + 0.07 * Math.sin(Math.PI * rv) : 1); ctx.scale(sc, sc);
+        shadow(ctx, u, true, 0.12); ctx.fillStyle = good ? lvl.color : "#fff";
+        roundRect(ctx, -ow / 2, -oh / 2, ow, oh, oh / 2); ctx.fill(); shadow(ctx, u, false);
+        ctx.lineWidth = 3 * u; ctx.strokeStyle = good ? lvl.color : BRAND.line; ctx.stroke();
+        const br = oh * 0.32, bx = -ow / 2 + oh * 0.5;
+        ctx.fillStyle = good ? "#fff" : lvl.color; circle(ctx, bx, 0, br); ctx.fill();
+        ctx.textBaseline = "middle"; ctx.textAlign = "center";
+        setFont(ctx, "sub", br, 800); ctx.fillStyle = good ? lvl.color : "#fff"; ctx.fillText("ABC"[k], bx, br * 0.04);
+        const ls = fitSize(ctx, o, "sub", (portrait ? 46 : 40) * u, ow - oh * 1.5, 800);
+        setFont(ctx, "sub", ls, 800); ctx.fillStyle = good ? "#fff" : BRAND.navy; ctx.textAlign = "left";
+        ctx.fillText(o, bx + br + 22 * u, ls * 0.04);
+        if (good) {
+          const cx = ow / 2 - oh * 0.48;
+          ctx.strokeStyle = "#fff"; ctx.lineWidth = 7 * u; ctx.lineCap = "round"; ctx.lineJoin = "round";
+          ctx.beginPath(); ctx.moveTo(cx - 16 * u, 0); ctx.lineTo(cx - 4 * u, 13 * u); ctx.lineTo(cx + 18 * u, -14 * u); ctx.stroke();
+        }
+        ctx.restore();
+      });
+      // countdown
+      if (t > cStart - 0.2 && rv <= 0) {
+        const tb = prog(t, cStart, COUNT), bw = portrait ? W * 0.6 : W * 0.4, bh = 14 * u, bx = W / 2 - bw / 2;
+        const by = portrait ? oy0 + n * (oh + gap) + 40 * u : oy0 + oh + 80 * u;
+        ctx.fillStyle = BRAND.grey; roundRect(ctx, bx, by, bw, bh, bh / 2); ctx.fill();
+        if (tb < 1) { ctx.fillStyle = BRAND.red; roundRect(ctx, bx, by, Math.max(bh, bw * (1 - tb)), bh, bh / 2); ctx.fill(); }
+        setFont(ctx, "display", 64 * u); ctx.fillStyle = BRAND.navy; ctx.textAlign = "left";
+        ctx.fillText(String(Math.max(1, Math.ceil((1 - tb) * 3))), bx + bw + 28 * u, by + bh / 2 + 22 * u);
+      }
+      fadeOut(S, out);
+    },
+  };
+}
+
+const TIQ = seq([["tip", 0]], 0.45);
+const tipScene = {
+  dur: sceneDur(TIQ.end + 1.2), vo: TIQ.at,
+  draw(S, t) {
+    const { ctx, W, H, u, portrait } = S, a = TIQ.at;
+    eyebrow(S, "STUDY TIP", W / 2, H * (portrait ? 0.2 : 0.17), easeOut(prog(t, 0.15, 0.4)));
+    const s1 = fitSize(ctx, "DON'T STOP AT REMEMBER", "display", (portrait ? 130 : 120) * u, W * 0.88);
+    riseText(ctx, "DON'T STOP AT REMEMBER", W / 2, H * (portrait ? 0.28 : 0.3), s1, BRAND.navy, prog(t, a.tip + 0.3, 0.55));
+    const s2 = fitSize(ctx, "CLIMB ONE STEP HIGHER!", "display", s1 * 0.62, W * 0.8);
+    slabText(ctx, "CLIMB ONE STEP HIGHER!", W / 2, H * (portrait ? 0.28 : 0.3) + s1 * 0.95, s2, prog(t, a.tip + beats(4), 0.45), prog(t, a.tip + beats(4) + 0.15, 0.5));
+    const sw = W * (portrait ? 0.8 : 0.42), sh = H * (portrait ? 0.3 : 0.34);
+    stairs(S, W / 2 - sw / 2, H * (portrait ? 0.82 : 0.9), sw, sh, t, 0.3, a.tip + beats(4), beats(2.5));
+  },
+};
+
+const EQ = seq([["end", 0]], 0.6);
+const endCard = {
+  dur: Math.max(6, EQ.end + 2.0), chrome: false, vo: EQ.at,
+  draw(S, t) {
+    const { ctx, W, H, u, portrait } = S;
+    skyline(S, H, H * (portrait ? 0.13 : 0.18), t, 0.4, { labels: true });
+    const lw = W * (portrait ? 0.7 : 0.3), lh = lw * LOGO_RATIO, ly = H * (portrait ? 0.17 : 0.09);
+    const p = easeOut(prog(t, 0.2, 0.6));
+    if (p > 0) {
+      ctx.save(); ctx.globalAlpha = p; const s = 0.92 + 0.08 * p;
+      ctx.translate(W / 2, ly + lh / 2); ctx.scale(s, s); drawLogo(ctx, 99, -lw / 2, -lh / 2, lw); ctx.restore();
+    }
+    const yA = ly + lh + (portrait ? 130 : 95) * u;
+    eyebrow(S, "MORE LESSONS AT", W / 2, yA, easeOut(prog(t, 0.8, 0.4)), "center", BRAND.navy);
+    const s2 = fitSize(ctx, "YORKEDU.STUDY", "display", (portrait ? 150 : 130) * u, W * 0.8);
+    slabText(ctx, "YORKEDU.STUDY", W / 2, yA + s2 * 0.98, s2, prog(t, 1.0, 0.45), prog(t, 1.15, 0.5));
+    const sp = easeOut(prog(t, EQ.at.end + 1.1, 0.5));
+    if (sp > 0) {
+      ctx.save(); ctx.globalAlpha = sp; ctx.fillStyle = BRAND.muted; ctx.textAlign = "center";
+      const slogan = "Connect with the world. Grow beyond borders.";
+      setFont(ctx, "sub", fitSize(ctx, slogan, "sub", (portrait ? 40 : 32) * u, W * 0.88, 600), 600);
+      ctx.fillText(slogan, W / 2, yA + s2 * 0.98 + (portrait ? 100 : 80) * u); ctx.restore();
+    }
+  },
+};
+
+/* ---------- running order ---------- */
+const ORDER = [
+  ["intro", intro], ["title", title], ["what", what], ["pyramid", pyramidScene],
+  ...LEVELS.map((_, k) => [`level${k}`, levelScene(k)]),
+  ["order", orderScene], ["quizIntro", quizIntro], ...QUIZ.map((_, i) => [`quiz${i}`, quizScene(i)]),
+  ["tip", tipScene], ["end", endCard],
+];
+const scenes = ORDER.map(([, s]) => s);
+const IDX = Object.fromEntries(ORDER.map(([n], i) => [n, i]));
+
+/* ---------- sound: voice-over, music bed and effects ---------- */
+function cues(tl, sfx) {
+  const out = [], at = (k, x, fn) => out.push({ t: tl.starts[k] + x, fn });
+  const scale = [74, 76, 78, 81, 83, 86, 88, 90];
+  if (VOICE_OVER) scenes.forEach((s, k) => Object.entries(s.vo || {}).forEach(([id, x]) => out.push(sfx.voice(tl.starts[k] + x, id))));
+  at(IDX.intro, 0, T => sfx.sting(T, 1.2));
+  const ta = title.vo;
+  at(IDX.title, ta.hello, T => sfx.pop(T, 81));
+  at(IDX.title, ta.hello + beats(2), T => sfx.pop(T, 86));
+  at(IDX.title, ta.hello2 + beats(1), T => sfx.impact(T, 0.35));
+  at(IDX.title, ta.hello2 + beats(4), T => sfx.whoosh(T, 0.04));
+  const wa = what.vo;
+  at(IDX.what, wa.what2, T => sfx.pop(T, 74));
+  at(IDX.what, wa.what2 + beats(6), T => sfx.pop(T, 81));
+  for (let i = 0; i < 6; i++) at(IDX.what, wa.what3 + i * (VOICE_OVER ? 0.08 : BEAT / 4), T => sfx.pluck(T, scale[i], 0.04));
+  LEVELS.forEach((_, k) => at(IDX.pyramid, pyramidScene.vo[`lv${k + 1}`], T => sfx.pluck(T, scale[k], 0.08)));
+  LEVELS.forEach((_, k) => {
+    const s = scenes[IDX[`level${k}`]], v = s.vo, id = `l${k + 1}`;
+    at(IDX[`level${k}`], v[`${id}_name`] + beats(0.5), T => sfx.pop(T, scale[k] - 12, 0.07));
+    [0, 1, 2].forEach(i => at(IDX[`level${k}`], v[`${id}_words`] + beats(1 + i), T => sfx.pluck(T, [74, 78, 81][i], 0.04)));   // D–F#–A: always in key
+    at(IDX[`level${k}`], v[`${id}_ex`], T => sfx.ding(T, 78, 0.022));   // soft, mid-range chime (no high overtones)
+  });
+  at(IDX.order, orderScene.vo.order1, T => sfx.pop(T, 74, 0.06));
+  at(IDX.order, orderScene.vo.order2, T => sfx.pop(T, 81, 0.06));
+  [0, 1, 2].forEach(i => at(IDX.order, orderScene.vo.order3 + beats(2 + i), T => sfx.pluck(T, [78, 81, 86][i], 0.045)));
+  at(IDX.quizIntro, 0, T => sfx.impact(T, 0.45));
+  QUIZ.forEach((q, i) => {
+    const k = IDX[`quiz${i}`], s = scenes[k], c0 = s.reveal - COUNT;
+    [0, 1, 2].forEach(j => at(k, s.vo[q.vq] + beats(1 + j * 0.5), T => sfx.pop(T, [74, 78, 81][j], 0.05)));
+    [0, 1, 2].forEach(j => at(k, c0 + j * COUNT / 3, T => sfx.tick(T, 0.06)));
+    at(k, s.reveal, T => sfx.correct(T));
+  });
+  for (let i = 0; i < 6; i++) at(IDX.tip, tipScene.vo.tip + beats(4 + i * 0.5), T => sfx.pluck(T, scale[i], 0.04));
+  at(IDX.end, 0, T => sfx.finale(T));
+  // relaxed tune: calm intro, groove for the pyramid, melody through the levels, a soft break for the quiz
+  const S0 = tl.starts;
+  if (VOICE_OVER) return out.concat(sfx.song(S0[IDX.title], S0[IDX.end] + 0.1, [
+    { from: S0[IDX.title], mode: "intro" },
+    { from: S0[IDX.pyramid], mode: "groove" },
+    { from: S0[IDX.level0], mode: "melody" },
+    { from: S0[IDX.quizIntro], mode: "break" },
+    { from: S0[IDX.tip], mode: "melody" },
+  ]));
+  // upbeat tune on the same beat grid as the scenes
+  return out.concat(sfx.groove(S0[IDX.title], S0[IDX.end] + 0.1, [
+    { from: S0[IDX.title], mode: "groove" },
+    { from: S0[IDX.pyramid], mode: "lift" },
+    { from: S0[IDX.level0], mode: "melody" },
+    { from: S0[IDX.quizIntro], mode: "break" },
+    { from: S0[IDX.tip], mode: "melody" },
+  ], { bpm: BPM }));
+}
+
+window.lesson = YorkVideo.mount({
+  el: document.getElementById("app"),
+  title: "York English · Lesson video · Bloom's taxonomy",
+  label: "THINKING SKILLS",
+  fileBase: "york-blooms-taxonomy",
+  scenes, cues, voice: VOICE_OVER ? window.YORK_VOICE : null,
+});
+</script>
+</body>
+</html>

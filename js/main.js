@@ -162,7 +162,10 @@
         b.setAttribute("aria-selected", String(on));
         b.tabIndex = on ? 0 : -1;
         const panel = document.getElementById(b.getAttribute("aria-controls"));
-        if (panel) panel.hidden = !on;
+        if (panel) {
+          panel.hidden = !on;
+          if (!on) panel.querySelectorAll("video").forEach((v) => v.pause());
+        }
       });
       if (focus) btn.focus();
       if (history.replaceState) history.replaceState(null, "", "#" + btn.id.replace("tab-", ""));
@@ -179,6 +182,14 @@
     });
     const fromHash = buttons.find((b) => b.id === "tab-" + location.hash.slice(1));
     if (fromHash) select(fromHash);
+  });
+
+  /* ---------- Lesson video: big play button, hidden once the video starts ---------- */
+  $$(".video-feature").forEach((card) => {
+    const v = $("video", card), btn = $(".video-feature__play", card);
+    if (!v || !btn) return;
+    btn.addEventListener("click", () => { v.play(); v.focus(); });
+    v.addEventListener("play", () => card.classList.add("is-started"));
   });
 
   /* ---------- Flip cards ---------- */

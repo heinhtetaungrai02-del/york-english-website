@@ -802,6 +802,23 @@ table.simple th { font-family: var(--f-sub); font-size: .72rem; letter-spacing: 
 }
 .tilt.is-tilting::after { opacity: 1; }
 
+/* ---------- Lesson video (Resources → Videos) ---------- */
+.video-feature { margin-bottom: clamp(2.5rem, 5vw, 3.5rem); }
+.video-feature__player { position: relative; margin: 0;border: 1px solid var(--grey); border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow); background: #fff; }
+.video-feature__player video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #fff; }
+.video-feature__play {
+  position: absolute; inset: 0 0 3.2rem; display: grid; place-items: center; border: 0; padding: 0;
+  background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.video-feature__play:hover .logo-film__icon { transform: scale(1.08); background: var(--red-dark); }
+.video-feature__play:focus-visible { outline-offset: -6px; }
+.video-feature.is-started .video-feature__play { display: none; }
+.video-feature__body h3 { font-family: var(--f-sub); font-weight: 800; font-size: clamp(1.4rem, 2.4vw, 1.9rem); line-height: 1.2; color: var(--navy); margin-bottom: .8rem; }
+.video-feature__body p { color: var(--muted); margin-bottom: 1rem; }
+.video-feature__body p strong { color: var(--navy); }
+.video-feature__body .btn-row { margin-top: 1.4rem; }
+.video-more { font-family: var(--f-sub); font-weight: 800; font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-bottom: 1rem; }
+
 /* ---------- Logo film (homepage, js/logo-film.js) ---------- */
 .logo-film {
   position: relative; margin: 0; overflow: hidden; background: #fff;

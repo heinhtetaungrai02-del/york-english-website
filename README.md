@@ -50,7 +50,7 @@ To receive submissions directly instead, create a form endpoint (for example wit
 `data-endpoint=""` on the `<form>` in `contact.html`.
 
 ## Videos
-The video cards in `resources.html` are marked "Coming soon". When the videos are ready, link each card to its video.
+The Videos tab in `resources.html` (link straight to it with `resources.html#videos`) shows the phrasal verbs lesson as a playable video at the top (`assets/video/phrasal-verbs.mp4` and its poster `phrasal-verbs-poster.jpg`). It is a 720p copy of the recording from `lesson-videos/phrasal-verbs.html`, about 11 MB. To add another lesson, copy the `video-feature` block, keep files around 10–15 MB so they load on mobile data, and remove that lesson's "Coming soon" card if it has one.
 
 ## Deploy to GitHub Pages
 1. Push this folder to a GitHub repository.

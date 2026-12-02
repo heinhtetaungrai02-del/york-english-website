@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Teacher Dashboard — YORK ENGLISH</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#071B3A">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600&family=Montserrat:ital,wght@0,500;0,600;0,700;0,800;1,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script>document.documentElement.classList.add("js")</script>
+  <style>
+    .t-view { display: none; }
+    [data-auth="off"] .v-off, [data-auth="loading"] .v-loading, [data-auth="error"] .v-error,
+    [data-auth="signed-out"] .v-out, [data-auth="student"] .v-student, [data-auth="teacher"] .v-teacher { display: block; }
+    .t-msg { max-width: 560px; }
+    .t-tools { display: flex; flex-wrap: wrap; gap: .8rem; align-items: center; justify-content: space-between; margin: 1.6rem 0 1rem; }
+    .t-tools input, .t-tools select { font: inherit; font-size: .95rem; padding: .7rem 1rem; border-radius: 999px; border: 2px solid var(--grey); background: #fff; color: var(--navy); }
+    .t-tools input { flex: 1; min-width: 220px; }
+    .t-tools input:focus, .t-tools select:focus { outline: none; border-color: var(--navy); }
+    .t-list { display: grid; gap: .6rem; }
+    .t-row { background: #fff; border: 1px solid var(--grey); border-radius: var(--radius); }
+    .t-row summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 1fr auto; gap: .4rem 1rem; padding: 1rem 1.2rem; align-items: center; }
+    .t-row summary::-webkit-details-marker { display: none; }
+    .t-row summary:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; border-radius: var(--radius); }
+    .t-who b { display: block; font-family: var(--f-sub); font-weight: 800; color: var(--navy); }
+    .t-who span { font-size: .85rem; color: var(--muted); overflow-wrap: anywhere; }
+    .t-stats { display: flex; gap: 1.2rem; flex-wrap: wrap; grid-column: 1 / -1; }
+    .t-stats div { font-size: .78rem; color: var(--muted); font-family: var(--f-sub); font-weight: 600; }
+    .t-stats div b { display: block; font-family: var(--f-display); font-weight: 400; font-size: 1.5rem; line-height: 1; color: var(--navy); }
+    .t-chev { width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--grey); display: grid; place-items: center; transition: transform .3s var(--ease); }
+    .t-row[open] .t-chev { transform: rotate(180deg); }
+    @media (min-width: 900px) {
+      .t-row summary { grid-template-columns: minmax(220px, 1.2fr) 2fr auto; }
+      .t-stats { grid-column: auto; justify-content: flex-end; }
+      .t-stats div { min-width: 70px; text-align: right; }
+    }
+    .t-detail { display: grid; gap: 1.5rem; padding: .4rem 1.2rem 1.4rem; border-top: 1px solid var(--grey); }
+    @media (min-width: 900px) { .t-detail { grid-template-columns: 1fr 1fr; } }
+    .t-detail h3 { font-family: var(--f-sub); font-weight: 800; font-size: .74rem; letter-spacing: .14em; text-transform: uppercase; color: var(--navy); margin: 1rem 0 .8rem; }
+    .t-detail ul { list-style: none; padding: 0; margin: 0; display: grid; gap: .45rem; font-size: .9rem; }
+    .t-detail li { display: flex; justify-content: space-between; gap: 1rem; }
+    .t-detail li time { color: var(--muted); white-space: nowrap; }
+    .t-sum { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .8rem; }
+    .spinner { width: 34px; height: 34px; border-radius: 50%; border: 4px solid var(--grey); border-top-color: var(--red); animation: spin 1s linear infinite; margin: 1rem 0; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body data-page="teacher">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header id="site-header"></header>
+
+  <main id="main">
+    <section class="page-hero to-grey" aria-labelledby="page-title">
+      <img class="lion-mark" src="assets/img/lion-white.svg" alt="" aria-hidden="true">
+      <div class="wrap">
+        <p class="crumb"><a href="index.html">Home</a> / Teacher dashboard</p>
+        <h1 id="page-title" class="display">Teacher <span class="text-red">dashboard</span></h1>
+      </div>
+    </section>
+
+    <section class="section section--grey" aria-label="Student progress" style="padding-top:clamp(2.5rem,5vw,4rem)">
+      <div class="wrap" data-auth="loading">
+        <div class="t-view v-off"><div class="empty-note t-msg" style="background:#fff"><strong style="color:var(--navy)">Student login isn't switched on yet.</strong></div></div>
+        <div class="t-view v-loading" role="status"><div class="spinner" aria-hidden="true"></div><p class="muted">Loading…</p></div>
+        <div class="t-view v-error" role="alert"><div class="empty-note t-msg" style="background:#fff"><strong style="color:var(--navy)">Couldn't load the dashboard.</strong> Check your internet connection and refresh the page.</div></div>
+        <div class="t-view v-out"><div class="empty-note t-msg" style="background:#fff"><strong style="color:var(--navy)">Please log in.</strong> This page is for YORK ENGLISH teachers. <a class="link-arrow" href="login.html?next=teacher.html" style="margin-left:.4rem">Log in</a></div></div>
+        <div class="t-view v-student"><div class="empty-note t-msg" style="background:#fff"><strong style="color:var(--navy)">This page is for teachers.</strong> Your account doesn't have teacher access. <a class="link-arrow" href="progress.html" style="margin-left:.4rem">My progress</a></div></div>
+
+        <div class="t-view v-teacher">
+          <div class="t-sum" data-summary></div>
+          <div class="t-tools">
+            <label class="sr-only" for="t-q">Search students</label>
+            <input id="t-q" type="search" placeholder="Search by name or email…" autocomplete="off">
+            <label class="sr-only" for="t-sort">Sort students</label>
+            <select id="t-sort">
+              <option value="recent">Most recently active</option>
+              <option value="xp">Most XP</option>
+              <option value="name">Name A–Z</option>
+            </select>
+            <button class="btn btn--ghost" type="button" data-refresh>Refresh</button>
+          </div>
+          <div class="t-list" data-list aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+  <script src="js/components.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/account.js"></script>
+  <script>
+    (function () {
+      const A = window.YorkAccount;
+      const wrap = document.querySelector("[data-auth]");
+      const list = document.querySelector("[data-list]");
+      const q = document.getElementById("t-q");
+      const sort = document.getElementById("t-sort");
+      const XP_PER_LEVEL = 2000;
+      const TOPICS = { vocab: "Vocabulary", grammar: "Grammar", gk: "General knowledge", geo: "World geography", mixed: "Mixed challenges", games: "Learning games" };
+      const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      const num = (n) => (Number(n) || 0).toLocaleString();
+      let students = [];
+      let loadedFor = null;
+
+      function ago(ts) {
+        if (!ts) return "never";
+        const m = Math.round((Date.now() - ts) / 60000);
+        if (m < 1) return "just now"; if (m < 60) return `${m} min ago`;
+        const h = Math.round(m / 60); if (h < 24) return `${h} h ago`;
+        const d = Math.round(h / 24); return d === 1 ? "yesterday" : `${d} days ago`;
+      }
+      const lastActive = (s) => Math.max(s.updatedAt || 0, ((s.progress.log || [])[0] || {}).at || 0);
+      const accuracy = (p) => (p.answered ? Math.round((p.correct / p.answered) * 100) : null);
+
+      function summary() {
+        const week = Date.now() - 7 * 864e5;
+        const active = students.filter((s) => lastActive(s) >= week).length;
+        const rounds = students.reduce((t, s) => t + (Number(s.progress.games) || 0), 0);
+        const answered = students.reduce((t, s) => t + (Number(s.progress.answered) || 0), 0);
+        const correct = students.reduce((t, s) => t + (Number(s.progress.correct) || 0), 0);
+        const tiles = [["Students", num(students.length)], ["Active this week", num(active)], ["Rounds played", num(rounds)], ["Average accuracy", answered ? Math.round((correct / answered) * 100) + "%" : "–"]];
+        document.querySelector("[data-summary]").innerHTML = tiles.map(([l, v]) => `<div class="panel" style="padding:1.1rem 1.2rem"><h2 style="margin-bottom:.5rem">${l}</h2><p style="font-family:var(--f-display);font-size:2.2rem;line-height:1;margin:0;color:var(--navy)">${v}</p></div>`).join("");
+      }
+
+      function render() {
+        const words = q.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+        let rows = students.filter((s) => words.every((w) => (s.name + " " + s.email).toLowerCase().includes(w)));
+        const by = sort.value;
+        rows.sort((a, b) => by === "xp" ? (b.progress.xp || 0) - (a.progress.xp || 0)
+          : by === "name" ? (a.name || a.email).localeCompare(b.name || b.email)
+          : lastActive(b) - lastActive(a));
+        if (!students.length) { list.innerHTML = '<div class="empty-note" style="background:#fff">No students yet. Student progress appears here after a student logs in for the first time.</div>'; return; }
+        if (!rows.length) { list.innerHTML = '<div class="empty-note" style="background:#fff">No students match your search.</div>'; return; }
+        list.innerHTML = rows.map((s) => {
+          const p = s.progress;
+          const acc = accuracy(p);
+          const cats = Object.entries(p.cats || {}).map(([k, c]) => `<li><span>${esc(TOPICS[k] || k)}</span><span>${c.total ? Math.round((c.correct / c.total) * 100) : 0}% · ${num(c.games)} round${c.games === 1 ? "" : "s"}</span></li>`).join("") || '<li class="muted">No rounds yet</li>';
+          const log = (p.log || []).slice(0, 6).map((l) => `<li><span>${esc(l.label)} · ${num(l.correct)}/${num(l.total)}</span><time>${ago(l.at)}</time></li>`).join("") || '<li class="muted">No activity yet</li>';
+          return `<details class="t-row">
+            <summary>
+              <div class="t-who"><b>${esc(s.name || s.email.split("@")[0])}</b><span>${esc(s.email)}</span></div>
+              <div class="t-stats">
+                <div><b>${Math.floor((Number(p.xp) || 0) / XP_PER_LEVEL) + 1}</b>Level</div>
+                <div><b>${num(p.xp)}</b>XP</div>
+                <div><b>${num(p.games)}</b>Rounds</div>
+                <div><b>${acc == null ? "–" : acc + "%"}</b>Accuracy</div>
+                <div><b>${num((p.days || []).length)}</b>Days</div>
+              </div>
+              <span class="t-chev" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>
+            </summary>
+            <div class="t-detail">
+              <div><h3>Accuracy by topic</h3><ul>${cats}</ul></div>
+              <div><h3>Recent activity · last active ${ago(lastActive(s))}</h3><ul>${log}</ul></div>
+            </div>
+          </details>`;
+        }).join("");
+      }
+
+      async function load() {
+        list.innerHTML = '<div class="spinner" aria-hidden="true"></div>';
+        try { students = await A.listStudents(); summary(); render(); }
+        catch (err) { list.innerHTML = `<div class="empty-note" style="background:#fff">${esc(A.message(err))}</div>`; }
+      }
+
+      A.onChange((s) => {
+        if (s.status === "signed-in") {
+          wrap.dataset.auth = s.teacher ? "teacher" : "student";
+          if (s.teacher && loadedFor !== s.user.uid) { loadedFor = s.user.uid; load(); }
+        } else wrap.dataset.auth = s.status;
+      });
+      q.addEventListener("input", render);
+      sort.addEventListener("change", render);
+      document.querySelector("[data-refresh]").addEventListener("click", load);
+    })();
+  </script>
+</body>
+</html>

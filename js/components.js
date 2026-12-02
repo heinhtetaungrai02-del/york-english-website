@@ -8,6 +8,15 @@
     /* Google Analytics 4 Measurement ID, e.g. "G-ABC123XYZ".
        Leave empty to switch Analytics (and the cookie banner) off. */
     analyticsId: "G-88K71BW966",
+    /* Student login (Firebase). Paste the values from your Firebase project
+       (Project settings > Your apps > Web app > Config). While apiKey is empty,
+       student login stays switched off and no login button is shown. */
+    firebase: {
+      apiKey: "",
+      authDomain: "",
+      projectId: "",
+      appId: ""
+    },
     email: "nest@yorkedu.study",
     phones: [
       { label: "Myanmar", display: "+959 2020104", tel: "+9592020104" },
@@ -42,8 +51,11 @@
         <nav class="nav" aria-label="Main">
           ${SITE.nav.map((n) => `<a href="${n.href}"${cur(n.id)}>${n.label}</a>`).join("")}
         </nav>
-        <a class="btn header-cta" href="contact.html#enquire">Enquire ${arrow}</a>
-        <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open menu"><span></span></button>
+        <div class="header-actions">
+          ${SITE.firebase && SITE.firebase.apiKey ? `<a class="header-login" href="login.html" aria-label="Student login" title="Student login" data-header-login${cur("login")}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><b aria-hidden="true"></b></a>` : ""}
+          <a class="btn header-cta" href="contact.html#enquire">Enquire ${arrow}</a>
+          <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open menu"><span></span></button>
+        </div>
       </div>`;
 
     const mm = document.createElement("div");

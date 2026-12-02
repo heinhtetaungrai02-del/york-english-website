@@ -30,12 +30,13 @@
           <span class="reveal-line" style="--d:.08s"><span>progress</span></span>
         </h1>
         <span class="dash reveal" style="--d:.2s;margin-top:1.6rem"></span>
-        <p class="lead reveal" style="--d:.25s">See how you're growing. Your quiz and game results are saved privately in this browser.</p>
+        <p class="lead reveal" style="--d:.25s">See how you're growing. Your quiz and game results are saved in this browser, or in your student account when you log in.</p>
       </div>
     </section>
 
     <section class="section section--grey" aria-label="Progress dashboard" data-wm="lion:bottom-right" style="padding-top:clamp(2.5rem,5vw,4rem)">
       <div class="wrap">
+        <div class="empty-note" data-account-strip hidden style="margin-bottom:1.2rem;background:#fff;border-left:5px solid var(--red)"></div>
         <div class="empty-note reveal" data-empty hidden style="margin-bottom:1.2rem;background:#fff">
           <strong style="color:var(--navy)">No activity yet.</strong> Play a quiz or learning game and your results will appear here.
           <a class="link-arrow" href="learning.html" style="margin-left:.4rem">Start learning</a>
@@ -96,6 +97,7 @@
   <footer id="site-footer"></footer>
   <script src="js/components.js"></script>
   <script src="js/main.js"></script>
+  <script src="js/account.js"></script>
   <script src="js/motion.js"></script>
   <script>
     (function () {
@@ -175,9 +177,11 @@
       }
 
       document.querySelector("[data-reset]").addEventListener("click", () => {
-        if (confirm("Reset all your saved scores, badges and goals on this device?")) { P.reset(); render(); }
+        if (confirm(window.YorkAccount && window.YorkAccount.state.status === "signed-in" ? "Reset all your saved scores, badges and goals in your student account?" : "Reset all your saved scores, badges and goals on this device?")) { P.reset(); render(); }
       });
       render();
+      /* Re-draw when progress arrives from the student account */
+      document.addEventListener("york:progress-sync", render);
     })();
   </script>
 </body>

@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FAQ — YORK ENGLISH</title>
+  <meta name="description" content="Answers to common questions about YORK ENGLISH: how to join, finding your level, choosing a programme, fees, class times, and our free quizzes and games.">
+  <meta name="theme-color" content="#071B3A">
+  <link rel="canonical" href="https://www.yorkedu.study/faq.html">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600&family=Montserrat:ital,wght@0,500;0,600;0,700;0,800;1,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script>document.documentElement.classList.add("js")</script>
+  <style>
+    .faq-grid { display: grid; gap: 2.5rem; }
+    @media (min-width: 960px) {
+      .faq-grid { grid-template-columns: 300px 1fr; gap: 4rem; }
+      .faq-side { position: sticky; top: calc(var(--header-h) + 2rem); align-self: start; }
+    }
+    .faq-search { position: relative; margin-bottom: 1.2rem; }
+    .faq-search svg { position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+    .faq-search input {
+      width: 100%; font: inherit; font-size: 1rem; padding: .9rem 1rem .9rem 2.8rem; border-radius: 999px;
+      border: 2px solid var(--grey); background: #fff; color: var(--navy); transition: border-color .2s;
+    }
+    .faq-search input:focus { outline: none; border-color: var(--navy); }
+    .faq-jump { display: flex; flex-wrap: wrap; gap: .5rem; }
+    @media (min-width: 960px) { .faq-jump { flex-direction: column; align-items: flex-start; } }
+    .faq-jump .chip { text-decoration: none; }
+    .faq-group { scroll-margin-top: calc(var(--header-h) + 1.5rem); }
+    .faq-group + .faq-group { margin-top: 2.6rem; }
+    .faq-group > h2 { font-family: var(--f-sub); font-weight: 800; font-size: .8rem; letter-spacing: .16em; text-transform: uppercase; color: var(--red); margin-bottom: .9rem; }
+    .faq .acc-btn { grid-template-columns: 1fr auto; padding: 1.15rem 0; }
+    .faq .acc-btn .t { font-family: var(--f-sub); font-weight: 800; text-transform: none; font-size: clamp(1.02rem, 1.6vw, 1.15rem); line-height: 1.35; text-align: left; }
+    .faq .acc-btn .plus { width: 32px; height: 32px; }
+    .faq .acc-btn .plus::before, .faq .acc-btn .plus::after { width: 12px; }
+    .faq .acc-panel .inner p + p, .faq .acc-panel .inner p + ul, .faq .acc-panel .inner ul + p { margin-top: .7rem; }
+    .faq .acc-panel .inner ul { padding-left: 1.1rem; display: grid; gap: .3rem; }
+    .faq .acc-panel .inner a { color: var(--red); font-weight: 600; }
+    .faq-empty { display: none; }
+    .faq-empty.is-shown { display: block; }
+  </style>
+</head>
+<body data-page="faq">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header id="site-header"></header>
+
+  <main id="main">
+    <section class="page-hero" aria-labelledby="page-title">
+      <div class="ghost" aria-hidden="true">FAQ</div>
+      <img class="lion-mark" src="assets/img/lion-white.svg" alt="" aria-hidden="true">
+      <div class="wrap">
+        <p class="crumb reveal"><a href="index.html">Home</a> / FAQ</p>
+        <h1 id="page-title" class="display">
+          <span class="reveal-line"><span>Questions,</span></span>
+          <span class="reveal-line" style="--d:.08s"><span class="text-red">answered.</span></span>
+        </h1>
+        <span class="dash reveal" style="--d:.2s;margin-top:1.6rem"></span>
+        <p class="lead reveal" style="--d:.25s">Everything you need to know before you start: joining, levels, programmes and our free learning tools.</p>
+      </div>
+    </section>
+
+    <section class="section" aria-label="Frequently asked questions" data-wm="lion:bottom-right">
+      <div class="wrap faq-grid">
+        <aside class="faq-side reveal">
+          <div class="faq-search">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+            <label class="sr-only" for="faq-q">Search questions</label>
+            <input id="faq-q" type="search" placeholder="Search questions…" autocomplete="off">
+          </div>
+          <nav class="faq-jump" aria-label="FAQ topics">
+            <a class="chip" href="#getting-started">Getting started</a>
+            <a class="chip" href="#programmes">Programmes &amp; levels</a>
+            <a class="chip" href="#classes">Classes, fees &amp; locations</a>
+            <a class="chip" href="#website">Quizzes &amp; this website</a>
+          </nav>
+        </aside>
+
+        <!-- ================================================================
+             EDITING ANSWERS
+             Each question is one <div class="acc-item">…</div> block.
+             Change the text inside <span class="t"> (question) and
+             <div class="inner"> (answer). Copy a whole block to add one.
+             Answers marked "EDIT" need your real details.
+             ================================================================ -->
+        <div class="faq">
+          <div class="faq-group" id="getting-started">
+            <h2 class="reveal">Getting started</h2>
+            <div class="guide acc reveal" data-accordion>
+              <div class="acc-item is-open"><button class="acc-btn" type="button" aria-expanded="true"><span class="t">How do I join YORK ENGLISH?</span><span class="plus" aria-hidden="true"></span></button><div class="acc-panel"><div><div class="inner">
+                <p>It takes three simple steps:</p>
+                <ul>
+                  <li><strong>Get in touch.</strong> <a href="contact.html#enquire">Send an enquiry</a>, email <a href="mailto:nest@yorkedu.study">nest@yorkedu.study</a> or call our team in Myanmar or Singapore.</li>
+                  <li><strong>Find your level.</strong> If you're not sure of your level, we'll arrange a level assessment.</li>
+                  <li><strong>Start learning.</strong> We'll recommend the right programme and help you get started.</li>
+                </ul>
+              </div></div></div></div>
+              <div class="acc-item"><button class="acc-btn" type="button" aria-expanded="false"><span class="t">I don't know my English level. Where should I start?</span><span class="plus" aria-hidden="true"></span></button><div class="acc-panel"><div><div class="inner">
+                <p>That's completely normal. <a href="contact.html?programme=Level%20assessment#enquire">Request a level assessment</a> and our team will place you in the right programme.</p>
+                <p>While you wait, try a <a href="learning.html">free quiz</a> to warm up, or read what each level means in our <a href="programmes.html#cefr-title">CEFR level guide</a>.</p>
+              </div></div></div></div>
+              <div class="acc-item"><button class="acc-btn" type="button" aria-expanded="false"><span class="t">What do the levels A1, A2, B1, B2 and C1 mean?</span><span class="plus" aria-hidden="true"></span></button><div class="acc-panel"><div><div class="inner">
+                <p>Our programmes follow the Common European Framework of Reference (CEFR), the international standard for describing language ability.</p>
+                <ul>
+                  <li><strong>A1–A2 (Beginner–Elementary):</strong> everyday phrases and simple conversations.</li>
+                  <li><strong>B1–B2 (Intermediate–Upper-intermediate):</strong> discuss experiences and opinions, and understand more complex texts.</li>
+                  <li><strong>C1 (Advanced):</strong> use English flexibly for study, work and social life.</li>
+                </ul>
+              </div></div></div></div>
+              <div class="acc-item"><button class="acc-btn" type="button" aria-expanded="false"><span class="t">Are your programmes for children or adults?</span><span class="plus" aria-hidden="true"></span></button><div class="acc-panel"><div><div class="inner">
+                <p>Both. <strong>Young Learners</strong> is for ages 7–12 and <strong>Teens English</strong> is for ages 13–17. Our other programmes, including General English, IELTS Preparation and Business English, are designed for adults and older students.</p>
+              </div></div></div></div>
+            </div>
+          </div>
+
+          <div class="faq-group" id="programmes">
+            <h2 class="reveal">Programmes &amp; levels</h2>
+            <div class="guide acc reveal" data-accordion>
+              <div class="acc-item"><button class="acc-btn" type="button" aria-expanded="false"><span class="t">Which programme is right for me?</span><span class="plus" aria-hidden="true"></span></button><div class="acc-panel"><div><div class="inner">
+                <p>It depends on your goal:</p>
+                <ul>
+                  <li><strong>Everyday English and overall confidence:</strong> General English</li>
+                  <li><strong>Speaking fluently and clearly:</strong> Speaking &amp; Pronunciation</li>
+                  <li><strong>Studying abroad or a test score:</strong> IELTS Preparation or Academic English</li>
+                  <li><strong>Your career:</strong> Business English</li>
+                  <li><strong>A strong base in grammar and writing:</strong> Grammar &amp; Writing Foundations</li>
+                </ul>
+                <p>See them all on the <a href="programmes.html">Programmes page</a>, or tell us your goals and we'll recommend one.</p>
+              </div></div></div></div>
+              <div class="acc-item"><button class="acc-btn" type="button" aria-expanded="false"><span class="t">Do you offer IELTS preparation?</span><span class="plus" aria-hidden="true"></span></button><div class="acc-panel"><div><div class="inner">
+                <p>Yes. IELTS Preparation is for learners at B1 to C1 level and covers all four parts of the test: Listening, Reading, Writing and Speaking. If you're below B1, we'll recommend a programme to build your English first.</p>
+              </div></div></div></div>
+              <div class="acc-item"><button class="acc-btn" type="button" aria-expanded="false"><span class="t">Can I learn English for my job?</span><span class="plus" aria-hidden="true"></span></button><div class="acc-panel"><div><div class="inner">
+                <p>Yes. Business English (B1–C1) focuses on the English you need at work, such as meetings, emails, presentations and professional communication.</p>
+              </div></div></div></div>
+              <div class="acc-item"><button class="acc-btn" type="button" aria-expanded="false"><span class="t">What happens when I finish a level?</span><span class="plus" aria-hidden="true"></span></button><div class="acc-panel"><div><div class="inner">
+                <p>Every programme has clear objectives and a clear next step. When you're ready, we'll help you move up to the next level or into a programme that matches your new goals.</p>
+              </div></div></div></div>
+            </div>
+          </div>
+
+          <div class="faq-group" id="classes">
+            <h2 class="reveal">Classes, fees &amp; locations</h2>
+            <div class="guide acc reveal" data-accordion>
+              <div class="acc-item"><button class="acc-btn" type="button" aria-expanded="false"><span class="t">Where are you located?</span><span class="plus" aria-hidden="true"></span></button><div class="acc-panel"><div><div class="inner">
+                <!-- EDIT: add your office addresses here when ready. -->
+                <p>We have teams in <strong>Myanmar</strong> and <strong>Singapore</strong>.</p>
+                <ul>
+                  <li>Myanmar: <a href="tel:+9592020104">+959 2020104</a></li>
+                  <li>Singapore: <a href="tel:+6585793797">+65 85793797</a></li>
+                  <li>Email: <a href="mailto:nest@yorkedu.study">nest@yorkedu.study</a></li>
+                </ul>
+              </div></div></div></div>
+              <div class="acc-item"><button class="acc-btn" type="button" aria-expanded="false"><span class="t">How much do the programmes cost?</span><span class="plus" aria-hidden="true"></span></button><div class="acc-panel"><div><div class="inner">
+                <!-- EDIT: replace with your real fees, e.g. "General English starts from …". -->
+                <p>Fees depend on the programme, your level and the length of the course. <a href="contact.html#enquire">Send us an enquiry</a> and we'll share current fees for the programme that suits you.</p>
+              </div></div></div></div>
+              <div class="acc-item"><button class="acc-btn" type="button" aria-expanded="false"><span class="t">When do classes start, and how long are they?</span><span class="plus" aria-hidden="true"></span></button><div class="acc-panel"><div><div class="inner">
+                <!-- EDIT: replace with your real start dates, class length and schedule. -->
+                <p>Start dates and class times vary by programme and location. Tell us when you're available in your enquiry and we'll suggest the best schedule for you.</p>
+              </div></div></div></div>
+              <div class="acc-item"><button class="acc-btn" type="button" aria-expanded="false"><span class="t">How quickly will you reply to my enquiry?</span><span class="plus" aria-hidden="true"></span></button><div class="acc-panel"><div><div class="inner">
+                <p>We reply as soon as possible, using the contact method you choose on the form. For a faster answer, you can also call our Myanmar or Singapore team directly.</p>
+              </div></div></div></div>
+            </div>
+          </div>
+
+          <div class="faq-group" id="website">
+            <h2 class="reveal">Quizzes &amp; this website</h2>
+            <div class="guide acc reveal" data-accordion>
+              <div class="acc-item"><button class="acc-btn" type="button" aria-expanded="false"><span class="t">Are the quizzes and games free?</span><span class="plus" aria-hidden="true"></span></button><div class="acc-panel"><div><div class="inner">
+                <p>Yes. Everyone can use the vocabulary, grammar, general knowledge and geography quizzes and the word games on our <a href="learning.html">Learning page</a> for free. No account is needed.</p>
+              </div></div></div></div>
+              <div class="acc-item"><button class="acc-btn" type="button" aria-expanded="false"><span class="t">Where is my quiz progress saved?</span><span class="plus" aria-hidden="true"></span></button><div class="acc-panel"><div><div class="inner">
+                <p>Your scores, badges and goals are saved only in your own browser and shown on the <a href="progress.html">My Progress</a> page. They're never sent to us. If you change device or clear your browser data, your progress starts again.</p>
+              </div></div></div></div>
+              <div class="acc-item"><button class="acc-btn" type="button" aria-expanded="false"><span class="t">Are the learning resources free to download?</span><span class="plus" aria-hidden="true"></span></button><div class="acc-panel"><div><div class="inner">
+                <p>Yes. Our learning materials, grammar guides, vocabulary cards and articles on the <a href="resources.html">Resources page</a> are free for everyone.</p>
+              </div></div></div></div>
+              <div class="acc-item"><button class="acc-btn" type="button" aria-expanded="false"><span class="t">How do you use my information?</span><span class="plus" aria-hidden="true"></span></button><div class="acc-panel"><div><div class="inner">
+                <p>We use enquiry details only to reply to you, and we never sell them. Analytics cookies are used only if you accept them, and you can change your choice anytime with <strong>Cookie settings</strong> in the footer. Read our <a href="privacy.html">privacy policy</a> for details.</p>
+              </div></div></div></div>
+            </div>
+          </div>
+
+          <div class="empty-note faq-empty mt-2" role="status">
+            <strong style="color:var(--navy)">No matching questions.</strong><br>
+            Try a different word, or <a href="contact.html#enquire" style="color:var(--red);font-weight:600">ask us directly</a>.
+          </div>
+
+          <div class="empty-note mt-2 reveal">
+            <strong style="color:var(--navy)">Still have a question?</strong><br>
+            Email <a href="mailto:nest@yorkedu.study" style="color:var(--red);font-weight:600">nest@yorkedu.study</a> or <a href="contact.html#enquire" style="color:var(--red);font-weight:600">send us an enquiry</a>. We're happy to help.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section data-cta data-title="Ready to<br>get started?"></section>
+  </main>
+
+  <footer id="site-footer"></footer>
+  <script src="js/components.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/motion.js"></script>
+  <script>
+    (function () {
+      const items = Array.from(document.querySelectorAll(".faq .acc-item"));
+      const groups = Array.from(document.querySelectorAll(".faq-group"));
+      const empty = document.querySelector(".faq-empty");
+      const input = document.getElementById("faq-q");
+
+      /* Search: show only questions that contain every typed word */
+      input.addEventListener("input", () => {
+        const words = input.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+        items.forEach((it) => {
+          const text = it.textContent.toLowerCase();
+          it.hidden = !words.every((w) => text.includes(w));
+        });
+        groups.forEach((g) => { g.hidden = !g.querySelector(".acc-item:not([hidden])"); });
+        empty.classList.toggle("is-shown", groups.every((g) => g.hidden));
+      });
+
+      /* Structured data so search engines can read the questions and answers */
+      const ld = document.createElement("script");
+      ld.type = "application/ld+json";
+      ld.textContent = JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: items.map((it) => ({
+          "@type": "Question",
+          name: it.querySelector(".t").textContent.trim(),
+          acceptedAnswer: { "@type": "Answer", text: it.querySelector(".inner").textContent.replace(/\s+/g, " ").trim() }
+        }))
+      });
+      document.head.appendChild(ld);
+    })();
+  </script>
+</body>
+</html>

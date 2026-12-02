@@ -230,8 +230,9 @@
   const away = () => strike("away");
   window.addEventListener("blur", away);
   document.addEventListener("visibilitychange", () => { if (document.hidden) away(); });
+  /* No focus check here: iPhones often report "no focus" just after you
+     return from another app, which made this button do nothing. */
   $(".lt-shield button").addEventListener("click", () => {
-    if (!document.hasFocus()) return;
     if (state) state.paused = false;
     hideShield();
   });

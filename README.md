@@ -45,8 +45,11 @@ When it is set, a consent banner appears for new visitors; analytics cookies are
 Tracked events: `generate_lead`, `quiz_start`, `quiz_complete`, `game_complete`, `view_programme_details`, `contact_click`.
 Leave `analyticsId` empty to switch Analytics and the banner off.
 
-## Search engines
-`sitemap.xml` and `robots.txt` are at the site root. Add any new page to `sitemap.xml`.
+## Search engines & sharing
+`sitemap.xml` and `robots.txt` are at the site root. Add any new page to `sitemap.xml` and update its `<lastmod>` date when a page changes.
+- **Share preview:** every page has Open Graph tags (`og:title`, `og:description`, `og:image`…), so links shared on Facebook, Telegram, Viber or WhatsApp show `assets/img/og-image.jpg` (1200×630). Copy the block from any page's `<head>` when you add a page.
+- **Icons:** `favicon.svg`, plus `favicon-32.png`, `apple-touch-icon.png` (iPhone home screen) and `icon-192.png` / `icon-512.png` (Android, via `site.webmanifest`).
+- **404 page:** `404.html` is shown by GitHub Pages for any address that doesn't exist. It uses `<base href="/">` so its links work at any depth.
 
 ## Enquiry form
 By default the form opens the visitor's email app with the enquiry pre-filled to nest@yorkedu.study.

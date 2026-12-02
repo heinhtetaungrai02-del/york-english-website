@@ -11,7 +11,7 @@
      with no guessing credit.
    - 8-minute limit. Most people finish in 5–7 minutes.
    - Nothing is sent anywhere. The last result is saved on the student's own
-     device so they can see it again.
+     device only if they tick "save my result", and they can delete it.
 
    To add questions, add to BANK below:
      { s: "g" | "v" | "r", l: 0–5 (A1, A2, B1, B2, C1, C2), t: "topic",
@@ -225,23 +225,94 @@
     app.style.setProperty("--lt-wm", `url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}")`);
   }
 
-  /* ---------- Screens ---------- */
+  /* ---------- Screens ----------
+     Step 1: rules and privacy notice (both must be agreed).
+     Step 2: about you (name, age group, goal, self-rating).
+     If you change what the test collects or sends, update the privacy notice
+     below AND the "Level test" section of privacy.html. */
+  const deleteSaved = () => { try { localStorage.removeItem(STORE); } catch (e) { /* ignore */ } };
+  let prefs = { save: false };
+
   function intro() {
     const saved = readSaved();
     app.classList.remove("is-testing");
+    app.style.removeProperty("--lt-wm");
     stage.innerHTML = `
       <div class="lt-intro">
-        <p class="eyebrow">Free · about 6 minutes</p>
+        <p class="eyebrow">Step 1 of 2 · Before you start</p>
         <h2 class="lt-h">Hey! Let's find your level.</h2>
-        <p class="lt-lead">No pressure, and no grades. Just answer what you can, and we'll tell you your level from <b>A1</b> to <b>C2</b>, plus what you're good at, what to work on next, and a score report you can save.</p>
+        <p class="lt-lead">No pressure, and no grades. In about 6 minutes, we'll tell you your level from <b>A1</b> to <b>C2</b>, what you're good at and what to work on next. First, two quick things to read.</p>
         <ul class="lt-facts">
           <li><b>22</b><span>quick questions</span></li>
           <li><b>8 min</b><span>time limit</span></li>
           <li><b>A1–C2</b><span>your level</span></li>
         </ul>
+
+        <section class="lt-box lt-box--rules" aria-labelledby="lt-rules-title">
+          <h3 id="lt-rules-title">Test rules</h3>
+          <ol>
+            <li><b>Do it on your own.</b> No help from friends, family or teachers.</li>
+            <li><b>No dictionaries, translators, AI or searching.</b> We want <i>your</i> level, not Google's.</li>
+            <li><b>Finish in one go.</b> You have 8 minutes. If you leave the page, the test pauses on screen but the timer keeps running.</li>
+            <li><b>No going back.</b> The questions change as you go: they get harder when you're doing well.</li>
+            <li><b>Not sure? Tap "Not sure".</b> It's better than guessing and makes your result more accurate.</li>
+            <li><b>Keep the questions private.</b> Screenshots and copying are switched off while you answer. Please don't share the questions.</li>
+            <li><b>For YORK ENGLISH only.</b> Your result helps us place you in the right class. It isn't an official qualification.</li>
+          </ol>
+        </section>
+
+        <section class="lt-box lt-box--privacy" aria-labelledby="lt-privacy-title">
+          <h3 id="lt-privacy-title">Your privacy</h3>
+          <p class="lt-box-lead"><b>Your test stays on your device.</b> We don't need your email, phone number or an account, and nothing you type is sent to YORK ENGLISH.</p>
+          <ul>
+            <li><b>Your name</b> is only used to show your result and your score report. A nickname is fine.</li>
+            <li><b>Your answers</b> are checked inside your browser. They are never sent anywhere and disappear when you close the page.</li>
+            <li><b>Your result</b> is only saved on this device if you choose to below, and you can delete it any time.</li>
+            <li><b>Your score report</b> is made on your device and only downloads if you tap the button.</li>
+            <li><b>We only see your result if you send it to us</b> using "Book a level check", which opens our contact form for you to check first.</li>
+            <li><b>Website statistics:</b> only if you accepted cookies, Google Analytics records anonymous test statistics, such as that a test was finished and the level reached. It never receives your name or answers.</li>
+            <li><b>Under 18?</b> Please ask a parent or guardian to read this with you.</li>
+          </ul>
+          <p class="lt-small">Read more in our <a href="privacy.html#level-test">privacy policy</a>.</p>
+        </section>
+
+        <form class="lt-agree" novalidate>
+          <label class="check"><input type="checkbox" name="rules"><span>I'll follow the test rules.</span></label>
+          <label class="check"><input type="checkbox" name="privacy"><span>I've read how my privacy is protected.</span></label>
+          <label class="check lt-optional"><input type="checkbox" name="save"><span><b>Optional:</b> save my result on this device so I can see it later. <i>Leave this off on a shared or school computer.</i></span></label>
+          <p class="err" aria-live="polite"></p>
+          <button class="btn" type="submit">Continue ${arrow}</button>
+        </form>
+        ${saved ? `<p class="lt-last">A result is saved on this device: <b>${esc(saved.level)}</b> on ${esc(saved.date)}. <button type="button" class="lt-link" data-show-last>See it</button> · <button type="button" class="lt-link" data-delete-last>Delete it</button></p>` : ""}
+      </div>`;
+    const form = $(".lt-agree");
+    form.elements.save.checked = prefs.save;
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const err = $(".err", form);
+      if (!form.elements.rules.checked || !form.elements.privacy.checked) {
+        err.textContent = "Please tick both boxes to continue.";
+        (form.elements.rules.checked ? form.elements.privacy : form.elements.rules).focus();
+        return;
+      }
+      prefs = { save: form.elements.save.checked };
+      aboutYou();
+    });
+    const last = $("[data-show-last]");
+    if (last) last.addEventListener("click", () => results(saved));
+    const del = $("[data-delete-last]");
+    if (del) del.addEventListener("click", () => { deleteSaved(); $(".lt-last").textContent = "Done. Your saved result has been deleted from this device."; });
+  }
+
+  function aboutYou() {
+    stage.innerHTML = `
+      <div class="lt-intro">
+        <p class="eyebrow">Step 2 of 2 · About you</p>
+        <h2 class="lt-h">Nearly there!</h2>
+        <p class="lt-lead">This helps us suggest the right classes for you. It stays on your device.</p>
         <form class="lt-form" novalidate>
-          <div class="field"><label for="lt-name">Your name (it goes on your score report) <span class="req">*</span></label>
-            <input id="lt-name" name="name" type="text" maxlength="40" autocomplete="name" placeholder="e.g. Aung Min" required><span class="err" aria-live="polite"></span></div>
+          <div class="field"><label for="lt-name">Your name or nickname (shown on your result) <span class="req">*</span></label>
+            <input id="lt-name" name="name" type="text" maxlength="40" autocomplete="off" placeholder="e.g. Aung Min" required><span class="err" aria-live="polite"></span></div>
           <div class="form-row two">
             <div class="field"><label for="lt-age">You are…</label>
               <select id="lt-age" name="age"><option value="adult">An adult (18+)</option><option value="teen">A teenager (13–17)</option><option value="kid">A child (7–12)</option></select></div>
@@ -255,31 +326,24 @@
             <label><input type="radio" name="self" value="good"><span>Pretty good</span></label>
             <label><input type="radio" name="self" value="great"><span>Really strong</span></label>
           </fieldset>
-          <div class="lt-rules">
-            <b>Quick heads-up</b>
-            <ul>
-              <li>Don't use a dictionary or translator. We want <i>your</i> level, not Google's.</li>
-              <li>Not sure? Tap <b>Not sure</b> instead of guessing. It makes your result more accurate.</li>
-              <li>You can't go back, and the questions change as you go: they get harder when you're doing well.</li>
-              <li>Screenshots and copying are switched off while you answer, and the test pauses if you leave this page. You can screenshot your result at the end.</li>
-            </ul>
+          <div class="btn-row">
+            <button class="btn" type="submit">Start the test ${arrow}</button>
+            <button class="btn btn--ghost" type="button" data-back>Back</button>
           </div>
-          <button class="btn" type="submit">Start the test ${arrow}</button>
         </form>
-        ${saved ? `<p class="lt-last">Your last result: <b>${esc(saved.level)}</b> on ${esc(saved.date)}. <button type="button" class="lt-link" data-show-last>See it again</button></p>` : ""}
       </div>`;
     const form = $(".lt-form");
     form.addEventListener("submit", (e) => {
       e.preventDefault();
       const name = form.elements.name.value.trim();
       const err = $(".err", form);
-      if (name.length < 1) { err.textContent = "Tell us your name so we can personalise your result."; form.elements.name.focus(); return; }
+      if (name.length < 1) { err.textContent = "Add a name or nickname for your result."; form.elements.name.focus(); return; }
       err.textContent = "";
       const self = (form.querySelector("input[name=self]:checked") || {}).value || "";
-      start({ name, age: form.elements.age.value, goal: form.elements.goal.value, self });
+      start({ name, age: form.elements.age.value, goal: form.elements.goal.value, self, save: prefs.save });
     });
-    const last = $("[data-show-last]");
-    if (last) last.addEventListener("click", () => results(saved));
+    $("[data-back]").addEventListener("click", intro);
+    app.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   let timer = null;
@@ -378,7 +442,8 @@
       date: d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }),
       id: makeId(d, LEVELS[idx].code)
     };
-    try { localStorage.setItem(STORE, JSON.stringify(result)); } catch (e) { /* private mode */ }
+    result.saved = !!state.who.save;
+    if (result.saved) { try { localStorage.setItem(STORE, JSON.stringify(result)); } catch (e) { result.saved = false; } }
     track("level_test_complete", { level: result.level, answered: result.answered, time_up: timeUp });
     results(result);
   }
@@ -574,9 +639,20 @@
         </section>
 
         <p class="lt-note"><b>Good to know:</b> this result is for placing you in a YORK ENGLISH programme. It's a quick estimate from ${r.answered} questions, not an official qualification for schools, jobs or visas. It checks grammar, vocabulary and reading. Speaking and writing need a real person, so a teacher will confirm your level before you start a class.${r.away ? ` You left the test page ${r.away === 1 ? "once" : r.away + " times"} during the test.` : ""}</p>
+        <p class="lt-note lt-privacy-note" data-saved-note></p>
       </div>`;
     $("[data-again]").addEventListener("click", () => { state = null; intro(); app.scrollIntoView({ behavior: "smooth", block: "start" }); });
     showReport(r);
+    const note = $("[data-saved-note]");
+    const savedNow = () => { const x = readSaved(); return !!(x && x.id === r.id); };
+    const paintNote = () => {
+      note.innerHTML = savedNow()
+        ? '<b>Privacy:</b> this result is saved on this device only. <button type="button" class="lt-link" data-delete>Delete it from this device</button>'
+        : "<b>Privacy:</b> this result isn't saved anywhere. When you close this page it's gone, so download your score report or take a screenshot if you want to keep it.";
+      const del = $("[data-delete]", note);
+      if (del) del.addEventListener("click", () => { deleteSaved(); paintNote(); });
+    };
+    paintNote();
     app.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 

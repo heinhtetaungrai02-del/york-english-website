@@ -214,6 +214,8 @@
     let x = 0;
     tokens.forEach(tk => {
       tk.width = ctx.measureText(tk.word).width;
+      const line = lines[lines.length - 1], prev = line[line.length - 1];
+      if (prev && /^[,.!?;:]/.test(tk.word)) { tk.x = prev.x + prev.width; line.push(tk); x = tk.x + tk.width + sp; return; }   // no space before punctuation
       if (x > 0 && x + tk.width > maxW) { lines.push([]); x = 0; }
       tk.x = x; lines[lines.length - 1].push(tk); x += tk.width + sp;
     });
@@ -499,6 +501,57 @@
         const hookBar = mode === "melody" && Math.floor(k / 4) % 2 === 1;
         if (hookBar) HOOK[k % 4].forEach(([x, m, d]) => add(b(x), T => lead(T, m, 0.07, beat * d)));
         else if (mode === "lift" || mode === "melody") for (let i = 0; i < 8; i++) add(b(i / 2), T => pluck(T, ch.arp[i % 4], 0.022));
+      }
+      return out;
+    },
+    /* Nordic pop tune (default 108 bpm, B minor / D major: Bm – G – D – A): airy pad over an open-fifth
+       drone, a music-box arpeggio, a soft four-on-the-floor kick with finger snaps, and a celesta-like hook.
+       Same key as the logo sting. sections: [{ from, mode }]; modes: "intro" (drone, pad, music box),
+       "lift" (+ kick and snaps), "groove" (+ bass), "melody" (+ hook on alternate 4-bar phrases), "break"
+       (pad, drone and music box only). A soft wind swell marks each new section. */
+    nordic(from, to, sections = [], { bpm = 108 } = {}) {
+      const out = [], beat = 60 / bpm, bar = beat * 4;
+      const add = (t, fn) => { if (t < to - 0.05 && t >= from - 0.01) out.push({ t, fn: T => music(() => fn(T)) }); };
+      const CH = [
+        { pad: [47, 54, 59, 62], bass: 47, box: [71, 74, 78, 83] },   // Bm
+        { pad: [43, 50, 55, 59], bass: 43, box: [71, 74, 79, 83] },   // G
+        { pad: [50, 57, 62, 66], bass: 38, box: [69, 74, 78, 81] },   // D
+        { pad: [45, 52, 57, 61], bass: 45, box: [69, 73, 76, 81] },   // A
+      ];
+      const HOOK = [   // [beat, midi, length in beats], mid range only
+        [[0, 78, 1], [1, 76, 0.5], [1.5, 74, 0.5], [2, 78, 1.5], [3.5, 81, 0.5]],
+        [[0, 83, 1], [1, 81, 0.5], [1.5, 78, 0.5], [2, 74, 2]],
+        [[0, 74, 0.5], [0.5, 76, 0.5], [1, 78, 1], [2, 81, 1], [3, 78, 1]],
+        [[0, 76, 1.5], [1.5, 78, 0.5], [2, 76, 1], [3, 73, 1]],
+      ];
+      const celesta = (T, m, g, len) => {
+        tone(T, hz(m), { a: 0.003, d: len + 0.5, gain: g });
+        tone(T, hz(m) * 2, { a: 0.002, d: 0.35, gain: g * 0.22 });
+      };
+      const box = (T, m, g) => { tone(T, hz(m), { type: "triangle", a: 0.002, d: 0.32, gain: g }); tone(T, hz(m) * 2, { a: 0.001, d: 0.12, gain: g * 0.18 }); };
+      const snap = (T, g) => { noise(T, 0.07, { gain: g, f0: 2600, f1: 1800, q: 2.2, a: 0.002 }); noise(T + 0.012, 0.05, { gain: g * 0.5, f0: 3200, f1: 2200, q: 2, a: 0.002 }); };
+      const wind = (T, len) => noise(T, len, { gain: 0.03, type: "lowpass", f0: 300, f1: 1400, q: 0.6, a: len * 0.6 });
+      const modeAt = t => { let m = "groove"; sections.forEach(sc => { if (t >= sc.from - 0.01) m = sc.mode; }); return m; };
+      let k = 0, prev = null;
+      for (let t = from; t < to - 0.05; t += bar, k++) {
+        const ch = CH[k % 4], mode = modeAt(t), len = Math.min(bar, to - t);
+        const b = x => t + x * beat;
+        if (mode !== prev) add(t, T => wind(T, bar * 1.5));
+        prev = mode;
+        add(t, T => pad(T, Math.max(0.3, len - 0.1), ch.pad, { gain: mode === "intro" || mode === "break" ? 0.02 : 0.014, lp0: 700, lp1: 1600, a: 0.5, r: 0.6 }));
+        add(t, T => pad(T, Math.max(0.3, len - 0.1), [38, 45], { gain: 0.012, lp0: 400, lp1: 600, a: 0.6, r: 0.6 }));   // open-fifth drone (D–A)
+        // music box: 8ths, a little quieter when the hook plays
+        const hookBar = mode === "melody" && Math.floor(k / 4) % 2 === 1;
+        for (let i = 0; i < 8; i++) add(b(i / 2), T => box(T, ch.box[(i * 3) % 4], hookBar ? 0.016 : 0.026));
+        if (mode === "intro" || mode === "break") continue;
+        // soft four-on-the-floor kick, finger snaps on 2 and 4, light offbeat hats
+        for (let i = 0; i < 4; i++) add(b(i), T => kick(T, i % 2 ? 0.3 : 0.38));
+        [1, 3].forEach(x => add(b(x), T => snap(T, 0.07)));
+        for (let i = 0; i < 4; i++) add(b(i + 0.5), T => hat(T, 0.022));
+        if (mode === "lift") continue;
+        // warm bass
+        [[0, 1.2, 0.17], [1.5, 0.4, 0.11], [2, 1.2, 0.15], [3.5, 0.4, 0.1]].forEach(([x, d, g]) => add(b(x), T => bass(T, ch.bass, beat * d, g)));
+        if (hookBar) HOOK[k % 4].forEach(([x, m, d]) => add(b(x), T => celesta(T, m, 0.06, beat * d)));
       }
       return out;
     },

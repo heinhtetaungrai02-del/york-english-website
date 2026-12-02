@@ -817,13 +817,13 @@ table.simple th { font-family: var(--f-sub); font-size: .72rem; letter-spacing: 
 .video-feature__body p { color: var(--muted); margin-bottom: 1rem; }
 .video-feature__body p strong { color: var(--navy); }
 .video-feature__body .btn-row { margin-top: 1.4rem; }
-.bloom-levels { list-style: none; counter-reset: bloom; display: grid; gap: .5rem; margin: 0 0 1.1rem; padding: 0; }
-.bloom-levels li { counter-increment: bloom; display: flex; align-items: center; gap: .65rem; font-size: .92rem; line-height: 1.35; color: var(--muted); }
-.bloom-levels li::before {
-  content: counter(bloom); flex: none; width: 1.5rem; height: 1.5rem; border-radius: 50%; display: grid; place-items: center;
+.video-steps { list-style: none; counter-reset: vstep; display: grid; gap: .5rem; margin: 0 0 1.1rem; padding: 0; }
+.video-steps li { counter-increment: vstep; display: flex; align-items: center; gap: .65rem; font-size: .92rem; line-height: 1.35; color: var(--muted); }
+.video-steps li::before {
+  content: counter(vstep); flex: none; width: 1.5rem; height: 1.5rem; border-radius: 50%; display: grid; place-items: center;
   background: var(--c); color: #fff; font-family: var(--f-sub); font-weight: 800; font-size: .72rem;
 }
-.bloom-levels strong { color: var(--navy); font-family: var(--f-sub); font-weight: 800; }
+.video-steps strong { color: var(--navy); font-family: var(--f-sub); font-weight: 800; }
 .video-more { font-family: var(--f-sub); font-weight: 800; font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-bottom: 1rem; }
 
 /* ---------- Logo film (homepage, js/logo-film.js) ---------- */

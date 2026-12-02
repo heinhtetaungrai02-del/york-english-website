@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>YORK ENGLISH — Lesson video: A day in Oslo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; min-height: 100vh; background: #0E1424; padding: 24px; box-sizing: border-box; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script src="york-video-kit.js"></script>
+<script>
+/* =========================================================
+   Lesson: A day in Oslo, English for travel (A2–B1), no quiz.
+   Six stops around Oslo, one useful phrase and one word at each.
+   Everything is timed in beats of the Nordic tune (108 bpm), so
+   every pop-up sound lands on the beat. Edit STOPS below.
+   ========================================================= */
+const STOPS = [
+  { place: "OSLO AIRPORT",      icon: "plane", color: "#2F6FEB", phrase: "How do I get to the **city centre**?",  word: "airport train", means: "a fast train from the airport into the city" },
+  { place: "THE OPERA HOUSE",   icon: "opera", color: "#12A8B5", phrase: "Can we **walk on the roof**?",          word: "roof",          means: "the top of a building" },
+  { place: "ON THE TRAM",       icon: "tram",  color: "#7B5CFF", phrase: "**Where can I buy** a ticket?",         word: "ticket",        means: "a small card that lets you travel" },
+  { place: "A NORWEGIAN CAFÉ",  icon: "bun",   color: "#C47A2C", phrase: "Could I have a **cinnamon bun**, please?", word: "cinnamon bun", means: "a sweet bread roll (kanelbolle!)" },
+  { place: "HOLMENKOLLEN",      icon: "ski",   color: "#2E9E6A", phrase: "What a view! It's **amazing** up here.", word: "ski jump",     means: "a big ramp that skiers fly from" },
+  { place: "THE OSLOFJORD",     icon: "ferry", color: "#E50920", phrase: "When does the **next ferry** leave?",  word: "fjord",         means: "a long, narrow arm of the sea" },
+];
+
+const { h, BRAND } = YorkVideo;
+const { clamp, easeOut, easeInOut, easeBack, prog, roundRect, setFont, spacing, fitSize, riseText, slabText,
+        layoutRich, drawRich, shadow, drawLogo, LOGO_RATIO } = h;
+
+/* ---------- beat grid ---------- */
+const BPM = 108, BEAT = 60 / BPM, BAR = BEAT * 4;
+const beats = n => n * BEAT;
+const ICE = "#5AA9E6", FJORD = "#2F6FEB";
+
+/* ---------- small helpers ---------- */
+function circle(ctx, x, y, rad) { ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI * 2); }
+function eyebrow(S, text, x, y, p, align = "center", color = BRAND.red) {
+  if (p <= 0) return;
+  const { ctx, u } = S;
+  ctx.save(); ctx.globalAlpha = clamp(p);
+  setFont(ctx, "sub", 26 * u, 800); spacing(ctx, 5 * u);
+  const tw = ctx.measureText(text).width, dw = 40 * u, g = 16 * u, total = dw + g + tw;
+  const x0 = align === "center" ? x - total / 2 : x, yy = y + (1 - p) * 16 * u;
+  h.slab(ctx, x0, yy - 13 * u, dw, 6 * u, color);
+  ctx.fillStyle = color; ctx.textAlign = "left"; ctx.fillText(text, x0 + dw + g, yy);
+  ctx.restore();
+}
+function fadeOut(S, out) {
+  if (out <= 0) return;
+  const { ctx, W, H } = S;
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = out; ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, H); ctx.restore();
+}
+function pill(S, text, cx, cy, size, p, { bg = "#fff", fg = BRAND.navy, padX = 0.9 } = {}) {
+  const { ctx, u } = S;
+  ctx.save(); setFont(ctx, "sub", size, 800);
+  const tw = ctx.measureText(text).width, pw = tw + size * padX * 2, ph = size * 2;
+  if (p > 0) {
+    ctx.translate(cx, cy); const s = easeBack(clamp(p)); ctx.scale(s, s);
+    shadow(ctx, u, true, 0.12); ctx.fillStyle = bg; roundRect(ctx, -pw / 2, -ph / 2, pw, ph, ph / 2); ctx.fill(); shadow(ctx, u, false);
+    ctx.fillStyle = fg; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(text, 0, size * 0.06);
+  }
+  ctx.restore();
+  return pw;
+}
+/* gentle falling snow */
+function snow(S, t, alpha = 0.5) {
+  const { ctx, W, H, u } = S;
+  ctx.save(); ctx.fillStyle = "#C9DDF0";
+  for (let i = 0; i < 46; i++) {
+    const sx = ((i * 0.6180339) % 1), sp = 0.35 + ((i * 0.37) % 1) * 0.5, r = (2 + (i % 4)) * u;
+    const y = ((i * 0.27 + t * sp * 0.09) % 1) * H, x = sx * W + Math.sin(t * 0.8 + i) * 14 * u;
+    ctx.globalAlpha = alpha * (0.4 + (i % 3) * 0.2); circle(ctx, x, y, r); ctx.fill();
+  }
+  ctx.restore();
+}
+
+/* ---------- Oslo skyline silhouettes (base at y = 0, size k) ---------- */
+function holmenkollen(ctx, k) {          // hill with the ski jump
+  ctx.beginPath(); ctx.moveTo(-0.9 * k, 0); ctx.quadraticCurveTo(-0.2 * k, -0.75 * k, 0.6 * k, 0); ctx.closePath(); ctx.fill();
+  ctx.lineWidth = k * 0.035; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(-0.2 * k, -0.48 * k); ctx.quadraticCurveTo(-0.05 * k, -0.62 * k, -0.12 * k, -1.0 * k); ctx.stroke();   // ramp
+  ctx.fillRect(-0.16 * k, -1.08 * k, 0.09 * k, 0.1 * k);                                                                                  // top
+}
+function barcode(ctx, k) {               // the Barcode row of slim towers
+  [[-0.5, 0.55], [-0.34, 0.8], [-0.18, 0.62], [-0.02, 0.92], [0.14, 0.7], [0.3, 0.85]].forEach(([x, hh]) => ctx.fillRect(x * k, -hh * k, 0.12 * k, hh * k));
+}
+function opera(ctx, k) {                 // the Opera House: sloping roof planes from the water, with the stage tower
+  ctx.beginPath(); ctx.moveTo(-0.75 * k, 0); ctx.lineTo(-0.15 * k, -0.2 * k); ctx.lineTo(0.35 * k, -0.24 * k); ctx.lineTo(0.75 * k, 0); ctx.closePath(); ctx.fill();
+  ctx.fillRect(-0.02 * k, -0.42 * k, 0.24 * k, 0.2 * k);
+}
+function munch(ctx, k) {                 // MUNCH museum: tall tower whose top leans forward
+  ctx.beginPath(); ctx.moveTo(-0.09 * k, 0); ctx.lineTo(0.09 * k, 0); ctx.lineTo(0.09 * k, -0.78 * k);
+  ctx.lineTo(0.17 * k, -0.86 * k); ctx.lineTo(0.17 * k, -1.0 * k); ctx.lineTo(0.01 * k, -1.0 * k); ctx.lineTo(-0.09 * k, -0.88 * k); ctx.closePath(); ctx.fill();
+}
+function cityHall(ctx, k) {              // Oslo City Hall: two brick towers
+  ctx.fillRect(-0.32 * k, -0.78 * k, 0.2 * k, 0.78 * k); ctx.fillRect(0.12 * k, -0.86 * k, 0.2 * k, 0.86 * k);
+  ctx.fillRect(-0.12 * k, -0.34 * k, 0.24 * k, 0.34 * k); ctx.fillRect(-0.55 * k, -0.24 * k, 1.1 * k, 0.24 * k);
+  ctx.save(); ctx.globalCompositeOperation = "destination-out";
+  [[-0.22, -0.66], [0.22, -0.74]].forEach(([x, y]) => { circle(ctx, x * k, y * k, 0.035 * k); ctx.fill(); });   // clocks
+  ctx.restore();
+}
+function sailboat(ctx, k) {
+  ctx.beginPath(); ctx.moveTo(-0.3 * k, -0.12 * k); ctx.lineTo(0.3 * k, -0.12 * k); ctx.lineTo(0.2 * k, 0); ctx.lineTo(-0.2 * k, 0); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(0, -0.16 * k); ctx.lineTo(0, -0.95 * k); ctx.lineTo(0.28 * k, -0.2 * k); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(-0.04 * k, -0.2 * k); ctx.lineTo(-0.04 * k, -0.7 * k); ctx.lineTo(-0.24 * k, -0.2 * k); ctx.closePath(); ctx.fill();
+}
+function skyline(S, baseY, hgt, t, start, { label = false } = {}) {
+  const { ctx, W, u, portrait } = S;
+  const items = [
+    { x: 0.1, f: holmenkollen, k: 0.9, c: "#7FA7C9", a: 0.22 },
+    { x: 0.3, f: barcode, k: 0.85, c: BRAND.navy, a: 0.1 },
+    { x: 0.47, f: opera, k: 0.75, c: ICE, a: 0.28 },
+    { x: 0.6, f: munch, k: 1.0, c: BRAND.navy, a: 0.13 },
+    { x: 0.75, f: cityHall, k: 0.85, c: "#B5523B", a: 0.2 },
+    { x: 0.9, f: sailboat, k: 0.55, c: BRAND.navy, a: 0.16, bob: true },
+  ];
+  items.forEach((it, i) => {
+    const p = easeOut(prog(t, start + i * 0.1, 0.7));
+    if (p <= 0) return;
+    const x = portrait ? W * (0.5 + (it.x - 0.5) * 1.05) : W * it.x, k = hgt * it.k;
+    ctx.save(); ctx.globalAlpha = it.a * p;
+    ctx.translate(x + (it.bob ? Math.sin(t * 0.7) * 10 * u : 0), baseY + (1 - p) * hgt * 0.35 + (it.bob ? Math.sin(t * 1.6) * 3 * u : 0));
+    ctx.fillStyle = it.c; ctx.strokeStyle = it.c; it.f(ctx, k); ctx.restore();
+  });
+  // the fjord
+  const wp = easeOut(prog(t, start, 0.8));
+  if (wp > 0) {
+    ctx.save(); ctx.globalAlpha = 0.16 * wp; ctx.strokeStyle = FJORD; ctx.lineWidth = 4 * u;
+    for (let r = 0; r < 2; r++) {
+      ctx.beginPath();
+      for (let x = 0; x <= W; x += 20 * u) { const y = baseY - 10 * u - r * 16 * u + Math.sin(x / (60 * u) + t * 1.5 + r) * 4 * u; x ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+  if (label) {
+    const p = easeOut(prog(t, start + 0.8, 0.5));
+    if (p > 0) {
+      ctx.save(); ctx.globalAlpha = p * 0.8; setFont(ctx, "sub", (portrait ? 26 : 20) * u, 800); spacing(ctx, 6 * u);
+      ctx.fillStyle = BRAND.muted; ctx.textAlign = "center"; ctx.fillText("OSLO · NORWAY", W / 2, baseY - hgt * 1.12); ctx.restore();
+    }
+  }
+}
+
+/* ---------- icons: white, centred in a coloured circle of radius R ---------- */
+function pen(ctx, R) { ctx.strokeStyle = "#fff"; ctx.fillStyle = "#fff"; ctx.lineWidth = R * 0.075; ctx.lineCap = "round"; ctx.lineJoin = "round"; }
+const ICONS = {
+  plane(ctx, R, t) {                      // a plane landing
+    pen(ctx, R);
+    const d = easeOut(prog(t, 0.4, 1.2));
+    ctx.translate((1 - d) * -R * 0.5, (1 - d) * -R * 0.35); ctx.rotate(-0.35 + d * 0.3);
+    const s = R * 0.5;
+    ctx.beginPath();
+    ctx.moveTo(-s, -s * 0.08); ctx.lineTo(s * 0.8, -s * 0.12); ctx.quadraticCurveTo(s * 1.05, 0, s * 0.8, s * 0.12); ctx.lineTo(-s, s * 0.08); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-s * 0.05, 0); ctx.lineTo(-s * 0.45, -s * 0.75); ctx.lineTo(-s * 0.2, -s * 0.75); ctx.lineTo(s * 0.3, 0); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-s * 0.05, 0); ctx.lineTo(-s * 0.45, s * 0.75); ctx.lineTo(-s * 0.2, s * 0.75); ctx.lineTo(s * 0.3, 0); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-s * 0.85, 0); ctx.lineTo(-s * 1.05, -s * 0.35); ctx.lineTo(-s * 0.9, -s * 0.35); ctx.lineTo(-s * 0.6, 0); ctx.closePath(); ctx.fill();
+  },
+  opera(ctx, R, t) {                      // the Opera House roof sloping into the water
+    pen(ctx, R);
+    ctx.beginPath(); ctx.moveTo(-R * 0.62, R * 0.25); ctx.lineTo(-R * 0.1, -R * 0.05); ctx.lineTo(R * 0.35, -R * 0.1); ctx.lineTo(R * 0.62, R * 0.25); ctx.closePath(); ctx.fill();
+    ctx.fillRect(R * 0.0, -R * 0.4, R * 0.28, R * 0.32);
+    ctx.lineWidth = R * 0.05;
+    for (let r = 0; r < 2; r++) {
+      ctx.beginPath();
+      for (let x = -R * 0.6; x <= R * 0.6; x += R * 0.06) { const y = R * (0.38 + r * 0.14) + Math.sin(x / (R * 0.12) + t * 3 + r) * R * 0.03; x > -R * 0.6 ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+      ctx.stroke();
+    }
+  },
+  tram(ctx, R, t) {                       // a tram gliding in
+    pen(ctx, R);
+    ctx.translate((1 - easeOut(prog(t, 0.4, 0.9))) * R * 0.9, 0);
+    roundRect(ctx, -R * 0.55, -R * 0.25, R * 1.1, R * 0.45, R * 0.1); ctx.fill();
+    ctx.lineWidth = R * 0.04;
+    ctx.beginPath(); ctx.moveTo(-R * 0.05, -R * 0.25); ctx.lineTo(R * 0.12, -R * 0.48); ctx.lineTo(-R * 0.18, -R * 0.56); ctx.stroke();
+    ctx.save(); ctx.globalCompositeOperation = "destination-out";
+    for (let i = 0; i < 4; i++) { roundRect(ctx, -R * 0.47 + i * R * 0.245, -R * 0.17, R * 0.18, R * 0.16, R * 0.03); ctx.fill(); }
+    ctx.restore();
+    ctx.fillRect(-R * 0.7, R * 0.3, R * 1.4, R * 0.05);
+  },
+  bun(ctx, R, t, color) {                 // cinnamon bun with steam rising from a cup
+    pen(ctx, R);
+    circle(ctx, -R * 0.18, R * 0.12, R * 0.34); ctx.fill();
+    ctx.strokeStyle = color; ctx.lineWidth = R * 0.055; ctx.beginPath();
+    for (let a = 0; a < Math.PI * 5; a += 0.2) { const r = R * 0.03 + a * R * 0.018; const x = -R * 0.18 + Math.cos(a) * r, y = R * 0.12 + Math.sin(a) * r; a ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+    ctx.stroke();
+    pen(ctx, R);
+    roundRect(ctx, R * 0.22, -R * 0.02, R * 0.32, R * 0.4, R * 0.06); ctx.fill();
+    ctx.lineWidth = R * 0.05; ctx.beginPath(); ctx.arc(R * 0.56, R * 0.16, R * 0.08, -Math.PI / 2, Math.PI / 2); ctx.stroke();
+    ctx.lineWidth = R * 0.04;
+    [0.3, 0.44].forEach((x, i) => {
+      ctx.globalAlpha = 0.5 + 0.5 * Math.sin(t * 3 + i);
+      ctx.beginPath(); ctx.moveTo(x * R, -R * 0.08);
+      ctx.bezierCurveTo(x * R + R * 0.08, -R * 0.2, x * R - R * 0.08, -R * 0.3, x * R, -R * 0.42 - Math.sin(t * 2 + i) * R * 0.03); ctx.stroke();
+    });
+    ctx.globalAlpha = 1;
+  },
+  ski(ctx, R, t) {                        // ski jump with a skier flying off
+    pen(ctx, R);
+    ctx.beginPath(); ctx.moveTo(-R * 0.55, -R * 0.45); ctx.quadraticCurveTo(-R * 0.45, R * 0.05, -R * 0.05, R * 0.02); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-R * 0.1, R * 0.45); ctx.quadraticCurveTo(R * 0.3, R * 0.1, R * 0.65, R * 0.42); ctx.stroke();
+    const f = prog(t % 3, 0.5, 1.6);
+    if (f > 0 && f < 1) {
+      const x = -R * 0.05 + f * R * 0.6, y = R * 0.02 - Math.sin(f * Math.PI) * R * 0.28 + f * f * R * 0.25;
+      ctx.save(); ctx.translate(x, y); ctx.rotate(0.3);
+      circle(ctx, 0, -R * 0.1, R * 0.06); ctx.fill();
+      ctx.lineWidth = R * 0.045; ctx.beginPath(); ctx.moveTo(-R * 0.18, 0); ctx.lineTo(R * 0.18, 0); ctx.stroke();
+      ctx.restore();
+    }
+  },
+  ferry(ctx, R, t) {                      // a ferry bobbing on the fjord
+    pen(ctx, R);
+    ctx.save(); ctx.translate(0, Math.sin(t * 2.2) * R * 0.04); ctx.rotate(Math.sin(t * 1.8) * 0.04);
+    ctx.beginPath(); ctx.moveTo(-R * 0.55, -R * 0.02); ctx.lineTo(R * 0.55, -R * 0.02); ctx.lineTo(R * 0.4, R * 0.2); ctx.lineTo(-R * 0.45, R * 0.2); ctx.closePath(); ctx.fill();
+    roundRect(ctx, -R * 0.3, -R * 0.24, R * 0.55, R * 0.2, R * 0.04); ctx.fill();
+    ctx.fillRect(R * 0.05, -R * 0.42, R * 0.1, R * 0.18);
+    ctx.restore();
+    ctx.lineWidth = R * 0.05;
+    for (let r = 0; r < 2; r++) {
+      ctx.beginPath();
+      for (let x = -R * 0.6; x <= R * 0.6; x += R * 0.06) { const y = R * (0.32 + r * 0.14) + Math.sin(x / (R * 0.12) + t * 3 + r) * R * 0.03; x > -R * 0.6 ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+      ctx.stroke();
+    }
+  },
+};
+
+/* =========================================================
+   Scenes (durations in bars; animations on beats)
+   ========================================================= */
+const intro = {
+  dur: 3.4, chrome: false,
+  draw(S, t) {
+    const { ctx, W, H, portrait } = S;
+    const lw = W * (portrait ? 0.82 : 0.56) * (0.94 + 0.06 * easeOut(prog(t, 0, 3.2))), lh = lw * LOGO_RATIO;
+    drawLogo(ctx, t * 1.2, (W - lw) / 2, (H - lh) / 2, lw);
+  },
+};
+
+const title = {
+  dur: BAR * 4,
+  draw(S, t) {
+    const { ctx, W, H, u, portrait } = S;
+    snow(S, t, 0.45);
+    skyline(S, H - 8 * u, H * (portrait ? 0.14 : 0.21), t, 0.1);
+    const py = H * (portrait ? 0.26 : 0.2), ps = (portrait ? 40 : 34) * u;
+    setFont(ctx, "sub", ps, 800);
+    const w1 = ctx.measureText("HEI!").width + ps * 1.8, w2 = ctx.measureText("VELKOMMEN!").width + ps * 1.8, gp = 28 * u;
+    const x1 = W / 2 - (w1 + gp + w2) / 2 + w1 / 2, x2 = x1 + w1 / 2 + gp + w2 / 2;
+    pill(S, "HEI!", x1, py, ps, prog(t, beats(1), 0.45), { bg: BRAND.red, fg: "#fff" });
+    pill(S, "VELKOMMEN!", x2, py, ps, prog(t, beats(2), 0.45), { bg: BRAND.navy, fg: "#fff" });
+    const g = easeOut(prog(t, beats(2.5), 0.4));
+    if (g > 0) {
+      ctx.save(); ctx.globalAlpha = g; setFont(ctx, "sub", (portrait ? 28 : 24) * u, 700); ctx.fillStyle = BRAND.muted; ctx.textAlign = "center";
+      ctx.fillText("Hei = Hi!  ·  Velkommen til Oslo = Welcome to Oslo!", W / 2, py + ps * 2.1); ctx.restore();
+    }
+    eyebrow(S, "TRAVEL ENGLISH · A2–B1", W / 2, H * (portrait ? 0.4 : 0.38), easeOut(prog(t, beats(4), 0.4)));
+    if (portrait) {
+      const s = fitSize(ctx, "IN OSLO", "display", 290 * u, W * 0.86), y = H * 0.52;
+      riseText(ctx, "A DAY", W / 2, y, s, BRAND.navy, prog(t, beats(4.5), 0.6));
+      riseText(ctx, "IN OSLO", W / 2, y + s * 0.92, s, BRAND.navy, prog(t, beats(5), 0.6));
+      slabText(ctx, "ENGLISH FOR TRAVEL", W / 2, y + s * 1.85, s * 0.42, prog(t, beats(7), 0.45), prog(t, beats(7) + 0.15, 0.5));
+    } else {
+      const s = fitSize(ctx, "A DAY IN OSLO", "display", 240 * u, W * 0.8), y = H * 0.58;
+      riseText(ctx, "A DAY IN OSLO", W / 2, y, s, BRAND.navy, prog(t, beats(4.5), 0.6));
+      slabText(ctx, "ENGLISH FOR TRAVEL", W / 2, y + s * 0.76, s * 0.4, prog(t, beats(7), 0.45), prog(t, beats(7) + 0.15, 0.5));
+    }
+  },
+};
+
+const route = {
+  dur: BAR * 3,
+  draw(S, t) {
+    const { ctx, W, H, u, portrait } = S;
+    eyebrow(S, "TODAY'S TRIP", W / 2, H * (portrait ? 0.22 : 0.2), easeOut(prog(t, beats(0.5), 0.4)));
+    const ts = fitSize(ctx, "6 STOPS · 6 USEFUL PHRASES", "display", (portrait ? 120 : 120) * u, W * 0.88);
+    riseText(ctx, "6 STOPS · 6 USEFUL PHRASES", W / 2, H * (portrait ? 0.3 : 0.33), ts, BRAND.navy, prog(t, beats(1), 0.55));
+    // a winding route with six stops
+    const pts = STOPS.map((_, i) => portrait
+      ? [W * (i % 2 ? 0.68 : 0.32), H * (0.42 + i * 0.085)]
+      : [W * (0.12 + i * 0.152), H * (0.62 + (i % 2 ? 0.1 : -0.04))]);
+    const lp = easeInOut(prog(t, beats(2), beats(6)));
+    ctx.save(); ctx.strokeStyle = BRAND.line; ctx.lineWidth = 6 * u; ctx.setLineDash([2 * u, 16 * u]); ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(...pts[0]);
+    const seg = lp * (pts.length - 1);
+    for (let i = 1; i < pts.length && i - 1 < seg; i++) {
+      const f = clamp(seg - (i - 1)), [x0, y0] = pts[i - 1], [x1, y1] = pts[i];
+      ctx.lineTo(x0 + (x1 - x0) * f, y0 + (y1 - y0) * f);
+    }
+    ctx.stroke(); ctx.restore();
+    STOPS.forEach((st, i) => {
+      const p = easeBack(prog(t, beats(2 + i), 0.4));
+      if (p <= 0) return;
+      const [x, y] = pts[i], R = (portrait ? 58 : 50) * u;
+      ctx.save(); ctx.translate(x, y); ctx.scale(p, p);
+      shadow(ctx, u, true, 0.2); ctx.fillStyle = st.color; circle(ctx, 0, 0, R); ctx.fill(); shadow(ctx, u, false);
+      ctx.save(); circle(ctx, 0, 0, R * 0.98); ctx.clip(); ICONS[st.icon](ctx, R * 0.95, t + 2, st.color); ctx.restore();
+      ctx.restore();
+      ctx.save(); ctx.globalAlpha = clamp(p); setFont(ctx, "sub", (portrait ? 24 : 18) * u, 800); spacing(ctx, 2 * u);
+      ctx.fillStyle = BRAND.navy; ctx.textAlign = portrait ? (i % 2 ? "right" : "left") : "center";
+      const lx = portrait ? x + (i % 2 ? -R - 20 * u : R + 20 * u) : x, ly = portrait ? y + 8 * u : y + R + 40 * u;
+      ctx.fillText(`${i + 1}. ${st.place}`, lx, ly); ctx.restore();
+    });
+  },
+};
+
+const STOP_BARS = 4;
+function stopScene(i) {
+  const st = STOPS[i];
+  return {
+    dur: BAR * STOP_BARS, wipe: i === 0,
+    draw(S, t, dur) {
+      const { ctx, W, H, u, portrait } = S;
+      const out = i < STOPS.length - 1 ? easeInOut(prog(t, dur - 0.35, 0.35)) : 0;
+      ctx.translate(-out * 80 * u, 0);
+      const L = portrait
+        ? { cx: W / 2, cy: H * 0.27, R: 230 * u, x: W / 2, align: "center", maxW: W * 0.88, yNum: H * 0.47, yPlace: H * 0.56, yCard: H * 0.6, placeSize: 170 * u, fPh: 54 * u }
+        : { cx: W * 0.27, cy: H * 0.53, R: 225 * u, x: W * 0.47, align: "left", maxW: W * 0.47, yNum: H * 0.25, yPlace: H * 0.42, yCard: H * 0.48, placeSize: 140 * u, fPh: 46 * u };
+      // icon in a coloured circle with a slowly turning dotted orbit
+      const pop = easeBack(prog(t, beats(1), 0.55));
+      if (pop > 0) {
+        ctx.save(); ctx.translate(L.cx, L.cy);
+        ctx.save(); ctx.rotate(t * 0.25); ctx.setLineDash([6 * u, 16 * u]); ctx.strokeStyle = BRAND.line; ctx.lineWidth = 3 * u;
+        ctx.globalAlpha = clamp(pop); circle(ctx, 0, 0, L.R * 1.2 * Math.min(1, pop)); ctx.stroke(); ctx.restore();
+        ctx.scale(pop, pop);
+        shadow(ctx, u, true, 0.22); ctx.fillStyle = st.color; circle(ctx, 0, 0, L.R); ctx.fill(); shadow(ctx, u, false);
+        ctx.save(); circle(ctx, 0, 0, L.R * 0.98); ctx.clip(); ICONS[st.icon](ctx, L.R, t - beats(1), st.color); ctx.restore();
+        ctx.restore();
+      }
+      eyebrow(S, `STOP ${i + 1} / ${STOPS.length}`, L.x, L.yNum, easeOut(prog(t, beats(2), 0.4)), L.align, st.color);
+      const ps = fitSize(ctx, st.place, "display", L.placeSize, L.maxW);
+      riseText(ctx, st.place, L.x, L.yPlace, ps, BRAND.navy, prog(t, beats(2.5), 0.55), L.align);
+      // phrase card
+      const bp = easeOut(prog(t, beats(4), 0.45));
+      let cardBottom = L.yCard;
+      if (bp > 0) {
+        const fs = L.fPh, padB = 32 * u, bar = 10 * u, bw = L.maxW, top = 40 * u;
+        setFont(ctx, "sub", fs, 700);
+        const lines = layoutRich(ctx, st.phrase, bw - padB * 2 - bar);
+        const lh = fs * 1.4, bh = top + (lines.length - 1) * lh + fs * 1.1 + padB * 2;
+        const bx = L.align === "center" ? L.x - bw / 2 : L.x, by = L.yCard + (1 - bp) * 30 * u;
+        cardBottom = L.yCard + bh;
+        ctx.save(); ctx.globalAlpha = bp;
+        shadow(ctx, u, true, 0.12); ctx.fillStyle = "#fff"; roundRect(ctx, bx, by, bw, bh, 22 * u); ctx.fill(); shadow(ctx, u, false);
+        ctx.save(); roundRect(ctx, bx, by, bw, bh, 22 * u); ctx.clip(); ctx.fillStyle = st.color; ctx.fillRect(bx, by, bar, bh); ctx.restore();
+        setFont(ctx, "sub", 20 * u, 800); spacing(ctx, 4 * u); ctx.fillStyle = BRAND.muted; ctx.textAlign = "left";
+        ctx.fillText("SAY IT LIKE THIS", bx + bar + padB, by + padB + 14 * u); spacing(ctx, 0);
+        ctx.restore();
+        const ntok = lines.reduce((a, l) => a + l.tokens.length, 0);
+        setFont(ctx, "sub", fs, 700);
+        drawRich(ctx, lines, L.align === "center" ? bx + bw / 2 + bar / 2 : bx + bar + padB, by + padB + top + fs * 0.88, fs, lh, {
+          align: L.align === "center" ? "center" : "left", color: BRAND.navy, hlBg: st.color, hlColor: "#fff",
+          reveal: k => prog(t, beats(4.5) + k * BEAT / 4, 0.3), hlP: prog(t, beats(4.5) + Math.max(ntok * BEAT / 4, beats(2)) + beats(0.5), 0.35),
+        });
+      }
+      // useful word
+      const wp = easeBack(prog(t, beats(9), 0.45));
+      if (wp > 0) {
+        const fs = (portrait ? 40 : 34) * u, y = cardBottom + (portrait ? 100 : 90) * u;
+        ctx.save(); ctx.globalAlpha = clamp(wp);
+        setFont(ctx, "sub", 22 * u, 800); spacing(ctx, 4 * u); ctx.fillStyle = st.color; ctx.textAlign = L.align;
+        ctx.fillText("USEFUL WORD", L.x, y - fs * 1.2); spacing(ctx, 0);
+        setFont(ctx, "sub", fs, 800); const ww = ctx.measureText(st.word).width;
+        setFont(ctx, "sub", fs * 0.9, 600); const mw = ctx.measureText(" = " + st.means).width;
+        const x0 = L.align === "center" ? L.x - (ww + mw) / 2 : L.x;
+        setFont(ctx, "sub", fs, 800); ctx.fillStyle = BRAND.navy; ctx.textAlign = "left"; ctx.fillText(st.word, x0, y);
+        setFont(ctx, "sub", fs * 0.9, 600); ctx.fillStyle = BRAND.muted; ctx.fillText(" = " + st.means, x0 + ww, y);
+        ctx.restore();
+      }
+      fadeOut(S, out);
+    },
+  };
+}
+
+const recap = {
+  dur: BAR * 4,
+  draw(S, t) {
+    const { ctx, W, H, u, portrait } = S;
+    eyebrow(S, "WELL DONE!", W / 2, H * (portrait ? 0.15 : 0.15), easeOut(prog(t, beats(0.5), 0.4)));
+    const ts = fitSize(ctx, "YOUR OSLO PHRASES", "display", 110 * u, W * 0.86);
+    riseText(ctx, "YOUR OSLO PHRASES", W / 2, H * (portrait ? 0.22 : 0.26), ts, BRAND.navy, prog(t, beats(1), 0.5));
+    const cols = portrait ? 1 : 3, gap = (portrait ? 26 : 26) * u, gw = W * (portrait ? 0.88 : 0.9);
+    const cw = (gw - gap * (cols - 1)) / cols, ch = (portrait ? 170 : 200) * u, top = H * (portrait ? 0.26 : 0.33);
+    STOPS.forEach((st, k) => {
+      const p = easeBack(prog(t, beats(2 + k), 0.4));
+      if (p <= 0) return;
+      const c = k % cols, r = Math.floor(k / cols);
+      const x = W / 2 - gw / 2 + c * (cw + gap), y = top + r * (ch + gap);
+      ctx.save(); ctx.translate(x + cw / 2, y + ch / 2); ctx.scale(p, p);
+      shadow(ctx, u, true, 0.12); ctx.fillStyle = "#fff"; roundRect(ctx, -cw / 2, -ch / 2, cw, ch, 20 * u); ctx.fill(); shadow(ctx, u, false);
+      ctx.save(); roundRect(ctx, -cw / 2, -ch / 2, cw, ch, 20 * u); ctx.clip(); ctx.fillStyle = st.color; ctx.fillRect(-cw / 2, -ch / 2, 10 * u, ch); ctx.restore();
+      const R = 30 * u, ix = -cw / 2 + 34 * u + R, iy = -ch / 2 + 30 * u + R;
+      ctx.fillStyle = st.color; circle(ctx, ix, iy, R); ctx.fill();
+      ctx.save(); circle(ctx, ix, iy, R * 0.98); ctx.clip(); ctx.translate(ix, iy); ICONS[st.icon](ctx, R, 3, st.color); ctx.restore();
+      setFont(ctx, "sub", 18 * u, 800); spacing(ctx, 3 * u); ctx.fillStyle = st.color; ctx.textAlign = "left";
+      ctx.fillText(st.place, ix + R + 16 * u, iy + 6 * u); spacing(ctx, 0);
+      const fs = (portrait ? 34 : 28) * u; setFont(ctx, "sub", fs, 700);
+      const lines = layoutRich(ctx, st.phrase, cw - 70 * u);
+      drawRich(ctx, lines, -cw / 2 + 34 * u, iy + R + fs * 1.5, fs, fs * 1.35, { color: BRAND.navy, hlBg: null, hlText: st.color });
+      ctx.restore();
+    });
+  },
+};
+
+const tip = {
+  dur: BAR * 3,
+  draw(S, t) {
+    const { ctx, W, H, u, portrait } = S;
+    snow(S, t, 0.3);
+    eyebrow(S, "TRAVEL TIP", W / 2, H * (portrait ? 0.28 : 0.22), easeOut(prog(t, beats(0.5), 0.4)));
+    const s1 = fitSize(ctx, "BE POLITE, BE BRAVE!", "display", (portrait ? 150 : 140) * u, W * 0.88);
+    riseText(ctx, "BE POLITE, BE BRAVE!", W / 2, H * (portrait ? 0.37 : 0.38), s1, BRAND.navy, prog(t, beats(1), 0.55));
+    const fs = (portrait ? 40 : 36) * u, chips = ["Could I…?", "Can you…?", "please", "thank you"];
+    setFont(ctx, "sub", fs, 800);
+    const widths = chips.map(c => ctx.measureText(c).width + fs * 1.8), cg = 18 * u;
+    if (portrait) {
+      chips.forEach((c, i) => pill(S, c, W / 2 + (i % 2 ? 1 : -1) * W * 0.21, H * 0.47 + Math.floor(i / 2) * fs * 2.6, fs, prog(t, beats(3 + i), 0.4), { bg: i < 2 ? BRAND.navy : "#fff", fg: i < 2 ? "#fff" : BRAND.navy }));
+    } else {
+      const rowW = widths.reduce((a, b) => a + b, 0) + cg * (chips.length - 1);
+      let x = W / 2 - rowW / 2;
+      chips.forEach((c, i) => { pill(S, c, x + widths[i] / 2, H * 0.52, fs, prog(t, beats(3 + i), 0.4), { bg: i < 2 ? BRAND.navy : "#fff", fg: i < 2 ? "#fff" : BRAND.navy }); x += widths[i] + cg; });
+    }
+    const yT = H * (portrait ? 0.68 : 0.7), tp = prog(t, beats(8), 0.4);
+    if (tp > 0) {
+      ctx.save(); ctx.globalAlpha = clamp(tp); setFont(ctx, "sub", (portrait ? 40 : 36) * u, 700); ctx.fillStyle = BRAND.muted; ctx.textAlign = "center";
+      ctx.fillText("And in Oslo, “thank you” is…", W / 2, yT); ctx.restore();
+    }
+    pill(S, "TAKK!", W / 2, yT + (portrait ? 110 : 95) * u, (portrait ? 56 : 50) * u, prog(t, beats(9), 0.45), { bg: BRAND.red, fg: "#fff" });
+  },
+};
+
+const endCard = {
+  dur: BAR * 3, chrome: false,
+  draw(S, t) {
+    const { ctx, W, H, u, portrait } = S;
+    snow(S, t, 0.4);
+    skyline(S, H, H * (portrait ? 0.13 : 0.18), t, 0.4, { label: true });
+    const lw = W * (portrait ? 0.7 : 0.3), lh = lw * LOGO_RATIO, ly = H * (portrait ? 0.17 : 0.09);
+    const p = easeOut(prog(t, 0.2, 0.6));
+    if (p > 0) {
+      ctx.save(); ctx.globalAlpha = p; const s = 0.92 + 0.08 * p;
+      ctx.translate(W / 2, ly + lh / 2); ctx.scale(s, s); drawLogo(ctx, 99, -lw / 2, -lh / 2, lw); ctx.restore();
+    }
+    const yA = ly + lh + (portrait ? 130 : 95) * u;
+    eyebrow(S, "MORE LESSONS AT", W / 2, yA, easeOut(prog(t, beats(1), 0.4)), "center", BRAND.navy);
+    const s2 = fitSize(ctx, "YORKEDU.STUDY", "display", (portrait ? 150 : 130) * u, W * 0.8);
+    slabText(ctx, "YORKEDU.STUDY", W / 2, yA + s2 * 0.98, s2, prog(t, beats(2), 0.45), prog(t, beats(2) + 0.15, 0.5));
+    const sp = easeOut(prog(t, beats(4), 0.5));
+    if (sp > 0) {
+      ctx.save(); ctx.globalAlpha = sp; ctx.fillStyle = BRAND.muted; ctx.textAlign = "center";
+      const slogan = "Connect with the world. Grow beyond borders.";
+      setFont(ctx, "sub", fitSize(ctx, slogan, "sub", (portrait ? 40 : 32) * u, W * 0.88, 600), 600);
+      ctx.fillText(slogan, W / 2, yA + s2 * 0.98 + (portrait ? 100 : 80) * u); ctx.restore();
+    }
+  },
+};
+
+/* ---------- running order ---------- */
+const ORDER = [["intro", intro], ["title", title], ["route", route], ...STOPS.map((_, i) => [`stop${i}`, stopScene(i)]), ["recap", recap], ["tip", tip], ["end", endCard]];
+const scenes = ORDER.map(([, s]) => s);
+const IDX = Object.fromEntries(ORDER.map(([n], i) => [n, i]));
+
+/* ---------- sound: Nordic tune + effects on the beat (all notes in D major / B minor) ---------- */
+function cues(tl, sfx) {
+  const out = [], at = (k, x, fn) => out.push({ t: tl.starts[k] + x, fn });
+  const P = [74, 76, 78, 81, 83, 86];
+  at(IDX.intro, 0, T => sfx.sting(T, 1.2));
+  at(IDX.title, beats(1), T => sfx.pop(T, 78));
+  at(IDX.title, beats(2), T => sfx.pop(T, 83));
+  at(IDX.title, beats(4.5), T => sfx.impact(T, 0.3));
+  at(IDX.title, beats(7), T => sfx.whoosh(T, 0.04));
+  at(IDX.route, beats(1), T => sfx.pop(T, 74, 0.06));
+  STOPS.forEach((_, i) => at(IDX.route, beats(2 + i), T => sfx.pluck(T, P[i], 0.06)));
+  STOPS.forEach((_, i) => {
+    const k = IDX[`stop${i}`];
+    at(k, beats(1), T => sfx.pop(T, P[i] - 12, 0.07));
+    at(k, beats(2.5), T => sfx.pluck(T, P[i], 0.04));
+    at(k, beats(4), T => sfx.ding(T, 78, 0.02));
+    at(k, beats(9), T => sfx.pluck(T, 81, 0.04));
+  });
+  at(IDX.recap, beats(1), T => sfx.pop(T, 74, 0.06));
+  STOPS.forEach((_, i) => at(IDX.recap, beats(2 + i), T => sfx.pluck(T, P[i], 0.05)));
+  [0, 1, 2, 3].forEach(i => at(IDX.tip, beats(3 + i), T => sfx.pop(T, [74, 78, 81, 78][i], 0.05)));
+  at(IDX.tip, beats(9), T => sfx.correct(T));
+  at(IDX.end, 0, T => sfx.finale(T));
+  const S0 = tl.starts;
+  return out.concat(sfx.nordic(S0[IDX.title], S0[IDX.end] + 0.1, [
+    { from: S0[IDX.title], mode: "lift" },
+    { from: S0[IDX.route], mode: "groove" },
+    { from: S0[IDX.stop0], mode: "melody" },
+    { from: S0[IDX.recap], mode: "groove" },
+    { from: S0[IDX.tip], mode: "break" },
+  ], { bpm: BPM }));
+}
+
+window.lesson = YorkVideo.mount({
+  el: document.getElementById("app"),
+  title: "York English · Lesson video · A day in Oslo",
+  label: "TRAVEL ENGLISH",
+  fileBase: "york-a-day-in-oslo",
+  scenes, cues,
+});
+</script>
+</body>
+</html>

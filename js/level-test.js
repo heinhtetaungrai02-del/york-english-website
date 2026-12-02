@@ -201,25 +201,33 @@
     const shot = k === "printscreen" || (e.metaKey && e.shiftKey) || ((e.ctrlKey || e.metaKey) && (k === "p" || k === "s"));
     if (shot && testing()) {
       if (k !== "printscreen") e.preventDefault();
-      showShield("Hey, no screenshots during the test!", EFFORT);
+      strike("shot");
     }
   });
   document.addEventListener("keyup", (e) => {
     if ((e.key || "").toLowerCase() === "printscreen" && testing()) {
-      showShield("Hey, no screenshots during the test!", EFFORT);
+      strike("shot");
       try { navigator.clipboard && navigator.clipboard.writeText(""); } catch (err) { /* ignore */ }
     }
   });
   window.addEventListener("beforeprint", () => { if (testing()) app.classList.add("is-shielded"); });
   window.addEventListener("afterprint", hideShield);
 
+  /* Warnings: leaving the page or pressing screenshot keys counts once per
+     popup. 2 warnings are allowed; the 3rd cancels the test with no result. */
+  const MAX_WARNINGS = 2;
   let state = null;
-  function away() {
+  function strike(kind) {
     if (!state || state.done || state.paused) return;
     state.paused = true;
     state.away += 1;
-    showShield("Test paused", "Please do it with your real effort: no help and no searching. We'll help you find your path! The timer's still running.");
+    if (state.away > MAX_WARNINGS) { cancel(); return; }
+    const left = MAX_WARNINGS - state.away;
+    const count = left ? ` This is warning ${state.away} of ${MAX_WARNINGS}.` : " This is your last warning: next time, the test will be cancelled.";
+    if (kind === "shot") showShield("Hey, no screenshots during the test!", EFFORT + count);
+    else showShield("Test paused", "Please do it with your real effort: no help and no searching. We'll help you find your path! The timer's still running." + count);
   }
+  const away = () => strike("away");
   window.addEventListener("blur", away);
   document.addEventListener("visibilitychange", () => { if (document.hidden) away(); });
   $(".lt-shield button").addEventListener("click", () => {
@@ -263,7 +271,8 @@
           <ol>
             <li><b>Do it on your own.</b> No help from friends, family or teachers.</li>
             <li><b>No dictionaries, translators, AI or searching.</b> We want <i>your</i> level, not Google's.</li>
-            <li><b>Finish in one go.</b> You have 8 minutes. If you leave the page, the test pauses on screen but the timer keeps running.</li>
+            <li><b>Finish in one go.</b> You have 8 minutes, and the timer keeps running if you leave the page.</li>
+            <li><b>Two warnings, then it's cancelled.</b> Leaving the test page or trying to take a screenshot gives you a warning. After 2 warnings, the next one cancels the test and you get no result. Tip: turn on Do Not Disturb so calls and messages don't interrupt you.</li>
             <li><b>No going back.</b> The questions change as you go: they get harder when you're doing well.</li>
             <li><b>Not sure? Tap "Not sure".</b> It's better than guessing and makes your result more accurate.</li>
             <li><b>Keep the questions private.</b> Screenshots and copying are switched off while you answer. Please don't share the questions.</li>
@@ -459,6 +468,29 @@
     results(result);
   }
 
+  function cancel() {
+    state.done = true;
+    clearInterval(timer);
+    window.removeEventListener("beforeunload", warnLeave);
+    app.classList.remove("is-testing");
+    app.style.removeProperty("--lt-wm");
+    hideShield();
+    track("level_test_cancelled", { answered: state.resp.length });
+    stage.innerHTML = `
+      <div class="lt-intro lt-cancelled">
+        <p class="eyebrow">Test cancelled</p>
+        <h2 class="lt-h">Let's try that again another time.</h2>
+        <p class="lt-lead">You left the test or tried to take a screenshot ${MAX_WARNINGS + 1} times, so we can't give you a fair result this time. No result has been made or saved.</p>
+        <p class="lt-lead">No worries! When you're ready, find a quiet moment and do it on your own with your real effort. We'll help you find your path.</p>
+        <div class="btn-row mt-2">
+          <button type="button" class="btn" data-restart>Start again ${arrow}</button>
+          <a class="btn btn--ghost" href="contact.html?programme=Level%20assessment#enquire">Ask a teacher instead</a>
+        </div>
+      </div>`;
+    $("[data-restart]").addEventListener("click", () => { state = null; intro(); });
+    app.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
   function makeId(d, code) {
     const ymd = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
     const rnd = Array.from({ length: 4 }, () => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[Math.floor(Math.random() * 32)]).join("");
@@ -649,7 +681,7 @@
           </div>
         </section>
 
-        <p class="lt-note"><b>Good to know:</b> this result is for placing you in a YORK ENGLISH programme. It's a quick estimate from ${r.answered} questions, not an official qualification for schools, jobs or visas. It checks grammar, vocabulary and reading. Speaking and writing need a real person, so a teacher will confirm your level before you start a class.${r.away ? ` You left the test page ${r.away === 1 ? "once" : r.away + " times"} during the test.` : ""}</p>
+        <p class="lt-note"><b>Good to know:</b> this result is for placing you in a YORK ENGLISH programme. It's a quick estimate from ${r.answered} questions, not an official qualification for schools, jobs or visas. It checks grammar, vocabulary and reading. Speaking and writing need a real person, so a teacher will confirm your level before you start a class.${r.away ? ` You had ${r.away === 1 ? "1 warning" : r.away + " warnings"} during the test.` : ""}</p>
         <p class="lt-note lt-privacy-note" data-saved-note></p>
       </div>`;
     $("[data-again]").addEventListener("click", () => { state = null; intro(); app.scrollIntoView({ behavior: "smooth", block: "start" }); });

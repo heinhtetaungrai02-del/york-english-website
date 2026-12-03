@@ -156,6 +156,11 @@
   /* ---------- Tabs ---------- */
   $$("[data-tabs]").forEach((tabs) => {
     const buttons = $$('[role="tab"]', tabs);
+    /* On phones the tab row scrolls sideways: bring the chosen tab into view */
+    const showTab = (btn) => {
+      const left = btn.offsetLeft - tabs.offsetLeft, right = left + btn.offsetWidth;
+      if (left < tabs.scrollLeft || right > tabs.scrollLeft + tabs.clientWidth) tabs.scrollLeft = Math.max(0, left - 16);
+    };
     const select = (btn, focus) => {
       buttons.forEach((b) => {
         const on = b === btn;
@@ -168,6 +173,7 @@
         }
       });
       if (focus) btn.focus();
+      showTab(btn);
       if (history.replaceState) history.replaceState(null, "", "#" + btn.id.replace("tab-", ""));
     };
     buttons.forEach((b, i) => {
@@ -181,7 +187,11 @@
       });
     });
     const fromHash = buttons.find((b) => b.id === "tab-" + location.hash.slice(1));
-    if (fromHash) select(fromHash);
+    if (fromHash) {
+      select(fromHash);
+      /* Tab widths change once the fonts arrive, so check again after loading */
+      window.addEventListener("load", () => showTab(fromHash));
+    }
   });
 
   /* ---------- Lesson video: big play button, hidden once the video starts ---------- */

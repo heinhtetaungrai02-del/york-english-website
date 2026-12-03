@@ -15,6 +15,7 @@ Static website for YORK ENGLISH. Plain HTML, CSS and JavaScript with no build st
 | `faq.html` | Frequently asked questions with search (linked in the footer and on Contact) |
 | `instructors.html` | Our instructors: the formal "Instructor Selection and Quality Standards" policy document (printable) and the instructor profiles. Course cards link to the profiles here. Linked from Programmes, About and the footer |
 | `level-test.html` | Free adaptive level test (A1–C2, 22 questions, 8-minute limit) with a results analysis, recommended programmes and an optional score report image (for YORK ENGLISH placement only). Linked from the footer, home, Programmes and FAQ |
+| `announcements.html` | Announcements: the featured January 2027 intake (key dates, how to register) and a dated "Latest updates" list. In the main menu as "News" ("Announcements" in the phone menu and footer) |
 | `safety.html` | Student safety: commitments, class rules, online safety, reporting a concern (linked in the footer and FAQ) |
 
 ## Where to edit things
@@ -23,6 +24,7 @@ Static website for YORK ENGLISH. Plain HTML, CSS and JavaScript with no build st
 - **Quiz questions:** `js/quiz.js` (`BANK`). Each question is `{ q, a: [4 options], c: correct index, x: explanation }`.
 - **Sentence scramble / word match content:** `js/quiz.js` (`SENTENCES`, `PAIRS`).
 - **FAQ questions and answers:** `faq.html`. Each question is one `acc-item` block; copy a block to add one. Answers with an `EDIT` comment (locations, fees, class times) need your real details.
+- **Announcements and the news pop-up:** add new items to the top of "Latest updates" in `announcements.html`. The pop-up that slides in at the bottom-left of every page is the `NEWS` object near the top of `js/components.js`: it switches from "Registration opens 16 December" to "now open" by itself on that date and stops showing from `until` (11 January 2027). Visitors who close it don't see it again until they reopen the browser. Change the `id` when you post a new pop-up so everyone sees it again.
 - **Student safety rules:** `safety.html`. Only list commitments York English actually keeps; add new ones (e.g. teacher background checks) once they're in place.
 - **Level test questions:** `js/level-test.js` (`BANK` at the top). Each question has a skill (`g` grammar, `v` vocabulary, `r` reading), a level (`l`: 0 = A1 … 5 = C2), a topic and 4 answers with the correct one first (they are shuffled on screen). Keep at least 3 questions per skill and level so the test can adapt. The rules and privacy notice students must agree to are in `intro()` in the same file; if you change what the test collects or sends, update that notice and the "Free level test" section of `privacy.html` too.
 - **FAQ helper ("Ask us" chat bubble):** `js/faq-helper.js`. It answers from `faq.html` automatically, so new FAQ questions work straight away. To teach it new words (e.g. "tuition" means fees), add them to `SYNONYMS` at the top. Questions never leave the visitor's device.

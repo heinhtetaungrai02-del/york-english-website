@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Announcements — YORK ENGLISH</title>
+  <meta name="description" content="News and key dates from YORK ENGLISH. All classes start in the first week of January 2027, and registration opens on 16 December 2026.">
+  <meta name="theme-color" content="#071B3A">
+  <link rel="canonical" href="https://www.yorkedu.study/announcements.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="YORK ENGLISH">
+  <meta property="og:title" content="Announcements — YORK ENGLISH">
+  <meta property="og:description" content="News and key dates from YORK ENGLISH. All classes start in the first week of January 2027, and registration opens on 16 December 2026.">
+  <meta property="og:url" content="https://www.yorkedu.study/announcements.html">
+  <meta property="og:image" content="https://www.yorkedu.study/assets/img/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="YORK ENGLISH logo with the words Connect with the world. Grow beyond borders.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/img/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600&family=Montserrat:ital,wght@0,500;0,600;0,700;0,800;1,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=20261203-28">
+  <script>document.documentElement.classList.add("js")</script>
+  <style>
+    /* Featured announcement */
+    .feature-grid { display: grid; gap: 2.4rem; }
+    @media (min-width: 960px) { .feature-grid { grid-template-columns: 1.15fr .85fr; gap: 4rem; align-items: start; } }
+    .status { display: flex; width: fit-content; align-items: center; gap: .55rem; font-family: var(--f-sub); font-weight: 800; font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.2); color: #fff; padding: .5rem 1rem; border-radius: 99px; margin-bottom: 1.4rem; }
+    .status::before { content: ""; flex-shrink: 0; width: 9px; height: 9px; border-radius: 50%; background: var(--sun); box-shadow: 0 0 0 4px rgba(255,200,69,.2); }
+    .status.is-open::before { background: var(--mint); box-shadow: 0 0 0 4px rgba(127,227,196,.22); }
+    .feature-text p { color: #C9D3E0; max-width: 34rem; }
+    .feature-text p strong { color: #fff; }
+    .feature-note { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); border-left: 5px solid var(--red); border-radius: var(--radius); padding: 1rem 1.2rem; font-size: .95rem; margin-top: 1.6rem; }
+    .dates-head { font-family: var(--f-sub); font-weight: 800; font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: #9FB0C9; margin-bottom: .8rem; }
+    .dates { list-style: none; padding: .45rem; margin: 0; display: grid; gap: .3rem; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); border-radius: var(--radius-lg); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+    .dates li { display: grid; grid-template-columns: 4.8rem 1fr; gap: 1rem; align-items: center; padding: .9rem 1rem; border-radius: var(--radius); transition: background .25s; }
+    .dates li + li { border-top: 1px solid rgba(255,255,255,.08); }
+    .dates li:hover { background: rgba(255,255,255,.06); }
+    .dates .day { text-align: center; background: var(--c, rgba(255,255,255,.12)); color: #fff; padding: .55rem .2rem .5rem; border-radius: 12px; }
+    .dates .day b { display: block; font-family: var(--f-display); font-size: 1.9rem; line-height: 1; }
+    .dates .day span { font-family: var(--f-sub); font-weight: 800; font-size: .6rem; letter-spacing: .12em; text-transform: uppercase; }
+    .dates h3 { font-family: var(--f-sub); font-weight: 800; color: #fff; font-size: 1.05rem; margin: 0 0 .2rem; }
+    .dates p { margin: 0; color: #B8C4D8; font-size: .93rem; }
+
+    /* How to register */
+    .reg-steps { list-style: none; padding: 0; margin: 2.2rem 0 0; display: grid; gap: 1.2rem; }
+    @media (min-width: 860px) { .reg-steps { grid-template-columns: repeat(3, 1fr); } }
+    .reg-steps li { position: relative; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); padding: 1.6rem 1.5rem; border-radius: var(--radius-lg); display: flex; flex-direction: column; gap: .55rem; overflow: hidden; transition: transform .3s var(--ease), background .3s, border-color .3s; }
+    .reg-steps li::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--c); }
+    .reg-steps li:hover { transform: translateY(-4px); background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.24); }
+    .reg-steps .n { width: 48px; height: 48px; border-radius: 50%; background: var(--c); color: #fff; display: grid; place-items: center; font-family: var(--f-display); font-size: 1.6rem; margin-bottom: .3rem; }
+    .reg-steps b { font-family: var(--f-sub); font-weight: 800; color: #fff; font-size: 1.08rem; }
+    .reg-steps p { margin: 0; color: #C9D3E0; font-size: .95rem; flex: 1; }
+    .reg-steps .link-arrow { margin-top: .6rem; color: #fff; }
+
+    /* Updates list */
+    .updates { list-style: none; padding: 0; margin: 2.2rem 0 0; display: grid; gap: 1rem; }
+    .update { display: grid; gap: .5rem 2rem; padding: 1.4rem 1.5rem; background: #fff; border: 1px solid var(--grey); border-left: 5px solid var(--c, var(--navy)); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); transition: transform .3s var(--ease), box-shadow .3s; }
+    .update:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
+    @media (min-width: 760px) { .update { grid-template-columns: 10rem 1fr auto; align-items: center; padding: 1.5rem 1.8rem; } }
+    .update time { font-family: var(--f-sub); font-weight: 800; font-size: .74rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+    .update .tag { display: inline-block; font-family: var(--f-sub); font-weight: 800; font-size: .62rem; letter-spacing: .12em; text-transform: uppercase; background: var(--c, var(--navy)); color: #fff; padding: .3rem .7rem; border-radius: 99px; margin-bottom: .5rem; }
+    .update h3 { font-family: var(--f-sub); font-weight: 800; color: var(--navy); font-size: 1.15rem; margin: 0 0 .3rem; }
+    .update p { margin: 0; color: #2B3A52; max-width: 40rem; }
+    .update .link-arrow { white-space: nowrap; }
+  </style>
+</head>
+<body data-page="announcements">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header id="site-header"></header>
+
+  <main id="main">
+    <section class="page-hero" aria-labelledby="page-title">
+      <div class="ghost" aria-hidden="true">NEWS</div>
+      <img class="lion-mark" src="assets/img/lion-white.svg" alt="" aria-hidden="true">
+      <div class="wrap">
+        <p class="crumb reveal"><a href="index.html">Home</a> / Announcements</p>
+        <h1 id="page-title" class="display">
+          <span class="reveal-line"><span>Announcements.</span></span>
+          <span class="reveal-line" style="--d:.08s"><span class="text-red">News &amp; key dates.</span></span>
+        </h1>
+        <span class="dash reveal" style="--d:.2s;margin-top:1.6rem"></span>
+        <p class="lead reveal" style="--d:.25s">The latest news from YORK ENGLISH: new classes, registration dates, new courses and free learning resources.</p>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         EDITING THIS PAGE
+         Put the newest announcement at the top of "Latest updates".
+         The registration status label below switches by itself on
+         16 December 2026 (see the small script at the bottom).
+         The pop-up on every page is set in js/components.js (NEWS).
+         ================================================================ -->
+
+    <!-- ============ FEATURED: JANUARY 2027 INTAKE ============ -->
+    <section class="section section--navy" id="january-2027" aria-labelledby="intake-title" data-wm="lion:right">
+      <div class="wrap feature-grid">
+        <div class="feature-text">
+          <span class="status reveal" data-reg-status>Registration opens 16 December 2026</span>
+          <p class="eyebrow reveal">January 2027 intake</p>
+          <h2 id="intake-title" class="display display--md reveal-line"><span>New classes start in January.</span></h2>
+          <p class="reveal">All our classes start in the <strong>first week of January 2027</strong>. Registration opens on <strong>16 December 2026</strong>, before the courses begin.</p>
+          <p class="reveal">Classes are small, with a maximum of 10 students, so places are limited. Register early to secure your place in the course and level that suits you.</p>
+          <p class="feature-note reveal"><strong>Please note:</strong> Business English for Finance starts in February or March 2027. Other courses start in the first week of January.</p>
+          <div class="btn-row reveal" style="margin-top:2rem">
+            <a class="btn btn--white" href="contact.html#enquire" data-reg-btn>Enquire now</a>
+            <a class="btn btn--ghost-light" href="programmes.html">See our courses</a>
+          </div>
+        </div>
+        <div class="reveal" style="--d:.15s">
+          <p class="dates-head">Key dates</p>
+          <ol class="dates">
+            <li>
+              <span class="day" style="--c:var(--red)"><b>16</b><span>Dec 2026</span></span>
+              <div><h3>Registration opens</h3><p>Send an enquiry to register for a January class.</p></div>
+            </li>
+            <li>
+              <span class="day" style="--c:var(--sky)"><b>Wk 1</b><span>Jan 2027</span></span>
+              <div><h3>Classes start</h3><p>All courses begin in the first week of January.</p></div>
+            </li>
+            <li>
+              <span class="day"><b>Feb–Mar</b><span>2027</span></span>
+              <div><h3>Business English for Finance</h3><p>This course starts later, in February or March.</p></div>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ HOW TO REGISTER ============ -->
+    <section class="section section--navy" style="background:var(--navy-2)" aria-labelledby="reg-title" data-wm="york:bottom-left">
+      <div class="wrap">
+        <p class="eyebrow reveal">How to register</p>
+        <h2 id="reg-title" class="display display--md reveal-line"><span>Three simple steps.</span></h2>
+        <ol class="reg-steps">
+          <li class="reveal" style="--c:var(--red)"><span class="n">1</span><b>Find your level</b><p>Take our free English level test. It takes a few minutes and shows your CEFR level (A1–C2).</p><a class="link-arrow" href="level-test.html">Take the level test</a></li>
+          <li class="reveal" style="--c:var(--sky);--d:.08s"><span class="n">2</span><b>Choose a course</b><p>Look through our courses and pick the one that fits your level and goals.</p><a class="link-arrow" href="programmes.html">See our courses</a></li>
+          <li class="reveal" style="--c:var(--teal);--d:.16s"><span class="n">3</span><b>Send an enquiry</b><p>Tell us the course you want. We'll reply by your preferred contact method and help you register.</p><a class="link-arrow" href="contact.html#enquire">Send an enquiry</a></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ============ LATEST UPDATES (newest first) ============ -->
+    <section class="section" aria-labelledby="updates-title">
+      <div class="wrap">
+        <p class="eyebrow reveal">Latest updates</p>
+        <h2 id="updates-title" class="display display--md reveal-line" style="color:var(--navy)"><span>What's new.</span></h2>
+        <ol class="updates">
+          <li class="update reveal" style="--c:var(--red)">
+            <time datetime="2026-12-03">3 December 2026</time>
+            <div><span class="tag">Classes</span><h3>January 2027 intake announced</h3><p>All classes start in the first week of January 2027. Registration opens on 16 December 2026.</p></div>
+            <a class="link-arrow" href="#january-2027">Details</a>
+          </li>
+          <li class="update reveal" style="--c:var(--sky)">
+            <time datetime="2026-12-03">3 December 2026</time>
+            <div><span class="tag">Courses</span><h3>New courses now open</h3><p>Choose from eight courses, including Grammar &amp; Vocabulary Mastery, Speak with Confidence, Business English for Finance and Idiomatic Language.</p></div>
+            <a class="link-arrow" href="programmes.html">Courses</a>
+          </li>
+          <li class="update reveal" style="--c:var(--teal)">
+            <time datetime="2026-12-03">3 December 2026</time>
+            <div><span class="tag">Team</span><h3>Meet our instructors</h3><p>Our new instructors page shows each teacher's profile and how we select our teaching team.</p></div>
+            <a class="link-arrow" href="instructors.html">Instructors</a>
+          </li>
+          <li class="update reveal" style="--c:var(--violet)">
+            <time datetime="2026-12-03">3 December 2026</time>
+            <div><span class="tag">Free resources</span><h3>New free lesson videos</h3><p>Watch "A Day in Oslo" for travel English and our lesson on Bloom's taxonomy, plus the phrasal verbs video.</p></div>
+            <a class="link-arrow" href="resources.html#videos">Videos</a>
+          </li>
+          <li class="update reveal" style="--c:var(--violet)">
+            <time datetime="2026-12-02">2 December 2026</time>
+            <div><span class="tag">Free resources</span><h3>Free English level test</h3><p>Find your English level from A1 to C2 with our free adaptive test and get a score report.</p></div>
+            <a class="link-arrow" href="level-test.html">Level test</a>
+          </li>
+          <li class="update reveal" style="--c:var(--navy)">
+            <time datetime="2026-12-02">2 December 2026</time>
+            <div><span class="tag">Students</span><h3>Student safety</h3><p>Read our safety commitments, student code of conduct and how to report a concern.</p></div>
+            <a class="link-arrow" href="safety.html">Safety</a>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section data-cta data-title="Ready for<br>January?"></section>
+  </main>
+
+  <footer id="site-footer"></footer>
+  <script src="js/components.js?v=20261203-28"></script>
+  <script src="js/main.js"></script>
+  <script src="js/motion.js"></script>
+  <script>
+    /* Switch the registration label and button on 16 December 2026. */
+    (function () {
+      if (new Date() < new Date(2026, 11, 16)) return;
+      const s = document.querySelector("[data-reg-status]");
+      if (s) { s.textContent = "Registration now open"; s.classList.add("is-open"); }
+      const b = document.querySelector("[data-reg-btn]");
+      if (b) b.textContent = "Register now";
+    })();
+  </script>
+</body>
+</html>

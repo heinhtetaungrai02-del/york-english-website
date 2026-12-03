@@ -75,47 +75,94 @@
   ];
   window.YORK_PROGRAMMES = PROGRAMMES;
 
-  /* Courses now open, with real fees. Edit here: name, weeks, fee (MMK), cat (dev | speaking | grammar).
-     Every class has a maximum of MAX_CLASS students. */
+  /* Courses now open, with real fees. Edit here: name, weeks, fee (MMK), sgd (fixed SGD price),
+     cat (dev | speaking | grammar | pro), teacher (a key of INSTRUCTORS), desc and points.
+     No fee yet? Leave out fee and sgd and set feeNote instead. Optional: start (shown in the header). SGD prices were set at 1 SGD = 3,700 MMK, rounded,
+     and are fixed: change them here by hand if a fee changes. Every class has a maximum of MAX_CLASS students. */
   const MAX_CLASS = 10;
+  const INSTRUCTORS = {
+    stellar: { name: "Stella", title: "Senior English Language Instructor", href: "about.html#stellar", place: "Yangon, Myanmar" },
+    david: { name: "David Chen", title: "English Language Instructor", href: "about.html#david-chen", place: "Singapore, Singapore" }
+  };
   const CATS = {
-    dev: { name: "English Language Development", accent: "#2F6FEB" },
+    dev: { name: "English Language Development", accent: "#3D8BFF" },
     speaking: { name: "Speaking Development", accent: "#FF6B5A" },
-    grammar: { name: "Grammar & Vocabulary", accent: "#7B5CFF" }
+    grammar: { name: "Grammar & Vocabulary", accent: "#9B84FF" },
+    pro: { name: "Academic & Professional English", accent: "#12B5A6" }
   };
   const COURSES = [
-    { id: "grammar-vocabulary-mastery", name: "Grammar & Vocabulary Mastery", weeks: 10, fee: 100000, cat: "grammar" },
-    { id: "elementary-english", name: "Elementary English", weeks: 12, fee: 120000, cat: "dev" },
-    { id: "speak-with-confidence", name: "Speak with Confidence", weeks: 8, fee: 100000, cat: "speaking" },
-    { id: "pre-intermediate-english", name: "Pre-Intermediate English", weeks: 12, fee: 140000, cat: "dev" },
-    { id: "intermediate-english", name: "Intermediate English", weeks: 12, fee: 160000, cat: "dev" },
-    { id: "speak-with-ease", name: "Speak with Ease", weeks: 8, fee: 90000, cat: "speaking" }
+    {
+      id: "grammar-vocabulary-mastery", name: "Grammar & Vocabulary Mastery", weeks: 10, fee: 100000, sgd: 27, cat: "grammar", teacher: "stellar",
+      desc: "A structured course that strengthens the grammar and vocabulary learners need for accurate, natural English. Each lesson pairs a clear grammar focus with practical, topic-based vocabulary, followed by guided practice and review.",
+      points: ["Use key tenses and sentence structures accurately", "Build and remember useful everyday vocabulary", "Correct common mistakes in speaking and writing"]
+    },
+    {
+      id: "elementary-english", name: "Elementary English", weeks: 12, fee: 120000, sgd: 32, cat: "dev", teacher: "stellar",
+      desc: "A foundation course for learners with basic English who want to communicate in everyday situations. Learners build core grammar, essential vocabulary and simple speaking, listening, reading and writing skills, step by step.",
+      points: ["Introduce yourself and talk about daily life", "Understand simple conversations and texts", "Write short messages and descriptions"]
+    },
+    {
+      id: "speak-with-confidence", name: "Speak with Confidence", weeks: 8, fee: 100000, sgd: 27, cat: "speaking", teacher: "stellar",
+      desc: "A speaking course for learners who understand English but hesitate to use it. Through discussions, role-plays and short presentations, learners practise expressing their ideas clearly and receive individual feedback from the teacher.",
+      points: ["Speak more fluently, with less hesitation", "Share opinions and take part in discussions", "Improve clarity and pronunciation"]
+    },
+    {
+      id: "pre-intermediate-english", name: "Pre-Intermediate English", weeks: 12, fee: 140000, sgd: 38, cat: "dev", teacher: "stellar",
+      desc: "Builds on elementary English to help learners communicate with greater range and accuracy. The course develops all four skills, expands grammar and vocabulary, and prepares learners for intermediate study.",
+      points: ["Talk about past experiences and future plans", "Follow longer conversations and texts", "Write clear paragraphs and emails"]
+    },
+    {
+      id: "intermediate-english", name: "Intermediate English", weeks: 12, fee: 160000, sgd: 43, cat: "dev", teacher: "stellar",
+      desc: "For learners who manage everyday English and want to express themselves more fully and accurately. The course focuses on more complex grammar, a wider vocabulary and the confidence to discuss ideas, opinions and real-world topics.",
+      points: ["Discuss a wide range of topics with confidence", "Understand the main ideas of authentic texts", "Write structured, well-organised texts"]
+    },
+    {
+      id: "speak-with-ease", name: "Speak with Ease", weeks: 8, fee: 90000, sgd: 24, cat: "speaking", teacher: "stellar",
+      desc: "A supportive speaking course for learners who want to feel comfortable using English in daily life. Short, practical speaking tasks help learners respond naturally in common situations such as shopping, travel and small talk.",
+      points: ["Handle everyday conversations comfortably", "Ask and answer questions naturally", "Build confidence speaking in a small group"]
+    },
+    {
+      id: "academic-writing", name: "Academic Writing", weeks: 8, feeNote: "Ask us for the fee", cat: "pro", teacher: "david",
+      desc: "A focused writing course for learners preparing for university study or academic work in English. Learners practise planning, drafting and editing academic texts, with clear guidance on structure, style and the use of sources.",
+      points: ["Plan and write well-structured essays and reports", "Use a clear, formal academic style", "Paraphrase, summarise and reference sources correctly"]
+    },
+    {
+      id: "business-english-finance", name: "Business English for Finance", weeks: 8, feeNote: "Fee to be announced", start: "Starts Feb or Mar 2027", cat: "pro", teacher: "david",
+      desc: "Professional English for learners working, or planning to work, in banking, accounting and finance. The course builds the language needed to discuss financial information, write clear workplace emails and reports, and communicate confidently with clients and colleagues.",
+      points: ["Use key finance and business vocabulary accurately", "Explain figures, trends and financial results", "Write professional emails and short reports"]
+    }
   ];
   window.YORK_COURSES = COURSES;
 
-  const ICON = {
-    clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
-    fee: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>',
-    users: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
-    live: '<i aria-hidden="true"></i>'
-  };
+  const USERS_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>';
   const mmk = (n) => "MMK " + n.toLocaleString("en-US");
 
   function courseCard(c, i) {
     const cat = CATS[c.cat];
+    const t = INSTRUCTORS[c.teacher];
     return `
       <article class="course-card reveal" style="--accent:${cat.accent};--d:${(i % 3) * 0.08}s" data-cat="${c.cat}" id="${c.id}">
         <div class="course-top">
-          <div class="course-tags"><span class="course-num">${String(i + 1).padStart(2, "0")}</span><span class="course-live">${ICON.live}Live class</span></div>
+          <img class="course-lion" src="assets/img/lion-white.svg" alt="" aria-hidden="true">
+          <div class="course-tags"><span class="course-num">Course ${String(i + 1).padStart(2, "0")}</span><span class="course-live${c.start ? " is-soon" : ""}"><i aria-hidden="true"></i>${c.start || "Live class"}</span></div>
           <p class="course-cat">${cat.name}</p>
           <h3>${c.name}</h3>
         </div>
-        <ul class="course-facts">
-          <li>${ICON.clock}<span>Duration</span><b>${c.weeks} weeks</b></li>
-          <li>${ICON.fee}<span>Course fee</span><b>${mmk(c.fee)}</b></li>
-          <li class="is-size">${ICON.users}<span>Class size</span><b>Maximum ${MAX_CLASS} students</b></li>
-        </ul>
-        <a class="btn btn--navy" href="contact.html?programme=${encodeURIComponent(c.name)}#enquire">Enquire about this course ${window.YORK_ARROW || ""}</a>
+        <div class="course-body">
+          <p class="course-desc">${c.desc}</p>
+          <p class="course-sub">You will learn to</p>
+          <ul class="course-points">${c.points.map((p) => `<li>${p}</li>`).join("")}</ul>
+          <dl class="course-facts">
+            <div><dt>Duration</dt><dd>${c.weeks} weeks</dd></div>
+            <div><dt>Course fee</dt><dd>${c.fee ? `${mmk(c.fee)} <span class="course-or">or</span> SGD ${c.sgd}` : `<span class="course-tba">${c.feeNote}</span>`}</dd></div>
+            <div><dt>Class size</dt><dd class="course-size">${USERS_ICON}Maximum ${MAX_CLASS} students</dd></div>
+          </dl>
+          <a class="course-teacher" href="${t.href}">
+                        <span class="course-teacher__av" aria-hidden="true"><img src="assets/img/lion-white.svg" alt=""></span>
+                        <span><small>Instructor</small><b>${t.name} <img class="flag" src="assets/img/flag-mm.svg" alt="Myanmar flag" width="21" height="14"></b><em>${t.title}</em><em>${t.place}</em></span>
+          </a>
+          <a class="btn btn--navy" href="contact.html?programme=${encodeURIComponent(c.name)}#enquire">Enquire now ${window.YORK_ARROW || ""}</a>
+        </div>
       </article>`;
   }
 
@@ -124,6 +171,7 @@
     courseGrid.innerHTML = COURSES.map(courseCard).join("");
     const chips = document.querySelectorAll("[data-course-filters] .chip");
     const count = document.querySelector("[data-course-count]");
+    if (count) count.textContent = `${COURSES.length} courses`;
     chips.forEach((chip) => chip.addEventListener("click", () => {
       chips.forEach((c) => c.setAttribute("aria-pressed", String(c === chip)));
       let shown = 0;

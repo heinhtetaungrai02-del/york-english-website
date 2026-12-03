@@ -24,7 +24,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600&family=Montserrat:ital,wght@0,500;0,600;0,700;0,800;1,700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=20261203">
+  <link rel="stylesheet" href="css/style.css?v=20261203-10">
   <script>document.documentElement.classList.add("js")</script>
 </head>
 <body data-page="about">
@@ -186,36 +186,88 @@
       </div>
     </section>
 
-    <!-- ============ OUR TEACHER ============ -->
-    <!-- To add a photo later, replace the <span class="teacher-av">S</span> with an <img>. -->
+    <!-- ============ OUR TEACHERS ============ -->
+    <!-- Each profile: side panel (circle, name, flag, location, two key numbers) and main panel.
+         When you edit a profile, update its "Profile last updated" date too. -->
     <section class="section" id="teacher" aria-labelledby="teacher-title">
       <div class="wrap">
         <div class="sec-head">
           <div>
-            <p class="eyebrow reveal">Meet your teacher</p>
-            <h2 id="teacher-title" class="display display--md reveal-line" style="color:var(--navy)"><span>Instructor profile</span></h2>
+            <p class="eyebrow reveal">Meet our teachers</p>
+            <h2 id="teacher-title" class="display display--md reveal-line" style="color:var(--navy)"><span>Instructor profiles</span></h2>
           </div>
           <p class="lead reveal">Every YORK ENGLISH class is a live class with a real teacher and a maximum of 10 students.</p>
         </div>
-        <article class="teacher-card reveal">
-          <div class="teacher-id">
-            <span class="teacher-av" aria-hidden="true">S</span>
-            <h3>Teacher Stellar</h3>
-            <p>English language instructor</p>
-            <div class="teacher-years"><b>5</b><span>years teaching<br>English</span></div>
-          </div>
-          <div class="teacher-info">
+
+        <article class="tp reveal" id="stellar" style="--tp:#E50920">
+          <aside class="tp-side">
+            <span class="tp-av" aria-hidden="true">S</span>
+            <h3>Stella <img class="flag" src="assets/img/flag-mm.svg" alt="Myanmar flag" width="30" height="20"></h3>
+            <p class="tp-role">Senior English Language Instructor</p>
+            <p class="tp-loc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Yangon, Myanmar</p>
+            <dl class="tp-stats">
+              <div><dt>Years teaching English</dt><dd>5</dd></div>
+              <div><dt>MA GPA (out of 5.0)</dt><dd>5.0</dd></div>
+            </dl>
+          </aside>
+          <div class="tp-main">
             <h4>About</h4>
-            <p>Teacher Stellar is an English language instructor with five years of teaching experience, holding a Bachelor of Arts and a Master of Arts in International Relations from the University of Yangon.</p>
-            <p>With a focus on English language development, grammar, vocabulary and speaking skills, Teacher Stellar supports learners in building confidence and improving their English proficiency.</p>
-            <h4>Academic qualifications</h4>
-            <ul class="teacher-quals">
-              <li><span><b>Bachelor of Arts (BA)</b><br>University of Yangon, Myanmar</span></li>
-              <li><span><b>Master of Arts (MA) in International Relations</b><br>University of Yangon, Myanmar</span></li>
-            </ul>
+            <p>Stella is a Senior English Language Instructor with five years of experience teaching English. She studied at the University of Yangon, where she earned a Bachelor of Arts and a Master of Arts in International Relations, graduating with her MA in January 2027.</p>
+            <p>Her classes focus on English language development, grammar, vocabulary and speaking. She helps learners build confidence and keep improving, one step at a time.</p>
+            <h4>Qualifications</h4>
+            <ol class="tp-timeline">
+              <li><b>Master of Arts (MA) in International Relations</b><span>University of Yangon, Myanmar</span>
+                <div class="tp-tags"><span class="tp-tag tp-tag--gpa">GPA 5.0 / 5.0</span><span class="tp-tag tp-tag--date">Graduation: January 2027</span></div></li>
+              <li><b>Bachelor of Arts (BA)</b><span>University of Yangon, Myanmar</span>
+                <div class="tp-tags"><span class="tp-tag tp-tag--gpa">GPA 4.92 / 5.0</span></div></li>
+            </ol>
             <h4>Teaches</h4>
-            <div class="teacher-focus"><span>English language development</span><span>Grammar</span><span>Vocabulary</span><span>Speaking</span></div>
-            <div class="btn-row mt-2"><a class="btn" href="programmes.html#courses">See the courses <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+            <div class="tp-courses">
+              <a href="programmes.html#grammar-vocabulary-mastery">Grammar &amp; Vocabulary Mastery</a>
+              <a href="programmes.html#elementary-english">Elementary English</a>
+              <a href="programmes.html#pre-intermediate-english">Pre-Intermediate English</a>
+              <a href="programmes.html#intermediate-english">Intermediate English</a>
+              <a href="programmes.html#speak-with-confidence">Speak with Confidence</a>
+              <a href="programmes.html#speak-with-ease">Speak with Ease</a>
+            </div>
+            <div class="tp-foot">
+              <a class="btn" href="contact.html?programme=General%20question#enquire">Ask about a class <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+              <p>Profile last updated: <time datetime="2026-12-03">3 December 2026</time></p>
+            </div>
+          </div>
+        </article>
+
+        <article class="tp reveal" id="david-chen" style="--tp:#12B5A6">
+          <aside class="tp-side">
+            <span class="tp-av" aria-hidden="true">D</span>
+            <h3>David Chen <img class="flag" src="assets/img/flag-mm.svg" alt="Myanmar flag" width="30" height="20"></h3>
+            <p class="tp-role">English Language Instructor</p>
+            <p class="tp-loc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Singapore, Singapore</p>
+            <dl class="tp-stats">
+              <div><dt>Years commercial experience</dt><dd>2</dd></div>
+              <div><dt>BSc GPA (out of 4.0)</dt><dd>3.78</dd></div>
+            </dl>
+          </aside>
+          <div class="tp-main">
+            <h4>About</h4>
+            <p>David Chen is an English Language Instructor with a background in business and finance. He studied for a BSc (Hons) in Business and Finance from Coventry University at PSB Academy, Singapore, graduating in January 2027. He also has two years of commercial experience and is currently a CFA Level I candidate.</p>
+            <p>David teaches academic and professional English, helping learners write clearly and speak with confidence at university and at work.</p>
+            <h4>Qualifications</h4>
+            <ol class="tp-timeline">
+              <li><b>CFA Level I</b><span>CFA Institute</span>
+                <div class="tp-tags"><span class="tp-tag">Current candidate</span></div></li>
+              <li><b>BSc (Hons) Business and Finance</b><span>Coventry University, PSB Academy, Singapore</span>
+                <div class="tp-tags"><span class="tp-tag tp-tag--gpa">GPA 3.78 / 4.0</span><span class="tp-tag tp-tag--date">Graduation: January 2027</span></div></li>
+            </ol>
+            <h4>Teaches</h4>
+            <div class="tp-courses">
+              <a href="programmes.html#academic-writing">Academic Writing</a>
+              <a href="programmes.html#business-english-finance">Business English for Finance</a>
+            </div>
+            <div class="tp-foot">
+              <a class="btn" href="contact.html?programme=General%20question#enquire">Ask about a class <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+              <p>Profile last updated: <time datetime="2026-12-03">3 December 2026</time></p>
+            </div>
           </div>
         </article>
       </div>

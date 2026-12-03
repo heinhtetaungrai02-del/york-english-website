@@ -1333,3 +1333,19 @@ table.simple th { font-family: var(--f-sub); font-size: .72rem; letter-spacing: 
   .av-preview::before, .av-preview.is-pop svg, .av-btn--sun:hover svg { animation: none; }
   .av-opt:hover, .av-opt:nth-child(even):hover { transform: none; }
 }
+
+/* ---------- Long-form articles in the reader (Resources) ---------- */
+.modal-box .art-byline { margin: 0 0 1.2rem; font-family: var(--f-sub); font-weight: 600; font-size: .9rem; color: var(--muted); }
+.modal-box .art-byline a { color: var(--red); font-weight: 800; }
+.art-table { overflow-x: auto; margin: 1.2rem 0 1rem; border: 1px solid var(--grey); border-radius: 12px; }
+.art-table table { width: 100%; min-width: 520px; border-collapse: collapse; font-size: .9rem; }
+.art-table caption { padding: .75rem 1rem; text-align: left; font-family: var(--f-sub); font-weight: 800; font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--navy); background: var(--grey); }
+.art-table th, .art-table td { padding: .6rem .8rem; text-align: left; vertical-align: top; border-top: 1px solid var(--grey); color: #2B3A52; }
+.art-table thead th { font-family: var(--f-sub); font-weight: 800; color: var(--navy); background: #F6F8FB; }
+.art-table tbody th { font-weight: 700; color: var(--navy); white-space: nowrap; }
+.art-keywords { margin: 1.6rem 0 1.2rem; padding: 1.1rem 1.3rem; border-left: 4px solid var(--red); border-radius: 0 12px 12px 0; background: #F6F8FB; }
+.modal-box .art-keywords h3 { margin-top: 0; }
+.art-keywords dl { margin: 0; display: grid; gap: .55rem; }
+.art-keywords dt { font-family: var(--f-sub); font-weight: 800; color: var(--navy); }
+.art-keywords dd { margin: 0; color: #2B3A52; }
+.modal-box .prose .art-note { font-size: .85rem; color: var(--muted); }

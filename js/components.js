@@ -34,38 +34,6 @@
   /* Header */
   const header = document.getElementById("site-header");
 
-  /* News pop-up (slides in at the bottom-left). Edit NEWS to change it; it stops showing after `until`. */
-  const NEWS = {
-    id: "jan-2027-intake",
-    registrationOpens: new Date(2026, 11, 16), // 16 December 2026
-    until: new Date(2027, 0, 11),              // stop showing from 11 January 2027
-  };
-  let newsClosed = false;
-  try { newsClosed = sessionStorage.getItem("york-news-closed") === NEWS.id; } catch (e) {}
-  const now = new Date();
-  if (header && !newsClosed && now < NEWS.until && page !== "404" && page !== "announcements") {
-    const open = now >= NEWS.registrationOpens;
-    const pop = document.createElement("aside");
-    pop.className = "news-pop";
-    pop.setAttribute("aria-label", "News");
-    pop.innerHTML = `
-      <span class="news-avatar" aria-hidden="true"><img src="assets/img/lion-navy.svg" alt=""><span class="news-heart"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.8 4.5c2.2 0 3.6 1.2 5.2 3 1.6-1.8 3-3 5.2-3 3.8 0 5.9 3.9 4.4 7.3C19.5 16.4 12 21 12 21z"/></svg></span><span class="news-float"><i style="--i:0"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.8 4.5c2.2 0 3.6 1.2 5.2 3 1.6-1.8 3-3 5.2-3 3.8 0 5.9 3.9 4.4 7.3C19.5 16.4 12 21 12 21z"/></svg></i><i style="--i:1"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.8 4.5c2.2 0 3.6 1.2 5.2 3 1.6-1.8 3-3 5.2-3 3.8 0 5.9 3.9 4.4 7.3C19.5 16.4 12 21 12 21z"/></svg></i><i style="--i:2"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.8 4.5c2.2 0 3.6 1.2 5.2 3 1.6-1.8 3-3 5.2-3 3.8 0 5.9 3.9 4.4 7.3C19.5 16.4 12 21 12 21z"/></svg></i><i style="--i:3"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.8 4.5c2.2 0 3.6 1.2 5.2 3 1.6-1.8 3-3 5.2-3 3.8 0 5.9 3.9 4.4 7.3C19.5 16.4 12 21 12 21z"/></svg></i><i style="--i:4"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.8 4.5c2.2 0 3.6 1.2 5.2 3 1.6-1.8 3-3 5.2-3 3.8 0 5.9 3.9 4.4 7.3C19.5 16.4 12 21 12 21z"/></svg></i></span></span>
-      <div class="news-body">
-        <p class="news-from">YORK ENGLISH</p>
-        <p>All our classes start in the <strong>first week of January 2027</strong>.
-          ${open ? "Registration is <strong>now open</strong>." : "Registration opens on <strong>16 December 2026</strong>."}</p>
-        <span class="news-links"><a class="news-link" href="announcements.html#january-2027">Read more ${arrow}</a><a class="news-link" href="contact.html#enquire">${open ? "Register now" : "Enquire"} ${arrow}</a></span>
-      </div>
-      <button class="news-close" type="button" aria-label="Close news">×</button>`;
-    document.body.appendChild(pop);
-    setTimeout(() => pop.classList.add("is-in"), 1200);
-    pop.querySelector(".news-close").addEventListener("click", () => {
-      pop.classList.remove("is-in");
-      setTimeout(() => pop.remove(), 400);
-      try { sessionStorage.setItem("york-news-closed", NEWS.id); } catch (e) {}
-    });
-  }
-
   if (header) {
     header.className = "site-header";
     header.innerHTML = `
@@ -86,7 +54,7 @@
     mm.setAttribute("aria-label", "Mobile navigation");
     mm.innerHTML = `
       <img class="mm-lion" src="assets/img/lion-white.svg" alt="">
-      ${SITE.nav.map((n, i) => `<a class="mm-link" href="${n.href}"${cur(n.id)} style="transition-delay:${0.05 + i * 0.04}s"><small>0${i + 1}</small>${n.label}</a>`).join("")}
+      ${SITE.nav.map((n, i) => `<a class="mm-link" href="${n.href}"${cur(n.id)} style="transition-delay:${0.05 + i * 0.04}s">${n.label}</a>`).join("")}
       <div class="mm-foot">
         <a href="mailto:${SITE.email}">${SITE.email}</a>
         ${SITE.phones.map((p) => `<a href="tel:${p.tel}">${p.label}: ${p.display}</a>`).join("")}

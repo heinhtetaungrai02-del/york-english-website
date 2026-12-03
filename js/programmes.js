@@ -81,8 +81,8 @@
      Every class has a maximum of MAX_CLASS students. */
   const MAX_CLASS = 10;
   const INSTRUCTORS = {
-    stellar: { name: "Stella", title: "Senior English Language Instructor", href: "about.html#stellar", place: "Yangon, Myanmar" },
-    david: { name: "David Chen", title: "English Language Instructor", href: "about.html#david-chen", place: "Singapore, Singapore" }
+    stellar: { name: "Stella", title: "Senior English Language Instructor", href: "instructors.html#stellar", place: "Yangon, Myanmar" },
+    david: { name: "David Chen", title: "English Language Instructor", href: "instructors.html#david-chen", place: "Singapore, Singapore" }
   };
   const CATS = {
     dev: { name: "English Language Development", accent: "#3D8BFF" },

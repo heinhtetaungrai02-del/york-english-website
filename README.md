@@ -13,6 +13,7 @@ Static website for YORK ENGLISH. Plain HTML, CSS and JavaScript with no build st
 | `progress.html` | Student progress (saved in the visitor's browser) |
 | `contact.html` | Contact details and enquiry form |
 | `faq.html` | Frequently asked questions with search (linked in the footer and on Contact) |
+| `instructors.html` | Our instructors: the formal "Instructor Selection and Quality Standards" policy document (printable) and the instructor profiles. Course cards link to the profiles here. Linked from Programmes, About and the footer |
 | `level-test.html` | Free adaptive level test (A1–C2, 22 questions, 8-minute limit) with a results analysis, recommended programmes and an optional score report image (for YORK ENGLISH placement only). Linked from the footer, home, Programmes and FAQ |
 | `safety.html` | Student safety: commitments, class rules, online safety, reporting a concern (linked in the footer and FAQ) |
 

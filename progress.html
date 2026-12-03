@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>My Progress — YORK ENGLISH</title>
-  <meta name="description" content="Track your YORK ENGLISH quiz scores, accuracy, badges and weekly learning goals.">
+  <meta name="description" content="Create your own avatar and track your YORK ENGLISH quiz scores, accuracy, badges and weekly learning goals.">
   <meta name="theme-color" content="#071B3A">
   <link rel="canonical" href="https://www.yorkedu.study/progress.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="YORK ENGLISH">
   <meta property="og:title" content="My Progress — YORK ENGLISH">
-  <meta property="og:description" content="Track your YORK ENGLISH quiz scores, accuracy, badges and weekly learning goals.">
+  <meta property="og:description" content="Create your own avatar and track your YORK ENGLISH quiz scores, accuracy, badges and weekly learning goals.">
   <meta property="og:url" content="https://www.yorkedu.study/progress.html">
   <meta property="og:image" content="https://www.yorkedu.study/assets/img/og-image.jpg">
   <meta property="og:image:width" content="1200">
@@ -31,7 +31,7 @@
   <link rel="preload" href="assets/fonts/bebas-neue-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=20261203-35">
+  <link rel="stylesheet" href="css/style.css?v=20261203-46">
   <script>document.documentElement.classList.add("js")</script>
 </head>
 <body data-page="progress">
@@ -49,7 +49,7 @@
           <span class="reveal-line" style="--d:.08s"><span>progress</span></span>
         </h1>
         <span class="dash reveal" style="--d:.2s;margin-top:1.6rem"></span>
-        <p class="lead reveal" style="--d:.25s">See how you're growing. Your quiz and game results are saved privately in this browser.</p>
+        <p class="lead reveal" style="--d:.25s">Style your own avatar in the York Salon and see how you're growing. Your avatar, quiz and game results are saved privately in this browser.</p>
       </div>
     </section>
 
@@ -60,6 +60,44 @@
           <a class="link-arrow" href="learning.html" style="margin-left:.4rem">Start learning</a>
         </div>
         <div class="dash-grid">
+          <div class="panel span-12 av-panel reveal" id="avatar" data-avatar-maker>
+            <div class="av-head">
+              <h2 class="av-title"><small>Create your avatar in the</small> York <span>Salon</span></h2>
+              <span class="av-status" data-av-status aria-live="polite"></span>
+            </div>
+            <div class="av-maker">
+              <div class="av-stage">
+                <div class="av-preview" data-av-preview></div>
+                <p class="av-name" data-av-name-out></p>
+                <div class="av-actions">
+                  <button class="av-btn av-btn--sun" type="button" data-av-random>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="8.5" cy="8.5" r="1.3" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/></svg>
+                    Surprise me
+                  </button>
+                  <button class="av-btn av-btn--white" type="button" data-av-download>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
+                    Download
+                  </button>
+                </div>
+                <p class="av-joke" data-av-joke aria-live="polite">Please don't use this avatar on your future ID card.</p>
+              </div>
+              <div class="av-controls">
+                <label class="av-field">
+                  <span>Your name or nickname</span>
+                  <input type="text" data-av-name maxlength="20" autocomplete="nickname" placeholder="e.g. Su Su">
+                </label>
+                <div class="av-tabs" data-av-tabs role="group" aria-label="Avatar parts"></div>
+                <div class="av-parts" id="av-parts" data-av-parts></div>
+                <p class="av-note" data-av-note aria-live="polite"></p>
+                <div class="av-notice" role="note">
+                  <b>Salon notice</b>
+                  <p data-av-notice>All our customers are real animals. The dragon and the unicorn have very good paperwork.</p>
+                </div>
+                <p class="av-foot">Earn XP in quizzes and games to unlock the graduation cap, the crown and the gold background. <button type="button" class="av-reset" data-av-reset>Start again</button></p>
+              </div>
+            </div>
+          </div>
+
           <div class="panel navy span-5 reveal">
             <h2>Learner level</h2>
             <div class="level-ring">
@@ -116,6 +154,7 @@
   <script src="js/components.js?v=20261203-32"></script>
   <script src="js/main.js?v=20261203-1"></script>
   <script src="js/motion.js"></script>
+  <script src="js/avatar.js"></script>
   <script>
     (function () {
       const P = window.YorkProgress;

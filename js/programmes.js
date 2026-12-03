@@ -75,6 +75,67 @@
   ];
   window.YORK_PROGRAMMES = PROGRAMMES;
 
+  /* Courses now open, with real fees. Edit here: name, weeks, fee (MMK), cat (dev | speaking | grammar).
+     Every class has a maximum of MAX_CLASS students. */
+  const MAX_CLASS = 10;
+  const CATS = {
+    dev: { name: "English Language Development", accent: "#2F6FEB" },
+    speaking: { name: "Speaking Development", accent: "#FF6B5A" },
+    grammar: { name: "Grammar & Vocabulary", accent: "#7B5CFF" }
+  };
+  const COURSES = [
+    { id: "grammar-vocabulary-mastery", name: "Grammar & Vocabulary Mastery", weeks: 10, fee: 100000, cat: "grammar" },
+    { id: "elementary-english", name: "Elementary English", weeks: 12, fee: 120000, cat: "dev" },
+    { id: "speak-with-confidence", name: "Speak with Confidence", weeks: 8, fee: 100000, cat: "speaking" },
+    { id: "pre-intermediate-english", name: "Pre-Intermediate English", weeks: 12, fee: 140000, cat: "dev" },
+    { id: "intermediate-english", name: "Intermediate English", weeks: 12, fee: 160000, cat: "dev" },
+    { id: "speak-with-ease", name: "Speak with Ease", weeks: 8, fee: 90000, cat: "speaking" }
+  ];
+  window.YORK_COURSES = COURSES;
+
+  const ICON = {
+    clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+    fee: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>',
+    users: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+    live: '<i aria-hidden="true"></i>'
+  };
+  const mmk = (n) => "MMK " + n.toLocaleString("en-US");
+
+  function courseCard(c, i) {
+    const cat = CATS[c.cat];
+    return `
+      <article class="course-card reveal" style="--accent:${cat.accent};--d:${(i % 3) * 0.08}s" data-cat="${c.cat}" id="${c.id}">
+        <div class="course-top">
+          <div class="course-tags"><span class="course-num">${String(i + 1).padStart(2, "0")}</span><span class="course-live">${ICON.live}Live class</span></div>
+          <p class="course-cat">${cat.name}</p>
+          <h3>${c.name}</h3>
+        </div>
+        <ul class="course-facts">
+          <li>${ICON.clock}<span>Duration</span><b>${c.weeks} weeks</b></li>
+          <li>${ICON.fee}<span>Course fee</span><b>${mmk(c.fee)}</b></li>
+          <li class="is-size">${ICON.users}<span>Class size</span><b>Maximum ${MAX_CLASS} students</b></li>
+        </ul>
+        <a class="btn btn--navy" href="contact.html?programme=${encodeURIComponent(c.name)}#enquire">Enquire about this course ${window.YORK_ARROW || ""}</a>
+      </article>`;
+  }
+
+  const courseGrid = document.querySelector("[data-courses]");
+  if (courseGrid) {
+    courseGrid.innerHTML = COURSES.map(courseCard).join("");
+    const chips = document.querySelectorAll("[data-course-filters] .chip");
+    const count = document.querySelector("[data-course-count]");
+    chips.forEach((chip) => chip.addEventListener("click", () => {
+      chips.forEach((c) => c.setAttribute("aria-pressed", String(c === chip)));
+      let shown = 0;
+      courseGrid.querySelectorAll(".course-card").forEach((card) => {
+        const ok = chip.dataset.cat === "all" || card.dataset.cat === chip.dataset.cat;
+        card.classList.toggle("is-hidden", !ok);
+        if (ok) shown++;
+      });
+      if (count) count.textContent = `${shown} course${shown === 1 ? "" : "s"}`;
+    }));
+  }
+
   const chev = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
 
   function card(p, i, opts) {
@@ -111,8 +172,9 @@
   // Fill programme <select> on contact form
   const sel = document.querySelector("select[data-programme-options]");
   if (sel) {
-    PROGRAMMES.forEach((p) => sel.insertAdjacentHTML("beforeend", `<option value="${p.name}">${p.name}</option>`));
-    sel.insertAdjacentHTML("beforeend", '<option value="Level assessment">Level assessment</option><option value="General question">General question</option>');
+    const opts = (list) => list.map((p) => `<option value="${p.name}">${p.name}</option>`).join("");
+    sel.insertAdjacentHTML("beforeend", `<optgroup label="Courses now open">${opts(COURSES)}</optgroup><optgroup label="Programmes">${opts(PROGRAMMES)}</optgroup>`);
+    sel.insertAdjacentHTML("beforeend", '<optgroup label="Other"><option value="Level assessment">Level assessment</option><option value="General question">General question</option></optgroup>');
   }
 
   // Open the card a visitor arrived for (programmes.html#ielts)

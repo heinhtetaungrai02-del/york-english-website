@@ -24,7 +24,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600&family=Montserrat:ital,wght@0,500;0,600;0,700;0,800;1,700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=20261203">
   <script>document.documentElement.classList.add("js")</script>
   <style>
     .cefr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
@@ -65,11 +65,45 @@
       </div>
     </section>
 
+    <!-- Courses now open. Edit courses and fees in js/programmes.js (COURSES). -->
+    <section class="section section--grey" id="courses" aria-labelledby="courses-title" data-wm="lion:right">
+      <div class="wrap">
+        <div class="sec-head" style="margin-bottom:1.6rem">
+          <div>
+            <p class="eyebrow reveal">Courses now open</p>
+            <h2 id="courses-title" class="display display--sm reveal" style="color:var(--navy)">Courses &amp; fees</h2>
+          </div>
+          <p class="note reveal" data-course-count aria-live="polite" style="text-align:right">6 courses</p>
+        </div>
+        <div class="filters reveal" data-course-filters role="group" aria-label="Filter courses">
+          <button class="chip" type="button" data-cat="all" aria-pressed="true">All courses</button>
+          <button class="chip" type="button" data-cat="dev" aria-pressed="false">English Language Development</button>
+          <button class="chip" type="button" data-cat="speaking" aria-pressed="false">Speaking Development</button>
+          <button class="chip" type="button" data-cat="grammar" aria-pressed="false">Grammar &amp; Vocabulary</button>
+        </div>
+        <div class="course-grid" data-courses></div>
+
+        <div class="small-class reveal">
+          <span class="small-class__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><b>Max 10</b></span>
+          <div>
+            <h3>Small Classes. More Personal Attention. Better Learning.</h3>
+            <p>YORK ENGLISH maintains a maximum of 10 students per class to encourage interaction, individual participation and a more engaging learning experience.</p>
+          </div>
+        </div>
+
+        <a class="teacher-strip reveal" href="about.html#teacher">
+          <span class="teacher-av" aria-hidden="true">S</span>
+          <span><small>Meet your teacher</small><b>Teacher Stellar</b><span>BA, MA (University of Yangon) · 5 years teaching English</span></span>
+          <span class="link-arrow">View profile <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </a>
+      </div>
+    </section>
+
     <section class="section" aria-labelledby="all-title" data-wm="york:top-right">
       <div class="wrap">
         <div class="sec-head" style="margin-bottom:1.6rem">
           <div>
-            <p class="eyebrow reveal">Choose your programme</p>
+            <p class="eyebrow reveal">More programmes</p>
             <h2 id="all-title" class="display display--sm reveal" style="color:var(--navy)">Filter by level or goal</h2>
           </div>
           <p class="note reveal" data-filter-count aria-live="polite" style="text-align:right">8 programmes</p>
@@ -117,7 +151,7 @@
 
   <footer id="site-footer"></footer>
   <script src="js/components.js"></script>
-  <script src="js/programmes.js"></script>
+  <script src="js/programmes.js?v=20261203"></script>
   <script src="js/main.js"></script>
   <script src="js/motion.js"></script>
   <script>

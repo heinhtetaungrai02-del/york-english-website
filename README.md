@@ -9,7 +9,7 @@ Static website for YORK ENGLISH. Plain HTML, CSS and JavaScript with no build st
 | `about.html` | About Us: story, mission, vision, philosophy, values, the YORK promise |
 | `programmes.html` | Programmes with level filters and CEFR guide |
 | `learning.html` | Quiz arena (vocabulary, grammar, general knowledge, geography) and learning games |
-| `resources.html` | Materials, grammar guides, vocabulary cards, articles, videos and the Podcast tab (The York Lounge, `resources.html#podcast`; no episodes yet) |
+| `resources.html` | Materials, grammar guides, vocabulary cards, articles, videos and the Podcast tab (The York Lounge, `resources.html#podcast`; six episodes listed as "Coming soon" until the audio is added) |
 | `progress.html` | Student progress (saved in the visitor's browser) |
 | `contact.html` | Contact details and enquiry form |
 | `faq.html` | Frequently asked questions with search (linked in the footer and on Contact) |

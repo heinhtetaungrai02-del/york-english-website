@@ -348,6 +348,23 @@
       o.connect(f); o.start(T); o.stop(T + dur + r + 0.1);
     }));
   }
+  /* Bowed string (violin-like): two detuned saws through a soft low-pass, with gentle vibrato after the attack. */
+  function bow(T, f, { gain = 0.05, d = 0.5, a = 0.05, r = 0.12, lp = 2200 } = {}) {
+    if (!bus) return;
+    const flt = A.createBiquadFilter(); flt.type = "lowpass"; flt.frequency.value = lp; flt.Q.value = 0.8;
+    const g = A.createGain();
+    g.gain.setValueAtTime(0.0001, T); g.gain.linearRampToValueAtTime(gain, T + a);
+    g.gain.setValueAtTime(gain * 0.85, T + Math.max(a, d - r)); g.gain.linearRampToValueAtTime(0.0001, T + d + r);
+    const lfo = A.createOscillator(), lg = A.createGain(); lfo.frequency.value = 5.4;
+    lg.gain.setValueAtTime(0, T); lg.gain.linearRampToValueAtTime(f * 0.006, T + Math.min(0.35, d));
+    lfo.connect(lg);
+    [-5, 5].forEach(det => {
+      const o = A.createOscillator(); o.type = "sawtooth"; o.frequency.value = f; o.detune.value = det;
+      lg.connect(o.frequency); o.connect(flt); o.start(T); o.stop(T + d + r + 0.05);
+    });
+    lfo.start(T); lfo.stop(T + d + r + 0.05);
+    flt.connect(g).connect(route || bus);
+  }
   const kick = (T, gain = 0.8) => { tone(T, 150, { to: 42, glide: 0.18, d: 0.4, gain }); noise(T, 0.03, { gain: gain * 0.12, type: "highpass", f0: 3000, f1: 3000, a: 0.002 }); };
   const pluck = (T, m, gain = 0.12) => { tone(T, hz(m), { type: "triangle", d: 0.45, gain }); tone(T, hz(m + 12), { d: 0.25, gain: gain * 0.35 }); };
   const bell = (T, m, gain = 0.1) => { tone(T, hz(m), { d: 1.6, gain }); tone(T, hz(m) * 2.76, { d: 0.8, gain: gain * 0.4 }); tone(T, hz(m) * 5.4, { d: 0.4, gain: gain * 0.2 }); };
@@ -377,11 +394,18 @@
       bell(at(2.98), 93, 0.08);
       [81, 86, 90, 93, 98].forEach((m, i) => tone(at(3.25 + 0.05 * i), hz(m), { d: 0.5, gain: 0.035 }));
     },
+    /* Guzheng-style glissando up the D major pentatonic (D E F# A B), for scene changes. */
+    zheng(T, g = 0.05) {
+      [62, 64, 66, 69, 71, 74, 76, 78, 81].forEach((m, i) => {
+        const t = T + i * 0.032;
+        tone(t, hz(m) * 1.012, { type: "triangle", a: 0.002, d: 0.7, gain: g * (0.6 + i * 0.05), to: hz(m), glide: 0.05 });
+      });
+    },
     /* Final resolving chord for the end card. */
-    finale(T) {
-      kick(T, 0.7); tone(T, 55, { d: 1.4, gain: 0.3 });
-      pad(T, 3.2, [38, 50, 57, 62, 66, 69, 76], { gain: 0.04, lp0: 1800, lp1: 1100, a: 0.05, r: 1.2 });
-      bass(T, 38, 3.5, 0.2); bell(T + 0.05, 86, 0.07); bell(T + 1.2, 93, 0.04);
+    finale(T, g = 1) {   // g: overall level (1 = full)
+      kick(T, 0.7 * g); tone(T, 55, { d: 1.4, gain: 0.3 * g });
+      pad(T, 3.2, [38, 50, 57, 62, 66, 69, 76], { gain: 0.04 * g, lp0: 1800, lp1: 1100, a: 0.05, r: 1.2 });
+      bass(T, 38, 3.5, 0.2 * g); bell(T + 0.05, 86, 0.07 * g); bell(T + 1.2, 93, 0.04 * g);
     },
     /* A voice-over cue: { t, voice } plays clip `id` at time t (and resumes mid-clip when playback starts inside it). */
     voice: (t, id) => ({ t, voice: id, fn: T => playVoice(T, id) }),
@@ -552,6 +576,222 @@
         // warm bass
         [[0, 1.2, 0.17], [1.5, 0.4, 0.11], [2, 1.2, 0.15], [3.5, 0.4, 0.1]].forEach(([x, d, g]) => add(b(x), T => bass(T, ch.bass, beat * d, g)));
         if (hookBar) HOOK[k % 4].forEach(([x, m, d]) => add(b(x), T => celesta(T, m, 0.06, beat * d)));
+      }
+      return out;
+    },
+    /* Inspiring anthem (default 96 bpm, D major, descending bass D – A/C# – Bm – G) for brand films.
+       Piano arpeggios over a warm string pad, growing section by section. sections: [{ from, mode }]; modes:
+       "intro" (piano + pad), "rise" (+ heartbeat kick and long bass), "build" (+ soft beat, hats, moving bass),
+       "anthem" (+ claps, fuller drums and a bell melody; a sweep builds into it). */
+    anthem(from, to, sections = [], { bpm = 96, burmese = false } = {}) {   // burmese: saung-style harp + si (bell) and wa (clapper)
+      const out = [], beat = 60 / bpm, bar = beat * 4;
+      const add = (t, fn) => { if (t < to - 0.05 && t >= from - 0.01) out.push({ t, fn: T => music(() => fn(T)) }); };
+      const CH = [
+        { bass: 50, pad: [57, 62, 66, 69], arp: [62, 66, 69, 74, 78, 74, 69, 66] },   // D
+        { bass: 49, pad: [57, 61, 64, 69], arp: [61, 64, 69, 73, 76, 73, 69, 64] },   // A/C#
+        { bass: 47, pad: [54, 59, 62, 66], arp: [59, 62, 66, 71, 74, 71, 66, 62] },   // Bm
+        { bass: 43, pad: [55, 59, 62, 67], arp: [55, 62, 67, 71, 74, 71, 67, 62] },   // G
+      ];
+      const HOOK = [
+        [[0, 78, 1], [1, 81, 1], [2, 83, 1.5], [3.5, 81, 0.5]],
+        [[0, 81, 1.5], [1.5, 78, 0.5], [2, 76, 2]],
+        [[0, 74, 1], [1, 78, 1], [2, 81, 1.5], [3.5, 78, 0.5]],
+        [[0, 78, 1], [1, 76, 1], [2, 74, 2]],
+      ];
+      const piano = burmese
+        ? (T, m, g, len) => {          // saung (Burmese harp): bright pluck with a tiny pitch settle
+            tone(T, hz(m) * 1.012, { type: "triangle", a: 0.002, d: len * 0.75, gain: g * 1.1, to: hz(m), glide: 0.05 });
+            tone(T, hz(m) * 2, { a: 0.001, d: 0.12, gain: g * 0.2 });
+          }
+        : (T, m, g, len) => {
+            tone(T, hz(m), { a: 0.004, d: len, gain: g });
+            tone(T, hz(m) * 2, { a: 0.003, d: len * 0.45, gain: g * 0.25 });
+            tone(T, hz(m) * 3, { a: 0.002, d: 0.18, gain: g * 0.08 });
+          };
+      const si = (T, g) => { tone(T, hz(86), { a: 0.001, d: 0.22, gain: g }); tone(T, hz(86) * 2.4, { a: 0.001, d: 0.06, gain: g * 0.15 }); };   // small bell
+      const wa = (T, g) => noise(T, 0.05, { gain: g, f0: 1100, f1: 900, q: 3, a: 0.001 });                                           // bamboo clapper
+      const bell = (T, m, g, len) => { tone(T, hz(m), { a: 0.003, d: len + 0.6, gain: g }); tone(T, hz(m) * 2, { a: 0.002, d: 0.4, gain: g * 0.2 }); };
+      const clap = (T, g) => [0, 0.011, 0.022].forEach((d, i) => noise(T + d, i === 2 ? 0.16 : 0.03, { gain: g, f0: 1500, f1: 1100, q: 1.4, a: 0.002 }));
+      const swell = (T, len) => noise(T, len, { gain: 0.04, f0: 300, f1: 5000, q: 1.4, a: len * 0.95 });
+      const cym = T => noise(T, 1.4, { gain: 0.026, type: "highpass", f0: 3800, f1: 2400, a: 0.006 });
+      const modeAt = t => { let m = "intro"; sections.forEach(sc => { if (t >= sc.from - 0.01) m = sc.mode; }); return m; };
+      const rank = { intro: 0, rise: 1, build: 2, anthem: 3 };
+      let k = 0, prev = null;
+      for (let t = from; t < to - 0.05; t += bar, k++) {
+        const ch = CH[k % 4], mode = modeAt(t), next = modeAt(t + bar), len = Math.min(bar, to - t), r = rank[mode];
+        const b = x => t + x * beat;
+        if (prev !== null && mode !== prev && r >= 2) add(t, cym);
+        if (next !== mode && next === "anthem" && len >= bar) add(t, T => swell(T, bar));
+        prev = mode;
+        add(t, T => pad(T, Math.max(0.3, len - 0.1), ch.pad, { gain: 0.014 + r * 0.002, lp0: 600, lp1: 1200 + r * 300, a: 0.8, r: 0.8 }));
+        // piano: 8th-note arpeggio (quarter notes in the intro's first bar for a gentle start)
+        for (let i = 0; i < 8; i++) {
+          if (mode === "intro" && k === 0 && i % 2) continue;
+          add(b(i / 2), T => piano(T, ch.arp[i], i === 0 ? 0.05 : 0.034, beat * 1.4));
+        }
+        if (r >= 1) add(b(0), T => bass(T, ch.bass - 12, bar * 0.9, 0.12));
+        if (burmese) {                 // si on the off-beats, wa on the main beats (quieter in calm sections)
+          const lv = r === 0 ? 0.5 : r === 1 ? 0.7 : 1;
+          [1, 3].forEach(x => add(b(x), T => si(T, 0.03 * lv)));
+          if (r >= 1) [0, 2].forEach(x => add(b(x), T => wa(T, 0.05 * lv)));
+        }
+        if (r === 1) { add(b(0), T => kick(T, 0.32)); add(b(0.35), T => kick(T, 0.2)); }        // heartbeat
+        if (r >= 2) {
+          [0, 2].forEach(x => add(b(x), T => kick(T, 0.38)));
+          add(b(2.5), T => kick(T, 0.24));
+          for (let i = 0; i < 4; i++) add(b(i + 0.5), T => hat(T, 0.02));
+          add(b(1.5), T => bass(T, ch.bass - 12, beat * 0.4, 0.09)); add(b(3), T => bass(T, ch.bass, beat * 0.8, 0.08));
+        }
+        if (r >= 3) {
+          [1, 3].forEach(x => add(b(x), T => clap(T, 0.075)));
+          [1, 3].forEach(x => add(b(x), T => kick(T, 0.26)));
+          if (Math.floor(k / 4) % 2 === 0) HOOK[k % 4].forEach(([x, m, d]) => add(b(x), T => bell(T, m, 0.055, beat * d)));
+        }
+      }
+      return out;
+    },
+    /* Branyo-style folk tune (default 116 bpm, D major: D – G – A – D | G – D – A – D), in the spirit of
+       Kristang songs such as "Jinkli Nona" (original melody): a violin lead, strummed guitar, rebana drum
+       ("dum" and "tak") and tambourine. sections: [{ from, mode }]; modes: "intro" (guitar + tambourine),
+       "groove" (+ rebana and bass), "melody" (+ violin tune), "night" (lighter, with soft twinkling chimes and
+       the tune) and "break" (guitar, bass and chimes only). The bar grid starts at `from`.
+       sg: true adds a Singapore mix: guzheng replies to the violin (Chinese), kompang offbeats (Malay)
+       and short tabla fills every 4th bar (Indian). */
+    branyo(from, to, sections = [], { bpm = 116, sg = false } = {}) {   // sg: Singapore mix (guzheng answers, kompang, tabla fills)
+      const out = [], beat = 60 / bpm, bar = beat * 4;
+      const add = (t, fn) => { if (t < to - 0.05 && t >= from - 0.01) out.push({ t, fn: T => music(() => fn(T)) }); };
+      const D = { strum: [50, 57, 62, 66], bass: 38 }, G = { strum: [55, 59, 62, 67], bass: 43 }, A7 = { strum: [52, 57, 61, 64], bass: 45 };
+      const CH = [D, G, A7, D, G, D, A7, D];
+      const TUNE = [   // [beat, midi, length in beats]: two 4-bar phrases, D5–B5 range so it stays warm
+        [[0, 78, 0.5], [0.5, 81, 0.5], [1, 81, 1], [2, 78, 0.5], [2.5, 76, 0.5], [3, 74, 1]],
+        [[0, 79, 0.5], [0.5, 83, 0.5], [1, 83, 1], [2, 81, 0.5], [2.5, 79, 0.5], [3, 78, 1]],
+        [[0, 76, 0.5], [0.5, 78, 0.5], [1, 79, 0.5], [1.5, 81, 0.5], [2, 79, 0.5], [2.5, 78, 0.5], [3, 76, 1]],
+        [[0, 74, 1.5], [1.5, 73, 0.5], [2, 74, 2]],
+        [[0, 83, 1], [1, 81, 0.5], [1.5, 79, 0.5], [2, 83, 1], [3, 81, 1]],
+        [[0, 78, 0.5], [0.5, 79, 0.5], [1, 81, 1], [2, 78, 1], [3, 74, 1]],
+        [[0, 76, 0.5], [0.5, 76, 0.5], [1, 78, 0.5], [1.5, 79, 0.5], [2, 81, 1], [3, 73, 1]],
+        [[0, 74, 2], [2, 69, 0.5], [2.5, 73, 0.5], [3, 74, 1]],
+      ];
+      const strum = (T, notes, g, up = false) => (up ? [...notes].reverse() : notes).forEach((m, i) => {
+        tone(T + i * 0.011, hz(m), { type: "triangle", a: 0.003, d: beat * 0.55, gain: g });
+        tone(T + i * 0.011, hz(m) * 2, { a: 0.002, d: beat * 0.18, gain: g * 0.25 });
+      });
+      const dum = (T, g) => { tone(T, 120, { to: 70, glide: 0.12, d: 0.28, gain: g }); noise(T, 0.04, { gain: g * 0.15, type: "lowpass", f0: 900, f1: 400, a: 0.002 }); };
+      const tak = (T, g) => { noise(T, 0.06, { gain: g, f0: 2400, f1: 1600, q: 1.6, a: 0.002 }); tone(T, 330, { d: 0.05, gain: g * 0.3 }); };
+      const tamb = (T, g, long = false) => { noise(T, long ? 0.2 : 0.07, { gain: g, type: "highpass", f0: 6500, f1: 5500, a: 0.003 }); noise(T + 0.018, 0.05, { gain: g * 0.6, type: "highpass", f0: 8000, f1: 7000, a: 0.002 }); };
+      const chime = (T, m, g) => { tone(T, hz(m), { a: 0.002, d: 1.4, gain: g }); tone(T, hz(m) * 3.01, { a: 0.001, d: 0.3, gain: g * 0.12 }); };
+      const modeAt = t => { let m = "intro"; sections.forEach(sc => { if (t >= sc.from - 0.01) m = sc.mode; }); return m; };
+      const CHIMES = [81, 86, 78, 83, 74, 81, 85, 78];   // D6 at most, kept soft
+      const zheng = (T, m, g) => { tone(T, hz(m) * 1.015, { type: "triangle", a: 0.002, d: 0.9, gain: g, to: hz(m), glide: 0.06 }); tone(T, hz(m) * 2, { a: 0.001, d: 0.15, gain: g * 0.2 }); };
+      const kompang = (T, g) => { noise(T, 0.05, { gain: g, f0: 750, f1: 600, q: 2.2, a: 0.002 }); tone(T, 260, { to: 210, glide: 0.05, d: 0.07, gain: g * 0.35 }); };
+      const tabla = (T, g, low) => low
+        ? tone(T, 92, { to: 128, glide: 0.16, d: 0.3, gain: g })                                                // bayan: low drum that bends up
+        : (tone(T, hz(74), { a: 0.001, d: 0.22, gain: g * 0.55 }), noise(T, 0.03, { gain: g * 0.2, f0: 3000, f1: 2500, q: 2, a: 0.001 }));   // dayan "na", tuned to D
+      const ANSWER = { 3: [[2.5, 81], [3, 78], [3.5, 76]], 7: [[0.5, 81], [1, 78], [1.5, 76]] };   // guzheng replies where the violin holds
+      let k = 0, prev = null;
+      for (let t = from; t < to - 0.05; t += bar, k++) {
+        const ch = CH[k % 8], mode = modeAt(t), b = x => t + x * beat;
+        const night = mode === "night" || mode === "break";
+        if (prev !== null && mode !== prev && mode !== "break") add(t, T => tamb(T, 0.05, true));
+        prev = mode;
+        // strummed guitar: branyo rhythm (down on 1, up-down on 2-and-3, up on 4)
+        [[0, 0.06, false], [1, 0.035, true], [1.5, 0.045, false], [2.5, 0.035, true], [3, 0.045, false]]
+          .forEach(([x, g, up]) => add(b(x), T => strum(T, ch.strum, night ? g * 0.75 : g, up)));
+        // tambourine 8ths with offbeat accents
+        for (let i = 0; i < 8; i++) add(b(i / 2), T => tamb(T, (i % 2 ? 0.03 : 0.014) * (night ? 0.6 : 1)));
+        if (night) for (let i = 0; i < 2; i++) add(b(i * 2 + 0.5), T => chime(T, CHIMES[(k * 2 + i) % 8], 0.022));
+        if (mode === "intro") continue;
+        // bass: root and fifth
+        [[0, 0, 1.4, 0.17], [2, 7, 0.9, 0.13], [3, 12, 0.4, 0.09], [3.5, 7, 0.4, 0.09]].forEach(([x, iv, d, g]) => add(b(x), T => bass(T, ch.bass + iv, beat * d, g)));
+        if (mode === "break") continue;
+        // rebana: dum . tak . dum dum tak .
+        [[0, "d"], [1, "t"], [2, "d"], [2.5, "d"], [3, "t"]].forEach(([x, s]) => add(b(x), T => s === "d" ? dum(T, night ? 0.32 : 0.42) : tak(T, night ? 0.05 : 0.07)));
+        if (sg) {
+          [0.75, 1.75, 3.5].forEach(x => add(b(x), T => kompang(T, night ? 0.05 : 0.075)));
+          if (k % 4 === 3) [[3, 1], [3.25, 0], [3.5, 0], [3.75, 1]].forEach(([x, lo]) => add(b(x), T => tabla(T, night ? 0.12 : 0.16, lo)));
+          if ((mode === "melody" || mode === "night") && ANSWER[k % 8]) ANSWER[k % 8].forEach(([x, m]) => add(b(x), T => zheng(T, m, night ? 0.04 : 0.05)));
+        }
+        // violin tune
+        if (mode === "melody" || mode === "night")
+          TUNE[k % 8].forEach(([x, m, d]) => add(b(x), T => bow(T, hz(m), { gain: night ? 0.034 : 0.042, d: beat * d * 0.92, a: Math.min(0.05, beat * d * 0.3) })));
+      }
+      return out;
+    },
+    /* City-pop groove for Singapore nights (default 116 bpm, D major: Gmaj7 – F#m7 – Em7 – A7sus4/A7, the
+       classic IV–iii–ii–V). Electric-piano chords, a syncopated octave bass, claps and a catchy synth hook,
+       with soft gamelan-style bell (bonang) phrases at section changes. sections: [{ from, mode }]; modes:
+       "intro" (keys + pad + shaker), "groove" (+ drums and bass), "melody" (+ the hook; two 4-bar phrases that
+       alternate), "night" (lighter drums, the hook on a soft bell, sparkles) and "break" (keys, bass, shaker). */
+    citypop(from, to, sections = [], { bpm = 116 } = {}) {
+      const out = [], beat = 60 / bpm, bar = beat * 4;
+      const add = (t, fn) => { if (t < to - 0.05 && t >= from - 0.01) out.push({ t, fn: T => music(() => fn(T)) }); };
+      const CH = [
+        { keys: [59, 62, 66, 69], root: 43, pad: [55, 59, 62, 66] },                         // Gmaj7
+        { keys: [57, 61, 64, 69], root: 42, pad: [54, 57, 61, 64] },                         // F#m7
+        { keys: [55, 59, 62, 66], root: 40, pad: [52, 55, 59, 62] },                         // Em7 (add9)
+        { keys: [57, 62, 64, 67], root: 45, pad: [57, 61, 64, 67], turn: [57, 61, 64, 67] }, // A7sus4 → A7
+      ];
+      const HOOK = [   // [beat, midi, length in beats] — D5–B5, warm and singable
+        [[0, 78, 0.5], [0.5, 81, 0.5], [1, 83, 1], [2.5, 81, 0.5], [3, 78, 1]],
+        [[0, 76, 0.5], [0.5, 78, 0.5], [1, 81, 1.5], [3, 73, 1]],
+        [[0, 74, 0.5], [0.5, 76, 0.5], [1, 79, 1], [2, 78, 0.5], [2.5, 76, 0.5], [3, 74, 1]],
+        [[0, 76, 1.5], [1.5, 73, 0.5], [2, 69, 2]],
+        [[0, 83, 0.5], [0.5, 81, 0.5], [1, 78, 1], [2, 81, 0.5], [2.5, 83, 1.5]],
+        [[0, 81, 1], [1, 78, 0.5], [1.5, 76, 0.5], [2, 78, 2]],
+        [[0, 79, 0.5], [0.5, 78, 0.5], [1, 76, 1], [2, 74, 0.5], [2.5, 76, 1.5]],
+        [[0, 78, 1.5], [1.5, 76, 0.5], [2, 73, 1], [3, 74, 1]],
+      ];
+      const ep = (T, notes, g, len) => notes.forEach((m, i) => {          // electric piano: soft tine with a bell edge
+        tone(T + i * 0.006, hz(m), { a: 0.006, d: len, gain: g });
+        tone(T + i * 0.006, hz(m) * 2, { a: 0.003, d: len * 0.35, gain: g * 0.3 });
+        tone(T + i * 0.006, hz(m) * 4.02, { a: 0.001, d: 0.09, gain: g * 0.06 });
+      });
+      const lead = (T, m, g, len) => {                                     // round synth lead with a tiny slide in
+        const d = Math.max(0.2, len * 0.88);
+        tone(T, hz(m) * 0.985, { type: "triangle", a: 0.008, d, gain: g, to: hz(m), glide: 0.04 });
+        tone(T, hz(m) * 2, { a: 0.005, d: d * 0.4, gain: g * 0.16 });
+      };
+      const bellNote = (T, m, g, len) => { tone(T, hz(m), { a: 0.002, d: len + 0.7, gain: g }); tone(T, hz(m) * 2.76, { a: 0.001, d: 0.25, gain: g * 0.18 }); };
+      const bonang = (T, m, g) => { tone(T, hz(m), { a: 0.002, d: 0.9, gain: g }); tone(T, hz(m) * 2.02, { a: 0.001, d: 0.35, gain: g * 0.3 }); tone(T, hz(m) * 0.5, { a: 0.004, d: 0.5, gain: g * 0.25 }); };
+      const clap = (T, g) => [0, 0.011, 0.022].forEach((d, i) => noise(T + d, i === 2 ? 0.16 : 0.03, { gain: g, f0: 1500, f1: 1100, q: 1.4, a: 0.002 }));
+      const rim = (T, g) => { noise(T, 0.04, { gain: g, f0: 2200, f1: 1800, q: 3, a: 0.001 }); tone(T, 420, { d: 0.04, gain: g * 0.4 }); };
+      const shaker = (T, g) => noise(T, 0.06, { gain: g, type: "highpass", f0: 6000, f1: 5000, a: 0.02 });
+      const openHat = (T, g) => noise(T, 0.25, { gain: g, type: "highpass", f0: 7500, f1: 7500, a: 0.004 });
+      const crash = T => noise(T, 1.3, { gain: 0.024, type: "highpass", f0: 3800, f1: 2400, a: 0.006 });
+      const sparkle = (T, m, g) => tone(T, hz(m), { a: 0.002, d: 0.5, gain: g });
+      const modeAt = t => { let m = "intro"; sections.forEach(sc => { if (t >= sc.from - 0.01) m = sc.mode; }); return m; };
+      const BONANG = [74, 78, 81, 78, 76, 74];
+      let k = 0, prev = null, ph = 0;
+      for (let t = from; t < to - 0.05; t += bar, k++) {
+        const ch = CH[k % 4], mode = modeAt(t), len = Math.min(bar, to - t), b = x => t + x * beat;
+        const night = mode === "night", soft = mode === "intro" || mode === "break";
+        if (mode !== prev) {
+          if (prev !== null && !soft) add(t, crash);
+          BONANG.forEach((m, i) => add(b(i * 0.5), T => bonang(T, m, night ? 0.03 : 0.036)));   // gamelan-style phrase
+          if (mode === "melody" || mode === "night") ph = 0;
+        }
+        prev = mode;
+        add(t, T => pad(T, Math.max(0.3, len - 0.1), ch.pad, { gain: soft || night ? 0.016 : 0.011, lp0: 700, lp1: 1400, a: 0.3, r: 0.5 }));
+        // keys: syncopated stabs (on 1, the and of 2, and 4), turnaround to A7 on the 4th bar
+        [[0, 0.03, 1.2], [1.5, 0.022, 0.9], [3, 0.024, 0.8]].forEach(([x, g, d]) =>
+          add(b(x), T => ep(T, x === 3 && ch.turn ? ch.turn : ch.keys, soft ? g * 0.8 : g, beat * d)));
+        for (let i = 0; i < 8; i++) add(b(i / 2 + 0.25), T => shaker(T, (i % 2 ? 0.016 : 0.01) * (night ? 0.8 : 1)));
+        if (mode === "intro") continue;
+        // bass: syncopated octaves
+        [[0, 0, 0.7, 0.17], [0.75, 12, 0.25, 0.1], [1.5, 0, 0.45, 0.13], [2, 0, 0.7, 0.15], [2.75, 12, 0.25, 0.1], [3.5, 7, 0.45, 0.12]]
+          .forEach(([x, iv, d, g]) => add(b(x), T => bass(T, ch.root + iv, beat * d, night || mode === "break" ? g * 0.8 : g)));
+        if (mode === "break") continue;
+        // drums
+        [0, 2].forEach(x => add(b(x), T => kick(T, night ? 0.36 : 0.46)));
+        add(b(2.5), T => kick(T, night ? 0.22 : 0.28));
+        [1, 3].forEach(x => add(b(x), T => night ? rim(T, 0.06) : clap(T, 0.08)));
+        for (let i = 0; i < 4; i++) add(b(i + 0.5), T => openHat(T, night ? 0.014 : 0.02));
+        // hook (melody: synth lead; night: soft bell) with sparkles at night
+        if (mode === "melody" || mode === "night") {
+          HOOK[ph % 8].forEach(([x, m, d]) => add(b(x), T => night ? bellNote(T, m, 0.05, beat * d) : lead(T, m, 0.065, beat * d)));
+          if (night) [0.25, 1.75, 2.75].forEach((x, i) => add(b(x), T => sparkle(T, [86, 81, 83][(k + i) % 3], 0.012)));
+          ph++;
+        }
       }
       return out;
     },

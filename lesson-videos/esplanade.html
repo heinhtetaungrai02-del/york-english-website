@@ -1,0 +1,746 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>YORK ENGLISH — Lesson video: A laptop by Marina Bay</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; min-height: 100vh; background: #0E1424; padding: 24px; box-sizing: border-box; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script src="york-video-kit.js"></script>
+<script>
+/* =========================================================
+   Lesson: How it feels, a laptop at the Esplanade Outdoor Theatre
+   (Marina Bay, Singapore). English for describing feelings (B1), no quiz.
+   Seven moments from 5:30 PM to 8:30 PM; the sky moves from afternoon
+   to sunset to a twinkly night. Music: a Singapore-night city-pop groove
+   (sfx.citypop, 116 bpm) with gamelan-style bell phrases at section
+   changes. Everything is timed in its beats.
+   Edit MOMENTS below.
+   ========================================================= */
+const MOMENTS = [
+  { time: "5:30 PM", feel: "EXCITED",   face: "excited",   color: "#E50920", ph: 0.00, screen: "open",
+    phrase: "I find a seat on the **steps** and open my laptop.",   word: "open-air",    means: "outdoors, with no roof" },
+  { time: "5:45 PM", feel: "REFRESHED", face: "refreshed", color: "#0FA394", ph: 0.14, screen: "doc", breeze: true,
+    phrase: "The sea breeze feels **cool and refreshing**.",        word: "humid",       means: "warm and wet air (very Singapore!)" },
+  { time: "6:30 PM", feel: "DAZZLED",   face: "dazzled",   color: "#F2A900", ph: 0.36, screen: "glare",
+    phrase: "The sun is low, so I **turn up** the brightness.",     word: "glare",       means: "strong light that makes it hard to see" },
+  { time: "7:00 PM", feel: "FOCUSED",   face: "focused",   color: "#3D8BFF", ph: 0.56, screen: "focus",
+    phrase: "The sound of the water **helps me focus**.",           word: "focus",       means: "give all your attention to one thing" },
+  { time: "7:45 PM", feel: "WORRIED",   face: "worried",   color: "#FF6B5A", ph: 0.78, screen: "battery",
+    phrase: "Oh no! My battery is **running low**.",                word: "running low", means: "almost finished" },
+  { time: "8:00 PM", feel: "AMAZED",    face: "amazed",    color: "#7B5CFF", ph: 0.92, screen: "save", show: true,
+    phrase: "The city lights **twinkle** across the bay.",          word: "twinkle",     means: "shine with small, flashing lights" },
+  { time: "8:30 PM", feel: "RELAXED",   face: "relaxed",   color: "#071B3A", ph: 1.00, screen: "closed", music: true,
+    phrase: "Live music starts, so I **close my laptop**.",          word: "unwind",      means: "relax after a lot of work" },
+];
+
+const { h, BRAND } = YorkVideo;
+const { clamp, easeOut, easeInOut, easeBack, prog, roundRect, setFont, spacing, fitSize, riseText, slabText,
+        layoutRich, drawRich, shadow, drawLogo, LOGO_RATIO } = h;
+
+/* ---------- beat grid ---------- */
+const BPM = 116, BEAT = 60 / BPM, BAR = BEAT * 4;
+const beats = n => n * BEAT;
+
+/* ---------- small helpers ---------- */
+function circle(ctx, x, y, rad) { ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI * 2); }
+function eyebrow(S, text, x, y, p, align = "center", color = BRAND.red) {
+  if (p <= 0) return;
+  const { ctx, u } = S;
+  ctx.save(); ctx.globalAlpha = clamp(p);
+  setFont(ctx, "sub", 26 * u, 800); spacing(ctx, 5 * u);
+  const tw = ctx.measureText(text).width, dw = 40 * u, g = 16 * u, total = dw + g + tw;
+  const x0 = align === "center" ? x - total / 2 : x, yy = y + (1 - p) * 16 * u;
+  h.slab(ctx, x0, yy - 13 * u, dw, 6 * u, color);
+  ctx.fillStyle = color; ctx.textAlign = "left"; ctx.fillText(text, x0 + dw + g, yy);
+  ctx.restore();
+}
+function fadeOut(S, out) {
+  if (out <= 0) return;
+  const { ctx, W, H } = S;
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = out; ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, H); ctx.restore();
+}
+function pill(S, text, cx, cy, size, p, { bg = "#fff", fg = BRAND.navy, padX = 0.9 } = {}) {
+  const { ctx, u } = S;
+  ctx.save(); setFont(ctx, "sub", size, 800);
+  const tw = ctx.measureText(text).width, pw = tw + size * padX * 2, ph = size * 2;
+  if (p > 0) {
+    ctx.translate(cx, cy); const s = easeBack(clamp(p)); ctx.scale(s, s);
+    shadow(ctx, u, true, 0.12); ctx.fillStyle = bg; roundRect(ctx, -pw / 2, -ph / 2, pw, ph, ph / 2); ctx.fill(); shadow(ctx, u, false);
+    ctx.fillStyle = fg; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(text, 0, size * 0.06);
+  }
+  ctx.restore();
+  return pw;
+}
+const hex = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
+function mix(a, b, f) { const A = hex(a), B = hex(b); return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * clamp(f))).join(",")})`; }
+function keyed(stops, p, key) {        // colour at phase p from [{p, ...}] keyframes
+  for (let i = 1; i < stops.length; i++) if (p <= stops[i].p) {
+    const a = stops[i - 1], b = stops[i]; return mix(a[key], b[key], (p - a.p) / (b.p - a.p));
+  }
+  return mix(stops[stops.length - 1][key], stops[stops.length - 1][key], 0);
+}
+const rnd = i => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+
+/* ---------- Singapore landmarks (base at y = 0, size k). lit: 0..1 window lights ---------- */
+const LIGHT = "#FFD98A";
+function windows(ctx, x, y, w, hh, k, lit, seed) {
+  if (lit <= 0) return;
+  ctx.save(); ctx.fillStyle = LIGHT;
+  const cs = 0.045 * k, rs = 0.06 * k;
+  for (let r = 0, n = 0; r * rs < hh - rs; r++)
+    for (let c = 0; c * cs < w - cs * 0.6; c++, n++) {
+      if (rnd(seed + n) > 0.55) continue;
+      ctx.globalAlpha = lit * (0.55 + 0.45 * rnd(seed + n + 99));
+      ctx.fillRect(x + c * cs + cs * 0.25, y + r * rs + rs * 0.3, cs * 0.45, rs * 0.35);
+    }
+  ctx.restore();
+}
+function mbs(ctx, k, lit = 0) {          // Marina Bay Sands: three towers and the SkyPark on top
+  [-0.36, -0.07, 0.22].forEach(x => {
+    ctx.beginPath(); ctx.moveTo(x * k, 0); ctx.lineTo((x + 0.16) * k, 0); ctx.lineTo((x + 0.15) * k, -0.8 * k); ctx.lineTo((x + 0.01) * k, -0.8 * k); ctx.closePath(); ctx.fill();
+    windows(ctx, (x + 0.02) * k, -0.78 * k, 0.12 * k, 0.76 * k, k, lit, x * 100);
+  });
+  roundRect(ctx, -0.42 * k, -0.87 * k, 0.98 * k, 0.07 * k, 0.03 * k); ctx.fill();
+  if (lit > 0) { ctx.save(); ctx.globalAlpha = lit * 0.8; ctx.fillStyle = LIGHT; ctx.fillRect(-0.4 * k, -0.825 * k, 0.94 * k, 0.012 * k); ctx.restore(); }
+}
+function artscience(ctx, k) {            // ArtScience Museum: the lotus with its "fingers"
+  ctx.fillRect(-0.05 * k, -0.14 * k, 0.1 * k, 0.14 * k);
+  [-1.05, -0.62, -0.2, 0.2, 0.62, 1.05].forEach((a, i) => {
+    const L = (0.28 + (i % 2) * 0.06) * k;
+    ctx.save(); ctx.translate(0, -0.12 * k); ctx.rotate(a * 0.75);
+    ctx.beginPath(); ctx.moveTo(-0.05 * k, 0); ctx.quadraticCurveTo(-0.07 * k, -L * 0.7, 0, -L); ctx.quadraticCurveTo(0.07 * k, -L * 0.7, 0.05 * k, 0); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  });
+}
+function flyer(ctx, k, t = 0, lit = 0) {   // Singapore Flyer: the wheel on its legs
+  const cy = -0.55 * k, R = 0.42 * k;
+  ctx.lineWidth = 0.035 * k; ctx.beginPath(); ctx.arc(0, cy, R, 0, Math.PI * 2); ctx.stroke();
+  ctx.lineWidth = 0.012 * k;
+  for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2 + t * 0.05; ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(Math.cos(a) * R, cy + Math.sin(a) * R); ctx.stroke(); }
+  ctx.lineWidth = 0.04 * k; ctx.beginPath(); ctx.moveTo(-0.2 * k, 0); ctx.lineTo(0, cy); ctx.lineTo(0.2 * k, 0); ctx.stroke();
+  for (let i = 0; i < 14; i++) {
+    const a = i / 14 * Math.PI * 2 + t * 0.05;
+    circle(ctx, Math.cos(a) * R, cy + Math.sin(a) * R, 0.03 * k); ctx.fill();
+    if (lit > 0) { ctx.save(); ctx.globalAlpha = lit; ctx.fillStyle = i % 2 ? "#9EC9FF" : LIGHT; circle(ctx, Math.cos(a) * R, cy + Math.sin(a) * R, 0.018 * k); ctx.fill(); ctx.restore(); }
+  }
+}
+function merlion(ctx, k, t = 0, jet = true) {   // the Merlion on its rock, spouting water
+  ctx.beginPath(); ctx.moveTo(-0.2 * k, 0); ctx.lineTo(0.22 * k, 0); ctx.lineTo(0.16 * k, -0.1 * k); ctx.lineTo(-0.16 * k, -0.1 * k); ctx.closePath(); ctx.fill();   // rock
+  ctx.beginPath(); ctx.moveTo(-0.12 * k, -0.1 * k);                                                     // fish body
+  ctx.quadraticCurveTo(-0.2 * k, -0.3 * k, -0.06 * k, -0.42 * k); ctx.lineTo(0.06 * k, -0.42 * k);
+  ctx.quadraticCurveTo(0.12 * k, -0.25 * k, 0.1 * k, -0.1 * k); ctx.closePath(); ctx.fill();
+  circle(ctx, 0.02 * k, -0.5 * k, 0.1 * k); ctx.fill();                                                    // lion head
+  ctx.beginPath(); ctx.moveTo(-0.14 * k, -0.12 * k); ctx.quadraticCurveTo(-0.3 * k, -0.18 * k, -0.24 * k, -0.32 * k); ctx.lineTo(-0.18 * k, -0.2 * k); ctx.closePath(); ctx.fill();   // tail
+  if (jet) {
+    ctx.save(); ctx.globalAlpha *= 0.55; ctx.lineWidth = 0.03 * k; ctx.lineCap = "round"; ctx.strokeStyle = "#BFE3FF";
+    ctx.beginPath(); ctx.moveTo(0.1 * k, -0.48 * k); ctx.quadraticCurveTo(0.38 * k, -0.62 * k + Math.sin(t * 6) * 0.01 * k, 0.55 * k, 0); ctx.stroke(); ctx.restore();
+  }
+}
+function cbd(ctx, k, lit = 0) {          // city towers behind the bay
+  [[-0.5, 0.62, 0.14], [-0.34, 0.9, 0.16], [-0.16, 0.74, 0.13], [-0.01, 1.0, 0.15], [0.16, 0.8, 0.12], [0.3, 0.66, 0.16]].forEach(([x, hh, w], i) => {
+    ctx.fillRect(x * k, -hh * k, w * k, hh * k);
+    if (i === 3) { ctx.beginPath(); ctx.moveTo(x * k, -hh * k); ctx.lineTo((x + w / 2) * k, -(hh + 0.1) * k); ctx.lineTo((x + w) * k, -hh * k); ctx.fill(); }
+    windows(ctx, (x + 0.015) * k, -(hh - 0.03) * k, (w - 0.03) * k, (hh - 0.06) * k, k, lit, i * 31);
+  });
+}
+function domes(ctx, k) {                 // the Esplanade theatres: two spiky "durian" domes
+  [[-0.3, 0.42, 0.3], [0.24, 0.36, 0.25]].forEach(([x, rw, rh]) => {
+    ctx.beginPath(); ctx.ellipse(x * k, 0, rw * k, rh * k, 0, Math.PI, 0); ctx.closePath(); ctx.fill();
+    ctx.save(); ctx.globalAlpha *= 0.35; ctx.strokeStyle = "#fff"; ctx.lineWidth = 0.012 * k;
+    for (let r = 1; r <= 3; r++) {
+      const yy = -rh * k * r / 4, half = rw * k * Math.sqrt(1 - Math.pow(r / 4, 2));
+      for (let xx = -half + 0.04 * k; xx < half - 0.02 * k; xx += 0.07 * k) { ctx.beginPath(); ctx.moveTo(x * k + xx, yy + 0.02 * k); ctx.lineTo(x * k + xx + 0.025 * k, yy - 0.02 * k); ctx.lineTo(x * k + xx + 0.05 * k, yy + 0.02 * k); ctx.stroke(); }
+    }
+    ctx.restore();
+  });
+}
+function supertrees(ctx, k) {            // Gardens by the Bay
+  [[-0.2, 0.75], [0.05, 0.95], [0.28, 0.65]].forEach(([x, hh]) => {
+    ctx.beginPath(); ctx.moveTo((x - 0.025) * k, 0); ctx.lineTo((x + 0.025) * k, 0); ctx.lineTo((x + 0.012) * k, -hh * 0.75 * k); ctx.lineTo((x + 0.11) * k, -hh * k);
+    ctx.lineTo((x - 0.11) * k, -hh * k); ctx.lineTo((x - 0.012) * k, -hh * 0.75 * k); ctx.closePath(); ctx.fill();
+  });
+}
+
+/* light silhouettes along the bottom of white scenes */
+function skyline(S, baseY, hgt, t, start, { label = false } = {}) {
+  const { ctx, W, u, portrait } = S;
+  const items = [
+    { x: 0.09, f: k => domes(ctx, k), k: 0.75, c: "#C99A4B", a: 0.28 },
+    { x: 0.25, f: k => flyer(ctx, k, t), k: 0.9, c: BRAND.navy, a: 0.12 },
+    { x: 0.37, f: k => supertrees(ctx, k), k: 0.7, c: "#0FA394", a: 0.22 },
+    { x: 0.53, f: k => mbs(ctx, k), k: 1.0, c: BRAND.navy, a: 0.14 },
+    { x: 0.69, f: k => artscience(ctx, k), k: 0.7, c: "#E8A0A8", a: 0.35 },
+    { x: 0.79, f: k => merlion(ctx, k, t), k: 0.55, c: BRAND.navy, a: 0.18 },
+    { x: 0.92, f: k => cbd(ctx, k), k: 0.85, c: "#3D8BFF", a: 0.14 },
+  ];
+  items.forEach((it, i) => {
+    const p = easeOut(prog(t, start + i * 0.08, 0.7));
+    if (p <= 0) return;
+    const x = portrait ? W * (0.5 + (it.x - 0.5) * 1.06) : W * it.x, k = hgt * it.k;
+    ctx.save(); ctx.globalAlpha = it.a * p; ctx.translate(x, baseY + (1 - p) * hgt * 0.35);
+    ctx.fillStyle = it.c; ctx.strokeStyle = it.c; it.f(k); ctx.restore();
+  });
+  const wp = easeOut(prog(t, start, 0.8));
+  if (wp > 0) {
+    ctx.save(); ctx.globalAlpha = 0.16 * wp; ctx.strokeStyle = "#3D8BFF"; ctx.lineWidth = 4 * u;
+    for (let r = 0; r < 2; r++) {
+      ctx.beginPath();
+      for (let x = 0; x <= W; x += 20 * u) { const y = baseY - 10 * u - r * 16 * u + Math.sin(x / (60 * u) + t * 1.5 + r) * 4 * u; x ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+  if (label) {
+    const p = easeOut(prog(t, start + 0.8, 0.5));
+    if (p > 0) {
+      ctx.save(); ctx.globalAlpha = p * 0.8; setFont(ctx, "sub", (portrait ? 26 : 20) * u, 800); spacing(ctx, 6 * u);
+      ctx.fillStyle = BRAND.muted; ctx.textAlign = "center"; ctx.fillText("MARINA BAY · SINGAPORE", W / 2, baseY - hgt * 1.15); ctx.restore();
+    }
+  }
+}
+
+/* ---------- the view from the steps: sky, bay, skyline, laptop ---------- */
+const SKY = [
+  { p: 0.00, top: "#5FB0EC", bot: "#CDEBFB", water: "#3F86C2", land: "#3A5A8A", step: "#E6DED0" },
+  { p: 0.22, top: "#5AA2E0", bot: "#FBE2B6", water: "#3F7FB8", land: "#3A5486", step: "#E4D8C6" },
+  { p: 0.44, top: "#6E66B4", bot: "#FFB27A", water: "#5F68A6", land: "#3A3C70", step: "#D8C3B0" },
+  { p: 0.62, top: "#28346E", bot: "#E07A6A", water: "#33437E", land: "#1E2650", step: "#8C8193" },
+  { p: 1.00, top: "#050F26", bot: "#18305E", water: "#08183A", land: "#0A1730", step: "#2B3654" },
+];
+function bayView(S, x, y, w, hh, t, ph, m) {
+  const { ctx, u } = S;
+  const night = clamp((ph - 0.55) / 0.3), R = 26 * u;
+  ctx.save();
+  roundRect(ctx, x, y, w, hh, R); ctx.clip();
+  // sky
+  const yH = y + hh * 0.56;
+  let g = ctx.createLinearGradient(0, y, 0, yH);
+  g.addColorStop(0, keyed(SKY, ph, "top")); g.addColorStop(1, keyed(SKY, ph, "bot"));
+  ctx.fillStyle = g; ctx.fillRect(x, y, w, yH - y + 1);
+  // stars and moon
+  if (night > 0) {
+    ctx.fillStyle = "#fff";
+    for (let i = 0; i < 40; i++) {
+      const sx = x + rnd(i) * w, sy = y + rnd(i + 50) * hh * 0.42;
+      ctx.globalAlpha = night * (0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * (1.5 + rnd(i + 9) * 2.5) + i)));
+      circle(ctx, sx, sy, (1 + rnd(i + 3) * 1.8) * u); ctx.fill();
+    }
+    ctx.globalAlpha = night; ctx.fillStyle = "#FFF4D6";
+    const mx = x + w * 0.34, my = y + hh * 0.12, mr = hh * 0.05;
+    const mg = ctx.createRadialGradient(mx, my, mr, mx, my, mr * 3.2);
+    mg.addColorStop(0, "rgba(255,244,214,0.35)"); mg.addColorStop(1, "rgba(255,244,214,0)");
+    ctx.fillStyle = mg; circle(ctx, mx, my, mr * 3.2); ctx.fill();
+    ctx.fillStyle = "#FFF4D6"; circle(ctx, mx, my, mr); ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+  // the sun, sinking on the right
+  if (ph < 0.62) {
+    const sp = ph / 0.62, sx = x + w * 0.66, sy = y + hh * (0.1 + sp * 0.52), sr = hh * 0.065;
+    const sg = ctx.createRadialGradient(sx, sy, 0, sx, sy, sr * 4);
+    sg.addColorStop(0, `rgba(255,230,160,${0.55 * (1 - sp * 0.6)})`); sg.addColorStop(1, "rgba(255,200,120,0)");
+    ctx.fillStyle = sg; ctx.fillRect(x, y, w, hh);
+    ctx.fillStyle = mix("#FFE59A", "#FF7A45", sp); circle(ctx, sx, sy, sr); ctx.fill();
+  }
+  // light show beams over the bay
+  if (m && m.show) {
+    const sh = easeOut(prog(t, beats(5), 1));
+    for (let i = 0; i < 5; i++) {
+      const a = -Math.PI / 2 + Math.sin(t * 0.8 + i * 1.3) * 0.5;
+      ctx.save(); ctx.globalAlpha = 0.16 * sh; ctx.strokeStyle = ["#9EC9FF", "#C7A8FF", "#7FE3C4", "#FFD98A", "#FFB3C1"][i];
+      ctx.lineWidth = 6 * u; ctx.beginPath(); ctx.moveTo(x + w * 0.5, yH); ctx.lineTo(x + w * 0.5 + Math.cos(a) * hh, yH + Math.sin(a) * hh); ctx.stroke(); ctx.restore();
+    }
+  }
+  // skyline across the bay
+  const land = keyed(SKY, ph, "land"), k = hh * 0.36;
+  ctx.fillStyle = land; ctx.strokeStyle = land;
+  const place = (fx, s, f) => { ctx.save(); ctx.translate(x + w * fx, yH); f(k * s); ctx.restore(); };
+  place(0.1, 0.85, kk => flyer(ctx, kk, t, night));
+  place(0.27, 0.42, kk => artscience(ctx, kk));
+  place(0.46, 0.9, kk => mbs(ctx, kk, night));
+  place(0.665, 0.32, kk => merlion(ctx, kk, t));
+  place(0.86, 0.95, kk => cbd(ctx, kk, night));
+  // the bay
+  g = ctx.createLinearGradient(0, yH, 0, y + hh);
+  g.addColorStop(0, keyed(SKY, ph, "water")); g.addColorStop(1, mix("#071B3A", "#071B3A", 0));
+  ctx.fillStyle = g; ctx.fillRect(x, yH, w, hh - (yH - y));
+  ctx.save(); ctx.lineWidth = 2.5 * u;
+  for (let r = 0; r < 7; r++) {           // ripples, and gold reflections at night
+    const yy = yH + 10 * u + r * hh * 0.035;
+    ctx.strokeStyle = night > 0.2 ? LIGHT : "#fff"; ctx.globalAlpha = night > 0.2 ? 0.25 * night : 0.18;
+    for (let j = 0; j < 6; j++) {
+      const cx = x + w * (0.12 + j * 0.16) + Math.sin(t * 1.2 + r + j) * 10 * u, len = w * (0.03 + rnd(r * 7 + j) * 0.05);
+      ctx.beginPath(); ctx.moveTo(cx - len / 2, yy); ctx.lineTo(cx + len / 2, yy); ctx.stroke();
+    }
+  }
+  ctx.restore();
+  // the steps of the Outdoor Theatre (foreground)
+  const st = keyed(SKY, ph, "step"), y0 = y + hh * 0.8;
+  for (let i = 0; i < 3; i++) {
+    const yy = y0 + i * hh * 0.07;
+    ctx.fillStyle = st; ctx.globalAlpha = 1; ctx.fillRect(x, yy, w, hh * 0.08);
+    ctx.fillStyle = "rgba(255,255,255,0.18)"; ctx.fillRect(x, yy, w, 3 * u);
+    ctx.fillStyle = "rgba(0,0,0,0.12)"; ctx.fillRect(x, yy + hh * 0.07 - 4 * u, w, 4 * u);
+  }
+  // breeze, music notes
+  if (m && m.breeze) {
+    ctx.save(); ctx.strokeStyle = "#fff"; ctx.lineWidth = 4 * u; ctx.lineCap = "round";
+    for (let i = 0; i < 4; i++) {
+      const f = ((t * 0.35 + i * 0.27) % 1), bx = x + w * (f * 1.3 - 0.15), by = y + hh * (0.25 + i * 0.12);
+      ctx.globalAlpha = 0.6 * Math.sin(f * Math.PI);
+      ctx.beginPath(); ctx.moveTo(bx, by); ctx.bezierCurveTo(bx + w * 0.08, by - 14 * u, bx + w * 0.14, by + 14 * u, bx + w * 0.22, by);
+      ctx.arc(bx + w * 0.22, by - 12 * u, 12 * u, Math.PI / 2, -Math.PI * 0.9, true); ctx.stroke();
+    }
+    ctx.restore();
+  }
+  if (m && m.music) {
+    ctx.save(); ctx.fillStyle = LIGHT;
+    for (let i = 0; i < 5; i++) {
+      const f = ((t * 0.3 + i * 0.21) % 1), nx = x + w * (0.12 + i * 0.19) + Math.sin(t * 2 + i) * 12 * u, ny = y + hh * (0.76 - f * 0.45);
+      ctx.globalAlpha = Math.sin(f * Math.PI) * 0.9; ctx.font = `${(30 + (i % 2) * 10) * u}px sans-serif`; ctx.fillText(i % 2 ? "♫" : "♪", nx, ny);
+    }
+    ctx.restore();
+  }
+  // the laptop on the step
+  laptop(S, x + w * 0.5, y + hh * 0.965, Math.min(w * 0.4, hh * 0.66), t, m ? m.screen : "doc", night);
+  ctx.restore();
+}
+
+function laptop(S, cx, by, lw, t, state, night) {
+  const { ctx, u } = S;
+  const sh = lw * 0.62, deckH = lw * 0.07;
+  // glow on the steps at night
+  if (night > 0 && state !== "closed") {
+    const gg = ctx.createRadialGradient(cx, by - deckH, 0, cx, by - deckH, lw * 0.9);
+    gg.addColorStop(0, `rgba(170,205,255,${0.35 * night})`); gg.addColorStop(1, "rgba(170,205,255,0)");
+    ctx.fillStyle = gg; ctx.fillRect(cx - lw, by - lw, lw * 2, lw * 1.2);
+  }
+  // deck
+  ctx.fillStyle = "#AEB6C4";
+  ctx.beginPath(); ctx.moveTo(cx - lw * 0.58, by); ctx.lineTo(cx + lw * 0.58, by); ctx.lineTo(cx + lw * 0.5, by - deckH); ctx.lineTo(cx - lw * 0.5, by - deckH); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = "#8D96A6"; ctx.fillRect(cx - lw * 0.58, by - 4 * u, lw * 1.16, 4 * u);
+  if (state === "closed") {               // lid shut, a little glint
+    const cp = easeInOut(prog(t, beats(5), 0.6));
+    const lidH = sh * (1 - cp) + 6 * u * cp;
+    ctx.fillStyle = "#C7CEDA"; roundRect(ctx, cx - lw * 0.5, by - deckH - lidH, lw, lidH, 10 * u); ctx.fill();
+    if (cp < 1) drawScreen(S, cx, by - deckH - lidH + 10 * u, lw - 20 * u, Math.max(0, lidH - 20 * u), t, "doc", night);
+    return;
+  }
+  ctx.fillStyle = "#2A3142"; roundRect(ctx, cx - lw * 0.5, by - deckH - sh, lw, sh, 12 * u); ctx.fill();
+  drawScreen(S, cx, by - deckH - sh + 10 * u, lw - 20 * u, sh - 22 * u, t, state, night);
+}
+
+function drawScreen(S, cx, top, sw, sh, t, state, night) {
+  const { ctx, u } = S;
+  if (sh <= 2) return;
+  const x = cx - sw / 2;
+  ctx.save(); roundRect(ctx, x, top, sw, sh, 6 * u); ctx.clip();
+  ctx.fillStyle = "#F4F7FB"; ctx.fillRect(x, top, sw, sh);
+  // top bar
+  ctx.fillStyle = BRAND.navy; ctx.fillRect(x, top, sw, sh * 0.12);
+  ["#FF6B5A", "#FFC845", "#7FE3C4"].forEach((c, i) => { ctx.fillStyle = c; circle(ctx, x + sw * 0.05 + i * sw * 0.045, top + sh * 0.06, sh * 0.022); ctx.fill(); });
+  // battery
+  const lowBat = state === "battery" || state === "save";
+  const bw = sw * 0.07, bh = sh * 0.05, bx = x + sw * 0.9, byy = top + sh * 0.035;
+  ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.5 * u; ctx.strokeRect(bx, byy, bw, bh);
+  ctx.fillStyle = lowBat ? (Math.sin(t * 8) > 0 ? "#FF6B5A" : "rgba(255,107,90,0.3)") : "#7FE3C4";
+  ctx.fillRect(bx + 2 * u, byy + 2 * u, (bw - 4 * u) * (lowBat ? 0.12 : 0.8), bh - 4 * u);
+  // document lines, typed over time
+  const speed = state === "focus" ? 7 : 3.2, start = state === "open" ? beats(2) : 0;
+  const typed = Math.max(0, (t - start) * speed);
+  for (let i = 0; i < 7; i++) {
+    const lwid = sw * (0.55 + rnd(i + 4) * 0.3), done = clamp(typed - i * 1.2, 0, 1);
+    if (done <= 0) break;
+    ctx.fillStyle = i === 0 ? BRAND.navy : "#B9C3D3"; ctx.fillRect(x + sw * 0.08, top + sh * (0.22 + i * 0.1), lwid * done, sh * (i === 0 ? 0.05 : 0.035));
+    if (done < 1 && Math.sin(t * 10) > 0) { ctx.fillStyle = BRAND.red; ctx.fillRect(x + sw * 0.08 + lwid * done, top + sh * (0.2 + i * 0.1), 2 * u, sh * 0.07); }
+  }
+  if (state === "glare") {                // sun glare + brightness slider going up
+    const gp = clamp(1 - prog(t, beats(6), beats(2)));
+    ctx.fillStyle = `rgba(255,250,225,${0.75 * gp + 0.05})`; ctx.fillRect(x, top, sw, sh);
+    const sp = easeInOut(prog(t, beats(6), beats(2)));
+    ctx.fillStyle = "rgba(7,27,58,0.85)"; roundRect(ctx, x + sw * 0.2, top + sh * 0.78, sw * 0.6, sh * 0.12, sh * 0.06); ctx.fill();
+    ctx.fillStyle = "#FFC845"; roundRect(ctx, x + sw * 0.24, top + sh * 0.82, sw * 0.52 * (0.4 + 0.6 * sp), sh * 0.04, sh * 0.02); ctx.fill();
+    ctx.fillStyle = "#FFC845"; circle(ctx, x + sw * 0.17, top + sh * 0.84, sh * 0.035); ctx.fill();
+  }
+  if (state === "battery") {              // low battery warning
+    const wp = easeBack(prog(t, beats(5), 0.45));
+    if (wp > 0) {
+      ctx.save(); ctx.translate(cx, top + sh * 0.55); ctx.scale(wp, wp);
+      ctx.fillStyle = "#fff"; shadow(ctx, u, true, 0.25); roundRect(ctx, -sw * 0.32, -sh * 0.2, sw * 0.64, sh * 0.4, 10 * u); ctx.fill(); shadow(ctx, u, false);
+      ctx.strokeStyle = "#FF6B5A"; ctx.lineWidth = 3 * u; ctx.strokeRect(-sw * 0.2, -sh * 0.07, sw * 0.24, sh * 0.14);
+      ctx.fillStyle = "#FF6B5A"; ctx.fillRect(sw * 0.045, -sh * 0.03, sw * 0.02, sh * 0.06); ctx.fillRect(-sw * 0.185, -sh * 0.055, sw * 0.03, sh * 0.11);
+      setFont(ctx, "sub", sh * 0.1, 800); ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.fillText("10%", sw * 0.09, 0);
+      ctx.restore();
+    }
+  }
+  if (state === "save") {                 // saved!
+    const wp = easeBack(prog(t, beats(2), 0.45));
+    if (wp > 0) {
+      ctx.save(); ctx.translate(cx, top + sh * 0.55); ctx.scale(wp, wp);
+      ctx.fillStyle = "#0FA394"; roundRect(ctx, -sw * 0.25, -sh * 0.13, sw * 0.5, sh * 0.26, sh * 0.13); ctx.fill();
+      ctx.fillStyle = "#fff"; setFont(ctx, "sub", sh * 0.11, 800); ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("SAVED ✓", 0, sh * 0.01);
+      ctx.restore();
+    }
+  }
+  // night: screen a little dimmer
+  if (night > 0) { ctx.fillStyle = `rgba(7,27,58,${0.18 * night})`; ctx.fillRect(x, top, sw, sh); }
+  ctx.restore();
+}
+
+/* ---------- feeling faces: white features on a coloured circle of radius R ---------- */
+function face(ctx, R, kind, t) {
+  ctx.strokeStyle = "#fff"; ctx.fillStyle = "#fff"; ctx.lineWidth = R * 0.09; ctx.lineCap = "round"; ctx.lineJoin = "round";
+  const eye = (x, y, r = 0.09) => { circle(ctx, x * R, y * R, r * R); ctx.fill(); };
+  const arcEye = (x, y, up = true) => { ctx.beginPath(); ctx.arc(x * R, y * R + (up ? 0.06 * R : -0.06 * R), 0.12 * R, up ? Math.PI * 1.15 : 0.15 * Math.PI, up ? Math.PI * 1.85 : 0.85 * Math.PI); ctx.stroke(); };
+  const blink = Math.sin(t * 1.7) > 0.96;
+  switch (kind) {
+    case "excited":
+      blink ? arcEye(-0.32, -0.15) : eye(-0.32, -0.18, 0.11); blink ? arcEye(0.32, -0.15) : eye(0.32, -0.18, 0.11);
+      ctx.beginPath(); ctx.moveTo(-0.42 * R, 0.12 * R); ctx.quadraticCurveTo(0, 0.68 * R, 0.42 * R, 0.12 * R); ctx.closePath(); ctx.fill();
+      break;
+    case "refreshed":
+      arcEye(-0.32, -0.12); arcEye(0.32, -0.12);
+      ctx.beginPath(); ctx.arc(0, 0.12 * R, 0.32 * R, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+      ctx.save(); ctx.globalAlpha = 0.7; ctx.lineWidth = R * 0.06;
+      [-0.62, -0.46].forEach((yy, i) => { const o = Math.sin(t * 3 + i) * 0.05; ctx.beginPath(); ctx.moveTo((-0.95 + o) * R, yy * R + 0.9 * R); ctx.lineTo((-0.72 + o) * R, yy * R + 0.9 * R); ctx.stroke(); });
+      ctx.restore();
+      break;
+    case "dazzled":
+      ctx.beginPath(); ctx.moveTo(-0.45 * R, -0.28 * R); ctx.lineTo(-0.22 * R, -0.16 * R); ctx.lineTo(-0.45 * R, -0.04 * R); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0.45 * R, -0.28 * R); ctx.lineTo(0.22 * R, -0.16 * R); ctx.lineTo(0.45 * R, -0.04 * R); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-0.3 * R, 0.32 * R); ctx.quadraticCurveTo(0, 0.42 * R, 0.3 * R, 0.32 * R); ctx.stroke();
+      break;
+    case "focused":
+      ctx.beginPath(); ctx.moveTo(-0.48 * R, -0.36 * R); ctx.lineTo(-0.18 * R, -0.28 * R); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0.48 * R, -0.36 * R); ctx.lineTo(0.18 * R, -0.28 * R); ctx.stroke();
+      const dx = Math.sin(t * 2) * 0.05; eye(-0.32 + dx, -0.1); eye(0.32 + dx, -0.1);
+      ctx.beginPath(); ctx.moveTo(-0.22 * R, 0.36 * R); ctx.lineTo(0.22 * R, 0.36 * R); ctx.stroke();
+      break;
+    case "worried":
+      ctx.beginPath(); ctx.moveTo(-0.5 * R, -0.3 * R); ctx.lineTo(-0.2 * R, -0.4 * R); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0.5 * R, -0.3 * R); ctx.lineTo(0.2 * R, -0.4 * R); ctx.stroke();
+      eye(-0.32, -0.12); eye(0.32, -0.12);
+      ctx.beginPath(); ctx.moveTo(-0.3 * R, 0.4 * R);
+      for (let i = 1; i <= 6; i++) ctx.lineTo((-0.3 + i * 0.1) * R, (0.4 + (i % 2 ? -0.07 : 0)) * R); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0.62 * R, -0.52 * R); ctx.quadraticCurveTo(0.74 * R, -0.3 * R, 0.62 * R, -0.24 * R); ctx.quadraticCurveTo(0.5 * R, -0.3 * R, 0.62 * R, -0.52 * R); ctx.fill();   // sweat drop
+      break;
+    case "amazed":
+      eye(-0.32, -0.15, 0.13); eye(0.32, -0.15, 0.13);
+      circle(ctx, 0, 0.32 * R, 0.15 * R); ctx.fill();
+      [[-0.78, -0.62], [0.78, -0.66], [0.82, 0.36]].forEach(([sx, sy], i) => {
+        const s = (0.07 + 0.04 * Math.sin(t * 4 + i * 2)) * R; ctx.save(); ctx.translate(sx * R, sy * R);
+        ctx.beginPath(); for (let j = 0; j < 8; j++) { const a = j * Math.PI / 4, r = j % 2 ? s * 0.35 : s; ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r); } ctx.closePath(); ctx.fill(); ctx.restore();
+      });
+      break;
+    case "relaxed":
+      arcEye(-0.32, -0.12, false); arcEye(0.32, -0.12, false);
+      ctx.beginPath(); ctx.arc(0, 0.1 * R, 0.28 * R, 0.2 * Math.PI, 0.8 * Math.PI); ctx.stroke();
+      setFont(ctx, "sub", R * 0.32, 800); ctx.textAlign = "left"; ctx.globalAlpha = 0.5 + 0.5 * Math.sin(t * 2);
+      ctx.fillText("z", 0.52 * R, -0.42 * R); ctx.globalAlpha = 1;
+      break;
+  }
+}
+
+/* =========================================================
+   Scenes (durations in bars; animations on beats)
+   ========================================================= */
+const intro = {
+  dur: 3.4, chrome: false,
+  draw(S, t) {
+    const { ctx, W, H, portrait } = S;
+    const lw = W * (portrait ? 0.82 : 0.56) * (0.94 + 0.06 * easeOut(prog(t, 0, 3.2))), lh = lw * LOGO_RATIO;
+    drawLogo(ctx, t * 1.2, (W - lw) / 2, (H - lh) / 2, lw);
+  },
+};
+
+const title = {
+  dur: BAR * 4,
+  draw(S, t) {
+    const { ctx, W, H, u, portrait } = S;
+    skyline(S, H - 8 * u, H * (portrait ? 0.14 : 0.21), t, 0.1);
+    const py = H * (portrait ? 0.24 : 0.18), ps = (portrait ? 38 : 34) * u;
+    setFont(ctx, "sub", ps, 800);
+    const w1 = ctx.measureText("HELLO!").width + ps * 1.8, w2 = ctx.measureText("SELAMAT DATANG!").width + ps * 1.8, gp = 28 * u;
+    const x1 = W / 2 - (w1 + gp + w2) / 2 + w1 / 2, x2 = x1 + w1 / 2 + gp + w2 / 2;
+    pill(S, "HELLO!", x1, py, ps, prog(t, beats(1), 0.45), { bg: BRAND.red, fg: "#fff" });
+    pill(S, "SELAMAT DATANG!", x2, py, ps, prog(t, beats(2), 0.45), { bg: BRAND.navy, fg: "#fff" });
+    const g = easeOut(prog(t, beats(2.5), 0.4));
+    if (g > 0) {
+      ctx.save(); ctx.globalAlpha = g; setFont(ctx, "sub", (portrait ? 28 : 24) * u, 700); ctx.fillStyle = BRAND.muted; ctx.textAlign = "center";
+      ctx.fillText("Selamat datang = Welcome! (Malay)", W / 2, py + ps * 2.1); ctx.restore();
+    }
+    eyebrow(S, "ENGLISH FOR FEELINGS · B1", W / 2, H * (portrait ? 0.38 : 0.36), easeOut(prog(t, beats(4), 0.4)));
+    if (portrait) {
+      const s = fitSize(ctx, "HOW IT FEELS", "display", 240 * u, W * 0.86), y = H * 0.5;
+      riseText(ctx, "HOW IT", W / 2, y, s, BRAND.navy, prog(t, beats(4.5), 0.6));
+      riseText(ctx, "FEELS", W / 2, y + s * 0.92, s, BRAND.navy, prog(t, beats(5), 0.6));
+      slabText(ctx, "A LAPTOP BY MARINA BAY", W / 2, y + s * 1.82, s * 0.36, prog(t, beats(7), 0.45), prog(t, beats(7) + 0.15, 0.5));
+    } else {
+      const s = fitSize(ctx, "HOW IT FEELS", "display", 230 * u, W * 0.8), y = H * 0.56;
+      riseText(ctx, "HOW IT FEELS", W / 2, y, s, BRAND.navy, prog(t, beats(4.5), 0.6));
+      slabText(ctx, "A LAPTOP BY MARINA BAY", W / 2, y + s * 0.76, s * 0.36, prog(t, beats(7), 0.45), prog(t, beats(7) + 0.15, 0.5));
+    }
+    const lp = easeOut(prog(t, beats(9), 0.5));
+    if (lp > 0) {
+      ctx.save(); ctx.globalAlpha = lp; setFont(ctx, "sub", (portrait ? 30 : 26) * u, 700); ctx.fillStyle = BRAND.muted; ctx.textAlign = "center";
+      ctx.fillText("at the Esplanade Outdoor Theatre, Singapore", W / 2, H * (portrait ? 0.76 : 0.79)); ctx.restore();
+    }
+  },
+};
+
+/* the place: a big view of the bay with the domes, with the day's plan */
+const place = {
+  dur: BAR * 3,
+  draw(S, t) {
+    const { ctx, W, H, u, portrait } = S;
+    const bx = W * (portrait ? 0.06 : 0.08), by = H * (portrait ? 0.24 : 0.2), bw = W * (portrait ? 0.88 : 0.84), bh = H * (portrait ? 0.4 : 0.6);
+    eyebrow(S, "WHERE ARE WE?", W / 2, H * (portrait ? 0.13 : 0.12), easeOut(prog(t, beats(0.5), 0.4)));
+    const vp = easeOut(prog(t, beats(1), 0.6));
+    if (vp > 0) {
+      ctx.save(); ctx.globalAlpha = vp; ctx.translate(0, (1 - vp) * 30 * u);
+      shadow(ctx, u, true, 0.2); ctx.fillStyle = "#fff"; roundRect(ctx, bx, by, bw, bh, 26 * u); ctx.fill(); shadow(ctx, u, false);
+      bayView(S, bx, by, bw, bh, t, 0.0, { screen: "open" });
+      // the domes on the left edge, the stage on the right
+      ctx.save(); roundRect(ctx, bx, by, bw, bh, 26 * u); ctx.clip();
+      ctx.fillStyle = "#C99A4B"; ctx.translate(bx + bw * 0.02, by + bh * 0.8); domes(ctx, bh * 0.55); ctx.restore();
+      ctx.restore();
+    }
+    // labels
+    const labels = [
+      ["MARINA BAY SANDS", 0.46, 0.18], ["THE ESPLANADE", 0.12, 0.6], ["THE OUTDOOR THEATRE STEPS", 0.68, 0.9], ["THE MERLION", 0.67, 0.44],
+    ];
+    labels.forEach(([txt, fx, fy], i) => {
+      const p = easeBack(prog(t, beats(3 + i), 0.4));
+      pill(S, txt, bx + bw * fx, by + bh * fy, (portrait ? 20 : 18) * u, p, { bg: i === 2 ? BRAND.red : "#fff", fg: i === 2 ? "#fff" : BRAND.navy, padX: 0.8 });
+    });
+    const tp = easeOut(prog(t, beats(8), 0.45));
+    if (tp > 0) {
+      ctx.save(); ctx.globalAlpha = tp; setFont(ctx, "sub", (portrait ? 34 : 30) * u, 700); ctx.fillStyle = BRAND.navy; ctx.textAlign = "center";
+      ctx.fillText("5:30 PM to 8:30 PM · 7 moments · 7 feelings", W / 2, by + bh + (portrait ? 90 : 70) * u); ctx.restore();
+    }
+  },
+};
+
+const M_BARS = 4;
+function momentScene(i) {
+  const m = MOMENTS[i], next = MOMENTS[Math.min(i + 1, MOMENTS.length - 1)];
+  return {
+    dur: BAR * M_BARS, wipe: i === 0,
+    draw(S, t, dur) {
+      const { ctx, W, H, u, portrait } = S;
+      const out = i < MOMENTS.length - 1 ? easeInOut(prog(t, dur - 0.35, 0.35)) : 0;
+      ctx.translate(-out * 80 * u, 0);
+      const ph = m.ph + (next.ph - m.ph) * clamp(t / dur) * 0.6;
+      const L = portrait
+        ? { vx: W * 0.06, vy: H * 0.1, vw: W * 0.88, vh: H * 0.4, x: W / 2, align: "center", maxW: W * 0.88, yNum: H * 0.56, yFeel: H * 0.645, feelSize: 150 * u, yCard: H * 0.69, fPh: 50 * u, R: 62 * u }
+        : { vx: W * 0.05, vy: H * 0.17, vw: W * 0.47, vh: H * 0.7, x: W * 0.56, align: "left", maxW: W * 0.39, yNum: H * 0.24, yFeel: H * 0.4, feelSize: 130 * u, yCard: H * 0.47, fPh: 42 * u, R: 54 * u };
+      // the view
+      const vp = easeOut(prog(t, 0, 0.5));
+      ctx.save(); ctx.globalAlpha = vp;
+      shadow(ctx, u, true, 0.2); ctx.fillStyle = "#fff"; roundRect(ctx, L.vx, L.vy, L.vw, L.vh, 26 * u); ctx.fill(); shadow(ctx, u, false);
+      bayView(S, L.vx, L.vy, L.vw, L.vh, t, ph, m);
+      ctx.restore();
+      pill(S, m.time, L.vx + 110 * u, L.vy + 52 * u, (portrait ? 26 : 24) * u, prog(t, beats(0.5), 0.4), { bg: "#fff", fg: BRAND.navy, padX: 0.8 });
+      // moment number + feeling with its face
+      eyebrow(S, `MOMENT ${i + 1} / ${MOMENTS.length}`, L.x, L.yNum, easeOut(prog(t, beats(1), 0.4)), L.align, m.color);
+      const fp = easeBack(prog(t, beats(1.5), 0.5));
+      setFont(ctx, "display", L.feelSize);
+      const fw = ctx.measureText(m.feel).width, gap = 26 * u;
+      const groupW = L.R * 2 + gap + fw, gx = L.align === "center" ? L.x - groupW / 2 : L.x;
+      if (fp > 0) {
+        ctx.save(); ctx.translate(gx + L.R, L.yFeel - L.feelSize * 0.33); ctx.scale(fp, fp);
+        shadow(ctx, u, true, 0.2); ctx.fillStyle = m.color; circle(ctx, 0, 0, L.R); ctx.fill(); shadow(ctx, u, false);
+        face(ctx, L.R, m.face, t); ctx.restore();
+      }
+      setFont(ctx, "sub", 20 * u, 800); spacing(ctx, 4 * u);
+      const ip = easeOut(prog(t, beats(2), 0.4));
+      if (ip > 0) { ctx.save(); ctx.globalAlpha = ip; ctx.fillStyle = BRAND.muted; ctx.textAlign = "left"; ctx.fillText("I FEEL…", gx + L.R * 2 + gap, L.yFeel - L.feelSize * 0.86); ctx.restore(); }
+      spacing(ctx, 0);
+      riseText(ctx, m.feel, gx + L.R * 2 + gap, L.yFeel, L.feelSize, m.color === BRAND.navy ? BRAND.navy : m.color, prog(t, beats(2), 0.55), "left");
+      // phrase card
+      const bp = easeOut(prog(t, beats(4), 0.45));
+      let cardBottom = L.yCard;
+      if (bp > 0) {
+        const fs = L.fPh, padB = 30 * u, bar = 10 * u, bw = L.maxW, top = 40 * u;
+        setFont(ctx, "sub", fs, 700);
+        const lines = layoutRich(ctx, m.phrase, bw - padB * 2 - bar);
+        const lh = fs * 1.4, bh = top + (lines.length - 1) * lh + fs * 1.1 + padB * 2;
+        const bx = L.align === "center" ? L.x - bw / 2 : L.x, by = L.yCard + (1 - bp) * 30 * u;
+        cardBottom = L.yCard + bh;
+        ctx.save(); ctx.globalAlpha = bp;
+        shadow(ctx, u, true, 0.12); ctx.fillStyle = "#fff"; roundRect(ctx, bx, by, bw, bh, 22 * u); ctx.fill(); shadow(ctx, u, false);
+        ctx.save(); roundRect(ctx, bx, by, bw, bh, 22 * u); ctx.clip(); ctx.fillStyle = m.color; ctx.fillRect(bx, by, bar, bh); ctx.restore();
+        setFont(ctx, "sub", 20 * u, 800); spacing(ctx, 4 * u); ctx.fillStyle = BRAND.muted; ctx.textAlign = "left";
+        ctx.fillText("SAY IT LIKE THIS", bx + bar + padB, by + padB + 14 * u); spacing(ctx, 0);
+        ctx.restore();
+        const ntok = lines.reduce((a, l) => a + l.tokens.length, 0);
+        setFont(ctx, "sub", fs, 700);
+        drawRich(ctx, lines, L.align === "center" ? bx + bw / 2 + bar / 2 : bx + bar + padB, by + padB + top + fs * 0.88, fs, lh, {
+          align: L.align === "center" ? "center" : "left", color: BRAND.navy, hlBg: m.color, hlColor: m.color === "#F2A900" ? BRAND.navy : "#fff",
+          reveal: k => prog(t, beats(4.5) + k * BEAT / 4, 0.3), hlP: prog(t, beats(4.5) + Math.max(ntok * BEAT / 4, beats(2)) + beats(0.5), 0.35),
+        });
+      }
+      // useful word
+      const wp = easeBack(prog(t, beats(10), 0.45));
+      if (wp > 0) {
+        const fs = (portrait ? 38 : 32) * u, y = cardBottom + (portrait ? 95 : 85) * u;
+        ctx.save(); ctx.globalAlpha = clamp(wp);
+        setFont(ctx, "sub", 20 * u, 800); spacing(ctx, 4 * u); ctx.fillStyle = m.color; ctx.textAlign = L.align;
+        ctx.fillText("USEFUL WORD", L.x, y - fs * 1.2); spacing(ctx, 0);
+        setFont(ctx, "sub", fs, 800); const ww = ctx.measureText(m.word).width;
+        setFont(ctx, "sub", fs * 0.85, 600); const mw = ctx.measureText(" = " + m.means).width;
+        const x0 = L.align === "center" ? L.x - (ww + mw) / 2 : L.x;
+        setFont(ctx, "sub", fs, 800); ctx.fillStyle = BRAND.navy; ctx.textAlign = "left"; ctx.fillText(m.word, x0, y);
+        setFont(ctx, "sub", fs * 0.85, 600); ctx.fillStyle = BRAND.muted; ctx.fillText(" = " + m.means, x0 + ww, y);
+        ctx.restore();
+      }
+      fadeOut(S, out);
+    },
+  };
+}
+
+const recap = {
+  dur: BAR * 4,
+  draw(S, t) {
+    const { ctx, W, H, u, portrait } = S;
+    eyebrow(S, "FROM 5:30 TO 8:30 PM", W / 2, H * (portrait ? 0.12 : 0.14), easeOut(prog(t, beats(0.5), 0.4)));
+    const ts = fitSize(ctx, "HOW DID IT FEEL?", "display", 120 * u, W * 0.86);
+    riseText(ctx, "HOW DID IT FEEL?", W / 2, H * (portrait ? 0.2 : 0.26), ts, BRAND.navy, prog(t, beats(1), 0.5));
+    const cols = portrait ? 2 : 4, gap = 24 * u, gw = W * (portrait ? 0.88 : 0.9);
+    const cw = (gw - gap * (cols - 1)) / cols, ch = (portrait ? 230 : 230) * u, top = H * (portrait ? 0.25 : 0.33);
+    MOMENTS.forEach((m, k) => {
+      const p = easeBack(prog(t, beats(2 + k), 0.4));
+      if (p <= 0) return;
+      let c = k % cols, r = Math.floor(k / cols);
+      const rowCount = r === Math.floor((MOMENTS.length - 1) / cols) ? MOMENTS.length - r * cols : cols;
+      const rowW = rowCount * cw + (rowCount - 1) * gap;
+      const x = W / 2 - rowW / 2 + c * (cw + gap), y = top + r * (ch + gap);
+      ctx.save(); ctx.translate(x + cw / 2, y + ch / 2); ctx.scale(p, p);
+      shadow(ctx, u, true, 0.12); ctx.fillStyle = "#fff"; roundRect(ctx, -cw / 2, -ch / 2, cw, ch, 20 * u); ctx.fill(); shadow(ctx, u, false);
+      ctx.save(); roundRect(ctx, -cw / 2, -ch / 2, cw, ch, 20 * u); ctx.clip(); ctx.fillStyle = m.color; ctx.fillRect(-cw / 2, -ch / 2, cw, 10 * u); ctx.restore();
+      const R = 42 * u;
+      ctx.save(); ctx.translate(0, -ch / 2 + 40 * u + R); ctx.fillStyle = m.color; circle(ctx, 0, 0, R); ctx.fill(); face(ctx, R, m.face, t); ctx.restore();
+      setFont(ctx, "display", 58 * u); ctx.fillStyle = m.color === BRAND.navy ? BRAND.navy : m.color; ctx.textAlign = "center";
+      ctx.fillText(m.feel, 0, ch / 2 - 52 * u);
+      setFont(ctx, "sub", 20 * u, 800); spacing(ctx, 3 * u); ctx.fillStyle = BRAND.muted; ctx.fillText(m.time, 0, ch / 2 - 22 * u); spacing(ctx, 0);
+      ctx.restore();
+    });
+  },
+};
+
+const tip = {
+  dur: BAR * 3,
+  draw(S, t) {
+    const { ctx, W, H, u, portrait } = S;
+    eyebrow(S, "SINGLISH CORNER", W / 2, H * (portrait ? 0.26 : 0.2), easeOut(prog(t, beats(0.5), 0.4)), "center", "#0FA394");
+    const s1 = fitSize(ctx, "A WORD YOU'LL HEAR", "display", (portrait ? 130 : 120) * u, W * 0.88);
+    riseText(ctx, "A WORD YOU'LL HEAR", W / 2, H * (portrait ? 0.34 : 0.34), s1, BRAND.navy, prog(t, beats(1), 0.55));
+    pill(S, "SHIOK!", W / 2, H * (portrait ? 0.45 : 0.47), (portrait ? 64 : 58) * u, prog(t, beats(3), 0.45), { bg: BRAND.red, fg: "#fff" });
+    const mp = easeOut(prog(t, beats(4.5), 0.4));
+    if (mp > 0) {
+      ctx.save(); ctx.globalAlpha = mp; setFont(ctx, "sub", (portrait ? 40 : 36) * u, 700); ctx.fillStyle = BRAND.muted; ctx.textAlign = "center";
+      ctx.fillText("= really good, so satisfying", W / 2, H * (portrait ? 0.54 : 0.6)); ctx.restore();
+    }
+    const ep = easeOut(prog(t, beats(7), 0.45));
+    if (ep > 0) {
+      const fs = (portrait ? 46 : 42) * u; setFont(ctx, "sub", fs, 700);
+      const lines = layoutRich(ctx, "“This sea breeze is so **shiok**!”", W * 0.8);
+      ctx.save(); ctx.globalAlpha = ep;
+      drawRich(ctx, lines, W / 2, H * (portrait ? 0.64 : 0.72), fs, fs * 1.35, { align: "center", color: BRAND.navy, hlBg: "#0FA394", hlColor: "#fff", reveal: () => 1, hlP: prog(t, beats(8), 0.35) });
+      ctx.restore();
+    }
+  },
+};
+
+const endCard = {
+  dur: BAR * 3, chrome: false,
+  draw(S, t) {
+    const { ctx, W, H, u, portrait } = S;
+    skyline(S, H, H * (portrait ? 0.13 : 0.18), t, 0.4, { label: true });
+    // twinkles
+    ctx.save(); ctx.fillStyle = "#FFC845";
+    for (let i = 0; i < 14; i++) {
+      const sx = W * rnd(i + 200), sy = H * (0.05 + rnd(i + 300) * 0.5), s = (5 + rnd(i) * 6) * u;
+      ctx.globalAlpha = 0.25 * (0.5 + 0.5 * Math.sin(t * 3 + i)) * easeOut(prog(t, 0.4, 1));
+      ctx.beginPath(); for (let j = 0; j < 8; j++) { const a = j * Math.PI / 4, r = j % 2 ? s * 0.35 : s; ctx.lineTo(sx + Math.cos(a) * r, sy + Math.sin(a) * r); } ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
+    const lw = W * (portrait ? 0.7 : 0.3), lh = lw * LOGO_RATIO, ly = H * (portrait ? 0.17 : 0.09);
+    const p = easeOut(prog(t, 0.2, 0.6));
+    if (p > 0) {
+      ctx.save(); ctx.globalAlpha = p; const s = 0.92 + 0.08 * p;
+      ctx.translate(W / 2, ly + lh / 2); ctx.scale(s, s); drawLogo(ctx, 99, -lw / 2, -lh / 2, lw); ctx.restore();
+    }
+    const yA = ly + lh + (portrait ? 130 : 95) * u;
+    eyebrow(S, "MORE LESSONS AT", W / 2, yA, easeOut(prog(t, beats(1), 0.4)), "center", BRAND.navy);
+    const s2 = fitSize(ctx, "YORKEDU.STUDY", "display", (portrait ? 150 : 130) * u, W * 0.8);
+    slabText(ctx, "YORKEDU.STUDY", W / 2, yA + s2 * 0.98, s2, prog(t, beats(2), 0.45), prog(t, beats(2) + 0.15, 0.5));
+    const sp = easeOut(prog(t, beats(4), 0.5));
+    if (sp > 0) {
+      ctx.save(); ctx.globalAlpha = sp; ctx.fillStyle = BRAND.muted; ctx.textAlign = "center";
+      const slogan = "Connect with the world. Grow beyond borders.";
+      setFont(ctx, "sub", fitSize(ctx, slogan, "sub", (portrait ? 40 : 32) * u, W * 0.88, 600), 600);
+      ctx.fillText(slogan, W / 2, yA + s2 * 0.98 + (portrait ? 100 : 80) * u); ctx.restore();
+    }
+  },
+};
+
+/* ---------- running order ---------- */
+const ORDER = [["intro", intro], ["title", title], ["place", place], ...MOMENTS.map((_, i) => [`m${i}`, momentScene(i)]), ["recap", recap], ["tip", tip], ["end", endCard]];
+const scenes = ORDER.map(([, s]) => s);
+const IDX = Object.fromEntries(ORDER.map(([n], i) => [n, i]));
+
+/* ---------- sound: city-pop tune + effects on the beat (all notes in D major) ---------- */
+function cues(tl, sfx) {
+  const out = [], at = (k, x, fn) => out.push({ t: tl.starts[k] + x, fn });
+  const P = [74, 76, 78, 81, 83, 78, 74];
+  at(IDX.intro, 0, T => sfx.sting(T, 1.2));
+  at(IDX.title, beats(1), T => sfx.pop(T, 78));
+  at(IDX.title, beats(2), T => sfx.pop(T, 83));
+  at(IDX.title, beats(4.5), T => sfx.impact(T, 0.3));
+  at(IDX.title, beats(7), T => sfx.whoosh(T, 0.04));
+  at(IDX.place, beats(1), T => sfx.pop(T, 74, 0.06));
+  [0, 1, 2, 3].forEach(i => at(IDX.place, beats(3 + i), T => sfx.pluck(T, [74, 78, 81, 78][i], 0.05)));
+  MOMENTS.forEach((_, i) => {
+    const k = IDX[`m${i}`];
+    at(k, beats(1.5), T => sfx.pop(T, P[i] - 12, 0.07));
+    at(k, beats(2), T => sfx.pluck(T, P[i], 0.045));
+    at(k, beats(4), T => sfx.ding(T, 78, 0.02));
+    at(k, beats(10), T => sfx.pluck(T, 81, 0.04));
+  });
+  at(IDX.m4, beats(5), T => sfx.tick(T, 0.04));
+  at(IDX.recap, beats(1), T => sfx.pop(T, 74, 0.06));
+  MOMENTS.forEach((_, i) => at(IDX.recap, beats(2 + i), T => sfx.pluck(T, P[i], 0.05)));
+  at(IDX.tip, beats(3), T => sfx.pop(T, 81, 0.07));
+  at(IDX.tip, beats(8), T => sfx.correct(T));
+  at(IDX.end, 0, T => sfx.finale(T, 0.85));
+  const S0 = tl.starts;
+  return out.concat(sfx.citypop(S0[IDX.title], S0[IDX.end] + 0.1, [
+    { from: S0[IDX.title], mode: "intro" },
+    { from: S0[IDX.place], mode: "groove" },
+    { from: S0[IDX.m0], mode: "melody" },
+    { from: S0[IDX.m4], mode: "night" },
+    { from: S0[IDX.recap], mode: "melody" },
+    { from: S0[IDX.tip], mode: "break" },
+  ], { bpm: BPM }));
+}
+
+window.lesson = YorkVideo.mount({
+  el: document.getElementById("app"),
+  title: "York English · Lesson video · How it feels: a laptop by Marina Bay",
+  label: "ENGLISH FOR FEELINGS",
+  fileBase: "york-laptop-by-marina-bay",
+  scenes, cues,
+});
+</script>
+</body>
+</html>

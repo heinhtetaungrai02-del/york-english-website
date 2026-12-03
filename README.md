@@ -17,6 +17,8 @@ Static website for YORK ENGLISH. Plain HTML, CSS and JavaScript with no build st
 | `level-test.html` | Free adaptive level test (A1–C2, 22 questions, 8-minute limit) with a results analysis, recommended programmes and an optional score report image (for YORK ENGLISH placement only). Linked from the footer, home, Programmes and FAQ |
 | `announcements.html` | Announcements: the featured January 2027 intake (key dates, how to register) and a dated "Latest updates" list. In the main menu as "News" ("Announcements" in the phone menu and footer) |
 | `safety.html` | Student safety: commitments, class rules, online safety, reporting a concern (linked in the footer and FAQ) |
+| `app.html` | Get the app: install steps for iPhone and Android, with an "Install the app" button where the browser supports it. Linked from the footer and the phone menu |
+| `offline.html` | Shown by the app when there's no connection and the page hasn't been saved (not indexed) |
 
 ## Where to edit things
 - **Navigation, email, phone numbers, footer, enquiry band:** `js/components.js` (the `SITE` object at the top).
@@ -34,6 +36,12 @@ Static website for YORK ENGLISH. Plain HTML, CSS and JavaScript with no build st
   - **A day in Oslo** (`oslo.html`): travel English with six stops around Oslo, no quiz, and a Nordic tune (`sfx.nordic`, 108 bpm). Edit the `STOPS` list at the top; scenes are timed in beats so the pop-up sounds stay on the beat.
   - **Voice-over** (`blooms-taxonomy.html`, currently switched off with `VOICE_OVER = false` at the top of the page; the scenes keep the voice's pacing, snapped to the beat of the upbeat `sfx.groove` tune (104 bpm) so every pop-up sound lands on the beat; `sfx.song` is a calmer tune for use under a voice): the narration is in `lesson-videos/blooms-taxonomy.voice.txt`, one line per clip, with the Mac voice (`# voice: Daniel`) and speed at the top. After changing a line or the voice, run `python3 tools/make-voice.py blooms-taxonomy.voice.txt` inside `lesson-videos/` (macOS) and reload the page; the scenes re-time themselves to the new clips. Write tricky words the way they sound (e.g. `eye-elts` for IELTS). Add `# pitch: +200` to make the voice sound younger.
 - **Logo and lion emblem:** `assets/img/` (`logo.svg`, `logo-white.svg`, `lion-*.svg`, `favicon.svg`). They were traced from the brand board. Replace them with the official vector files if you have them, keeping the same file names.
+
+## App (installable web app)
+The site installs on phones as an app from the browser, with no app store.
+- **`site.webmanifest`:** app name, colours, icons (`assets/img/icon-*.png`; the `icon-maskable-*` ones have extra space around the lion for Android's round icons) and the long-press shortcuts.
+- **`sw.js`:** saves pages, scripts, fonts and images on the phone so the app opens fast and works offline. Pages, scripts and the stylesheet always try the network first, so updates show straight away. Videos are never saved. If you add a new script or page that should work offline from the first visit, add it to `PRECACHE` and raise `VERSION` (e.g. `york-v2`).
+- **Install button and app detection:** the end of `js/components.js`. Any button with `data-install` opens the install prompt on Android/Chrome. `<html>` gets the class `is-app` when opened from the home screen.
 
 ## Watermarks & motion
 - **Faint lion / YORK watermarks:** add `data-wm` to any section, e.g. `<section data-wm="lion:left york:bottom-right">`.

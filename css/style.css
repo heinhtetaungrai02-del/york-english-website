@@ -1200,3 +1200,8 @@ table.simple th { font-family: var(--f-sub); font-size: .72rem; letter-spacing: 
 @keyframes rv-line { from { transform: translateY(105%); } to { transform: none; } }
 .js :is(.hero, .page-hero) .reveal { opacity: 1; transform: none; animation: rv-up .8s var(--ease) var(--d, 0s) backwards; }
 .js :is(.hero, .page-hero) .reveal-line > span { transform: none; animation: rv-line .9s var(--ease) var(--d, 0s) backwards; }
+
+/* ---------- App ---------- */
+.mm-foot .mm-app { display: inline-flex; align-items: center; gap: .55rem; font-weight: 700; color: #fff; margin-bottom: .5rem; }
+.mm-foot .mm-app img { border-radius: 6px; }
+.is-app .mm-app { display: none; }

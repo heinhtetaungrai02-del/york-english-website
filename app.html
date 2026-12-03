@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Get the App — YORK ENGLISH</title>
+  <meta name="description" content="Add YORK ENGLISH to your phone's home screen. Free, no app store needed. Opens full-screen, loads fast and works offline on iPhone and Android.">
+  <meta name="theme-color" content="#071B3A">
+  <link rel="canonical" href="https://www.yorkedu.study/app.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="YORK ENGLISH">
+  <meta property="og:title" content="Get the App — YORK ENGLISH">
+  <meta property="og:description" content="Add YORK ENGLISH to your phone's home screen. Free, no app store needed. Opens full-screen, loads fast and works offline on iPhone and Android.">
+  <meta property="og:url" content="https://www.yorkedu.study/app.html">
+  <meta property="og:image" content="https://www.yorkedu.study/assets/img/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="YORK ENGLISH logo with the words Connect with the world. Grow beyond borders.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/img/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="YORK">
+  <link rel="preload" href="assets/fonts/bebas-neue-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css?v=20261203-32">
+  <script>document.documentElement.classList.add("js")</script>
+  <style>
+    .app-grid { display: grid; gap: 2.5rem; align-items: center; }
+    @media (min-width: 900px) { .app-grid { grid-template-columns: 1.1fr .9fr; gap: 4rem; } }
+    .app-intro h2 { font-family: var(--f-display); font-size: clamp(2.4rem, 5vw, 3.6rem); line-height: .95; color: var(--navy); margin: .6rem 0 1rem; }
+    .app-intro > p { color: var(--muted); max-width: 52ch; }
+    .app-perks { list-style: none; padding: 0; margin: 1.6rem 0 0; display: grid; gap: .9rem; }
+    .app-perks li { display: grid; grid-template-columns: 2.4rem 1fr; gap: .9rem; align-items: start; }
+    .app-perks b { display: block; font-family: var(--f-sub); font-weight: 800; color: var(--navy); }
+    .app-perks span { color: var(--muted); font-size: .95rem; }
+    .app-ic { width: 2.4rem; height: 2.4rem; border-radius: 12px; background: #EEF3FA; color: var(--navy); display: grid; place-items: center; }
+    .app-ic svg { width: 1.2rem; height: 1.2rem; }
+    .app-card { position: relative; overflow: hidden; background: var(--navy); color: #fff; border-radius: 28px; padding: 2.2rem 1.8rem; text-align: center; box-shadow: var(--shadow); }
+    .app-card .lion-bg { position: absolute; right: -18%; bottom: -14%; width: 75%; opacity: .07; pointer-events: none; }
+    .app-icon { width: 104px; height: 104px; border-radius: 24px; display: block; margin: 0 auto 1.1rem; box-shadow: 0 14px 30px -12px rgba(0,0,0,.6); border: 1px solid rgba(255,255,255,.12); }
+    .app-card h3 { font-family: var(--f-sub); font-weight: 800; font-size: 1.35rem; margin: 0; }
+    .app-card .app-url { color: #9FB0C9; font-size: .9rem; margin: .3rem 0 1.4rem; }
+    .app-card .btn { width: 100%; justify-content: center; }
+    .app-status { font-size: .92rem; color: #B8C4D8; margin: 1rem 0 0; }
+    .app-only, .install-only { display: none; }
+    .is-app .app-only, .can-install .install-only { display: block; }
+    .is-app .not-app, .can-install .no-prompt { display: none; }
+    .app-steps { display: grid; gap: 1.4rem; margin-top: 2.4rem; }
+    @media (min-width: 800px) { .app-steps { grid-template-columns: 1fr 1fr; } }
+    .app-step { background: #fff; border: 1px solid var(--grey); border-radius: var(--radius); padding: 1.6rem 1.5rem; }
+    .app-step.is-yours { border-color: var(--navy); box-shadow: var(--shadow); }
+    .app-step h3 { font-family: var(--f-sub); font-weight: 800; color: var(--navy); font-size: 1.15rem; margin: 0 0 .2rem; display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+    .app-step .yours { display: none; font-size: .66rem; letter-spacing: .12em; text-transform: uppercase; background: var(--red); color: #fff; padding: .25rem .55rem; border-radius: 99px; }
+    .app-step.is-yours .yours { display: inline-block; }
+    .app-step > p { color: var(--muted); font-size: .92rem; margin: 0 0 1rem; }
+    .app-step ol { margin: 0; padding: 0; list-style: none; counter-reset: s; display: grid; gap: .75rem; }
+    .app-step li { counter-increment: s; display: grid; grid-template-columns: 1.9rem 1fr; gap: .7rem; align-items: start; color: #2B3A52; }
+    .app-step li::before { content: counter(s); width: 1.9rem; height: 1.9rem; border-radius: 50%; background: var(--navy); color: #fff; font-family: var(--f-sub); font-weight: 800; font-size: .85rem; display: grid; place-items: center; }
+    .app-step kbd { font: inherit; font-weight: 700; color: var(--navy); background: #EEF3FA; border-radius: 6px; padding: .05rem .4rem; white-space: nowrap; display: inline-flex; align-items: center; gap: .3rem; vertical-align: baseline; }
+    .app-step kbd svg { display: inline-block; width: .95em; height: .95em; flex: none; }
+    .app-faq { margin-top: 3rem; display: grid; gap: 1.2rem; }
+    @media (min-width: 800px) { .app-faq { grid-template-columns: repeat(2, 1fr); } }
+    .app-faq h3 { font-family: var(--f-sub); font-weight: 800; color: var(--navy); font-size: 1.02rem; margin: 0 0 .3rem; }
+    .app-faq p { color: var(--muted); font-size: .95rem; margin: 0; }
+  </style>
+</head>
+<body data-page="app">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header id="site-header"></header>
+
+  <main id="main">
+    <section class="page-hero" aria-labelledby="page-title">
+      <img class="lion-mark" src="assets/img/lion-white.svg" alt="" aria-hidden="true">
+      <div class="wrap">
+        <p class="crumb reveal"><a href="index.html">Home</a> / Get the app</p>
+        <h1 id="page-title" class="display"><span class="reveal-line"><span>Get the <span class="text-red">app</span></span></span></h1>
+        <p class="lead reveal" style="--d:.15s">Put YORK ENGLISH on your phone's home screen. It's free, needs no app store and takes almost no space.</p>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="install-title" data-wm="lion:right">
+      <div class="wrap">
+        <div class="app-grid">
+          <div class="app-intro reveal">
+            <p class="eyebrow">YORK ENGLISH app</p>
+            <h2 id="install-title">Your English lessons,<br>one tap away.</h2>
+            <p>The app is our website, saved to your phone. Everything you can do here, you can do in the app, with a few extras.</p>
+            <ul class="app-perks">
+              <li><span class="app-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg></span><div><b>Opens like any app</b><span>Full screen from your home screen, with the YORK lion icon.</span></div></li>
+              <li><span class="app-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8.8a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><path d="M12 20h.01"/><path d="M3 3l18 18"/></svg></span><div><b>Works offline</b><span>Pages you've opened stay available with no connection, including the level test and My Progress.</span></div></li>
+              <li><span class="app-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span><div><b>Fast on slow connections</b><span>Fonts, pictures and pages are saved on your phone, so they open quickly.</span></div></li>
+              <li><span class="app-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span><div><b>Always up to date</b><span>New courses and announcements appear automatically. There's nothing to update.</span></div></li>
+            </ul>
+          </div>
+
+          <div class="app-card reveal" style="--d:.1s">
+            <img class="lion-bg" src="assets/img/lion-white.svg" alt="" aria-hidden="true">
+            <img class="app-icon" src="assets/img/icon-192.png" alt="YORK ENGLISH app icon" width="104" height="104">
+            <h3>YORK ENGLISH</h3>
+            <p class="app-url">www.yorkedu.study</p>
+            <div class="app-only">
+              <p class="app-status" style="margin-top:0">You're using the app. You're all set.</p>
+            </div>
+            <div class="not-app">
+              <div class="install-only"><button class="btn" type="button" data-install>Install the app</button></div>
+              <div class="no-prompt"><a class="btn" href="#how">How to install</a></div>
+              <p class="app-status" data-install-status>Free · No account needed · iPhone and Android</p>
+            </div>
+          </div>
+        </div>
+
+        <div id="how" class="app-steps not-app">
+          <article class="app-step reveal" data-os="ios">
+            <h3>iPhone and iPad <span class="yours">Your phone</span></h3>
+            <p>Use Safari, the built-in browser.</p>
+            <ol>
+              <li><span>Open <b>www.yorkedu.study</b> in Safari.</span></li>
+              <li><span>Tap the Share button <kbd><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg> Share</kbd> at the bottom of the screen (at the top on iPad).</span></li>
+              <li><span>Scroll down and tap <kbd>Add to Home Screen</kbd>.</span></li>
+              <li><span>Tap <kbd>Add</kbd>. The YORK ENGLISH icon appears on your home screen.</span></li>
+            </ol>
+          </article>
+          <article class="app-step reveal" style="--d:.1s" data-os="android">
+            <h3>Android <span class="yours">Your phone</span></h3>
+            <p>Use Chrome, or the browser that came with your phone.</p>
+            <ol>
+              <li><span>Open <b>www.yorkedu.study</b> in Chrome.</span></li>
+              <li><span>Tap <kbd>Install the app</kbd> above, or tap the menu <kbd><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></kbd> at the top right.</span></li>
+              <li><span>Tap <kbd>Install app</kbd> or <kbd>Add to Home screen</kbd>.</span></li>
+              <li><span>Tap <kbd>Install</kbd>. You'll find YORK ENGLISH with your other apps.</span></li>
+            </ol>
+          </article>
+        </div>
+
+        <div class="app-faq">
+          <div class="reveal"><h3>Is it free?</h3><p>Yes. The app is completely free, with no account, sign-up or payment.</p></div>
+          <div class="reveal" style="--d:.08s"><h3>Do I need the App Store or Google Play?</h3><p>No. You add it straight from your browser in a few seconds.</p></div>
+          <div class="reveal"><h3>How much space does it use?</h3><p>Very little, usually less than 1 MB. Lesson videos aren't saved, so they don't fill your phone.</p></div>
+          <div class="reveal" style="--d:.08s"><h3>How do I remove it?</h3><p>The same way as any other app: press and hold the icon, then choose Remove or Uninstall.</p></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+  <script src="js/components.js?v=20261203-31"></script>
+  <script src="js/main.js"></script>
+  <script src="js/motion.js"></script>
+  <script>
+    (function () {
+      const ua = navigator.userAgent;
+      const os = /Android/.test(ua) ? "android" : /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1) ? "ios" : "";
+      const mine = os && document.querySelector('.app-step[data-os="' + os + '"]');
+      if (mine) { mine.classList.add("is-yours"); mine.parentNode.prepend(mine); }
+    })();
+  </script>
+</body>
+</html>

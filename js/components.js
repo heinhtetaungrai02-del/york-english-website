@@ -56,6 +56,7 @@
       <img class="mm-lion" src="assets/img/lion-white.svg" alt="">
       ${SITE.nav.map((n, i) => `<a class="mm-link" href="${n.href}"${cur(n.id)} style="transition-delay:${0.05 + i * 0.04}s">${n.label}</a>`).join("")}
       <div class="mm-foot">
+        <a class="mm-app" href="app.html"><img src="assets/img/icon-192.png" alt="" width="22" height="22"> Get the app</a>
         <a href="mailto:${SITE.email}">${SITE.email}</a>
         ${SITE.phones.map((p) => `<a href="tel:${p.tel}">${p.label}: ${p.display}</a>`).join("")}
       </div>`;
@@ -104,7 +105,7 @@
           </div>
           <div>
             <h3>Learn</h3>
-            <ul>${SITE.nav.slice(4).map((n) => `<li><a href="${n.href}">${n.label}</a></li>`).join("")}<li><a href="instructors.html">Our instructors</a></li><li><a href="level-test.html">Free level test</a></li><li><a href="faq.html">FAQ</a></li><li><a href="safety.html">Student safety</a></li></ul>
+            <ul>${SITE.nav.slice(4).map((n) => `<li><a href="${n.href}">${n.label}</a></li>`).join("")}<li><a href="instructors.html">Our instructors</a></li><li><a href="level-test.html">Free level test</a></li><li><a href="app.html">Get the app</a></li><li><a href="faq.html">FAQ</a></li><li><a href="safety.html">Student safety</a></li></ul>
           </div>
           <div>
             <h3>Contact</h3>
@@ -238,4 +239,41 @@
       window.yorkTrack("contact_click", { method: isMail ? "email" : "phone", link_text: a.textContent.trim().slice(0, 60), page: page || "home" });
     });
   }
+})();
+
+/* ---------- App: offline support and the install button ----------
+   sw.js saves pages on the phone so the site opens fast and works offline.
+   On Android/Chrome, any button with [data-install] opens the install prompt.
+   <html> gets: .is-app when opened from the home screen,
+   .can-install when the browser can show its install prompt. */
+(function () {
+  const root = document.documentElement;
+  const isApp = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  if (isApp) root.classList.add("is-app");
+
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+    window.addEventListener("load", () => { navigator.serviceWorker.register("/sw.js").catch(() => {}); });
+  }
+
+  let prompt = null;
+  const track = (name, params) => { if (window.yorkTrack) window.yorkTrack(name, params); };
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    prompt = e;
+    root.classList.add("can-install");
+  });
+  window.addEventListener("appinstalled", () => {
+    prompt = null;
+    root.classList.remove("can-install");
+    document.querySelectorAll("[data-install-status]").forEach((el) => { el.textContent = "Installed. Open YORK ENGLISH from your home screen."; });
+    track("app_installed");
+  });
+  document.addEventListener("click", async (e) => {
+    const btn = e.target.closest("[data-install]");
+    if (!btn || !prompt) return;
+    prompt.prompt();
+    const choice = await prompt.userChoice;
+    track("app_install_prompt", { outcome: choice.outcome });
+    if (choice.outcome === "accepted") { prompt = null; root.classList.remove("can-install"); }
+  });
 })();

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Shown by the app (sw.js) when there's no connection and the page wasn't saved.
+       It can appear at any address, so links are resolved from the site root. -->
+  <base href="/">
+  <title>You're offline — YORK ENGLISH</title>
+  <meta name="description" content="You're offline. Pages you have opened before are still available.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#071B3A">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/img/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="YORK">
+  <link rel="preload" href="assets/fonts/bebas-neue-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css?v=20261203-32">
+  <script>document.documentElement.classList.add("js")</script>
+  <style>
+    .nf-links { display: grid; gap: 1rem; grid-template-columns: 1fr; max-width: 900px; margin-top: 2rem; }
+    @media (min-width: 640px) { .nf-links { grid-template-columns: repeat(2, 1fr); } }
+    .nf-link { display: block; padding: 1.2rem 1.3rem; background: #fff; border: 1px solid var(--grey); border-radius: var(--radius); text-decoration: none; transition: transform .3s var(--ease), box-shadow .3s; }
+    .nf-link:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
+    .nf-link strong { display: block; font-family: var(--f-sub); font-weight: 800; color: var(--navy); font-size: 1.05rem; margin-bottom: .25rem; }
+    .nf-link span { color: var(--muted); font-size: .92rem; }
+  </style>
+</head>
+<body data-page="offline">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header id="site-header"></header>
+
+  <main id="main">
+    <section class="page-hero" aria-labelledby="page-title">
+      <img class="lion-mark" src="assets/img/lion-white.svg" alt="" aria-hidden="true">
+      <div class="wrap">
+        <p class="crumb"><a href="index.html">Home</a> / Offline</p>
+        <h1 id="page-title" class="display">You're <span class="text-red">offline</span></h1>
+        <span class="dash" style="margin-top:1.6rem"></span>
+        <p class="lead">This page isn't saved on your phone yet. Check your connection and try again, or open one of the pages below, which work without the internet.</p>
+      </div>
+    </section>
+
+    <section class="section" aria-label="Pages available offline" data-wm="lion:right">
+      <div class="wrap">
+        <div class="btn-row"><button class="btn" type="button" onclick="location.reload()">Try again</button><a class="btn btn--ghost" href="index.html">Go to the home page</a></div>
+        <div class="nf-links">
+          <a class="nf-link" href="level-test.html"><strong>Free level test</strong><span>Find your English level (A1–C2) in a few minutes.</span></a>
+          <a class="nf-link" href="progress.html"><strong>My Progress</strong><span>Your saved scores and learning record.</span></a>
+          <a class="nf-link" href="programmes.html"><strong>Courses and fees</strong><span>All our courses, durations and fees.</span></a>
+          <a class="nf-link" href="resources.html"><strong>Resources</strong><span>Grammar guides and word lists. Videos need a connection.</span></a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+  <script src="js/components.js?v=20261203-31"></script>
+  <script src="js/main.js"></script>
+  <script src="js/motion.js"></script>
+</body>
+</html>

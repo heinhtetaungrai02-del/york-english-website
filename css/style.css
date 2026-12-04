@@ -905,9 +905,11 @@ table.simple th { font-family: var(--f-sub); font-size: .72rem; letter-spacing: 
 .foot-news__form input[aria-invalid="true"] { border-color: var(--red); }
 .foot-news__form .btn { flex: 0 0 auto; min-height: 52px; }
 .foot-news__note, .foot-news__status { font-size: .8rem; color: #8193AE; }
+.foot-news__status:not(:empty) { padding: .7rem .9rem; border-radius: 10px; background: rgba(255,255,255,.08); }
 @media (min-width: 900px) { .foot-news__note, .foot-news__status { grid-column: 2; } }
 .foot-news__note a { text-decoration: underline; }
 .foot-news__status:empty { display: none; }
+.foot-news__status.wait { color: #fff; font-size: .9rem; }
 .foot-news__status.ok { color: #7FE3D8; font-size: .9rem; }
 .foot-news__status.bad { color: #FF9AA5; font-size: .9rem; }
 .foot-news__status a { text-decoration: underline; }

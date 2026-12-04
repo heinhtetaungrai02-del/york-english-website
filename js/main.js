@@ -42,10 +42,18 @@
   /* ---------- Header scroll state + back to top ---------- */
   const header = $(".site-header");
   const toTop = $(".to-top");
+  // On phones the floating buttons (back to top, "Ask us") step aside while you scroll down
+  // to read, so they don't cover text or prices, and come back when you scroll up or reach the end.
+  const phone = window.matchMedia("(max-width: 759px)");
+  let lastY = window.scrollY;
   const onScroll = () => {
     const y = window.scrollY;
     header && header.classList.toggle("is-scrolled", y > 8);
     toTop && toTop.classList.toggle("is-visible", y > 900);
+    if (Math.abs(y - lastY) < 8) return;
+    const atEnd = y + window.innerHeight > document.documentElement.scrollHeight - 160;
+    document.documentElement.classList.toggle("fab-away", phone.matches && y > lastY && y > 300 && !atEnd);
+    lastY = y;
   };
   window.addEventListener("scroll", onScroll, { passive: true });
   onScroll();
@@ -175,6 +183,14 @@
   /* ---------- Tabs ---------- */
   $$("[data-tabs]").forEach((tabs) => {
     const buttons = $$('[role="tab"]', tabs);
+    /* When the row is wider than the screen, fade the edge that has more tabs behind it */
+    const edges = () => {
+      tabs.classList.toggle("more-left", tabs.scrollLeft > 4);
+      tabs.classList.toggle("more-right", tabs.scrollLeft + tabs.clientWidth < tabs.scrollWidth - 4);
+    };
+    tabs.addEventListener("scroll", edges, { passive: true });
+    window.addEventListener("resize", edges);
+    edges();
     /* On phones the tab row scrolls sideways: bring the chosen tab into view */
     const showTab = (btn) => {
       const left = btn.offsetLeft - tabs.offsetLeft, right = left + btn.offsetWidth;

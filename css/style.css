@@ -1399,3 +1399,23 @@ table.simple th { font-family: var(--f-sub); font-size: .72rem; letter-spacing: 
 /* Inner page heroes: the red dash draws in under the title. */
 @keyframes dash-in { from { transform: skewX(-20deg) scaleX(0); } }
 .js .page-hero .dash { transform-origin: left; animation: dash-in .7s var(--ease) var(--d, .2s) backwards; }
+
+/* ---------- Phone readability ---------- */
+/* Floating buttons tuck away while scrolling down (class set in main.js) */
+@media (max-width: 759px) {
+  .helper-launch { transition: transform .3s var(--ease), opacity .3s, background .25s, bottom .3s var(--ease); }
+  .fab-away .helper-launch:not(.is-open), .fab-away .to-top.is-visible { transform: translateY(calc(100% + 1.5rem)); opacity: 0; pointer-events: none; }
+  /* Bigger tap areas (about 44px tall) without moving anything */
+  .cta-contacts a { min-height: 44px; }
+  .cta-contacts { gap: 0; }
+  .link-arrow, .av-reset, .foot-legal a, .foot-legal button { position: relative; }
+  .link-arrow::before, .av-reset::before, .foot-legal a::before, .foot-legal button::before { content: ""; position: absolute; inset: -.7rem -.3rem; }
+}
+/* Sideways-scrolling tab rows fade at the edge that has more tabs */
+.tabs.more-right { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 56px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 56px), transparent); }
+.tabs.more-left { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 56px), transparent); mask-image: linear-gradient(to left, #000 calc(100% - 56px), transparent); }
+.tabs.more-left.more-right { -webkit-mask-image: linear-gradient(to right, transparent, #000 56px, #000 calc(100% - 56px), transparent); mask-image: linear-gradient(to right, transparent, #000 56px, #000 calc(100% - 56px), transparent); }
+/* The smallest labels, up to about 12px */
+.course-num, .course-cat, .course-sub, .level-pill, .res-type, .course-teacher small,
+.teacher-strip small, .c-card small, .vocab-tag, .pod-ep__meta, .doc-meta dt, .course-live,
+.cta-contacts small, .mode small, .ring b small, .doc-type, .tp-stats dt { font-size: .75rem; }

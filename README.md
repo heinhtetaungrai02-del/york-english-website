@@ -22,6 +22,7 @@ Static website for YORK ENGLISH. Plain HTML, CSS and JavaScript with no build st
 
 ## Where to edit things
 - **Navigation, email, phone numbers, footer, enquiry band:** `js/components.js` (the `SITE` object at the top).
+- **Newsletter sign-up box (footer, every page):** `newsletter` in the `SITE` object in `js/components.js`. Sign-ups go to Formspree and arrive in your inbox with the subject "Newsletter sign-up". Leave it empty to hide the box. The "Our email newsletter" section of `privacy.html` describes it; update that if you move to another service such as Mailchimp.
 - **Programmes (names, levels, objectives, course details):** `js/programmes.js` (`PROGRAMMES` array).
 - **Quiz questions:** `js/quiz.js` (`BANK`). Each question is `{ q, a: [4 options], c: correct index, x: explanation }`.
 - **Sentence scramble / word match content:** `js/quiz.js` (`SENTENCES`, `PAIRS`).

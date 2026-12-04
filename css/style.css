@@ -894,6 +894,23 @@ table.simple th { font-family: var(--f-sub); font-size: .72rem; letter-spacing: 
 .site-footer ul { list-style: none; display: grid; gap: .45rem; }
 .site-footer a { text-decoration: none; transition: color .2s; }
 .site-footer a:hover { color: #fff; }
+/* Newsletter sign-up */
+.foot-news { position: relative; z-index: 2; display: grid; gap: 1rem 2rem; align-items: center; padding: clamp(1.4rem, 3vw, 2rem); margin-bottom: clamp(2.5rem, 5vw, 3.5rem); border-radius: var(--radius-lg); background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); border-top: 5px solid var(--red); }
+@media (min-width: 900px) { .foot-news { grid-template-columns: 1fr 1.1fr; } }
+.site-footer .foot-news h3 { margin-bottom: .5rem; font-size: .8rem; }
+.foot-news__text p { font-size: .95rem; }
+.foot-news__form { display: flex; flex-wrap: wrap; gap: .6rem; }
+.foot-news__form input[type="email"] { flex: 1 1 220px; min-height: 52px; padding: .8rem 1rem; border-radius: 10px; border: 1.5px solid rgba(255,255,255,.25); background: #fff; color: var(--ink); font: inherit; font-size: 1rem; }
+.foot-news__form input[type="email"]:focus { outline: none; border-color: #fff; box-shadow: 0 0 0 4px rgba(61,139,255,.35); }
+.foot-news__form input[aria-invalid="true"] { border-color: var(--red); }
+.foot-news__form .btn { flex: 0 0 auto; min-height: 52px; }
+.foot-news__note, .foot-news__status { font-size: .8rem; color: #8193AE; }
+@media (min-width: 900px) { .foot-news__note, .foot-news__status { grid-column: 2; } }
+.foot-news__note a { text-decoration: underline; }
+.foot-news__status:empty { display: none; }
+.foot-news__status.ok { color: #7FE3D8; font-size: .9rem; }
+.foot-news__status.bad { color: #FF9AA5; font-size: .9rem; }
+.foot-news__status a { text-decoration: underline; }
 .foot-bottom { position: relative; z-index: 2; margin-top: 3rem; padding-top: 1.4rem; border-top: 1px solid rgba(255,255,255,.12); display: flex; flex-wrap: wrap; gap: .8rem; justify-content: space-between; font-size: .82rem; color: #8193AE; }
 
 /* ---------- Cookie consent ---------- */

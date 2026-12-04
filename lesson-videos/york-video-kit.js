@@ -795,6 +795,93 @@
       }
       return out;
     },
+    /* Calm Singapore lo-fi (default 84 bpm, D major: Gmaj7 – F#m7 – Em7 – A7sus4/A7) for quiet places such
+       as a library. Soft piano and a warm pad over a lazy lo-fi beat with light vinyl crackle, a guzheng
+       melody with tremolo on long notes (Chinese), gamelan bonang bells (Malay/Javanese) and light kompang
+       taps (Malay). sections: [{ from, mode }] in time order. Modes: "intro" (pad, rolled piano, crackle),
+       "groove" (+ bass, beat, kompang, bonang answers), "melody" (+ the guzheng tune on alternate 4-bar
+       phrases, bonang phrases in between), "quiet" (no drums: piano, pad, shaker, a few guzheng notes)
+       and "break" (piano, bass, soft hats). A bonang phrase marks every change of mode. */
+    sglofi(from, to, sections = [], { bpm = 84 } = {}) {
+      const out = [], beat = 60 / bpm, bar = beat * 4;
+      const add = (t, fn) => { if (t < to - 0.05 && t >= from - 0.01) out.push({ t, fn: T => music(() => fn(T)) }); };
+      const CH = [
+        { keys: [55, 59, 62, 66], root: 43, pad: [43, 50, 59, 66] },   // Gmaj7
+        { keys: [54, 57, 61, 64], root: 42, pad: [42, 49, 57, 64] },   // F#m7
+        { keys: [55, 59, 62, 64], root: 40, pad: [40, 47, 55, 62] },   // Em7
+        { keys: [57, 62, 64, 67], root: 45, pad: [45, 52, 57, 64], turn: [57, 61, 64, 67] },   // A7sus4 → A7
+      ];
+      const ZHENG = [   // two 4-bar guzheng phrases, [beat, midi, length in beats], D major pentatonic (D E F# A B)
+        [[[0, 78, 1], [1, 81, 0.5], [1.5, 83, 0.5], [2, 81, 2]],
+         [[0, 76, 0.5], [0.5, 78, 0.5], [1, 81, 1], [2, 78, 2]],
+         [[0, 83, 1], [1, 81, 0.5], [1.5, 78, 0.5], [2, 76, 1], [3, 74, 1]],
+         [[0, 76, 1.5], [1.5, 78, 0.5], [2, 76, 2]]],
+        [[[0, 74, 0.5], [0.5, 76, 0.5], [1, 78, 1], [2, 83, 1], [3, 81, 1]],
+         [[0, 78, 2], [2, 76, 0.5], [2.5, 74, 0.5], [3, 71, 1]],
+         [[0, 76, 1], [1, 78, 1], [2, 81, 1.5], [3.5, 78, 0.5]],
+         [[0, 76, 1], [1, 74, 3]]],
+      ];
+      const piano = (T, notes, g, len, roll = 0) => notes.forEach((m, i) => {   // soft felt piano, optionally rolled
+        const s = T + i * roll;
+        tone(s, hz(m), { a: 0.004, d: len, gain: g });
+        tone(s, hz(m) * 2.003, { a: 0.002, d: len * 0.25, gain: g * 0.3 });
+        tone(s, hz(m) * 3, { a: 0.001, d: 0.08, gain: g * 0.07 });
+      });
+      const zheng = (T, m, g, len) => {                                       // pluck with a small slide in
+        tone(T, hz(m) * 1.015, { type: "triangle", a: 0.002, d: 0.9, gain: g, to: hz(m), glide: 0.06 });
+        tone(T, hz(m) * 2, { a: 0.001, d: 0.15, gain: g * 0.2 });
+        if (len > beat * 1.5) for (let r = 0.3; r < len - 0.12; r += 0.075)   // tremolo on long notes
+          tone(T + r, hz(m), { type: "triangle", a: 0.002, d: 0.12, gain: g * 0.32 * (1 - r / len) });
+      };
+      const bonang = (T, m, g) => { tone(T, hz(m), { a: 0.002, d: 0.9, gain: g }); tone(T, hz(m) * 2.02, { a: 0.001, d: 0.35, gain: g * 0.3 }); tone(T, hz(m) * 0.5, { a: 0.004, d: 0.5, gain: g * 0.25 }); };
+      const kompang = (T, g) => { noise(T, 0.05, { gain: g, f0: 750, f1: 600, q: 2.2, a: 0.002 }); tone(T, 260, { to: 210, glide: 0.05, d: 0.07, gain: g * 0.35 }); };
+      const snare = (T, g) => { noise(T, 0.14, { gain: g, f0: 1700, f1: 1100, q: 0.9, a: 0.003 }); tone(T, 190, { to: 150, glide: 0.08, d: 0.07, gain: g * 0.45 }); };
+      const shaker = (T, g) => noise(T, 0.06, { gain: g, type: "highpass", f0: 6000, f1: 5000, a: 0.02 });
+      const crackle = (t, k) => { for (let i = 0; i < 5; i++) {               // fixed "random" vinyl pops
+        const r = Math.abs(Math.sin(k * 12.9898 + i * 78.233) * 43758.5453) % 1;
+        add(t + r * bar, T => noise(T, 0.012, { gain: 0.005 + 0.009 * ((r * 7) % 1), type: "highpass", f0: 2600, f1: 2600, q: 0.7, a: 0.001 }));
+      } };
+      const modeAt = t => { let m = "intro"; sections.forEach(sc => { if (t >= sc.from - 0.01) m = sc.mode; }); return m; };
+      const BONANG = [74, 78, 81, 78, 76, 74];
+      const ANSWER = [[2, 81], [2.5, 78], [3, 76], [3.5, 74]];
+      let k = 0, prev = null, ph = 0;
+      for (let t = from; t < to - 0.05; t += bar, k++) {
+        const ch = CH[k % 4], mode = modeAt(t), len = Math.min(bar, to - t), b = x => t + x * beat;
+        const quiet = mode === "quiet", soft = quiet || mode === "intro" || mode === "break";
+        if (mode !== prev) { BONANG.forEach((m, i) => add(b(i * 0.5), T => bonang(T, m, quiet ? 0.022 : 0.03))); ph = 0; }
+        prev = mode;
+        crackle(t, k);
+        add(t, T => pad(T, Math.max(0.3, len - 0.1), ch.pad, { gain: soft ? 0.015 : 0.011, lp0: 600, lp1: 1200, a: 0.4, r: 0.6 }));
+        // piano: a rolled chord on 1 and a softer answer on the and of 3 (turnaround to A7 on the 4th bar)
+        add(b(0), T => piano(T, ch.keys, soft ? 0.022 : 0.026, beat * 2.4, 0.03));
+        if (mode !== "intro") add(b(2.5), T => piano(T, ch.turn && len > beat * 3 ? ch.turn : ch.keys.slice(1), quiet ? 0.012 : 0.016, beat * 1.3, 0.015));
+        if (mode === "intro") { for (let i = 0; i < 4; i++) add(b(i + 0.66), T => hat(T, 0.007)); continue; }
+        if (quiet) {   // library-quiet: no drums, a long bass note and a few guzheng notes
+          add(b(0), T => bass(T, ch.root, beat * 2.6, 0.09));
+          for (let i = 0; i < 4; i++) add(b(i + 0.5), T => shaker(T, 0.008));
+          if (k % 2 === 1) [[1, 81, 1], [2, 78, 2]].forEach(([x, m, d]) => add(b(x), T => zheng(T, m, 0.04, beat * d)));
+          continue;
+        }
+        // bass: round and unhurried
+        [[0, 0, 1.4, 0.15], [1.66, 7, 0.4, 0.08], [2, 0, 1, 0.12], [3.66, 12, 0.3, 0.07]]
+          .forEach(([x, iv, d, g]) => add(b(x), T => bass(T, ch.root + iv, beat * d, mode === "break" ? g * 0.8 : g)));
+        // swung hats
+        for (let i = 0; i < 4; i++) { add(b(i), T => hat(T, 0.009)); add(b(i + 0.66), T => hat(T, mode === "break" ? 0.008 : 0.014)); }
+        if (mode === "break") continue;
+        // lazy beat: kick on 1 and late on 3, soft snare on 2 and 4, kompang taps on the offbeats
+        add(b(0), T => kick(T, 0.32)); add(b(2.66), T => kick(T, 0.22));
+        [1, 3].forEach(x => add(b(x), T => snare(T, 0.075)));
+        [1.66, 3.66].forEach(x => add(b(x), T => kompang(T, 0.022)));
+        if (k % 4 === 3) add(b(3.33), T => kompang(T, 0.016));
+        // guzheng tune (melody, alternate phrases) or bonang answers
+        const phrase = Math.floor(ph / 4);
+        if (mode === "melody" && phrase % 2 === 0)
+          ZHENG[(phrase / 2) % 2][ph % 4].forEach(([x, m, d]) => add(b(x), T => zheng(T, m, 0.055, beat * d)));
+        else if (k % 2 === 1) ANSWER.forEach(([x, m]) => add(b(x), T => bonang(T, m, 0.022)));
+        ph++;
+      }
+      return out;
+    },
     /* Light, upbeat background groove in D major (100 bpm) between two times. */
     bed(from, to) {
       const out = [], beat = 0.6, bar = beat * 4;

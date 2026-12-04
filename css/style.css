@@ -1436,3 +1436,23 @@ table.simple th { font-family: var(--f-sub); font-size: .72rem; letter-spacing: 
 .course-num, .course-cat, .course-sub, .level-pill, .res-type, .course-teacher small,
 .teacher-strip small, .c-card small, .vocab-tag, .pod-ep__meta, .doc-meta dt, .course-live,
 .cta-contacts small, .mode small, .ring b small, .doc-type, .tp-stats dt { font-size: .75rem; }
+
+/* ---------- Student review box (home page) ---------- */
+.reviews { align-items: start; }
+.review-empty { display: flex; gap: 1rem; align-items: center; margin-top: 1.6rem; padding: 1.1rem 1.3rem; background: #fff; border: 1px dashed var(--grey-2); border-radius: var(--radius); }
+.review-empty__stars { flex: none; color: #FFC845; font-size: 1.3rem; letter-spacing: .1em; }
+.review-empty p { margin: 0; color: var(--muted); font-size: .95rem; }
+.review-empty strong { display: block; color: var(--navy); }
+.review-form__title { margin: 0 0 1rem; font-family: var(--f-sub); font-weight: 800; font-size: 1.15rem; color: var(--navy); }
+.review-stars { border: 0; padding: 0; }
+.review-stars legend { padding: 0; margin-bottom: .4rem; font-family: var(--f-sub); font-weight: 700; font-size: .8rem; color: var(--navy); }
+.review-stars__row { display: inline-flex; flex-direction: row-reverse; justify-content: flex-end; align-self: flex-start; gap: .15rem; }
+.review-stars__row input { position: absolute; opacity: 0; pointer-events: none; }
+.review-stars__row label { cursor: pointer; font-size: 2rem; line-height: 1; color: var(--grey-2); padding: .1rem; transition: color .15s, transform .15s; }
+.review-stars__row label:hover, .review-stars__row label:hover ~ label,
+.review-stars__row input:checked ~ label { color: #FFC845; }
+.review-stars__row label:hover { transform: scale(1.12); }
+.review-stars__row input:focus-visible + label { outline: 3px solid var(--sky); outline-offset: 2px; border-radius: 6px; }
+.review-consent { display: flex; gap: .6rem; align-items: flex-start; margin: .2rem 0 1.2rem; font-size: .88rem; line-height: 1.45; color: #2B3A52; cursor: pointer; }
+.review-consent input { margin-top: .2rem; width: 18px; height: 18px; flex: none; accent-color: var(--navy); }
+.review-consent .req { color: var(--red); }

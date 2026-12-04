@@ -30,7 +30,7 @@
   <link rel="preload" href="assets/fonts/bebas-neue-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=20261204-4">
+  <link rel="stylesheet" href="css/style.css?v=20261204-6">
   <script>document.documentElement.classList.add("js")</script>
 </head>
 <body data-page="home">
@@ -305,6 +305,54 @@
       </div>
     </section>
 
+    <!-- ============ STUDENT REVIEWS ============ -->
+    <section class="section section--grey" id="reviews" aria-labelledby="reviews-title" data-wm="lion:right">
+      <div class="wrap">
+        <div class="split reviews">
+          <div class="reveal">
+            <p class="eyebrow">Student reviews</p>
+            <h2 id="reviews-title" class="display display--md">What our students say.</h2>
+            <p class="lead">Studied with YORK ENGLISH? Tell us about your experience. Our team reads every review, and with your permission we may show it here.</p>
+            <div class="review-empty">
+              <span class="review-empty__stars" aria-hidden="true">★★★★★</span>
+              <p><strong>Be the first to share your story.</strong> Student reviews will appear here soon.</p>
+            </div>
+          </div>
+          <form class="form review-form reveal" id="review-form" data-endpoint="https://formspree.io/f/mqpqrnrn" novalidate style="--d:.1s">
+            <h3 class="review-form__title">Write a review</h3>
+            <input type="hidden" name="_subject" value="Student review">
+            <input type="hidden" name="form" value="Student review">
+            <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp">
+            <div class="field">
+              <label for="rv-name">Your first name <span class="req">*</span></label>
+              <input id="rv-name" name="name" autocomplete="given-name" maxlength="40" required>
+            </div>
+            <div class="field">
+              <label for="rv-course">Your course</label>
+              <input id="rv-course" name="course" maxlength="60" placeholder="e.g. Speak with Confidence">
+            </div>
+            <fieldset class="field review-stars">
+              <legend>Your rating <span class="req">*</span></legend>
+              <div class="review-stars__row">
+                <input type="radio" id="rv-5" name="rating" value="5" required><label for="rv-5" title="5 stars">★<span class="sr-only">5 stars</span></label>
+                <input type="radio" id="rv-4" name="rating" value="4"><label for="rv-4" title="4 stars">★<span class="sr-only">4 stars</span></label>
+                <input type="radio" id="rv-3" name="rating" value="3"><label for="rv-3" title="3 stars">★<span class="sr-only">3 stars</span></label>
+                <input type="radio" id="rv-2" name="rating" value="2"><label for="rv-2" title="2 stars">★<span class="sr-only">2 stars</span></label>
+                <input type="radio" id="rv-1" name="rating" value="1"><label for="rv-1" title="1 star">★<span class="sr-only">1 star</span></label>
+              </div>
+            </fieldset>
+            <div class="field">
+              <label for="rv-text">Your review <span class="req">*</span></label>
+              <textarea id="rv-text" name="review" maxlength="800" required placeholder="What did you learn? How did the classes help you?"></textarea>
+            </div>
+            <label class="review-consent"><input type="checkbox" name="consent" value="yes" required> I agree that YORK ENGLISH may show my first name, course, rating and review on its website. <span class="req">*</span></label>
+            <button class="btn" type="submit">Send my review</button>
+            <p class="form-status" id="review-status" role="status" aria-live="polite" hidden></p>
+          </form>
+        </div>
+      </div>
+    </section>
+
     <!-- ============ ENQUIRY ============ -->
     <section data-cta data-title="Ready to grow<br>beyond borders?"></section>
   </main>
@@ -332,6 +380,37 @@
           </div>
           <button class="btn" type="button" data-a-start>Start the challenge</button>
         </div>`);
+    })();
+  </script>
+  <script>
+    /* Student review box: sends the review to our inbox (Formspree, subject "Student review").
+       Nothing is shown on the site until the team adds approved reviews by hand. */
+    (function () {
+      const f = document.getElementById("review-form");
+      if (!f) return;
+      const st = document.getElementById("review-status");
+      const btn = f.querySelector('button[type="submit"]');
+      const say = (cls, msg) => { st.hidden = false; st.className = "form-status " + cls; st.innerHTML = msg; };
+      f.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (f.elements._gotcha.value) return;
+        const miss = [];
+        if (!f.elements.name.value.trim()) miss.push("your first name");
+        if (!f.querySelector('input[name="rating"]:checked')) miss.push("a star rating");
+        if (f.elements.review.value.trim().length < 10) miss.push("a short review");
+        if (!f.elements.consent.checked) miss.push("your permission (the tick box)");
+        if (miss.length) { say("bad", "Please add " + miss.join(", ") + "."); return; }
+        btn.disabled = true;
+        try {
+          const r = await fetch(f.dataset.endpoint, { method: "POST", headers: { Accept: "application/json" }, body: new FormData(f) });
+          if (!r.ok) throw new Error(r.status);
+          f.reset();
+          say("ok", "<strong>Thank you!</strong> Your review has been sent. Our team will read it soon.");
+          if (window.yorkTrack) window.yorkTrack("review_submit");
+        } catch (err) {
+          say("bad", 'Sorry, that didn\'t work. Please try again or email <a href="mailto:nest@yorkedu.study">nest@yorkedu.study</a>.');
+        } finally { btn.disabled = false; }
+      });
     })();
   </script>
 </body>

@@ -109,11 +109,10 @@
             <input id="news-email" type="email" name="email" placeholder="Your email address" autocomplete="email" required aria-describedby="news-note news-status">
             <input type="hidden" name="_subject" value="Newsletter sign-up">
             <input type="hidden" name="form" value="Newsletter">
-            <input class="hp" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">
             <button class="btn" type="submit">Subscribe</button>
           </div>
-          <p class="foot-news__note" id="news-note">By subscribing you agree to receive emails from YORK ENGLISH. See our <a href="privacy.html#newsletter">privacy policy</a>.</p>
           <p class="foot-news__status" id="news-status" role="status" aria-live="polite"></p>
+          <p class="foot-news__note" id="news-note">By subscribing you agree to receive emails from YORK ENGLISH. See our <a href="privacy.html#newsletter">privacy policy</a>.</p>
         </form>` : ""}
         <div class="foot-grid">
           <div class="foot-brand">
@@ -143,16 +142,23 @@
       </div>`;
   }
 
-  /* Newsletter sign-up (footer) */
+  /* Newsletter sign-up (footer)
+     Always shows a message: "Sending…", then thank-you or an error.
+     No hidden anti-spam field here: phone auto-fill can fill it and the
+     sign-up would be lost. Formspree filters spam on its side. */
   const news = document.getElementById("newsletter-form");
   if (news) {
     const input = news.elements.email;
     const status = news.querySelector(".foot-news__status");
     const btn = news.querySelector('button[type="submit"]');
-    const say = (cls, msg) => { status.className = "foot-news__status " + cls; status.innerHTML = msg; };
+    const say = (cls, msg) => {
+      status.className = "foot-news__status " + cls;
+      status.innerHTML = msg;
+      status.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    };
     news.addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (news.elements._gotcha.value) return; // bot trap
+      if (btn.disabled) return;
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(input.value.trim())) {
         input.setAttribute("aria-invalid", "true");
         say("bad", "Please enter a valid email address.");
@@ -160,16 +166,25 @@
         return;
       }
       input.removeAttribute("aria-invalid");
+      input.blur(); // close the phone keyboard so the message can be seen
       btn.disabled = true;
+      btn.textContent = "Sending…";
+      say("wait", "Sending…");
+      const ctrl = "AbortController" in window ? new AbortController() : null;
+      const timer = setTimeout(() => ctrl && ctrl.abort(), 15000);
       try {
-        const r = await fetch(news.dataset.endpoint, { method: "POST", headers: { Accept: "application/json" }, body: new FormData(news) });
+        const r = await fetch(news.dataset.endpoint, { method: "POST", headers: { Accept: "application/json" }, body: new FormData(news), signal: ctrl ? ctrl.signal : undefined });
         if (!r.ok) throw new Error(r.status);
         news.reset();
         say("ok", "<strong>Thank you!</strong> You're on the list.");
         if (window.yorkTrack) window.yorkTrack("sign_up", { method: "newsletter" });
       } catch (err) {
         say("bad", `Sorry, that didn't work. Please try again or email <a href="mailto:${SITE.email}">${SITE.email}</a>.`);
-      } finally { btn.disabled = false; }
+      } finally {
+        clearTimeout(timer);
+        btn.disabled = false;
+        btn.textContent = "Subscribe";
+      }
     });
   }
 

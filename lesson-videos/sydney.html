@@ -1,0 +1,551 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>YORK ENGLISH — Lesson video: A day in Sydney</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; min-height: 100vh; background: #0E1424; padding: 24px; box-sizing: border-box; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script src="york-video-kit.js"></script>
+<script>
+/* =========================================================
+   Lesson: A day in Sydney, English for travel (A2–B1), no quiz.
+   Six stops around Sydney, one useful phrase and one word at each,
+   plus a little Australian English (G'day, no worries, arvo, cheers).
+   Music: a sunny surf-pop tune (sfx.harbour, 112 bpm) with ukulele-
+   style strums, a shaker, claps and a whistled melody. Everything is
+   timed in beats, so every pop-up sound lands on the beat.
+   Edit STOPS below (keep "means" short, about 30 characters, so it
+   fits on one line in the 9:16 format; "short" is the label used in
+   the 16:9 route map).
+   ========================================================= */
+const STOPS = [
+  { place: "SYDNEY AIRPORT",   short: "AIRPORT",     icon: "plane",  color: "#2F6FEB", phrase: "Where can I **top up** my Opal card?",     word: "Opal card",  means: "a card for trains and buses" },
+  { place: "THE OPERA HOUSE",  short: "OPERA HOUSE", icon: "sails",  color: "#12A8B5", phrase: "What time does **the show start**?",       word: "box office", means: "where you buy show tickets" },
+  { place: "HARBOUR BRIDGE",   short: "THE BRIDGE",  icon: "bridge", color: "#3B4FB8", phrase: "Can we **walk across** the bridge?",       word: "harbour",    means: "calm water where boats stay" },
+  { place: "A CAFÉ IN THE ROCKS", short: "THE CAFÉ", icon: "coffee", color: "#C47A2C", phrase: "Can I get a **flat white**, please?",      word: "flat white", means: "coffee with silky hot milk" },
+  { place: "ON THE BUS",       short: "THE BUS",     icon: "bus",    color: "#7B5CFF", phrase: "Does this bus **go to** Bondi Beach?",     word: "tap on",     means: "touch your card as you get on" },
+  { place: "BONDI BEACH",      short: "BONDI",       icon: "beach",  color: "#E06A10", phrase: "Is it **safe to swim** here?",             word: "lifeguard",  means: "a person who keeps swimmers safe" },
+];
+
+const { h, BRAND } = YorkVideo;
+const { clamp, easeOut, easeInOut, easeBack, prog, roundRect, setFont, spacing, fitSize, riseText, slabText,
+        layoutRich, drawRich, shadow, drawLogo, LOGO_RATIO } = h;
+
+/* ---------- beat grid ---------- */
+const BPM = 112, BEAT = 60 / BPM, BAR = BEAT * 4;
+const beats = n => n * BEAT;
+const SEA = "#2F8FD8", SAND = "#E9C46A";
+
+/* ---------- small helpers ---------- */
+function circle(ctx, x, y, rad) { ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI * 2); }
+function eyebrow(S, text, x, y, p, align = "center", color = BRAND.red) {
+  if (p <= 0) return;
+  const { ctx, u } = S;
+  ctx.save(); ctx.globalAlpha = clamp(p);
+  setFont(ctx, "sub", 26 * u, 800); spacing(ctx, 5 * u);
+  const tw = ctx.measureText(text).width, dw = 40 * u, g = 16 * u, total = dw + g + tw;
+  const x0 = align === "center" ? x - total / 2 : x, yy = y + (1 - p) * 16 * u;
+  h.slab(ctx, x0, yy - 13 * u, dw, 6 * u, color);
+  ctx.fillStyle = color; ctx.textAlign = "left"; ctx.fillText(text, x0 + dw + g, yy);
+  ctx.restore();
+}
+function fadeOut(S, out) {
+  if (out <= 0) return;
+  const { ctx, W, H } = S;
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = out; ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, H); ctx.restore();
+}
+function pill(S, text, cx, cy, size, p, { bg = "#fff", fg = BRAND.navy, padX = 0.9 } = {}) {
+  const { ctx, u } = S;
+  ctx.save(); setFont(ctx, "sub", size, 800);
+  const tw = ctx.measureText(text).width, pw = tw + size * padX * 2, ph = size * 2;
+  if (p > 0) {
+    ctx.translate(cx, cy); const s = easeBack(clamp(p)); ctx.scale(s, s);
+    shadow(ctx, u, true, 0.12); ctx.fillStyle = bg; roundRect(ctx, -pw / 2, -ph / 2, pw, ph, ph / 2); ctx.fill(); shadow(ctx, u, false);
+    ctx.fillStyle = fg; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(text, 0, size * 0.06);
+  }
+  ctx.restore();
+  return pw;
+}
+/* sunshine: a slowly turning sun in the corner and a few seagulls drifting by */
+function sunny(S, t, alpha = 0.5) {
+  const { ctx, W, H, u, portrait } = S;
+  ctx.save(); ctx.globalAlpha = alpha;
+  ctx.translate(W * (portrait ? 0.84 : 0.91), H * (portrait ? 0.17 : 0.3));
+  ctx.fillStyle = BRAND.sun; circle(ctx, 0, 0, 70 * u); ctx.fill();
+  ctx.rotate(t * 0.12); ctx.strokeStyle = BRAND.sun; ctx.lineWidth = 10 * u; ctx.lineCap = "round";
+  for (let i = 0; i < 12; i++) { ctx.rotate(Math.PI / 6); ctx.beginPath(); ctx.moveTo(95 * u, 0); ctx.lineTo((125 + (i % 2) * 25) * u, 0); ctx.stroke(); }
+  ctx.restore();
+  ctx.save(); ctx.globalAlpha = alpha * 0.7; ctx.strokeStyle = BRAND.navy; ctx.lineWidth = 4 * u; ctx.lineCap = "round"; ctx.lineJoin = "round";
+  for (let i = 0; i < 3; i++) {
+    const x = (((i * 0.37 + t * (0.025 + i * 0.006)) % 1.2) - 0.1) * W, y = H * (0.1 + i * 0.07) + Math.sin(t * 1.3 + i * 2) * 12 * u;
+    const s = (18 + i * 5) * u, flap = Math.sin(t * 5 + i) * 0.35 * s;
+    ctx.beginPath(); ctx.moveTo(x - s, y - flap); ctx.quadraticCurveTo(x - s * 0.45, y - s * 0.55 - flap * 0.3, x, y);
+    ctx.quadraticCurveTo(x + s * 0.45, y - s * 0.55 - flap * 0.3, x + s, y - flap); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+/* ---------- Sydney skyline silhouettes (base at y = 0, size k) ---------- */
+function cbd(ctx, k) {                   // city towers
+  [[-0.55, 0.5, 0.16], [-0.36, 0.78, 0.14], [-0.2, 0.62, 0.15], [-0.03, 0.95, 0.13], [0.12, 0.7, 0.16], [0.3, 0.86, 0.12], [0.44, 0.55, 0.15]]
+    .forEach(([x, hh, w]) => ctx.fillRect(x * k, -hh * k, w * k, hh * k));
+}
+function sydneyTower(ctx, k) {           // Sydney Tower: a thin shaft, the round turret and a spire
+  ctx.fillRect(-0.03 * k, -0.86 * k, 0.06 * k, 0.86 * k);
+  roundRect(ctx, -0.1 * k, -1.0 * k, 0.2 * k, 0.16 * k, 0.05 * k); ctx.fill();
+  ctx.fillRect(-0.015 * k, -1.22 * k, 0.03 * k, 0.24 * k);
+  ctx.fillRect(-0.06 * k, -0.08 * k, 0.12 * k, 0.08 * k);
+}
+function harbourBridge(ctx, k) {         // the "Coathanger": a steel arch between granite pylons, with the deck hanging below
+  const a = 0.95 * k, lw = ctx.lineWidth;
+  ctx.fillRect(-1.12 * k, -0.42 * k, 0.17 * k, 0.42 * k); ctx.fillRect(0.95 * k, -0.42 * k, 0.17 * k, 0.42 * k);
+  ctx.fillRect(-1.35 * k, -0.24 * k, 2.7 * k, 0.05 * k);
+  ctx.lineWidth = 0.045 * k;
+  ctx.beginPath(); ctx.moveTo(-a, -0.4 * k); ctx.quadraticCurveTo(0, -0.97 * k, a, -0.4 * k); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-a, -0.02 * k); ctx.quadraticCurveTo(0, -0.92 * k, a, -0.02 * k); ctx.stroke();
+  ctx.lineWidth = 0.018 * k;
+  for (let i = -7; i <= 7; i++) {
+    const x = i * a / 8, s = (x / a + 1) / 2, yl = (1 - 2 * s * (1 - s)) * -0.02 * k + 2 * s * (1 - s) * -0.92 * k;
+    const yu = (1 - 2 * s * (1 - s)) * -0.4 * k + 2 * s * (1 - s) * -0.97 * k;
+    ctx.beginPath(); ctx.moveTo(x, yu); ctx.lineTo(x + (i % 2 ? 1 : -1) * a / 16, yl); ctx.stroke();
+    if (yl < -0.24 * k) { ctx.beginPath(); ctx.moveTo(x, yl); ctx.lineTo(x, -0.21 * k); ctx.stroke(); }
+  }
+  ctx.lineWidth = lw;
+}
+function shell(ctx, x, w, hgt, lean) {   // one Opera House "sail"
+  ctx.beginPath(); ctx.moveTo(x - w / 2, 0);
+  ctx.quadraticCurveTo(x - w * 0.15 + lean, -hgt * 0.95, x + w * 0.45 + lean, -hgt);
+  ctx.quadraticCurveTo(x + w * 0.28, -hgt * 0.45, x + w / 2, 0); ctx.closePath();
+}
+function operaHouse(ctx, k) {            // the Opera House: white shells on a wide podium
+  ctx.fillRect(-0.85 * k, -0.08 * k, 1.7 * k, 0.08 * k);
+  [[-0.55, 0.3, 0.34], [-0.3, 0.36, 0.5], [-0.02, 0.4, 0.62], [0.3, 0.3, 0.4], [0.52, 0.26, 0.3]].forEach(([x, w, hh]) => { shell(ctx, x * k, w * k, hh * k, 0.03 * k); ctx.save(); ctx.translate(0, -0.08 * k); ctx.fill(); ctx.restore(); });
+}
+function sailboat(ctx, k) {
+  ctx.beginPath(); ctx.moveTo(-0.3 * k, -0.12 * k); ctx.lineTo(0.3 * k, -0.12 * k); ctx.lineTo(0.2 * k, 0); ctx.lineTo(-0.2 * k, 0); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(0, -0.16 * k); ctx.lineTo(0, -0.95 * k); ctx.lineTo(0.28 * k, -0.2 * k); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(-0.04 * k, -0.2 * k); ctx.lineTo(-0.04 * k, -0.7 * k); ctx.lineTo(-0.24 * k, -0.2 * k); ctx.closePath(); ctx.fill();
+}
+function skyline(S, baseY, hgt, t, start, { label = false } = {}) {
+  const { ctx, W, u, portrait } = S;
+  const items = [
+    { x: 0.09, f: cbd, k: 0.85, c: BRAND.navy, a: 0.1 },
+    { x: 0.23, f: sydneyTower, k: 1.05, c: BRAND.navy, a: 0.14 },
+    { x: 0.46, f: harbourBridge, k: 0.55, c: "#5B6B85", a: 0.22 },
+    { x: 0.73, f: operaHouse, k: 0.75, c: SEA, a: 0.3 },
+    { x: 0.92, f: sailboat, k: 0.55, c: BRAND.navy, a: 0.16, bob: true },
+  ];
+  items.forEach((it, i) => {
+    const p = easeOut(prog(t, start + i * 0.1, 0.7));
+    if (p <= 0) return;
+    const x = portrait ? W * (0.5 + (it.x - 0.5) * 1.05) : W * it.x, k = hgt * it.k;
+    ctx.save(); ctx.globalAlpha = it.a * p;
+    ctx.translate(x + (it.bob ? Math.sin(t * 0.7) * 10 * u : 0), baseY + (1 - p) * hgt * 0.35 + (it.bob ? Math.sin(t * 1.6) * 3 * u : 0));
+    ctx.fillStyle = it.c; ctx.strokeStyle = it.c; it.f(ctx, k); ctx.restore();
+  });
+  // the harbour
+  const wp = easeOut(prog(t, start, 0.8));
+  if (wp > 0) {
+    ctx.save(); ctx.globalAlpha = 0.16 * wp; ctx.strokeStyle = SEA; ctx.lineWidth = 4 * u;
+    for (let r = 0; r < 2; r++) {
+      ctx.beginPath();
+      for (let x = 0; x <= W; x += 20 * u) { const y = baseY - 10 * u - r * 16 * u + Math.sin(x / (60 * u) + t * 1.5 + r) * 4 * u; x ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+  if (label) {
+    const p = easeOut(prog(t, start + 0.8, 0.5));
+    if (p > 0) {
+      ctx.save(); ctx.globalAlpha = p * 0.8; setFont(ctx, "sub", (portrait ? 26 : 20) * u, 800); spacing(ctx, 6 * u);
+      ctx.fillStyle = BRAND.muted; ctx.textAlign = "center"; ctx.fillText("SYDNEY · AUSTRALIA", W / 2, baseY - hgt * 1.3); ctx.restore();
+    }
+  }
+}
+
+/* ---------- icons: white, centred in a coloured circle of radius R ---------- */
+function pen(ctx, R) { ctx.strokeStyle = "#fff"; ctx.fillStyle = "#fff"; ctx.lineWidth = R * 0.075; ctx.lineCap = "round"; ctx.lineJoin = "round"; }
+function waves(ctx, R, t, y0, rows = 2) {
+  ctx.lineWidth = R * 0.05;
+  for (let r = 0; r < rows; r++) {
+    ctx.beginPath();
+    for (let x = -R * 0.6; x <= R * 0.6; x += R * 0.06) { const y = R * (y0 + r * 0.14) + Math.sin(x / (R * 0.12) + t * 3 + r) * R * 0.03; x > -R * 0.6 ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+    ctx.stroke();
+  }
+}
+const ICONS = {
+  plane(ctx, R, t) {                      // a plane landing
+    pen(ctx, R);
+    const d = easeOut(prog(t, 0.4, 1.2));
+    ctx.translate((1 - d) * -R * 0.5, (1 - d) * -R * 0.35); ctx.rotate(-0.35 + d * 0.3);
+    const s = R * 0.5;
+    ctx.beginPath();
+    ctx.moveTo(-s, -s * 0.08); ctx.lineTo(s * 0.8, -s * 0.12); ctx.quadraticCurveTo(s * 1.05, 0, s * 0.8, s * 0.12); ctx.lineTo(-s, s * 0.08); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-s * 0.05, 0); ctx.lineTo(-s * 0.45, -s * 0.75); ctx.lineTo(-s * 0.2, -s * 0.75); ctx.lineTo(s * 0.3, 0); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-s * 0.05, 0); ctx.lineTo(-s * 0.45, s * 0.75); ctx.lineTo(-s * 0.2, s * 0.75); ctx.lineTo(s * 0.3, 0); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-s * 0.85, 0); ctx.lineTo(-s * 1.05, -s * 0.35); ctx.lineTo(-s * 0.9, -s * 0.35); ctx.lineTo(-s * 0.6, 0); ctx.closePath(); ctx.fill();
+  },
+  sails(ctx, R, t, color) {               // the Opera House shells by the water
+    pen(ctx, R);
+    ctx.save(); ctx.translate(0, R * 0.2);
+    ctx.fillRect(-R * 0.62, -R * 0.02, R * 1.24, R * 0.08);
+    [[-0.34, 0.36, 0.42], [-0.04, 0.46, 0.6], [0.3, 0.36, 0.44]].forEach(([x, w, hh], i) => {
+      const rise = easeBack(prog(t, 0.3 + i * 0.15, 0.5));
+      if (rise <= 0) return;
+      ctx.save(); ctx.scale(1, rise);
+      shell(ctx, x * R, w * R, hh * R, R * 0.03); ctx.fill();
+      ctx.strokeStyle = color; ctx.lineWidth = R * 0.03; ctx.stroke(); ctx.restore();
+    });
+    ctx.restore();
+    ctx.strokeStyle = "#fff"; waves(ctx, R, t, 0.42);
+  },
+  bridge(ctx, R, t) {                     // the Harbour Bridge, with a walker crossing
+    pen(ctx, R);
+    const a = R * 0.58, arch = (x, y1, yc) => { const s = (x / a + 1) / 2; return (1 - 2 * s * (1 - s)) * y1 + 2 * s * (1 - s) * yc; };
+    ctx.fillRect(-R * 0.74, -R * 0.12, R * 0.14, R * 0.36); ctx.fillRect(R * 0.6, -R * 0.12, R * 0.14, R * 0.36);
+    ctx.lineWidth = R * 0.05;
+    ctx.beginPath(); ctx.moveTo(-a, -R * 0.1); ctx.quadraticCurveTo(0, -R * 0.78, a, -R * 0.1); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-a, R * 0.2); ctx.quadraticCurveTo(0, -R * 0.62, a, R * 0.2); ctx.stroke();
+    ctx.lineWidth = R * 0.022;
+    for (let i = -4; i <= 4; i++) {
+      const x = i * a / 5, yl = arch(x, R * 0.2, -R * 0.62);
+      ctx.beginPath(); ctx.moveTo(x, arch(x, -R * 0.1, -R * 0.78)); ctx.lineTo(x, yl); ctx.stroke();
+      if (yl < R * 0.04) { ctx.beginPath(); ctx.moveTo(x, yl); ctx.lineTo(x, R * 0.06); ctx.stroke(); }
+    }
+    ctx.fillRect(-R * 0.82, R * 0.04, R * 1.64, R * 0.06);
+    const wx = -R * 0.5 + ((t * 0.12) % 1) * R, step = Math.sin(t * 8) * R * 0.02;   // a tiny walker
+    circle(ctx, wx, -R * 0.08, R * 0.035); ctx.fill();
+    ctx.lineWidth = R * 0.03; ctx.beginPath(); ctx.moveTo(wx, -R * 0.04); ctx.lineTo(wx, R * 0.0); ctx.lineTo(wx - step, R * 0.04); ctx.moveTo(wx, R * 0.0); ctx.lineTo(wx + step, R * 0.04); ctx.stroke();
+    ctx.strokeStyle = "#fff"; waves(ctx, R, t, 0.34);
+  },
+  coffee(ctx, R, t, color) {              // a flat white with a heart on top, steaming
+    pen(ctx, R);
+    ctx.beginPath(); ctx.ellipse(0, R * 0.36, R * 0.58, R * 0.1, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-R * 0.42, -R * 0.06); ctx.lineTo(R * 0.42, -R * 0.06);
+    ctx.quadraticCurveTo(R * 0.4, R * 0.32, 0, R * 0.32); ctx.quadraticCurveTo(-R * 0.4, R * 0.32, -R * 0.42, -R * 0.06); ctx.fill();
+    ctx.lineWidth = R * 0.07; ctx.beginPath(); ctx.arc(R * 0.46, R * 0.08, R * 0.12, -Math.PI / 2, Math.PI / 2); ctx.stroke();
+    ctx.fillStyle = color; ctx.globalAlpha = 0.9; ctx.beginPath(); ctx.ellipse(0, -R * 0.06, R * 0.36, R * 0.08, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = 1; ctx.fillStyle = "#fff";
+    ctx.save(); ctx.translate(0, -R * 0.06); ctx.scale(1, 0.45); const hs = R * 0.1;   // latte-art heart
+    ctx.beginPath(); ctx.moveTo(0, hs * 0.9); ctx.bezierCurveTo(-hs * 1.4, 0, -hs * 0.6, -hs * 1.1, 0, -hs * 0.35); ctx.bezierCurveTo(hs * 0.6, -hs * 1.1, hs * 1.4, 0, 0, hs * 0.9); ctx.fill(); ctx.restore();
+    ctx.strokeStyle = "#fff"; ctx.lineWidth = R * 0.04;
+    [-0.12, 0.06, 0.22].forEach((x, i) => {
+      ctx.globalAlpha = 0.45 + 0.45 * Math.sin(t * 3 + i);
+      ctx.beginPath(); ctx.moveTo(x * R, -R * 0.2);
+      ctx.bezierCurveTo(x * R + R * 0.08, -R * 0.32, x * R - R * 0.08, -R * 0.42, x * R, -R * 0.56 - Math.sin(t * 2 + i) * R * 0.03); ctx.stroke();
+    });
+    ctx.globalAlpha = 1;
+  },
+  bus(ctx, R, t) {                        // a bus driving in
+    pen(ctx, R);
+    ctx.translate((1 - easeOut(prog(t, 0.4, 0.9))) * R * 0.9, Math.sin(t * 14) * R * 0.006);
+    roundRect(ctx, -R * 0.62, -R * 0.34, R * 1.24, R * 0.56, R * 0.1); ctx.fill();
+    ctx.save(); ctx.globalCompositeOperation = "destination-out";
+    for (let i = 0; i < 4; i++) { roundRect(ctx, -R * 0.54 + i * R * 0.24, -R * 0.26, R * 0.19, R * 0.18, R * 0.03); ctx.fill(); }
+    roundRect(ctx, R * 0.42, -R * 0.26, R * 0.13, R * 0.3, R * 0.03); ctx.fill();
+    [-0.34, 0.34].forEach(x => { circle(ctx, x * R, R * 0.22, R * 0.15); ctx.fill(); });
+    ctx.restore();
+    [-0.34, 0.34].forEach(x => { circle(ctx, x * R, R * 0.22, R * 0.1); ctx.fill(); });
+    ctx.fillRect(-R * 0.75, R * 0.36, R * 1.5, R * 0.04);
+  },
+  beach(ctx, R, t) {                      // sun, waves and the red-and-yellow lifeguard flag
+    pen(ctx, R);
+    ctx.save(); ctx.translate(R * 0.3, -R * 0.32); circle(ctx, 0, 0, R * 0.13); ctx.fill();
+    ctx.rotate(t * 0.6); ctx.lineWidth = R * 0.035;
+    for (let i = 0; i < 8; i++) { ctx.rotate(Math.PI / 4); ctx.beginPath(); ctx.moveTo(R * 0.19, 0); ctx.lineTo(R * 0.27, 0); ctx.stroke(); }
+    ctx.restore();
+    ctx.fillRect(-R * 0.44, -R * 0.48, R * 0.04, R * 0.72);
+    const fx = -R * 0.4, fy = -R * 0.47, fw = R * 0.36, fh = R * 0.24, wv = k => Math.sin(t * 4 + k * 3) * R * 0.025;
+    const flagPath = (y0, y1) => { ctx.beginPath(); ctx.moveTo(fx, y0); ctx.quadraticCurveTo(fx + fw / 2, y0 + wv(0), fx + fw, y0 + wv(1)); ctx.lineTo(fx + fw, y1 + wv(1)); ctx.quadraticCurveTo(fx + fw / 2, y1 + wv(0), fx, y1); ctx.closePath(); };
+    flagPath(fy, fy + fh / 2); ctx.fillStyle = BRAND.red; ctx.fill();
+    flagPath(fy + fh / 2, fy + fh); ctx.fillStyle = BRAND.sun; ctx.fill();
+    flagPath(fy, fy + fh); ctx.lineWidth = R * 0.025; ctx.stroke();
+    ctx.fillStyle = "#fff"; waves(ctx, R, t, 0.22, 3);
+  },
+};
+
+/* =========================================================
+   Scenes (durations in bars; animations on beats)
+   ========================================================= */
+const intro = {
+  dur: 3.4, chrome: false,
+  draw(S, t) {
+    const { ctx, W, H, portrait } = S;
+    const lw = W * (portrait ? 0.82 : 0.56) * (0.94 + 0.06 * easeOut(prog(t, 0, 3.2))), lh = lw * LOGO_RATIO;
+    drawLogo(ctx, t * 1.2, (W - lw) / 2, (H - lh) / 2, lw);
+  },
+};
+
+const title = {
+  dur: BAR * 4,
+  draw(S, t) {
+    const { ctx, W, H, u, portrait } = S;
+    sunny(S, t, 0.45);
+    skyline(S, H - 8 * u, H * (portrait ? 0.14 : 0.21), t, 0.1);
+    const py = H * (portrait ? 0.26 : 0.2), ps = (portrait ? 34 : 34) * u;
+    setFont(ctx, "sub", ps, 800);
+    const w1 = ctx.measureText("G'DAY!").width + ps * 1.8, w2 = ctx.measureText("WELCOME TO SYDNEY!").width + ps * 1.8, gp = 24 * u;
+    const x1 = W / 2 - (w1 + gp + w2) / 2 + w1 / 2, x2 = x1 + w1 / 2 + gp + w2 / 2;
+    pill(S, "G'DAY!", x1, py, ps, prog(t, beats(1), 0.45), { bg: BRAND.red, fg: "#fff" });
+    pill(S, "WELCOME TO SYDNEY!", x2, py, ps, prog(t, beats(2), 0.45), { bg: BRAND.navy, fg: "#fff" });
+    const g = easeOut(prog(t, beats(2.5), 0.4));
+    if (g > 0) {
+      ctx.save(); ctx.globalAlpha = g; setFont(ctx, "sub", (portrait ? 28 : 24) * u, 700); ctx.fillStyle = BRAND.muted; ctx.textAlign = "center";
+      ctx.fillText("G'day = Hello! (Australian English)", W / 2, py + ps * 2.1); ctx.restore();
+    }
+    eyebrow(S, "TRAVEL ENGLISH · A2–B1", W / 2, H * (portrait ? 0.4 : 0.38), easeOut(prog(t, beats(4), 0.4)));
+    if (portrait) {
+      const s = fitSize(ctx, "IN SYDNEY", "display", 290 * u, W * 0.86), y = H * 0.52;
+      riseText(ctx, "A DAY", W / 2, y, s, BRAND.navy, prog(t, beats(4.5), 0.6));
+      riseText(ctx, "IN SYDNEY", W / 2, y + s * 0.92, s, BRAND.navy, prog(t, beats(5), 0.6));
+      slabText(ctx, "ENGLISH FOR TRAVEL", W / 2, y + s * 1.85, s * 0.42, prog(t, beats(7), 0.45), prog(t, beats(7) + 0.15, 0.5));
+    } else {
+      const s = fitSize(ctx, "A DAY IN SYDNEY", "display", 240 * u, W * 0.8), y = H * 0.58;
+      riseText(ctx, "A DAY IN SYDNEY", W / 2, y, s, BRAND.navy, prog(t, beats(4.5), 0.6));
+      slabText(ctx, "ENGLISH FOR TRAVEL", W / 2, y + s * 0.76, s * 0.4, prog(t, beats(7), 0.45), prog(t, beats(7) + 0.15, 0.5));
+    }
+  },
+};
+
+const route = {
+  dur: BAR * 3,
+  draw(S, t) {
+    const { ctx, W, H, u, portrait } = S;
+    eyebrow(S, "TODAY'S TRIP", W / 2, H * (portrait ? 0.22 : 0.2), easeOut(prog(t, beats(0.5), 0.4)));
+    const ts = fitSize(ctx, "6 STOPS · 6 USEFUL PHRASES", "display", (portrait ? 120 : 120) * u, W * 0.88);
+    riseText(ctx, "6 STOPS · 6 USEFUL PHRASES", W / 2, H * (portrait ? 0.3 : 0.33), ts, BRAND.navy, prog(t, beats(1), 0.55));
+    // a winding route with six stops
+    const pts = STOPS.map((_, i) => portrait
+      ? [W * (i % 2 ? 0.68 : 0.32), H * (0.42 + i * 0.085)]
+      : [W * (0.12 + i * 0.152), H * (0.62 + (i % 2 ? 0.1 : -0.04))]);
+    const lp = easeInOut(prog(t, beats(2), beats(6)));
+    ctx.save(); ctx.strokeStyle = BRAND.line; ctx.lineWidth = 6 * u; ctx.setLineDash([2 * u, 16 * u]); ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(...pts[0]);
+    const seg = lp * (pts.length - 1);
+    for (let i = 1; i < pts.length && i - 1 < seg; i++) {
+      const f = clamp(seg - (i - 1)), [x0, y0] = pts[i - 1], [x1, y1] = pts[i];
+      ctx.lineTo(x0 + (x1 - x0) * f, y0 + (y1 - y0) * f);
+    }
+    ctx.stroke(); ctx.restore();
+    STOPS.forEach((st, i) => {
+      const p = easeBack(prog(t, beats(2 + i), 0.4));
+      if (p <= 0) return;
+      const [x, y] = pts[i], R = (portrait ? 58 : 50) * u;
+      ctx.save(); ctx.translate(x, y); ctx.scale(p, p);
+      shadow(ctx, u, true, 0.2); ctx.fillStyle = st.color; circle(ctx, 0, 0, R); ctx.fill(); shadow(ctx, u, false);
+      ctx.save(); circle(ctx, 0, 0, R * 0.98); ctx.clip(); ICONS[st.icon](ctx, R * 0.95, t + 2, st.color); ctx.restore();
+      ctx.restore();
+      ctx.save(); ctx.globalAlpha = clamp(p); setFont(ctx, "sub", (portrait ? 24 : 18) * u, 800); spacing(ctx, 2 * u);
+      ctx.fillStyle = BRAND.navy; ctx.textAlign = portrait ? (i % 2 ? "right" : "left") : "center";
+      const lx = portrait ? x + (i % 2 ? -R - 20 * u : R + 20 * u) : x, ly = portrait ? y + 8 * u : y + R + 40 * u;
+      ctx.fillText(`${i + 1}. ${portrait ? st.place : st.short}`, lx, ly); ctx.restore();
+    });
+  },
+};
+
+const STOP_BARS = 4;
+function stopScene(i) {
+  const st = STOPS[i];
+  return {
+    dur: BAR * STOP_BARS, wipe: i === 0,
+    draw(S, t, dur) {
+      const { ctx, W, H, u, portrait } = S;
+      const out = i < STOPS.length - 1 ? easeInOut(prog(t, dur - 0.35, 0.35)) : 0;
+      ctx.translate(-out * 80 * u, 0);
+      const L = portrait
+        ? { cx: W / 2, cy: H * 0.27, R: 230 * u, x: W / 2, align: "center", maxW: W * 0.88, yNum: H * 0.47, yPlace: H * 0.56, yCard: H * 0.6, placeSize: 170 * u, fPh: 54 * u }
+        : { cx: W * 0.27, cy: H * 0.53, R: 225 * u, x: W * 0.47, align: "left", maxW: W * 0.47, yNum: H * 0.25, yPlace: H * 0.42, yCard: H * 0.48, placeSize: 140 * u, fPh: 46 * u };
+      // icon in a coloured circle with a slowly turning dotted orbit
+      const pop = easeBack(prog(t, beats(1), 0.55));
+      if (pop > 0) {
+        ctx.save(); ctx.translate(L.cx, L.cy);
+        ctx.save(); ctx.rotate(t * 0.25); ctx.setLineDash([6 * u, 16 * u]); ctx.strokeStyle = BRAND.line; ctx.lineWidth = 3 * u;
+        ctx.globalAlpha = clamp(pop); circle(ctx, 0, 0, L.R * 1.2 * Math.min(1, pop)); ctx.stroke(); ctx.restore();
+        ctx.scale(pop, pop);
+        shadow(ctx, u, true, 0.22); ctx.fillStyle = st.color; circle(ctx, 0, 0, L.R); ctx.fill(); shadow(ctx, u, false);
+        ctx.save(); circle(ctx, 0, 0, L.R * 0.98); ctx.clip(); ICONS[st.icon](ctx, L.R, t - beats(1), st.color); ctx.restore();
+        ctx.restore();
+      }
+      eyebrow(S, `STOP ${i + 1} / ${STOPS.length}`, L.x, L.yNum, easeOut(prog(t, beats(2), 0.4)), L.align, st.color);
+      const ps = fitSize(ctx, st.place, "display", L.placeSize, L.maxW);
+      riseText(ctx, st.place, L.x, L.yPlace, ps, BRAND.navy, prog(t, beats(2.5), 0.55), L.align);
+      // phrase card
+      const bp = easeOut(prog(t, beats(4), 0.45));
+      let cardBottom = L.yCard;
+      if (bp > 0) {
+        const fs = L.fPh, padB = 32 * u, bar = 10 * u, bw = L.maxW, top = 40 * u;
+        setFont(ctx, "sub", fs, 700);
+        const lines = layoutRich(ctx, st.phrase, bw - padB * 2 - bar);
+        const lh = fs * 1.4, bh = top + (lines.length - 1) * lh + fs * 1.1 + padB * 2;
+        const bx = L.align === "center" ? L.x - bw / 2 : L.x, by = L.yCard + (1 - bp) * 30 * u;
+        cardBottom = L.yCard + bh;
+        ctx.save(); ctx.globalAlpha = bp;
+        shadow(ctx, u, true, 0.12); ctx.fillStyle = "#fff"; roundRect(ctx, bx, by, bw, bh, 22 * u); ctx.fill(); shadow(ctx, u, false);
+        ctx.save(); roundRect(ctx, bx, by, bw, bh, 22 * u); ctx.clip(); ctx.fillStyle = st.color; ctx.fillRect(bx, by, bar, bh); ctx.restore();
+        setFont(ctx, "sub", 20 * u, 800); spacing(ctx, 4 * u); ctx.fillStyle = BRAND.muted; ctx.textAlign = "left";
+        ctx.fillText("SAY IT LIKE THIS", bx + bar + padB, by + padB + 14 * u); spacing(ctx, 0);
+        ctx.restore();
+        const ntok = lines.reduce((a, l) => a + l.tokens.length, 0);
+        setFont(ctx, "sub", fs, 700);
+        drawRich(ctx, lines, L.align === "center" ? bx + bw / 2 + bar / 2 : bx + bar + padB, by + padB + top + fs * 0.88, fs, lh, {
+          align: L.align === "center" ? "center" : "left", color: BRAND.navy, hlBg: st.color, hlColor: "#fff",
+          reveal: k => prog(t, beats(4.5) + k * BEAT / 4, 0.3), hlP: prog(t, beats(4.5) + Math.max(ntok * BEAT / 4, beats(2)) + beats(0.5), 0.35),
+        });
+      }
+      // useful word
+      const wp = easeBack(prog(t, beats(9), 0.45));
+      if (wp > 0) {
+        const fs = (portrait ? 40 : 34) * u, y = cardBottom + (portrait ? 100 : 90) * u;
+        ctx.save(); ctx.globalAlpha = clamp(wp);
+        setFont(ctx, "sub", 22 * u, 800); spacing(ctx, 4 * u); ctx.fillStyle = st.color; ctx.textAlign = L.align;
+        ctx.fillText("USEFUL WORD", L.x, y - fs * 1.2); spacing(ctx, 0);
+        setFont(ctx, "sub", fs, 800); const ww = ctx.measureText(st.word).width;
+        setFont(ctx, "sub", fs * 0.9, 600); const mw = ctx.measureText(" = " + st.means).width;
+        const x0 = L.align === "center" ? L.x - (ww + mw) / 2 : L.x;
+        setFont(ctx, "sub", fs, 800); ctx.fillStyle = BRAND.navy; ctx.textAlign = "left"; ctx.fillText(st.word, x0, y);
+        setFont(ctx, "sub", fs * 0.9, 600); ctx.fillStyle = BRAND.muted; ctx.fillText(" = " + st.means, x0 + ww, y);
+        ctx.restore();
+      }
+      fadeOut(S, out);
+    },
+  };
+}
+
+const recap = {
+  dur: BAR * 4,
+  draw(S, t) {
+    const { ctx, W, H, u, portrait } = S;
+    eyebrow(S, "WELL DONE!", W / 2, H * (portrait ? 0.15 : 0.15), easeOut(prog(t, beats(0.5), 0.4)));
+    const ts = fitSize(ctx, "YOUR SYDNEY PHRASES", "display", 110 * u, W * 0.86);
+    riseText(ctx, "YOUR SYDNEY PHRASES", W / 2, H * (portrait ? 0.22 : 0.26), ts, BRAND.navy, prog(t, beats(1), 0.5));
+    const cols = portrait ? 1 : 3, gap = (portrait ? 26 : 26) * u, gw = W * (portrait ? 0.88 : 0.9);
+    const cw = (gw - gap * (cols - 1)) / cols, ch = (portrait ? 170 : 200) * u, top = H * (portrait ? 0.26 : 0.33);
+    STOPS.forEach((st, k) => {
+      const p = easeBack(prog(t, beats(2 + k), 0.4));
+      if (p <= 0) return;
+      const c = k % cols, r = Math.floor(k / cols);
+      const x = W / 2 - gw / 2 + c * (cw + gap), y = top + r * (ch + gap);
+      ctx.save(); ctx.translate(x + cw / 2, y + ch / 2); ctx.scale(p, p);
+      shadow(ctx, u, true, 0.12); ctx.fillStyle = "#fff"; roundRect(ctx, -cw / 2, -ch / 2, cw, ch, 20 * u); ctx.fill(); shadow(ctx, u, false);
+      ctx.save(); roundRect(ctx, -cw / 2, -ch / 2, cw, ch, 20 * u); ctx.clip(); ctx.fillStyle = st.color; ctx.fillRect(-cw / 2, -ch / 2, 10 * u, ch); ctx.restore();
+      const R = 30 * u, ix = -cw / 2 + 34 * u + R, iy = -ch / 2 + 30 * u + R;
+      ctx.fillStyle = st.color; circle(ctx, ix, iy, R); ctx.fill();
+      ctx.save(); circle(ctx, ix, iy, R * 0.98); ctx.clip(); ctx.translate(ix, iy); ICONS[st.icon](ctx, R, 3, st.color); ctx.restore();
+      setFont(ctx, "sub", 18 * u, 800); spacing(ctx, 3 * u); ctx.fillStyle = st.color; ctx.textAlign = "left";
+      ctx.fillText(st.place, ix + R + 16 * u, iy + 6 * u); spacing(ctx, 0);
+      const fs = (portrait ? 34 : 28) * u; setFont(ctx, "sub", fs, 700);
+      const lines = layoutRich(ctx, st.phrase, cw - 70 * u);
+      drawRich(ctx, lines, -cw / 2 + 34 * u, iy + R + fs * 1.5, fs, fs * 1.35, { color: BRAND.navy, hlBg: null, hlText: st.color });
+      ctx.restore();
+    });
+  },
+};
+
+const SLANG = [["G'day", "hello"], ["No worries", "it's OK"], ["arvo", "afternoon"], ["brekkie", "breakfast"]];
+const tip = {
+  dur: BAR * 3,
+  draw(S, t) {
+    const { ctx, W, H, u, portrait } = S;
+    sunny(S, t, 0.3);
+    eyebrow(S, "AUSSIE ENGLISH", W / 2, H * (portrait ? 0.27 : 0.2), easeOut(prog(t, beats(0.5), 0.4)));
+    const s1 = fitSize(ctx, "SPEAK LIKE A LOCAL!", "display", (portrait ? 150 : 140) * u, W * 0.88);
+    riseText(ctx, "SPEAK LIKE A LOCAL!", W / 2, H * (portrait ? 0.36 : 0.35), s1, BRAND.navy, prog(t, beats(1), 0.55));
+    const fs = (portrait ? 40 : 36) * u;
+    SLANG.forEach(([w, m], i) => {
+      const x = portrait ? W / 2 : W / 2 + (i % 2 ? 1 : -1) * W * 0.16;
+      const y = portrait ? H * 0.44 + i * fs * 2.45 : H * 0.47 + Math.floor(i / 2) * fs * 2.6;
+      pill(S, `${w} = ${m}`, x, y, fs, prog(t, beats(3 + i), 0.4), { bg: i % 2 ? "#fff" : BRAND.navy, fg: i % 2 ? BRAND.navy : "#fff" });
+    });
+    const yT = H * (portrait ? 0.7 : 0.72), tp = prog(t, beats(8), 0.4);
+    if (tp > 0) {
+      ctx.save(); ctx.globalAlpha = clamp(tp); setFont(ctx, "sub", (portrait ? 40 : 36) * u, 700); ctx.fillStyle = BRAND.muted; ctx.textAlign = "center";
+      ctx.fillText("And in Sydney, “thank you” is often…", W / 2, yT); ctx.restore();
+    }
+    pill(S, "CHEERS!", W / 2, yT + (portrait ? 110 : 95) * u, (portrait ? 56 : 50) * u, prog(t, beats(9), 0.45), { bg: BRAND.red, fg: "#fff" });
+  },
+};
+
+const endCard = {
+  dur: BAR * 3, chrome: false,
+  draw(S, t) {
+    const { ctx, W, H, u, portrait } = S;
+    sunny(S, t, 0.4);
+    skyline(S, H, H * (portrait ? 0.13 : 0.18), t, 0.4, { label: true });
+    const lw = W * (portrait ? 0.7 : 0.3), lh = lw * LOGO_RATIO, ly = H * (portrait ? 0.17 : 0.09);
+    const p = easeOut(prog(t, 0.2, 0.6));
+    if (p > 0) {
+      ctx.save(); ctx.globalAlpha = p; const s = 0.92 + 0.08 * p;
+      ctx.translate(W / 2, ly + lh / 2); ctx.scale(s, s); drawLogo(ctx, 99, -lw / 2, -lh / 2, lw); ctx.restore();
+    }
+    const yA = ly + lh + (portrait ? 130 : 95) * u;
+    eyebrow(S, "MORE LESSONS AT", W / 2, yA, easeOut(prog(t, beats(1), 0.4)), "center", BRAND.navy);
+    const s2 = fitSize(ctx, "YORKEDU.STUDY", "display", (portrait ? 150 : 130) * u, W * 0.8);
+    slabText(ctx, "YORKEDU.STUDY", W / 2, yA + s2 * 0.98, s2, prog(t, beats(2), 0.45), prog(t, beats(2) + 0.15, 0.5));
+    const sp = easeOut(prog(t, beats(4), 0.5));
+    if (sp > 0) {
+      ctx.save(); ctx.globalAlpha = sp; ctx.fillStyle = BRAND.muted; ctx.textAlign = "center";
+      const slogan = "Connect with the world. Grow beyond borders.";
+      setFont(ctx, "sub", fitSize(ctx, slogan, "sub", (portrait ? 40 : 32) * u, W * 0.88, 600), 600);
+      ctx.fillText(slogan, W / 2, yA + s2 * 0.98 + (portrait ? 100 : 80) * u); ctx.restore();
+    }
+  },
+};
+
+/* ---------- running order ---------- */
+const ORDER = [["intro", intro], ["title", title], ["route", route], ...STOPS.map((_, i) => [`stop${i}`, stopScene(i)]), ["recap", recap], ["tip", tip], ["end", endCard]];
+const scenes = ORDER.map(([, s]) => s);
+const IDX = Object.fromEntries(ORDER.map(([n], i) => [n, i]));
+
+/* ---------- sound: sunny Sydney surf-pop + effects on the beat (all notes in D major / B minor) ---------- */
+function cues(tl, sfx) {
+  const out = [], at = (k, x, fn) => out.push({ t: tl.starts[k] + x, fn });
+  const P = [74, 76, 78, 81, 83, 86];
+  at(IDX.intro, 0, T => sfx.sting(T, 1.2));
+  at(IDX.title, beats(1), T => sfx.pop(T, 78));
+  at(IDX.title, beats(2), T => sfx.pop(T, 83));
+  at(IDX.title, beats(4.5), T => sfx.impact(T, 0.3));
+  at(IDX.title, beats(7), T => sfx.whoosh(T, 0.04));
+  at(IDX.route, beats(1), T => sfx.pop(T, 74, 0.06));
+  STOPS.forEach((_, i) => at(IDX.route, beats(2 + i), T => sfx.pluck(T, P[i], 0.06)));
+  STOPS.forEach((_, i) => {
+    const k = IDX[`stop${i}`];
+    at(k, beats(1), T => sfx.pop(T, P[i] - 12, 0.07));
+    at(k, beats(2.5), T => sfx.pluck(T, P[i], 0.04));
+    at(k, beats(4), T => sfx.ding(T, 78, 0.02));
+    at(k, beats(9), T => sfx.pluck(T, 81, 0.04));
+  });
+  at(IDX.recap, beats(1), T => sfx.pop(T, 74, 0.06));
+  STOPS.forEach((_, i) => at(IDX.recap, beats(2 + i), T => sfx.pluck(T, P[i], 0.05)));
+  [0, 1, 2, 3].forEach(i => at(IDX.tip, beats(3 + i), T => sfx.pop(T, [74, 78, 81, 78][i], 0.05)));
+  at(IDX.tip, beats(9), T => sfx.correct(T));
+  at(IDX.end, 0, T => sfx.finale(T));
+  const S0 = tl.starts;
+  return out.concat(sfx.harbour(S0[IDX.title], S0[IDX.end] + 0.1, [
+    { from: S0[IDX.title], mode: "lift" },
+    { from: S0[IDX.route], mode: "groove" },
+    { from: S0[IDX.stop0], mode: "melody" },
+    { from: S0[IDX.recap], mode: "groove" },
+    { from: S0[IDX.tip], mode: "break" },
+  ], { bpm: BPM }));
+}
+
+window.lesson = YorkVideo.mount({
+  el: document.getElementById("app"),
+  title: "York English · Lesson video · A day in Sydney",
+  label: "TRAVEL ENGLISH",
+  fileBase: "york-a-day-in-sydney",
+  scenes, cues,
+});
+</script>
+</body>
+</html>

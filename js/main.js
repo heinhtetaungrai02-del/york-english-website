@@ -81,10 +81,29 @@
   }
 
   /* ---------- Scroll reveal ---------- */
+  // Cards fade in even where the page doesn't mark them (unless a parent already fades in).
+  const AUTO_REVEAL = ".res-card, .mv-card, .principle, .stat, .c-card, .teacher-strip, .nf-link, .why-item, .update, .trust-grid li, .pod-episodes > li";
+  $$(AUTO_REVEAL).forEach((el) => {
+    if (!el.classList.contains("reveal") && !(el.parentElement && el.parentElement.closest(".reveal, .hero, .page-hero"))) el.classList.add("reveal");
+  });
   const revealEls = $$(".reveal, .reveal-line");
   if ("IntersectionObserver" in window && !reduceMotion) {
     const io = new IntersectionObserver((entries) => {
-      entries.forEach((en) => { if (en.isIntersecting) { en.target.classList.add("is-in"); io.unobserve(en.target); } });
+      let n = 0;
+      entries.forEach((en) => {
+        if (!en.isIntersecting) return;
+        const el = en.target;
+        // Items that come into view together follow one another, unless the page sets its own delay.
+        if (el.classList.contains("reveal") && !el.style.getPropertyValue("--d")) el.style.setProperty("--d", `${Math.min(n++, 6) * 0.08}s`);
+        // Once faded in, a card goes back to its own (quicker) hover transitions.
+        if (el.classList.contains("reveal")) el.addEventListener("transitionend", function done(e) {
+          if (e.target !== el || e.propertyName !== "opacity") return;
+          el.removeEventListener("transitionend", done);
+          el.classList.remove("reveal");
+        });
+        el.classList.add("is-in");
+        io.unobserve(el);
+      });
     }, { threshold: 0, rootMargin: "0px 0px -40px 0px" });
     revealEls.forEach((el) => io.observe(el));
   } else {

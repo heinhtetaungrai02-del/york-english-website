@@ -9,6 +9,10 @@
        Leave empty to switch Analytics (and the cookie banner) off. */
     analyticsId: "G-88K71BW966",
     email: "nest@yorkedu.study",
+    /* Newsletter sign-up box in the footer. Sign-ups are posted to this
+       Formspree form and arrive in your inbox with the subject
+       "Newsletter sign-up". Leave empty to hide the box. */
+    newsletter: "https://formspree.io/f/mqpqrnrn",
     phones: [
       { label: "Myanmar", display: "+959 2020104", tel: "+9592020104" },
       { label: "Singapore", display: "+65 85793797", tel: "+6585793797" }
@@ -94,6 +98,23 @@
     footer.innerHTML = `
       <img class="lion-mark" src="assets/img/lion-white.svg" alt="" aria-hidden="true">
       <div class="wrap">
+        ${SITE.newsletter ? `
+        <form class="foot-news" id="newsletter-form" data-endpoint="${SITE.newsletter}" novalidate>
+          <div class="foot-news__text">
+            <h3 id="news-title">Get York English news</h3>
+            <p>New lessons, podcast episodes and intake dates, sent to your inbox. Unsubscribe any time.</p>
+          </div>
+          <div class="foot-news__form">
+            <label class="sr-only" for="news-email">Your email address</label>
+            <input id="news-email" type="email" name="email" placeholder="Your email address" autocomplete="email" required aria-describedby="news-note news-status">
+            <input type="hidden" name="_subject" value="Newsletter sign-up">
+            <input type="hidden" name="form" value="Newsletter">
+            <input class="hp" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">
+            <button class="btn" type="submit">Subscribe</button>
+          </div>
+          <p class="foot-news__note" id="news-note">By subscribing you agree to receive emails from YORK ENGLISH. See our <a href="privacy.html#newsletter">privacy policy</a>.</p>
+          <p class="foot-news__status" id="news-status" role="status" aria-live="polite"></p>
+        </form>` : ""}
         <div class="foot-grid">
           <div class="foot-brand">
             <img src="assets/img/logo-white.svg" alt="York English" width="128" height="64">
@@ -120,6 +141,36 @@
           <span class="foot-legal"><a href="privacy.html">Privacy</a>${SITE.analyticsId ? '<button type="button" data-cookie-settings>Cookie settings</button>' : ""}</span>
         </div>
       </div>`;
+  }
+
+  /* Newsletter sign-up (footer) */
+  const news = document.getElementById("newsletter-form");
+  if (news) {
+    const input = news.elements.email;
+    const status = news.querySelector(".foot-news__status");
+    const btn = news.querySelector('button[type="submit"]');
+    const say = (cls, msg) => { status.className = "foot-news__status " + cls; status.innerHTML = msg; };
+    news.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (news.elements._gotcha.value) return; // bot trap
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(input.value.trim())) {
+        input.setAttribute("aria-invalid", "true");
+        say("bad", "Please enter a valid email address.");
+        input.focus();
+        return;
+      }
+      input.removeAttribute("aria-invalid");
+      btn.disabled = true;
+      try {
+        const r = await fetch(news.dataset.endpoint, { method: "POST", headers: { Accept: "application/json" }, body: new FormData(news) });
+        if (!r.ok) throw new Error(r.status);
+        news.reset();
+        say("ok", "<strong>Thank you!</strong> You're on the list.");
+        if (window.yorkTrack) window.yorkTrack("sign_up", { method: "newsletter" });
+      } catch (err) {
+        say("bad", `Sorry, that didn't work. Please try again or email <a href="mailto:${SITE.email}">${SITE.email}</a>.`);
+      } finally { btn.disabled = false; }
+    });
   }
 
   /* Brand watermarks: faint lion and "YORK" lettering.

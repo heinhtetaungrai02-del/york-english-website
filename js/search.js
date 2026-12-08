@@ -41,7 +41,7 @@
     { t: "January 2027 intake", d: "Registration opens 16 December 2026. Classes start in the first week of January.", u: "announcements.html#january-2027", k: "january 2027 intake register registration enrol enroll dates start new classes" },
     { t: "My Progress", d: "Your XP, level, accuracy, badges and weekly goals, saved in this browser.", u: "progress.html", k: "progress my score scores xp level badges goals stats results" },
     { t: "York Salon: create your avatar", d: "Style your own avatar and download it.", u: "progress.html#avatar", k: "avatar salon profile picture character animal create" },
-    { t: "Contact us", d: "Email, phone numbers in Myanmar and Singapore, and the enquiry form.", u: "contact.html", k: "contact email phone call telephone whatsapp address location myanmar singapore reach" },
+    { t: "Contact us", d: "Email us or send an enquiry. Our team replies by email or WhatsApp.", u: "contact.html", k: "contact email phone call telephone number whatsapp address location myanmar singapore reach" },
     { t: "Send an enquiry", d: "Tell us about your goals and we'll recommend a programme.", u: "contact.html#enquire", k: "enquire enquiry inquiry form message apply join sign up signup register booking book" },
     { t: "Free level test", d: "22 questions, 8 minutes, your level from A1 to C2.", u: "level-test.html", k: "level test placement test assessment exam check my level english test free cefr" },
     { t: "Our instructors", d: "Teacher profiles and our Instructor Selection and Quality Standards.", u: "instructors.html", k: "instructors teachers teacher tutors staff stella david chen standards quality" },

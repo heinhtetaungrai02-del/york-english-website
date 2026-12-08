@@ -13,10 +13,6 @@
        Formspree form and arrive in your inbox with the subject
        "Newsletter sign-up". Leave empty to hide the box. */
     newsletter: "https://formspree.io/f/mqpqrnrn",
-    phones: [
-      { label: "Myanmar", display: "+959 2020104", tel: "+9592020104" },
-      { label: "Singapore", display: "+65 85793797", tel: "+6585793797" }
-    ],
     nav: [
       { id: "home", label: "Home", href: "index.html" },
       { id: "about", label: "About Us", href: "about.html" },
@@ -66,7 +62,6 @@
         <a class="mm-app" href="app.html"><img src="assets/img/icon-192.png" alt="" width="22" height="22"> Get the app</a>
         <a href="help.html"${cur("help")}>Help Centre</a>
         <a href="mailto:${SITE.email}">${SITE.email}</a>
-        ${SITE.phones.map((p) => `<a href="tel:${p.tel}">${p.label}: ${p.display}</a>`).join("")}
       </div>`;
     header.after(mm);
   }
@@ -89,7 +84,6 @@
         </div>
         <div class="cta-contacts reveal" style="--d:.15s">
           <a href="mailto:${SITE.email}"><small>Email</small>${SITE.email}</a>
-          ${SITE.phones.map((p) => `<a href="tel:${p.tel}"><small>${p.label}</small>${p.display}</a>`).join("")}
         </div>
       </div>`;
   });
@@ -136,7 +130,6 @@
             <h3>Contact</h3>
             <ul>
               <li><a href="mailto:${SITE.email}">${SITE.email}</a></li>
-              ${SITE.phones.map((p) => `<li><a href="tel:${p.tel}">${p.label}: ${p.display}</a></li>`).join("")}
             </ul>
           </div>
         </div>
@@ -213,7 +206,7 @@
   document.body.appendChild(veil);
 
   /* FAQ helper chat bubble (js/faq-helper.js) and site search (js/search.js), on every page */
-  ["js/faq-helper.js", "js/search.js?v=20261208-1"].forEach((src) => {
+  ["js/faq-helper.js?v=20261208-2", "js/search.js?v=20261208-2"].forEach((src) => {
     const s = document.createElement("script");
     s.src = src;
     s.defer = true;

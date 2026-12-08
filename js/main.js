@@ -301,7 +301,6 @@
     const rules = {
       name: (v) => v.trim().length >= 2 || "Please enter your full name.",
       email: (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) || "Please enter a valid email address.",
-      phone: (v) => !v.trim() || /^[+\d][\d\s\-()]{6,}$/.test(v.trim()) || "Please enter a valid phone number.",
       programme: (v) => !!v || "Please choose a programme or topic.",
       message: (v) => v.trim().length >= 10 || "Please tell us a little more (at least 10 characters).",
       consent: (_, el) => el.checked || "Please confirm we may contact you."
@@ -354,7 +353,7 @@
       }
       const subject = `Enquiry: ${data.programme} — ${data.name}`;
       const lines = [
-        `Name: ${data.name}`, `Email: ${data.email}`, `Phone: ${data.phone || "-"}`,
+        `Name: ${data.name}`, `Email: ${data.email}`,
         `Location: ${data.location || "-"}`, `Programme / topic: ${data.programme}`,
         `Current level: ${data.level || "Not sure"}`, `Preferred contact: ${data.contact_pref || "Email"}`, "", data.message
       ];

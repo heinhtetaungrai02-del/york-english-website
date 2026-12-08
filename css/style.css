@@ -1565,3 +1565,9 @@ table.simple th { font-family: var(--f-sub); font-size: .72rem; letter-spacing: 
   .search-results a { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) { .search, .search-panel { transition: none; } }
+
+/* ---------- Online-class drawings ---------- */
+.course-laptop { position: absolute; right: 1.1rem; top: 3.3rem; width: 64px; height: auto; transition: transform .5s var(--ease); }
+.course-card:hover .course-laptop { transform: translateY(-3px) rotate(-3deg); }
+.course-top h3, .course-top .course-cat { position: relative; padding-right: 76px; }
+@media (max-width: 959px) { .page-hero-art { max-width: 340px; } }

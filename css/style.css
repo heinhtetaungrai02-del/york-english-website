@@ -1567,7 +1567,34 @@ table.simple th { font-family: var(--f-sub); font-size: .72rem; letter-spacing: 
 @media (prefers-reduced-motion: reduce) { .search, .search-panel { transition: none; } }
 
 /* ---------- Online-class drawings ---------- */
-.course-laptop { position: absolute; right: 1.1rem; top: 3.3rem; width: 64px; height: auto; transition: transform .5s var(--ease); }
+.course-laptop { position: absolute; right: 1.1rem; top: 3.3rem; width: 64px; height: auto; transition: transform .5s var(--ease); overflow: visible; }
 .course-card:hover .course-laptop { transform: translateY(-3px) rotate(-3deg); }
 .course-top h3, .course-top .course-cat { position: relative; padding-right: 76px; }
 @media (max-width: 959px) { .page-hero-art { max-width: 340px; } }
+
+/* ---------- Christmas theme (js/components.js turns on .is-xmas) ---------- */
+.xmas-only { display: none; }
+.is-xmas .xmas-only { display: inline; }
+.is-xmas .brand { position: relative; }
+.brand-hat { position: absolute; width: 34px; left: -9px; top: -6px; transform: rotate(-18deg); pointer-events: none; filter: drop-shadow(0 2px 2px rgba(7,27,58,.2)); }
+@media (min-width: 1080px) { .brand-hat { width: 40px; left: -10px; top: -4px; } }
+.xmas-lights { position: absolute; left: 0; right: 0; bottom: -7px; height: 14px; display: flex; justify-content: space-around; pointer-events: none; z-index: 1; }
+.xmas-lights::before { content: ""; position: absolute; left: 0; right: 0; top: 1px; height: 2px; background: #1F4D33; opacity: .55; }
+.xmas-lights i { position: relative; width: 7px; height: 11px; margin-top: 2px; border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%; background: var(--c); box-shadow: 0 0 8px var(--c); animation: xmas-bulb 1.6s ease-in-out infinite; animation-delay: var(--dl); }
+.xmas-lights i::before { content: ""; position: absolute; left: 1px; right: 1px; top: -2px; height: 3px; border-radius: 1px; background: #1F4D33; }
+.xmas-lights i:nth-child(n+19) { display: none; }
+@media (min-width: 700px) { .xmas-lights i:nth-child(n+19) { display: block; } }
+@keyframes xmas-bulb { 0%,100% { opacity: 1; } 50% { opacity: .45; box-shadow: none; } }
+.snow { position: fixed; inset: 0; pointer-events: none; z-index: 90; overflow: hidden; }
+.snow i { position: absolute; top: -14px; width: var(--s); height: var(--s); border-radius: 50%; background: radial-gradient(circle, #fff 45%, #CFE0F5 100%); opacity: var(--o); box-shadow: 0 0 2px rgba(7,27,58,.18); animation: snow-fall var(--t) linear var(--dl) infinite; }
+@keyframes snow-fall { to { transform: translate3d(var(--dx), calc(100vh + 30px), 0); } }
+.xmas-note { background: linear-gradient(90deg, #B80619, #E50920 45%, #1E8A4F); color: #fff; position: relative; z-index: 3; }
+.xmas-note .wrap { display: flex; align-items: center; gap: .8rem; padding-block: .65rem; }
+.xmas-note p { margin: 0; flex: 1; font-size: .9rem; line-height: 1.4; }
+.xmas-note a { color: #fff; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+.xmas-tree { width: 26px; height: 32px; flex-shrink: 0; }
+.xmas-close { flex-shrink: 0; width: 34px; height: 34px; border: 0; border-radius: 50%; background: rgba(255,255,255,.18); color: #fff; font-size: 1.4rem; line-height: 1; cursor: pointer; }
+.xmas-close:hover, .xmas-close:focus-visible { background: rgba(255,255,255,.32); }
+@media (max-width: 600px) { .xmas-note span { display: none; } .xmas-note p { font-size: .84rem; } }
+@media (prefers-reduced-motion: reduce) { .snow { display: none; } .xmas-lights i { animation: none; } }
+@media print { .snow, .xmas-lights, .xmas-note, .brand-hat { display: none !important; } }

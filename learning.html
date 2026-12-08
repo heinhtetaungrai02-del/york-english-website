@@ -30,7 +30,7 @@
   <link rel="preload" href="assets/fonts/bebas-neue-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=20261208-2">
+  <link rel="stylesheet" href="css/style.css?v=20261208-3">
   <script>document.documentElement.classList.add("js")</script>
   <style>
     .arena-wrap { max-width: 900px; margin: 2.5rem auto 0; scroll-margin-top: calc(var(--header-h) + 16px); }
@@ -85,6 +85,8 @@
             <path class="twinkle" d="M400 260l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" fill="#7FE3C4"/>
             <path class="twinkle float-d2" d="M200 60l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#FF6B5A"/>
             <circle class="twinkle float-d3" cx="60" cy="190" r="4" fill="#fff"/>
+            <!-- Christmas only (see the Christmas theme in js/components.js) -->
+            <g class="xmas-only" aria-hidden="true"><g transform="translate(64 112) rotate(-22)"><path d="M4 46C8 18 34-2 70 4c12 2 22 12 26 24-12-6-22-2-26 18z" fill="#E50920"/><rect x="-2" y="40" width="80" height="18" rx="9" fill="#fff"/><circle cx="97" cy="30" r="10" fill="#fff"/></g></g>
           </svg>
         </div>
       </div>
@@ -189,9 +191,9 @@
   </main>
 
   <footer id="site-footer"></footer>
-  <script src="js/components.js?v=20261208-2"></script>
+  <script src="js/components.js?v=20261208-3"></script>
   <script src="js/quiz.js"></script>
-  <script src="js/main.js?v=20261208-2"></script>
+  <script src="js/main.js?v=20261208-3"></script>
   <script src="js/motion.js"></script>
   <script>
     (function () {

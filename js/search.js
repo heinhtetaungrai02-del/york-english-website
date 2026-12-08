@@ -1,0 +1,373 @@
+/* =========================================================
+   YORK ENGLISH — Site search (the magnifying glass in the header)
+   - Opens with the header button, "/" or Ctrl/⌘ + K.
+   - Searches:
+       PAGES below (pages and their main sections),
+       help.html topics, faq.html questions, resources.html cards
+       and the courses and programmes in js/programmes.js.
+     Help, FAQ, resources and courses are read from those files when
+     search is first opened, so new ones are found automatically.
+     Help and FAQ topics need an id to be linked (help.html#enquiry).
+   - Runs entirely in the visitor's browser: what they type is never
+     sent anywhere, and nothing is recorded in Analytics.
+   - To help people find a page with other words, add them to its
+     "k" (keywords) below, or to SYNONYMS.
+   ========================================================= */
+(function () {
+  if (window.YorkSearch) return;
+
+  /* Pages and sections. t: title, d: short description, u: link, k: extra words people might type */
+  const PAGES = [
+    { t: "Home", d: "Start here: our programmes, the logo film and a quick English challenge.", u: "index.html", k: "home start main welcome" },
+    { t: "Student reviews", d: "Read what students say, or write your own review.", u: "index.html#reviews", k: "reviews review testimonials feedback rating stars rate opinion" },
+    { t: "About us", d: "Our story, mission, vision, values and the YORK promise.", u: "about.html", k: "about story mission vision who company school history" },
+    { t: "Our teaching philosophy", d: "How we encourage learners to think freely, globally and responsibly.", u: "about.html#philosophy", k: "philosophy values beliefs approach" },
+    { t: "Our values", d: "What YORK ENGLISH stands for.", u: "about.html#values", k: "values principles" },
+    { t: "The YORK promise", d: "What every student can expect from us.", u: "about.html#promise", k: "promise guarantee quality" },
+    { t: "Programmes", d: "All our programmes, with filters by level and goal.", u: "programmes.html", k: "programmes programs courses classes lessons study" },
+    { t: "Courses & fees", d: "Courses now open with their length, fee, class size and teacher.", u: "programmes.html#courses", k: "courses fees fee price prices cost costs mmk tuition pay payment weeks duration class size open now" },
+    { t: "CEFR level guide", d: "What the levels A1, A2, B1, B2, C1 and C2 mean.", u: "programmes.html#cefr-title", k: "cefr levels level a1 a2 b1 b2 c1 c2 beginner intermediate advanced" },
+    { t: "Learning: quizzes and games", d: "Free vocabulary, grammar, general knowledge and geography quizzes.", u: "learning.html", k: "learning learn practise practice quiz quizzes games play free" },
+    { t: "Quiz arena", d: "Choose a topic and 5, 8 or 10 questions, then play.", u: "learning.html#arena", k: "quiz quizzes vocabulary grammar general knowledge geography mixed points streak test yourself" },
+    { t: "Learning games", d: "Sentence scramble and Word match.", u: "learning.html#games", k: "games sentence scramble word match matching pairs" },
+    { t: "Resources", d: "Free learning materials, grammar guides, vocabulary cards, articles, videos and the podcast.", u: "resources.html", k: "resources materials free download worksheets" },
+    { t: "Learning materials", d: "Phrase packs, email templates, planners and more.", u: "resources.html#materials", k: "materials worksheets templates planner phrases" },
+    { t: "Grammar guides", d: "Short explanations with examples.", u: "resources.html#grammar", k: "grammar guides tenses rules explanations" },
+    { t: "Vocabulary cards", d: "Tap a card to see its meaning and an example.", u: "resources.html#vocabulary", k: "vocabulary words flashcards cards meanings" },
+    { t: "Articles", d: "Articles on learning, thinking and the world.", u: "resources.html#articles", k: "articles reading blog read" },
+    { t: "Lesson videos", d: "Free English lesson videos.", u: "resources.html#videos", k: "videos video watch lessons youtube" },
+    { t: "Podcast: The York Lounge", d: "Our podcast, coming soon.", u: "resources.html#podcast", k: "podcast audio listen episodes york lounge" },
+    { t: "Announcements", d: "News, the January 2027 intake and the latest website updates.", u: "announcements.html", k: "announcements news updates new latest what's whats" },
+    { t: "January 2027 intake", d: "Registration opens 16 December 2026. Classes start in the first week of January.", u: "announcements.html#january-2027", k: "january 2027 intake register registration enrol enroll dates start new classes" },
+    { t: "My Progress", d: "Your XP, level, accuracy, badges and weekly goals, saved in this browser.", u: "progress.html", k: "progress my score scores xp level badges goals stats results" },
+    { t: "York Salon: create your avatar", d: "Style your own avatar and download it.", u: "progress.html#avatar", k: "avatar salon profile picture character animal create" },
+    { t: "Contact us", d: "Email, phone numbers in Myanmar and Singapore, and the enquiry form.", u: "contact.html", k: "contact email phone call telephone whatsapp address location myanmar singapore reach" },
+    { t: "Send an enquiry", d: "Tell us about your goals and we'll recommend a programme.", u: "contact.html#enquire", k: "enquire enquiry inquiry form message apply join sign up signup register booking book" },
+    { t: "Free level test", d: "22 questions, 8 minutes, your level from A1 to C2.", u: "level-test.html", k: "level test placement test assessment exam check my level english test free cefr" },
+    { t: "Our instructors", d: "Teacher profiles and our Instructor Selection and Quality Standards.", u: "instructors.html", k: "instructors teachers teacher tutors staff stella david chen standards quality" },
+    { t: "FAQ", d: "Answers to common questions.", u: "faq.html", k: "faq questions answers frequently asked" },
+    { t: "Help Centre", d: "Step-by-step help for everything on this website.", u: "help.html", k: "help support how guide instructions problem trouble" },
+    { t: "Student safety", d: "Our commitments, class rules, online safety and reporting a concern.", u: "safety.html", k: "safety safe rules bullying protection child safeguarding" },
+    { t: "Report a concern", d: "How to tell us if something feels wrong.", u: "safety.html#report", k: "report concern complaint bullying harassment emergency" },
+    { t: "Get the app", d: "Install YORK ENGLISH on your phone. Free, no app store needed.", u: "app.html", k: "app install download phone iphone android mobile home screen offline" },
+    { t: "Privacy policy", d: "How we use enquiries, cookies and your learning data.", u: "privacy.html", k: "privacy policy data cookies personal information gdpr" }
+  ];
+
+  /* Shown before anything is typed */
+  const POPULAR = ["level-test.html", "programmes.html#courses", "contact.html#enquire", "announcements.html#january-2027", "help.html", "app.html"];
+
+  /* Words people might use -> words the site uses */
+  const SYNONYMS = {
+    fee: "fees cost costs price prices pay payment tuition mmk money charge",
+    join: "enrol enroll register registration sign signup apply admission enquire enquiry",
+    level: "placement assessment cefr",
+    teacher: "teachers instructor instructors tutor tutors",
+    app: "install download phone mobile",
+    contact: "call phone email whatsapp",
+    course: "courses programme programmes program programs class classes lesson lessons",
+    video: "videos watch",
+    quiz: "quizzes game games test",
+    help: "how support guide",
+    safety: "safe bullying concern"
+  };
+  const EXPAND = {};
+  Object.entries(SYNONYMS).forEach(([k, words]) => {
+    const group = [k].concat(words.split(" "));
+    group.forEach((w) => { EXPAND[w] = (EXPAND[w] || []).concat(group.filter((x) => x !== w)); });
+  });
+
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const clean = (s) => String(s || "").replace(/\s+/g, " ").trim();
+  const norm = (s) => String(s || "").toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/[’']/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+  const stem = (w) => (w.length > 4 ? w.replace(/(ies|es|s|ing|ed)$/, "") : w);
+  const words = (s) => norm(s).split(" ").filter(Boolean);
+
+  /* ---------- Index ---------- */
+  let ITEMS = [];
+  const add = (type, t, d, u, k, text) => {
+    const item = { type, t: clean(t), d: clean(d), u, text: clean(text || d) };
+    item.tw = words(item.t);
+    item.kw = words(k || "");
+    item.xw = words(item.text);
+    ITEMS.push(item);
+  };
+  PAGES.forEach((p) => add("Page", p.t, p.d, p.u, p.k));
+
+  let loading = null;
+  const getDoc = async (url) => {
+    const page = url.replace(/[?#].*$/, "");
+    if (location.pathname.split("/").pop() === page) return document;
+    const res = await fetch(url, { credentials: "same-origin" });
+    if (!res.ok) throw new Error(url);
+    return new DOMParser().parseFromString(await res.text(), "text/html");
+  };
+  const loadScript = (src) => new Promise((ok) => {
+    const s = document.createElement("script");
+    s.src = src; s.onload = ok; s.onerror = ok;
+    document.head.appendChild(s);
+  });
+  const firstSentence = (s) => { const m = clean(s).match(/^.{20,160}?[.!?](\s|$)/); return m ? m[0].trim() : clean(s).slice(0, 140) + (clean(s).length > 140 ? "…" : ""); };
+
+  function loadMore() {
+    if (loading) return loading;
+    const jobs = [
+      getDoc("help.html").then((doc) => {
+        doc.querySelectorAll(".faq .acc-item[id]").forEach((it) => {
+          const inner = it.querySelector(".inner");
+          const group = it.closest(".faq-group");
+          const g = group && group.querySelector("h2");
+          add("Help", it.querySelector(".t").textContent, firstSentence(inner.textContent), "help.html#" + it.id, g ? g.textContent : "", inner.textContent);
+        });
+      }),
+      getDoc("faq.html").then((doc) => {
+        doc.querySelectorAll(".faq .acc-item[id]").forEach((it) => {
+          const inner = it.querySelector(".inner");
+          add("FAQ", it.querySelector(".t").textContent, firstSentence(inner.textContent), "faq.html#" + it.id, "", inner.textContent);
+        });
+      }),
+      getDoc("resources.html").then((doc) => {
+        doc.querySelectorAll('.res-panel[role="tabpanel"]').forEach((panel) => {
+          const tab = panel.id.replace(/^p-/, "");
+          const label = clean((doc.getElementById("tab-" + tab) || {}).textContent || "Resources");
+          panel.querySelectorAll(".res-card h3, .video-feature h3, .acc-item .t").forEach((h) => {
+            const t = clean(h.textContent);
+            if (!t || /^coming soon$/i.test(t)) return;
+            const card = h.closest(".res-card, .video-feature, .acc-item");
+            const soon = card && /coming soon/i.test(card.textContent) && !/coming soon/i.test(t) ? " (coming soon)" : "";
+            const body = card ? card.querySelector(".res-body, .video-feature__body, .inner") || card : null;
+            const p = body && body.querySelector("p:not(.res-type)");
+            add("Resource", t + soon, label + (p ? " · " + firstSentence(p.textContent) : ""), "resources.html#" + tab, label, body ? body.textContent : t);
+          });
+        });
+      }),
+      (window.YORK_COURSES ? Promise.resolve() : loadScript("js/programmes.js")).then(() => {
+        const mmk = (n) => "MMK " + Number(n).toLocaleString("en-US");
+        (window.YORK_COURSES || []).forEach((c) => {
+          add("Course", c.name, `${c.weeks} weeks · ${c.fee ? mmk(c.fee) : c.feeNote || "fee to be announced"} · ${c.desc}`, "programmes.html#" + c.id, "course courses fee fees price class", [c.desc].concat(c.points || []).join(" "));
+        });
+        (window.YORK_PROGRAMMES || []).forEach((p) => {
+          add("Programme", p.name, `${p.level} · ${p.desc}`, "programmes.html#" + p.id, "programme programmes " + (p.levels || ""), [p.desc].concat(p.objectives || [], Object.values(p.details || {})).join(" "));
+        });
+      })
+    ].map((j) => j.catch(() => {}));
+    loading = Promise.all(jobs);
+    return loading;
+  }
+
+  /* ---------- Matching ---------- */
+  const TYPE_BOOST = { Page: 2, Help: 1.5, Course: 1.5, FAQ: 1, Programme: 1, Resource: 0.5 };
+  function hit(list, variants, prefixOk) {
+    let best = 0;
+    for (const w of list) {
+      for (const v of variants) {
+        if (w === v || stem(w) === stem(v)) return 2;
+        if (prefixOk && v.length >= 2 && w.startsWith(v)) best = 1;
+      }
+    }
+    return best;
+  }
+  /* Small words that don't help find anything ("how much is …") */
+  const STOP = new Set("a an the and or of to in on at for with by from is are am be do does did i me my we our you your it its this that what which who how can could would should will about much many there here please want need get".split(" "));
+  function search(q) {
+    const all = words(q);
+    if (!all.length) return [];
+    const kept = all.filter((w) => !STOP.has(w));
+    const qs = kept.length ? kept : all;
+    const full = norm(q);
+    const out = [];
+    ITEMS.forEach((it) => {
+      let score = 0;
+      for (let i = 0; i < qs.length; i++) {
+        const w = qs[i];
+        const variants = [w].concat(EXPAND[w] || EXPAND[stem(w)] || []);
+        const last = i === qs.length - 1;
+        const prefixOk = last || w.length >= 4;
+        const s = hit(it.tw, variants, prefixOk) * 6 + hit(it.kw, variants, prefixOk) * 3 + hit(it.xw, variants, prefixOk);
+        if (!s) return; // every word must match somewhere
+        score += s;
+      }
+      const title = norm(it.t);
+      if (title === full) score += 20;
+      else if (title.startsWith(full)) score += 10;
+      else if (title.includes(full)) score += 6;
+      out.push({ it, score: score + (TYPE_BOOST[it.type] || 0) });
+    });
+    out.sort((a, b) => b.score - a.score || a.it.t.length - b.it.t.length);
+    const seen = new Set();
+    return out.filter(({ it }) => { const key = it.u + "|" + it.t; if (seen.has(key)) return false; seen.add(key); return true; }).slice(0, 8).map((r) => r.it);
+  }
+  /* Highlight the typed words */
+  function mark(text, q) {
+    const qs = words(q).filter((w) => w.length >= 2);
+    let html = esc(text);
+    if (!qs.length) return html;
+    const re = new RegExp("\\b(" + qs.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")", "gi");
+    return html.replace(/(<[^>]*>)|([^<]+)/g, (m, tag, txt) => tag || txt.replace(re, "<mark>$1</mark>"));
+  }
+  /* A short piece of text around the first matching word */
+  function snippet(it, q) {
+    const qs = words(q).filter((w) => w.length >= 2);
+    const d = it.d.toLowerCase();
+    const title = it.t.toLowerCase();
+    if (!qs.length || qs.some((w) => d.includes(w) || title.includes(w))) return it.d;
+    const lower = it.text.toLowerCase();
+    const at = qs.map((w) => lower.indexOf(w)).filter((i) => i >= 0).sort((x, y) => x - y)[0];
+    if (at === undefined) return it.d;
+    const start = at > 50 ? it.text.lastIndexOf(" ", at - 50) + 1 : 0;
+    const piece = it.text.slice(start, start + 150).trim();
+    return (start > 0 ? "…" : "") + piece + (start + 150 < it.text.length ? "…" : "");
+  }
+
+  /* ---------- Dialog ---------- */
+  let box = null, input, list, status, active = -1, results = [], lastFocus = null;
+  const ICON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>';
+  const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+
+  function build() {
+    box = document.createElement("div");
+    box.className = "search";
+    box.hidden = true;
+    box.innerHTML = `
+      <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search the website">
+        <div class="search-field">
+          ${ICON}
+          <input type="search" role="combobox" aria-expanded="false" aria-controls="search-results" aria-autocomplete="list" aria-label="Search the website" placeholder="Search courses, help, FAQ…" autocomplete="off" spellcheck="false" enterkeyhint="search">
+          <button class="search-close" type="button" aria-label="Close search"><span aria-hidden="true">×</span></button>
+        </div>
+        <p class="search-label" data-search-label>Popular</p>
+        <ul class="search-results" id="search-results" role="listbox" aria-label="Search results"></ul>
+        <p class="search-status sr-only" role="status" aria-live="polite"></p>
+        <div class="search-foot">
+          <span>Can't find it? <a href="help.html">Help Centre</a> · <a href="faq.html">FAQ</a> · <a href="contact.html#enquire">Ask our team</a></span>
+          <span class="search-keys" aria-hidden="true"><kbd>↑</kbd><kbd>↓</kbd> to move · <kbd>Enter</kbd> to open · <kbd>Esc</kbd> to close</span>
+        </div>
+      </div>`;
+    document.body.appendChild(box);
+    input = box.querySelector("input");
+    list = box.querySelector(".search-results");
+    status = box.querySelector(".search-status");
+
+    input.addEventListener("input", render);
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        e.preventDefault();
+        if (!results.length) return;
+        move(e.key === "ArrowDown" ? 1 : -1);
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        const a = list.querySelectorAll("a")[active < 0 ? 0 : active];
+        if (a) a.click();
+      }
+    });
+    box.querySelector(".search-close").addEventListener("click", close);
+    box.addEventListener("click", (e) => { if (e.target === box) close(); });
+    box.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") { e.preventDefault(); close(); }
+      if (e.key === "Tab") { // keep focus inside the search
+        const f = Array.from(box.querySelectorAll("input, button, a[href]"));
+        const first = f[0], lastEl = f[f.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); lastEl.focus(); }
+        else if (!e.shiftKey && document.activeElement === lastEl) { e.preventDefault(); first.focus(); }
+      }
+    });
+    list.addEventListener("click", (e) => {
+      const a = e.target.closest("a");
+      if (!a) return;
+      const url = new URL(a.href, location.href);
+      close(false);
+      if (url.pathname === location.pathname) {
+        /* Same page: open the tab the link points to (resources.html#videos) */
+        setTimeout(() => {
+          const tab = document.getElementById("tab-" + url.hash.slice(1));
+          if (tab && tab.getAttribute("role") === "tab") { tab.click(); tab.scrollIntoView({ block: "start" }); }
+        }, 0);
+      }
+    });
+  }
+
+  function move(step) {
+    const n = results.length;
+    active = active < 0 ? (step > 0 ? 0 : n - 1) : (active + step + n) % n;
+    paintActive();
+  }
+  function paintActive() {
+    list.querySelectorAll('[role="option"]').forEach((li, i) => li.setAttribute("aria-selected", String(i === active)));
+    const cur = list.querySelector(`[role="option"][aria-selected="true"]`);
+    if (cur) { input.setAttribute("aria-activedescendant", cur.id); cur.scrollIntoView({ block: "nearest" }); }
+    else input.removeAttribute("aria-activedescendant");
+  }
+
+  function render() {
+    const q = input.value;
+    const label = box.querySelector("[data-search-label]");
+    if (!q.trim()) {
+      results = POPULAR.map((u) => ITEMS.find((it) => it.u === u)).filter(Boolean);
+      label.textContent = "Popular";
+    } else {
+      results = search(q);
+      label.textContent = results.length ? `Results for “${q.trim()}”` : "";
+    }
+    active = q.trim() && results.length ? 0 : -1;
+    input.setAttribute("aria-expanded", String(results.length > 0));
+    if (!results.length) {
+      list.innerHTML = `<li class="search-empty"><strong>No results for “${esc(q.trim())}”.</strong> Try another word, such as <em>fees</em>, <em>level test</em> or <em>app</em>, or look in the <a href="help.html">Help Centre</a>.</li>`;
+      status.textContent = "No results";
+      paintActive();
+      return;
+    }
+    list.innerHTML = results.map((it, i) => `
+      <li role="option" id="sr-${i}" aria-selected="false">
+        <a href="${esc(it.u)}" tabindex="-1">
+          <span class="search-type search-type--${it.type.toLowerCase()}">${esc(it.type)}</span>
+          <span class="search-t">${mark(it.t, q)}</span>
+          <span class="search-d">${mark(q.trim() ? snippet(it, q) : it.d, q)}</span>
+        </a>
+      </li>`).join("");
+    list.querySelectorAll('[role="option"]').forEach((li, i) => li.addEventListener("mousemove", () => { if (active !== i) { active = i; paintActive(); } }));
+    status.textContent = q.trim() ? `${results.length} result${results.length === 1 ? "" : "s"}` : "";
+    paintActive();
+  }
+
+  function open() {
+    if (!box) build();
+    if (!box.hidden) return;
+    lastFocus = document.activeElement;
+    document.body.classList.remove("menu-open");
+    box.hidden = false;
+    document.documentElement.classList.add("search-open");
+    input.value = "";
+    render();
+    input.focus(); // straight away, so phones show the keyboard
+    requestAnimationFrame(() => box.classList.add("is-open"));
+    loadMore().then(() => { if (!box.hidden) render(); });
+  }
+  function close(restore = true) {
+    if (!box || box.hidden) return;
+    box.classList.remove("is-open");
+    box.hidden = true;
+    document.documentElement.classList.remove("search-open");
+    if (restore && lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+
+  document.addEventListener("click", (e) => {
+    if (e.target.closest("[data-search-open]")) { e.preventDefault(); open(); }
+  });
+  document.addEventListener("keydown", (e) => {
+    const t = e.target;
+    const typing = t && (t.isContentEditable || /^(input|textarea|select)$/i.test(t.tagName));
+    if ((e.key === "k" || e.key === "K") && (isMac ? e.metaKey : e.ctrlKey) && !e.altKey) { e.preventDefault(); open(); }
+    else if (e.key === "/" && !typing && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); open(); }
+  });
+  /* Pages drawn by JavaScript (course cards) aren't there when the browser first
+     looks for #course-id, so look again once the page has loaded. */
+  window.addEventListener("load", () => {
+    const id = location.hash.slice(1);
+    const el = id && /^[\w-]+$/.test(id) && document.getElementById(id);
+    if (el && !el.classList.contains("acc-item") && !el.matches('[role="tabpanel"]')) {
+      const r = el.getBoundingClientRect();
+      if (r.top < 0 || r.top > window.innerHeight * 0.6) el.scrollIntoView({ block: "start" });
+    }
+  });
+
+  window.YorkSearch = { open, close, search: (q) => loadMore().then(() => search(q)) };
+})();

@@ -48,8 +48,11 @@
         <nav class="nav" aria-label="Main">
           ${SITE.nav.map((n) => `<a href="${n.href}"${cur(n.id)}>${n.short || n.label}</a>`).join("")}
         </nav>
-        <a class="btn header-cta" href="contact.html#enquire">Enquire ${arrow}</a>
-        <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open menu"><span></span></button>
+        <div class="header-actions">
+          <button class="search-btn" type="button" data-search-open aria-label="Search the website" title="Search (/)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
+          <a class="btn header-cta" href="contact.html#enquire">Enquire ${arrow}</a>
+          <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open menu"><span></span></button>
+        </div>
       </div>`;
 
     const mm = document.createElement("div");
@@ -61,6 +64,7 @@
       ${SITE.nav.map((n, i) => `<a class="mm-link" href="${n.href}"${cur(n.id)} style="transition-delay:${0.05 + i * 0.04}s">${n.label}</a>`).join("")}
       <div class="mm-foot">
         <a class="mm-app" href="app.html"><img src="assets/img/icon-192.png" alt="" width="22" height="22"> Get the app</a>
+        <a href="help.html"${cur("help")}>Help Centre</a>
         <a href="mailto:${SITE.email}">${SITE.email}</a>
         ${SITE.phones.map((p) => `<a href="tel:${p.tel}">${p.label}: ${p.display}</a>`).join("")}
       </div>`;
@@ -126,7 +130,7 @@
           </div>
           <div>
             <h3>Learn</h3>
-            <ul>${SITE.nav.slice(4).map((n) => `<li><a href="${n.href}">${n.label}</a></li>`).join("")}<li><a href="instructors.html">Our instructors</a></li><li><a href="level-test.html">Free level test</a></li><li><a href="resources.html#podcast">Podcast: The York Lounge</a></li><li><a href="app.html">Get the app</a></li><li><a href="faq.html">FAQ</a></li><li><a href="safety.html">Student safety</a></li></ul>
+            <ul>${SITE.nav.slice(4).map((n) => `<li><a href="${n.href}">${n.label}</a></li>`).join("")}<li><a href="instructors.html">Our instructors</a></li><li><a href="level-test.html">Free level test</a></li><li><a href="resources.html#podcast">Podcast: The York Lounge</a></li><li><a href="app.html">Get the app</a></li><li><a href="faq.html">FAQ</a></li><li><a href="help.html">Help Centre</a></li><li><a href="safety.html">Student safety</a></li></ul>
           </div>
           <div>
             <h3>Contact</h3>
@@ -208,11 +212,13 @@
   veil.setAttribute("aria-hidden", "true");
   document.body.appendChild(veil);
 
-  /* FAQ helper chat bubble (js/faq-helper.js), on every page */
-  const helper = document.createElement("script");
-  helper.src = "js/faq-helper.js";
-  helper.defer = true;
-  document.body.appendChild(helper);
+  /* FAQ helper chat bubble (js/faq-helper.js) and site search (js/search.js), on every page */
+  ["js/faq-helper.js", "js/search.js?v=20261208-1"].forEach((src) => {
+    const s = document.createElement("script");
+    s.src = src;
+    s.defer = true;
+    document.body.appendChild(s);
+  });
 
   /* ---------- Google Analytics 4 with consent ----------
      - Nothing loads unless SITE.analyticsId is set.

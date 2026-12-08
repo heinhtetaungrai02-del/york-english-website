@@ -151,6 +151,17 @@
       });
     });
   });
+  /* Open the question a link points to (help.html#enquiry, faq.html#fees), used by the site search */
+  const openFromHash = () => {
+    let id = "";
+    try { id = decodeURIComponent(location.hash.slice(1)); } catch (e) { return; }
+    const item = id && document.getElementById(id);
+    if (!item || !item.classList.contains("acc-item")) return;
+    if (!item.classList.contains("is-open")) $(".acc-btn", item).click();
+    requestAnimationFrame(() => item.scrollIntoView({ block: "start", behavior: reduceMotion ? "auto" : "smooth" }));
+  };
+  openFromHash();
+  window.addEventListener("hashchange", openFromHash);
 
   /* ---------- Programme cards: expand details + level filter ---------- */
   $$("[data-prog-toggle]").forEach((btn) => {

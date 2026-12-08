@@ -1456,3 +1456,112 @@ table.simple th { font-family: var(--f-sub); font-size: .72rem; letter-spacing: 
 .review-consent { display: flex; gap: .6rem; align-items: flex-start; margin: .2rem 0 1.2rem; font-size: .88rem; line-height: 1.45; color: #2B3A52; cursor: pointer; }
 .review-consent input { margin-top: .2rem; width: 18px; height: 18px; flex: none; accent-color: var(--navy); }
 .review-consent .req { color: var(--red); }
+
+/* ---------- FAQ and Help Centre (faq.html, help.html) ---------- */
+.faq-grid { display: grid; gap: 2.5rem; }
+@media (min-width: 960px) {
+  .faq-grid { grid-template-columns: 300px 1fr; gap: 4rem; }
+  .faq-side { position: sticky; top: calc(var(--header-h) + 2rem); align-self: start; }
+}
+.faq-search { position: relative; margin-bottom: 1.2rem; }
+.faq-search svg { position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+.faq-search input {
+  width: 100%; font: inherit; font-size: 1rem; padding: .9rem 1rem .9rem 2.8rem; border-radius: 999px;
+  border: 2px solid var(--grey); background: #fff; color: var(--navy); transition: border-color .2s;
+}
+.faq-search input:focus { outline: none; border-color: var(--navy); }
+.faq-jump { display: flex; flex-wrap: wrap; gap: .5rem; }
+@media (min-width: 960px) { .faq-jump { flex-direction: column; align-items: flex-start; } }
+.faq-jump .chip { text-decoration: none; }
+.faq-group { scroll-margin-top: calc(var(--header-h) + 1.5rem); }
+.faq-group + .faq-group { margin-top: 2.6rem; }
+.faq-group > h2 { font-family: var(--f-sub); font-weight: 800; font-size: .8rem; letter-spacing: .16em; text-transform: uppercase; color: var(--red); margin-bottom: .9rem; }
+.faq .acc-btn { grid-template-columns: 1fr auto; padding: 1.15rem 0; }
+.faq .acc-btn .t { font-family: var(--f-sub); font-weight: 800; text-transform: none; font-size: clamp(1.02rem, 1.6vw, 1.15rem); line-height: 1.35; text-align: left; }
+.faq .acc-btn .plus { width: 32px; height: 32px; }
+.faq .acc-btn .plus::before, .faq .acc-btn .plus::after { width: 12px; }
+.faq .acc-panel .inner p + p, .faq .acc-panel .inner p + ul, .faq .acc-panel .inner ul + p { margin-top: .7rem; }
+.faq .acc-panel .inner ul { padding-left: 1.1rem; display: grid; gap: .3rem; }
+.faq .acc-panel .inner a { color: var(--red); font-weight: 600; }
+.faq-empty { display: none; }
+.faq-empty.is-shown { display: block; }
+.faq .acc-panel .inner ol { padding-left: 1.3rem; display: grid; gap: .45rem; }
+.faq .acc-panel .inner p + ol, .faq .acc-panel .inner ol + p { margin-top: .7rem; }
+.faq .acc-item[id] { scroll-margin-top: calc(var(--header-h) + 1.5rem); }
+.faq kbd { font-family: var(--f-body); font-size: .82em; font-weight: 600; padding: .1em .45em; border: 1px solid var(--grey-2); border-bottom-width: 2px; border-radius: 6px; background: var(--grey); color: var(--navy); white-space: nowrap; }
+
+/* ---------- Site search (js/search.js) ---------- */
+.header-actions { display: flex; align-items: center; gap: .6rem; flex-shrink: 0; }
+.search-btn {
+  width: 48px; height: 48px; display: grid; place-items: center; border: 2px solid var(--grey); border-radius: 10px;
+  background: #fff; color: var(--navy); cursor: pointer; transition: border-color .2s, background .2s, color .2s;
+}
+.search-btn:hover, .search-btn:focus-visible { border-color: var(--navy); background: var(--navy); color: #fff; }
+@media (min-width: 1200px) { .search-btn { width: 44px; height: 44px; } }
+@media (min-width: 1200px) { /* make room for the search button */
+  .nav { gap: 1.05rem; }
+  .nav a { letter-spacing: .06em; }
+  .site-header .wrap { gap: .8rem; }
+}
+.search {
+  position: fixed; inset: 0; z-index: 320; display: flex; justify-content: center; align-items: flex-start;
+  --search-top: clamp(.75rem, 8vh, 6rem); padding: var(--search-top) .75rem 1rem; background: rgba(7,27,58,.72); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+  opacity: 0; transition: opacity .2s;
+}
+.search[hidden] { display: none; }
+.search.is-open { opacity: 1; }
+.search-open, .search-open body { overflow: hidden; }
+.search-panel {
+  width: min(680px, 100%); max-height: calc(100vh - var(--search-top) - 1rem); max-height: calc(100dvh - var(--search-top) - 1rem); display: flex; flex-direction: column; overflow: hidden;
+  background: #fff; border-radius: var(--radius-lg); box-shadow: 0 30px 80px -20px rgba(7,27,58,.55);
+  transform: translateY(-10px); transition: transform .3s var(--ease);
+}
+.search.is-open .search-panel { transform: none; }
+.search-field { position: relative; display: flex; align-items: center; border-bottom: 1px solid var(--grey); }
+.search-field > svg { position: absolute; left: 1.2rem; color: var(--muted); pointer-events: none; }
+.search-field input {
+  flex: 1; min-width: 0; font: inherit; font-size: 1.1rem; color: var(--navy); border: 0; background: none;
+  padding: 1.2rem .5rem 1.2rem 3.3rem; outline: none;
+}
+.search-field input::-webkit-search-cancel-button { display: none; }
+.search-close { flex-shrink: 0; width: 44px; height: 44px; margin-right: .6rem; border: 0; border-radius: 50%; background: var(--grey); color: var(--navy); font-size: 1.5rem; line-height: 1; cursor: pointer; }
+.search-close:hover { background: var(--grey-2); }
+.search-label { margin: 0; padding: .9rem 1.3rem .3rem; font-family: var(--f-sub); font-weight: 800; font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.search-label:empty { display: none; }
+.search-results { list-style: none; margin: 0; padding: .3rem .6rem .6rem; overflow-y: auto; overscroll-behavior: contain; }
+.search-results a {
+  display: grid; grid-template-columns: auto 1fr; gap: .15rem .7rem; align-items: baseline;
+  padding: .75rem .8rem; border-radius: 12px; text-decoration: none; color: var(--ink);
+}
+.search-results [aria-selected="true"] a { background: var(--grey); }
+.search-results a:focus-visible { outline: 2px solid var(--navy); outline-offset: -2px; }
+.search-t { font-family: var(--f-sub); font-weight: 800; color: var(--navy); line-height: 1.3; }
+.search-d { grid-column: 2; font-size: .9rem; color: var(--muted); line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.search-results mark { background: rgba(229,9,32,.12); color: inherit; border-radius: 3px; padding: 0 .1em; }
+.search-type {
+  grid-row: span 2; align-self: start; margin-top: .1rem; min-width: 5.6rem; text-align: center;
+  font-family: var(--f-sub); font-weight: 800; font-size: .68rem; letter-spacing: .1em; text-transform: uppercase;
+  padding: .3rem .5rem; border-radius: 999px; background: var(--grey); color: var(--navy);
+}
+.search-type--help { background: var(--navy); color: #fff; }
+.search-type--course, .search-type--programme { background: rgba(229,9,32,.1); color: var(--red-dark); }
+.search-type--faq { background: rgba(18,181,166,.14); color: #0B7A70; }
+.search-type--resource { background: rgba(123,92,255,.12); color: #5536D6; }
+.search-empty { padding: 1rem .8rem 1.2rem; color: var(--muted); line-height: 1.55; }
+.search-empty strong { color: var(--navy); }
+.search-empty a, .search-foot a { color: var(--red); font-weight: 600; }
+.search-foot {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: .4rem 1rem; padding: .85rem 1.3rem;
+  border-top: 1px solid var(--grey); background: #F7F9FC; font-size: .85rem; color: var(--muted);
+}
+.search-keys kbd { font-family: var(--f-body); font-size: .75rem; font-weight: 600; padding: .05em .4em; margin: 0 .1em; border: 1px solid var(--grey-2); border-bottom-width: 2px; border-radius: 5px; background: #fff; color: var(--navy); }
+@media (hover: none), (max-width: 640px) { .search-keys { display: none; } }
+@media (max-width: 559px) {
+  .search { padding: 0; align-items: stretch; }
+  .search-panel { max-height: none; height: 100dvh; border-radius: 0; }
+  .search-results { flex: 1; }
+  .search-type { min-width: 0; grid-row: auto; grid-column: 1 / -1; justify-self: start; }
+  .search-d { grid-column: 1 / -1; }
+  .search-results a { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) { .search, .search-panel { transition: none; } }

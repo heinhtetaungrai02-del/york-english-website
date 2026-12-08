@@ -449,7 +449,7 @@
      Set SITE.christmas to true (always on) or false (always off).
      Preview any time by adding ?xmas=on (or ?xmas=off) to a page address.
      Adds: snow, coloured lights under the header, a Santa hat on the logo,
-     Santa hats and presents on the drawings, and a greeting strip. */
+     and Santa hats and presents on the drawings. */
   const xmasQ = new URLSearchParams(location.search).get("xmas");
   const today = new Date();
   const xmasSeason = today.getMonth() === 11 || (today.getMonth() === 0 && today.getDate() <= 6);
@@ -475,27 +475,6 @@
       snow.innerHTML = Array.from({ length: flakes }, () =>
         `<i style="left:${rnd(0, 100)}%;--s:${rnd(4, 9)}px;--o:${rnd(.5, .95)};--t:${rnd(9, 18)}s;--dl:${rnd(-18, 0)}s;--dx:${rnd(-60, 60)}px"></i>`).join("");
       document.body.appendChild(snow);
-    }
-    const seasonYear = today.getMonth() === 0 ? today.getFullYear() - 1 : today.getFullYear();
-    const XMAS_KEY = "york-xmas-note-" + seasonYear;
-    let closed = false;
-    try { closed = localStorage.getItem(XMAS_KEY) === "closed"; } catch (e) { /* private mode */ }
-    const main = document.querySelector("main");
-    if (!closed && main && document.body.dataset.page !== "offline") {
-      const note = document.createElement("div");
-      note.className = "xmas-note";
-      note.setAttribute("role", "note");
-      note.innerHTML = `
-        <div class="wrap">
-          <svg class="xmas-tree" viewBox="0 0 40 48" aria-hidden="true"><path d="M20 2l9 12h-4l9 12h-5l10 13H1l10-13H6l9-12h-4z" fill="#2BB673"/><rect x="16" y="39" width="8" height="8" rx="1" fill="#8D5A3B"/><circle cx="20" cy="3" r="3" fill="#FFC845"/><circle cx="14" cy="22" r="2" fill="#E50920"/><circle cx="25" cy="30" r="2" fill="#FFC845"/><circle cx="17" cy="34" r="2" fill="#3D8BFF"/></svg>
-          <p><strong>Merry Christmas from YORK ENGLISH!</strong> <span>New online classes start in the first week of January 2027.</span> <a href="announcements.html#january-2027">See key dates</a></p>
-          <button type="button" class="xmas-close" aria-label="Close the Christmas message">&times;</button>
-        </div>`;
-      note.querySelector(".xmas-close").addEventListener("click", () => {
-        try { localStorage.setItem(XMAS_KEY, "closed"); } catch (e) { /* private mode */ }
-        note.remove();
-      });
-      main.prepend(note);
     }
   }
 

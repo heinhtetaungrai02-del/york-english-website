@@ -1588,13 +1588,5 @@ table.simple th { font-family: var(--f-sub); font-size: .72rem; letter-spacing: 
 .snow { position: fixed; inset: 0; pointer-events: none; z-index: 90; overflow: hidden; }
 .snow i { position: absolute; top: -14px; width: var(--s); height: var(--s); border-radius: 50%; background: radial-gradient(circle, #fff 45%, #CFE0F5 100%); opacity: var(--o); box-shadow: 0 0 2px rgba(7,27,58,.18); animation: snow-fall var(--t) linear var(--dl) infinite; }
 @keyframes snow-fall { to { transform: translate3d(var(--dx), calc(100vh + 30px), 0); } }
-.xmas-note { background: linear-gradient(90deg, #B80619, #E50920 45%, #1E8A4F); color: #fff; position: relative; z-index: 3; }
-.xmas-note .wrap { display: flex; align-items: center; gap: .8rem; padding-block: .65rem; }
-.xmas-note p { margin: 0; flex: 1; font-size: .9rem; line-height: 1.4; }
-.xmas-note a { color: #fff; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
-.xmas-tree { width: 26px; height: 32px; flex-shrink: 0; }
-.xmas-close { flex-shrink: 0; width: 34px; height: 34px; border: 0; border-radius: 50%; background: rgba(255,255,255,.18); color: #fff; font-size: 1.4rem; line-height: 1; cursor: pointer; }
-.xmas-close:hover, .xmas-close:focus-visible { background: rgba(255,255,255,.32); }
-@media (max-width: 600px) { .xmas-note span { display: none; } .xmas-note p { font-size: .84rem; } }
 @media (prefers-reduced-motion: reduce) { .snow { display: none; } .xmas-lights i { animation: none; } }
-@media print { .snow, .xmas-lights, .xmas-note, .brand-hat { display: none !important; } }
+@media print { .snow, .xmas-lights, .brand-hat { display: none !important; } }

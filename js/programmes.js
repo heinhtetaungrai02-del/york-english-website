@@ -136,6 +136,8 @@
 
   const USERS_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>';
   const mmk = (n) => "MMK " + n.toLocaleString("en-US");
+  /* Small laptop on each course card: classes are live and online */
+  const LAPTOP = '<svg class="course-laptop" viewBox="0 0 80 56" aria-hidden="true"><rect x="10" y="2" width="60" height="40" rx="4" fill="#fff"/><rect x="14" y="6" width="52" height="32" rx="2" style="fill:var(--accent)"/><circle cx="31" cy="18" r="5" fill="#fff"/><path d="M23 34c0-6 4-9 8-9s8 3 8 9z" fill="#fff"/><rect x="43" y="12" width="18" height="4" rx="2" fill="#fff" opacity=".8"/><rect x="43" y="20" width="12" height="4" rx="2" fill="#fff" opacity=".55"/><path d="M2 44h76l-4 8a3 3 0 0 1-3 2H9a3 3 0 0 1-3-2z" fill="#C9D3E0"/><g class="xmas-only" transform="translate(2 -10) rotate(-16) scale(.3)"><path d="M4 46C8 18 34-2 70 4c12 2 22 12 26 24-12-6-22-2-26 18z" fill="#E50920"/><rect x="-2" y="40" width="80" height="18" rx="9" fill="#fff"/><circle cx="97" cy="30" r="10" fill="#fff"/></g></svg>';
 
   function courseCard(c, i) {
     const cat = CATS[c.cat];
@@ -144,7 +146,8 @@
       <article class="course-card reveal" style="--accent:${cat.accent};--d:${(i % 3) * 0.08}s" data-cat="${c.cat}" id="${c.id}">
         <div class="course-top">
           <img class="course-lion" src="assets/img/lion-white.svg" alt="" aria-hidden="true">
-          <div class="course-tags"><span class="course-num">Course ${String(i + 1).padStart(2, "0")}</span><span class="course-live${c.start ? " is-soon" : ""}"><i aria-hidden="true"></i>${c.start || "Live class"}</span></div>
+          ${LAPTOP}
+          <div class="course-tags"><span class="course-num">Course ${String(i + 1).padStart(2, "0")}</span><span class="course-live${c.start ? " is-soon" : ""}"><i aria-hidden="true"></i>${c.start || "Live online"}</span></div>
           <p class="course-cat">${cat.name}</p>
           <h3>${c.name}</h3>
         </div>

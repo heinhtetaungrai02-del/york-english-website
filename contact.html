@@ -30,7 +30,7 @@
   <link rel="preload" href="assets/fonts/bebas-neue-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=20261208-1">
+  <link rel="stylesheet" href="css/style.css?v=20261208-3">
   <script>document.documentElement.classList.add("js")</script>
 </head>
 <body data-page="contact">
@@ -51,24 +51,41 @@
           <p class="lead reveal" style="--d:.25s">Questions about programmes, levels or getting started? Our teams in Myanmar and Singapore are here to help.</p>
         </div>
         <div class="page-hero-art reveal" style="--d:.15s">
-          <!-- Original illustration: stylised map linking Yangon and Singapore -->
-          <svg viewBox="0 0 460 400" role="img" aria-labelledby="map-t">
-            <title id="map-t">Stylised map with pins in Yangon and Singapore connected by a flight path</title>
-            <g fill="#16386b">
-              <path d="M110 60c30-10 60 0 70 20s30 30 20 60-30 40-20 70 0 50-20 60-30-20-40-50-30-40-30-80 0-70 20-80z"/>
-              <path d="M200 90c30-10 80-6 100 20s0 50 10 70-10 30-30 30-30 20-20 50c6 20 14 40 24 60 6 12-4 22-16 16-20-10-30-40-40-70s-30-40-30-70 0-50 2-80z"/>
-              <path d="M330 300c14-4 30 4 34 14s-8 16-22 14-24-8-24-14 4-12 12-14z"/>
-            </g>
-            <g fill="#fff" opacity=".08"><circle cx="80" cy="300" r="2"/><circle cx="100" cy="320" r="2"/><circle cx="120" cy="300" r="2"/><circle cx="380" cy="120" r="2"/><circle cx="400" cy="140" r="2"/><circle cx="360" cy="150" r="2"/></g>
-            <path class="trail" d="M150 140C250 120 330 220 300 330" fill="none" stroke="#FFC845" stroke-width="3" stroke-dasharray="7 9" stroke-linecap="round"/>
-            <g class="float"><path d="M132 120c0-12 9-20 20-20s20 8 20 20c0 15-20 34-20 34s-20-19-20-34z" fill="#E50920"/><circle cx="152" cy="120" r="7" fill="#fff"/></g>
-            <g class="float float-d2"><path d="M282 300c0-12 9-20 20-20s20 8 20 20c0 15-20 34-20 34s-20-19-20-34z" fill="#E50920"/><circle cx="302" cy="300" r="7" fill="#fff"/></g>
-            <g font-family="Montserrat, sans-serif" font-weight="800" font-size="14">
-              <rect x="60" y="164" width="96" height="30" rx="15" fill="#fff"/><text x="108" y="184" text-anchor="middle" fill="#071B3A">Yangon</text>
-              <rect x="318" y="336" width="110" height="30" rx="15" fill="#fff"/><text x="373" y="356" text-anchor="middle" fill="#071B3A">Singapore</text>
-            </g>
-            <g class="float-b" transform="translate(0 0)"><path d="M262 176l40-8-22 32-6-14z" fill="#fff"/></g>
-            <g class="float float-d1"><rect x="300" y="60" width="104" height="44" rx="22" fill="#7B5CFF"/><path d="M320 100l-6 16 18-14z" fill="#7B5CFF"/><text x="352" y="88" text-anchor="middle" font-family="Montserrat, sans-serif" font-weight="800" font-size="16" fill="#fff">Hello!</text></g>
+          <!-- Original illustration: a video call between our team in Yangon and Singapore -->
+          <svg viewBox="0 0 460 380" role="img" aria-labelledby="call-t">
+            <title id="call-t">Illustration of a laptop on a video call between Yangon and Singapore, with an envelope and a speech bubble</title>
+            <!-- route between the two cities -->
+            <path class="trail" d="M150 46C210 6 270 6 320 46" fill="none" stroke="#FFC845" stroke-width="3" stroke-dasharray="7 9" stroke-linecap="round"/>
+            <g class="float"><path d="M134 40c0-11 8-18 17-18s17 7 17 18c0 13-17 29-17 29s-17-16-17-29z" fill="#E50920"/><circle cx="151" cy="40" r="6" fill="#fff"/></g>
+            <g class="float float-d2"><path d="M303 40c0-11 8-18 17-18s17 7 17 18c0 13-17 29-17 29s-17-16-17-29z" fill="#E50920"/><circle cx="320" cy="40" r="6" fill="#fff"/></g>
+            <!-- laptop -->
+            <rect x="60" y="80" width="340" height="226" rx="16" fill="#E9EEF4"/>
+            <rect x="74" y="94" width="312" height="198" rx="8" fill="#0D2a55"/>
+            <path d="M40 306h380l26 28a6 6 0 0 1-5 10H19a6 6 0 0 1-5-10z" fill="#C9D3E0"/>
+            <rect x="196" y="306" width="68" height="7" rx="3.5" fill="#AEBBCB"/>
+            <!-- Yangon -->
+            <rect x="84" y="104" width="142" height="148" rx="6" fill="#2F6FEB"/>
+            <path d="M117 252c0-30 16-46 38-46s38 16 38 46z" fill="#FFC845"/>
+            <circle cx="155" cy="162" r="22" fill="#8D5A3B"/>
+            <path d="M133 160c0-16 10-25 22-25s22 9 22 24c-5-7-12-10-22-10s-17 4-22 11z" fill="#1A1A1A"/>
+            <circle cx="148" cy="165" r="2.2" fill="#071B3A"/><circle cx="162" cy="165" r="2.2" fill="#071B3A"/><path d="M149 173q6 5 12 0" fill="none" stroke="#071B3A" stroke-width="2.2" stroke-linecap="round"/>
+            <rect x="92" y="230" width="66" height="16" rx="8" fill="#071B3A" opacity=".8"/><text x="125" y="242" text-anchor="middle" font-family="Montserrat, sans-serif" font-weight="800" font-size="10" fill="#fff">Yangon</text>
+            <!-- Singapore -->
+            <rect x="234" y="104" width="142" height="148" rx="6" fill="#12B5A6"/>
+            <path d="M267 252c0-30 16-46 38-46s38 16 38 46z" fill="#E50920"/>
+            <circle cx="305" cy="162" r="22" fill="#F2C9A0"/>
+            <path d="M282 166c0-20 10-30 23-30s23 10 23 30l-5-9c-4-5-10-8-18-8s-14 3-18 8z" fill="#4A2E1E"/>
+            <circle cx="298" cy="166" r="2.2" fill="#071B3A"/><circle cx="312" cy="166" r="2.2" fill="#071B3A"/><path d="M299 174q6 5 12 0" fill="none" stroke="#071B3A" stroke-width="2.2" stroke-linecap="round"/>
+            <rect x="242" y="230" width="78" height="16" rx="8" fill="#071B3A" opacity=".8"/><text x="281" y="242" text-anchor="middle" font-family="Montserrat, sans-serif" font-weight="800" font-size="10" fill="#fff">Singapore</text>
+            <!-- call controls -->
+            <circle cx="200" cy="272" r="10" fill="#16386b"/><rect x="197" y="265" width="6" height="10" rx="3" fill="#fff"/>
+            <circle cx="228" cy="272" r="10" fill="#16386b"/><rect x="221" y="268" width="10" height="8" rx="2" fill="#fff"/><path d="M231 270l5-2v8l-5-2z" fill="#fff"/>
+            <rect x="246" y="264" width="34" height="16" rx="8" fill="#E50920"/>
+            <!-- envelope + bubble -->
+            <g class="float-b"><rect x="12" y="160" width="64" height="46" rx="6" fill="#FFC845"/><path d="M14 164l30 22 30-22" fill="none" stroke="#071B3A" stroke-width="3" stroke-linejoin="round"/></g>
+            <g class="float float-d1"><rect x="352" y="118" width="100" height="42" rx="21" fill="#7B5CFF"/><path d="M366 156l-6 16 18-14z" fill="#7B5CFF"/><text x="402" y="145" text-anchor="middle" font-family="Montserrat, sans-serif" font-weight="800" font-size="16" fill="#fff">Hello!</text></g>
+            <!-- Christmas only (see the Christmas theme in js/components.js) -->
+            <g class="xmas-only" aria-hidden="true"><g transform="translate(36 32) rotate(-16)"><path d="M4 46C8 18 34-2 70 4c12 2 22 12 26 24-12-6-22-2-26 18z" fill="#E50920"/><rect x="-2" y="40" width="80" height="18" rx="9" fill="#fff"/><circle cx="97" cy="30" r="10" fill="#fff"/></g></g>
           </svg>
         </div>
       </div>
@@ -84,13 +101,9 @@
               <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span>
               <span><small>Email</small><b>nest@yorkedu.study</b></span>
             </a>
-            <a class="c-card reveal" style="--d:.05s" href="tel:+9592020104">
-              <span class="ico" style="background:var(--red)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg></span>
-              <span><small>Myanmar</small><b>+959 2020104</b></span>
-            </a>
-            <a class="c-card reveal" style="--d:.1s" href="tel:+6585793797">
-              <span class="ico" style="background:var(--red)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg></span>
-              <span><small>Singapore</small><b>+65 85793797</b></span>
+            <a class="c-card reveal" style="--d:.05s" href="programmes.html#courses">
+              <span class="ico" style="background:var(--red)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="11" rx="1.5"/><path d="M2 19h20M10 8.5l4 2-4 2z"/></svg></span>
+              <span><small>Classes</small><b>Online, live with a teacher</b></span>
             </a>
           </div>
           <div class="empty-note reveal mt-2">
@@ -113,9 +126,11 @@
             <div class="field"><label for="f-email">Email <span class="req">*</span></label><input id="f-email" name="email" type="email" autocomplete="email" required><span class="err" aria-live="polite"></span></div>
           </div>
           <div class="form-row two">
-            <div class="field"><label for="f-phone">Phone</label><input id="f-phone" name="phone" type="tel" autocomplete="tel"><span class="err" aria-live="polite"></span></div>
             <div class="field"><label for="f-loc">Location</label>
               <select id="f-loc" name="location"><option value="">Select…</option><option>Myanmar</option><option>Singapore</option><option>Other</option></select></div>
+            <div class="field"><label for="f-pref">Preferred contact method</label>
+              <select id="f-pref" name="contact_pref" aria-describedby="f-pref-note"><option>Email</option><option>WhatsApp / messaging</option></select>
+              <span class="note" id="f-pref-note" style="display:block;margin-top:.35rem;font-size:.82rem">Choosing WhatsApp? Add your number or username to your message.</span></div>
           </div>
           <div class="form-row two">
             <div class="field"><label for="f-prog">Programme or topic <span class="req">*</span></label>
@@ -123,8 +138,6 @@
             <div class="field"><label for="f-level">Current level</label>
               <select id="f-level" name="level"><option value="">Not sure</option><option>Beginner (A1–A2)</option><option>Intermediate (B1–B2)</option><option>Advanced (C1+)</option></select></div>
           </div>
-          <div class="field"><label for="f-pref">Preferred contact method</label>
-            <select id="f-pref" name="contact_pref"><option>Email</option><option>Phone call</option><option>WhatsApp / messaging</option></select></div>
           <div class="field"><label for="f-msg">Message <span class="req">*</span></label><textarea id="f-msg" name="message" required placeholder="Tell us about your goals, availability and any questions."></textarea><span class="err" aria-live="polite"></span></div>
           <input class="hp" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">
           <input type="hidden" name="_subject" value="New website enquiry — YORK ENGLISH">
@@ -137,9 +150,9 @@
   </main>
 
   <footer id="site-footer"></footer>
-  <script src="js/components.js?v=20261208-1"></script>
-  <script src="js/programmes.js?v=20261203-16"></script>
-  <script src="js/main.js?v=20261208-1"></script>
+  <script src="js/components.js?v=20261208-3"></script>
+  <script src="js/programmes.js?v=20261208-3"></script>
+  <script src="js/main.js?v=20261208-3"></script>
   <script src="js/motion.js"></script>
 </body>
 </html>

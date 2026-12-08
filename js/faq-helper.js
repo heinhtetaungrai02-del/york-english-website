@@ -11,7 +11,6 @@
   if (document.querySelector(".helper-launch")) return;
   const site = window.YORK_SITE || {};
   const email = site.email || "nest@yorkedu.study";
-  const phones = site.phones || [];
   const track = (name, params) => { if (window.yorkTrack) window.yorkTrack(name, params); };
 
   /* Words people might use -> the word the FAQ uses */
@@ -164,7 +163,6 @@
   }
   const contactHtml = () => `<p><strong>Talk to our team</strong></p><ul>
       <li>Email: <a href="mailto:${email}">${email}</a></li>
-      ${phones.map((p) => `<li>${p.label}: <a href="tel:${p.tel}">${p.display}</a></li>`).join("")}
       <li><a href="contact.html#enquire">Send an enquiry</a></li></ul>`;
   const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -196,7 +194,7 @@
       }
     } else {
       const mail = `mailto:${email}?subject=${encodeURIComponent("Question from the website")}&body=${encodeURIComponent(text)}`;
-      add("bot", `<p>I couldn't find an answer to that in our FAQ. Our team will be glad to help:</p><ul><li><a href="${mail}">Email your question to us</a></li>${phones.map((p) => `<li>${p.label}: <a href="tel:${p.tel}">${p.display}</a></li>`).join("")}</ul><p class="hm-small">Or try one of these topics:</p>`);
+      add("bot", `<p>I couldn't find an answer to that in our FAQ. Our team will be glad to help:</p><ul><li><a href="${mail}">Email your question to us</a></li><li><a href="contact.html#enquire">Send an enquiry</a></li></ul><p class="hm-small">Or try one of these topics:</p>`);
       chips(TOPICS);
       track("faq_helper_question", { matched: false });
     }

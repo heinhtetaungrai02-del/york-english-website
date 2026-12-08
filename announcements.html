@@ -30,7 +30,7 @@
   <link rel="preload" href="assets/fonts/bebas-neue-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=20261208-1">
+  <link rel="stylesheet" href="css/style.css?v=20261208-3">
   <script>document.documentElement.classList.add("js")</script>
   <style>
     /* Featured announcement */
@@ -84,14 +84,17 @@
     <section class="page-hero" aria-labelledby="page-title">
       <div class="ghost" aria-hidden="true">NEWS</div>
       <img class="lion-mark" src="assets/img/lion-white.svg" alt="" aria-hidden="true">
-      <div class="wrap">
-        <p class="crumb reveal"><a href="index.html">Home</a> / Announcements</p>
-        <h1 id="page-title" class="display">
-          <span class="reveal-line"><span>Announcements.</span></span>
-          <span class="reveal-line" style="--d:.08s"><span class="text-red">News &amp; key dates.</span></span>
-        </h1>
-        <span class="dash reveal" style="--d:.2s;margin-top:1.6rem"></span>
-        <p class="lead reveal" style="--d:.25s">The latest news from YORK ENGLISH: new classes, registration dates, new courses and free learning resources.</p>
+      <div class="wrap page-hero-grid">
+        <div>
+          <p class="crumb reveal"><a href="index.html">Home</a> / Announcements</p>
+          <h1 id="page-title" class="display">
+            <span class="reveal-line"><span>Announcements.</span></span>
+            <span class="reveal-line" style="--d:.08s"><span class="text-red">News &amp; key dates.</span></span>
+          </h1>
+          <span class="dash reveal" style="--d:.2s;margin-top:1.6rem"></span>
+          <p class="lead reveal" style="--d:.25s">The latest news from YORK ENGLISH: new classes, registration dates, new courses and free learning resources.</p>
+        </div>
+        <div class="page-hero-art reveal" style="--d:.15s" data-laptop="announcements"></div>
       </div>
     </section>
 
@@ -156,6 +159,16 @@
         <p class="eyebrow reveal">Latest updates</p>
         <h2 id="updates-title" class="display display--md reveal-line" style="color:var(--navy)"><span>What's new.</span></h2>
         <ol class="updates">
+          <li class="update reveal" style="--c:var(--teal)">
+            <time datetime="2026-12-08">8 December 2026</time>
+            <div><span class="tag">Website</span><h3>Colourful laptops and a Christmas look</h3><p>Every page now has its own colourful laptop picture, from the Help Centre to the level test. And for the holidays our website is dressed up for Christmas, with falling snow, twinkling lights and Santa hats, from 1 December to 6 January. Merry Christmas, and see you in class in January!</p></div>
+            <a class="link-arrow" href="#january-2027">Key dates</a>
+          </li>
+          <li class="update reveal" style="--c:var(--red)">
+            <time datetime="2026-12-08">8 December 2026</time>
+            <div><span class="tag">Website</span><h3>A new look for online learning</h3><p>Our classes are live and online, and our website now shows it, with new pictures of online lessons on the home page, About, Programmes, Contact and every course card. To reach us, email <a href="mailto:nest@yorkedu.study">nest@yorkedu.study</a> or send an enquiry, and choose whether we reply by email or WhatsApp.</p></div>
+            <a class="link-arrow" href="contact.html">Contact us</a>
+          </li>
           <li class="update reveal" style="--c:var(--sky)">
             <time datetime="2026-12-08">8 December 2026</time>
             <div><span class="tag">Website</span><h3>New: search and a Help Centre</h3><p>Find anything on our website in seconds. Tap the magnifying glass at the top of any page (or press / on a computer) to search courses, fees, videos, articles and answers. Our new Help Centre has step-by-step guides for everything you can do here, from sending an enquiry to installing the app.</p></div>
@@ -258,8 +271,8 @@
   </main>
 
   <footer id="site-footer"></footer>
-  <script src="js/components.js?v=20261208-1"></script>
-  <script src="js/main.js?v=20261208-1"></script>
+  <script src="js/components.js?v=20261208-3"></script>
+  <script src="js/main.js?v=20261208-3"></script>
   <script src="js/motion.js"></script>
   <script>
     /* Switch the registration label and button on 16 December 2026. */

@@ -1615,3 +1615,12 @@ table.simple th { font-family: var(--f-sub); font-size: .72rem; letter-spacing: 
 .js .review-wall:not(.is-open) .review-card.is-more { display: none; }
 .review-wall.is-open .review-wall__more { display: none; }
 .why-solo { max-width: 820px; margin-inline: auto; }
+.review-check { margin-top: 1rem; background: #fff; border: 1px solid var(--grey); border-radius: var(--radius); padding: 0 1.1rem; }
+.review-check summary { cursor: pointer; padding: .8rem 0; font-family: var(--f-sub); font-weight: 800; font-size: .9rem; color: var(--navy); list-style: none; display: flex; align-items: center; gap: .55rem; }
+.review-check summary::-webkit-details-marker { display: none; }
+.review-check summary::before { content: "✓"; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #2BB673; color: #fff; font-size: .75rem; }
+.review-check summary::after { content: "+"; margin-left: auto; font-size: 1.2rem; color: var(--muted); transition: transform .2s; }
+.review-check[open] summary::after { transform: rotate(45deg); }
+.review-check ol { margin: 0 0 1rem; padding-left: 1.2rem; color: #2B3A52; font-size: .92rem; line-height: 1.55; }
+.review-check li { margin-bottom: .5rem; }
+.review-check li strong { color: var(--navy); }

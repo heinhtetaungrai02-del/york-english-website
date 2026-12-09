@@ -19,7 +19,7 @@
   /* Pages and sections. t: title, d: short description, u: link, k: extra words people might type */
   const PAGES = [
     { t: "Home", d: "Start here: our programmes, the logo film and a quick English challenge.", u: "index.html", k: "home start main welcome" },
-    { t: "Student reviews", d: "Read what students say, or write your own review.", u: "index.html#reviews", k: "reviews review testimonials feedback rating stars rate opinion" },
+    { t: "Student reviews", d: "Read 17 reviews from Teacher Stella's students, or write your own.", u: "index.html#reviews", k: "reviews review testimonials feedback rating stars rate opinion stella teacher students say" },
     { t: "About us", d: "Our story, mission, vision, values and the YORK promise.", u: "about.html", k: "about story mission vision who company school history" },
     { t: "Our teaching philosophy", d: "How we encourage learners to think freely, globally and responsibly.", u: "about.html#philosophy", k: "philosophy values beliefs approach" },
     { t: "Our values", d: "What YORK ENGLISH stands for.", u: "about.html#values", k: "values principles" },

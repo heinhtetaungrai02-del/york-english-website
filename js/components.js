@@ -16,6 +16,10 @@
        Formspree form and arrive in your inbox with the subject
        "Newsletter sign-up". Leave empty to hide the box. */
     newsletter: "https://formspree.io/f/mqpqrnrn",
+    /* Likes and comments on student reviews (Supabase). Paste your project's
+       URL and "anon public" key here to switch them on; leave empty to hide them.
+       Set up the database first with supabase/review-comments-and-likes.sql. */
+    reviewsDb: { url: "", key: "" },
     nav: [
       { id: "home", label: "Home", href: "index.html" },
       { id: "about", label: "About Us", href: "about.html" },
@@ -491,7 +495,7 @@
   document.body.appendChild(veil);
 
   /* FAQ helper chat bubble (js/faq-helper.js) and site search (js/search.js), on every page */
-  ["js/faq-helper.js?v=20261208-3", "js/search.js?v=20261208-3"].forEach((src) => {
+  ["js/faq-helper.js?v=20261209-1", "js/search.js?v=20261209-1"].forEach((src) => {
     const s = document.createElement("script");
     s.src = src;
     s.defer = true;

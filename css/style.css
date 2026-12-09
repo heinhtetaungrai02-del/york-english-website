@@ -1614,3 +1614,4 @@ table.simple th { font-family: var(--f-sub); font-size: .72rem; letter-spacing: 
 .review-wall__more { text-align: center; margin-top: .6rem; }
 .js .review-wall:not(.is-open) .review-card.is-more { display: none; }
 .review-wall.is-open .review-wall__more { display: none; }
+.why-solo { max-width: 820px; margin-inline: auto; }

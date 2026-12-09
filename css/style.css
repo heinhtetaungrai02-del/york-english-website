@@ -1607,7 +1607,9 @@ table.simple th { font-family: var(--f-sub); font-size: .72rem; letter-spacing: 
 .review-card figcaption { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem .7rem; }
 .review-card figcaption strong { display: block; color: var(--navy); font-family: var(--f-sub); font-weight: 800; font-size: .95rem; }
 .review-card figcaption small { display: block; color: var(--muted); font-size: .8rem; }
-.review-card__avatar { width: 38px; height: 38px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--c); color: #fff; font-family: var(--f-sub); font-weight: 800; }
+.review-card__avatar { width: 46px; height: 46px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--navy); box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--c); overflow: hidden; }
+.review-card__avatar svg { width: 100%; height: 100%; display: block; transition: transform .4s var(--ease); }
+.review-card:hover .review-card__avatar svg { transform: translateY(-2px) rotate(-6deg); }
 .review-card__tag { margin-left: auto; font-size: .72rem; font-weight: 700; letter-spacing: .03em; color: var(--muted); background: var(--grey); border-radius: 999px; padding: .2rem .6rem; }
 .review-wall__more { text-align: center; margin-top: .6rem; }
 .js .review-wall:not(.is-open) .review-card.is-more { display: none; }

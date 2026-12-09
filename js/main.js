@@ -363,4 +363,14 @@
       show("ok", `<strong>Almost done.</strong> Your email app should open with your enquiry ready to send. If it doesn't, email us at <a href="mailto:${window.YORK_SITE.email}">${window.YORK_SITE.email}</a>.`);
     });
   }
+
+  /* ---------- Student reviews: "Show all reviews" ---------- */
+  const wall = document.querySelector(".review-wall");
+  const more = wall && wall.querySelector(".review-more");
+  if (more) more.addEventListener("click", () => {
+    wall.classList.add("is-open");
+    more.setAttribute("aria-expanded", "true");
+    const first = wall.querySelector(".review-card.is-more");
+    if (first) { first.setAttribute("tabindex", "-1"); first.focus({ preventScroll: true }); }
+  });
 })();

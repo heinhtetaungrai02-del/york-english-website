@@ -1590,3 +1590,25 @@ table.simple th { font-family: var(--f-sub); font-size: .72rem; letter-spacing: 
 @keyframes snow-fall { to { transform: translate3d(var(--dx), calc(100vh + 30px), 0); } }
 @media (prefers-reduced-motion: reduce) { .snow { display: none; } .xmas-lights i { animation: none; } }
 @media print { .snow, .xmas-lights, .brand-hat { display: none !important; } }
+
+/* ---------- Student reviews wall (home page #student-reviews) ---------- */
+.review-jump { margin-top: 1.4rem; }
+.review-wall { margin-top: clamp(3rem, 6vw, 5rem); }
+.review-wall__head { max-width: 62ch; margin-bottom: 1.8rem; }
+.review-wall__head h3 { margin: .2rem 0 .6rem; color: var(--navy); }
+.review-wall__note { margin: 0; color: var(--muted); font-size: .95rem; display: flex; gap: .55rem; align-items: flex-start; }
+.review-wall__note::before { content: "🔒"; flex: none; }
+.review-grid { columns: 3 300px; column-gap: 1.2rem; }
+.review-card { break-inside: avoid; margin: 0 0 1.2rem; background: #fff; border-radius: var(--radius-lg); padding: 1.4rem 1.4rem 1.2rem; box-shadow: var(--shadow-sm); border-top: 4px solid var(--c); position: relative; }
+.review-card::before { content: "“"; position: absolute; top: .3rem; right: 1rem; font-family: Georgia, serif; font-size: 4rem; line-height: 1; color: var(--c); opacity: .18; }
+.review-card blockquote { margin: 0 0 1.1rem; color: #2B3A52; font-size: .97rem; line-height: 1.6; }
+.review-card blockquote p { margin: 0 0 .7rem; }
+.review-card blockquote p:last-child { margin-bottom: 0; }
+.review-card figcaption { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem .7rem; }
+.review-card figcaption strong { display: block; color: var(--navy); font-family: var(--f-sub); font-weight: 800; font-size: .95rem; }
+.review-card figcaption small { display: block; color: var(--muted); font-size: .8rem; }
+.review-card__avatar { width: 38px; height: 38px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--c); color: #fff; font-family: var(--f-sub); font-weight: 800; }
+.review-card__tag { margin-left: auto; font-size: .72rem; font-weight: 700; letter-spacing: .03em; color: var(--muted); background: var(--grey); border-radius: 999px; padding: .2rem .6rem; }
+.review-wall__more { text-align: center; margin-top: .6rem; }
+.js .review-wall:not(.is-open) .review-card.is-more { display: none; }
+.review-wall.is-open .review-wall__more { display: none; }

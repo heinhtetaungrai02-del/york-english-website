@@ -491,7 +491,7 @@
   document.body.appendChild(veil);
 
   /* FAQ helper chat bubble (js/faq-helper.js) and site search (js/search.js), on every page */
-  ["js/faq-helper.js?v=20261208-3", "js/search.js?v=20261208-3"].forEach((src) => {
+  ["js/faq-helper.js?v=20261209-1", "js/search.js?v=20261209-1"].forEach((src) => {
     const s = document.createElement("script");
     s.src = src;
     s.defer = true;

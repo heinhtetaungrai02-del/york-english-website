@@ -364,128 +364,13 @@
     });
   }
 
-  /* ---------- Student reviews: the review galaxy ----------
-     The aliens orbit a planet. Tap one to read their review, use the
-     arrows (or ← →), or let it play by itself. Built from the review
-     cards in the page, which stay as the plain list ("Read all as a list"). */
+  /* ---------- Student reviews: "Show all reviews" ---------- */
   const wall = document.querySelector(".review-wall");
   const more = wall && wall.querySelector(".review-more");
   if (more) more.addEventListener("click", () => {
-    const open = !wall.classList.contains("is-open");
-    wall.classList.toggle("is-open", open);
-    more.setAttribute("aria-expanded", String(open));
-    more.textContent = open ? "Hide the list" : `Read all ${wall.querySelectorAll(".review-card").length} reviews as a list`;
+    wall.classList.add("is-open");
+    more.setAttribute("aria-expanded", "true");
+    const first = wall.querySelector(".review-card.is-more");
+    if (first) { first.setAttribute("tabindex", "-1"); first.focus({ preventScroll: true }); }
   });
-  const gx = wall && wall.querySelector("[data-galaxy]");
-  if (gx) {
-    const people = [];
-    wall.querySelectorAll(".review-card").forEach((card) => {
-      const name = card.querySelector("figcaption strong").textContent;
-      const course = card.querySelector("figcaption small");
-      const r = { html: card.querySelector("blockquote").innerHTML, translated: !!card.querySelector(".review-card__tag") };
-      let p = people.find((x) => x.name === name);
-      if (!p) {
-        p = { name, course: course ? course.textContent : "", color: card.style.getPropertyValue("--c"),
-              avatar: card.querySelector(".review-card__avatar").innerHTML, reviews: [] };
-        people.push(p);
-      }
-      p.reviews.push(r);
-    });
-    const inner = people.slice(0, 7), outer = people.slice(7);
-    const orbit = (list, cls) => `<div class="galaxy-ring ${cls}">${list.map((p, i) => {
-      const n = people.indexOf(p);
-      return `<button class="galaxy-alien" type="button" data-i="${n}" style="--a:${(360 / list.length) * i}deg;--c:${p.color}" aria-label="Read ${p.name}'s review"><span>${p.avatar}</span></button>`;
-    }).join("")}</div>`;
-    gx.innerHTML = `
-      <div class="galaxy-stage">
-        <div class="galaxy-planet" aria-hidden="true"><b>${people.length}</b><small>happy<br>learners</small></div>
-        ${orbit(inner, "ring-1")}${orbit(outer, "ring-2")}
-      </div>
-      <div class="galaxy-card" aria-live="polite">
-        <div class="galaxy-card__top">
-          <span class="galaxy-card__avatar" aria-hidden="true"></span>
-          <span><strong class="galaxy-card__name"></strong><small class="galaxy-card__course"></small></span>
-          <span class="galaxy-card__count"></span>
-        </div>
-        <blockquote class="galaxy-card__text"></blockquote>
-        <div class="galaxy-card__foot">
-          <span class="review-card__tag galaxy-card__tag" hidden>Translated from Burmese</span>
-          <span class="galaxy-card__other" hidden></span>
-          <div class="galaxy-card__btns">
-            <button class="galaxy-love" type="button" aria-label="Send love to this review">❤️</button>
-            <button class="galaxy-nav" type="button" data-step="-1" aria-label="Previous review">←</button>
-            <button class="galaxy-nav" type="button" data-step="1" aria-label="Next review">→</button>
-          </div>
-        </div>
-        <div class="galaxy-timer" aria-hidden="true"><i></i></div>
-      </div>`;
-    gx.hidden = false;
-    const card = gx.querySelector(".galaxy-card");
-    const $c = (s) => card.querySelector(s);
-    const aliens = [...gx.querySelectorAll(".galaxy-alien")];
-    let cur = 0, part = 0, timer = 0, auto = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    function show(i, j = 0, user = false) {
-      cur = (i + people.length) % people.length; part = j;
-      const p = people[cur], r = p.reviews[part];
-      card.classList.remove("is-in"); void card.offsetWidth; card.classList.add("is-in");
-      card.style.setProperty("--c", p.color);
-      $c(".galaxy-card__avatar").innerHTML = p.avatar;
-      $c(".galaxy-card__name").textContent = p.name;
-      $c(".galaxy-card__course").textContent = p.course;
-      $c(".galaxy-card__count").textContent = `${cur + 1} / ${people.length}`;
-      $c(".galaxy-card__text").innerHTML = r.html;
-      $c(".galaxy-card__tag").hidden = !r.translated;
-      const other = $c(".galaxy-card__other");
-      other.hidden = p.reviews.length < 2;
-      if (p.reviews.length > 1) other.innerHTML = `<button type="button">Read ${p.name}'s other review</button>`;
-      aliens.forEach((a) => { const on = +a.dataset.i === cur; a.classList.toggle("is-on", on); a.setAttribute("aria-pressed", String(on)); });
-      if (user) stopAuto();
-      else restartTimer();
-    }
-    function restartTimer() {
-      clearTimeout(timer);
-      const bar = $c(".galaxy-timer");
-      bar.classList.remove("is-running"); void bar.offsetWidth;
-      if (!auto) return;
-      bar.classList.add("is-running");
-      timer = setTimeout(() => show(cur + 1), 9000);
-    }
-    function stopAuto() { auto = false; clearTimeout(timer); $c(".galaxy-timer").classList.remove("is-running"); gx.classList.add("is-manual"); }
-    aliens.forEach((a) => a.addEventListener("click", () => {
-      show(+a.dataset.i, 0, true);
-      // on phones the card sits under the galaxy: bring it into view
-      const r = card.getBoundingClientRect();
-      if (r.top > window.innerHeight - 120) card.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    }));
-    card.addEventListener("click", (e) => {
-      const nav = e.target.closest(".galaxy-nav");
-      if (nav) show(cur + +nav.dataset.step, 0, true);
-      if (e.target.closest(".galaxy-card__other button")) show(cur, (part + 1) % people[cur].reviews.length, true);
-      const love = e.target.closest(".galaxy-love");
-      if (love) {
-        love.classList.remove("is-pop"); void love.offsetWidth; love.classList.add("is-pop");
-        for (let k = 0; k < 7; k++) {
-          const h = document.createElement("span");
-          h.className = "galaxy-heart"; h.textContent = ["❤️", "💕", "💖", "✨"][k % 4];
-          h.style.setProperty("--x", `${(Math.random() - 0.5) * 120}px`);
-          h.style.setProperty("--d", `${k * 0.05}s`);
-          love.appendChild(h);
-          setTimeout(() => h.remove(), 1400);
-        }
-      }
-    });
-    gx.addEventListener("keydown", (e) => {
-      if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); show(cur + (e.key === "ArrowRight" ? 1 : -1), 0, true); }
-    });
-    // pause while the visitor hovers or the galaxy is off screen
-    gx.addEventListener("mouseenter", () => { clearTimeout(timer); $c(".galaxy-timer").classList.add("is-paused"); });
-    gx.addEventListener("mouseleave", () => { $c(".galaxy-timer").classList.remove("is-paused"); if (auto) restartTimer(); });
-    if ("IntersectionObserver" in window) {
-      new IntersectionObserver(([en]) => {
-        gx.classList.toggle("is-off", !en.isIntersecting);
-        if (!en.isIntersecting) clearTimeout(timer); else if (auto) restartTimer();
-      }).observe(gx);
-    }
-    show(0);
-  }
 })();

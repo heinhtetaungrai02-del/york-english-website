@@ -8,9 +8,9 @@ Static website for YORK ENGLISH. Plain HTML, CSS and JavaScript with no build st
 | `index.html` | Home |
 | `about.html` | About Us: story, mission, vision, philosophy, values, the YORK promise |
 | `programmes.html` | Programmes with level filters and CEFR guide |
-| `learning.html` | Quiz arena (vocabulary, grammar, general knowledge, geography) and learning games |
+| `learning.html` | Quiz arena (vocabulary, grammar, general knowledge, geography), the smart word trainer (`#words`) and learning games |
 | `resources.html` | Materials, grammar guides, vocabulary cards, articles, videos and the Podcast tab (The York Lounge, `resources.html#podcast`; seven episodes listed as "Coming soon" until the audio is added) |
-| `progress.html` | Student progress and the York Salon avatar maker (`js/avatar.js`), all saved in the visitor's browser |
+| `progress.html` | The personal learning path (`#path`, `js/path.js`), student progress and the York Salon avatar maker (`js/avatar.js`), all saved in the visitor's browser |
 | `contact.html` | Contact details and enquiry form |
 | `faq.html` | Frequently asked questions with search (linked in the footer and on Contact) |
 | `help.html` | Help Centre: step-by-step guides for everything a visitor can do on the site, grouped by topic, with its own filter box. Linked in the footer, the phone menu and the FAQ |
@@ -25,6 +25,8 @@ Static website for YORK ENGLISH. Plain HTML, CSS and JavaScript with no build st
 - **Navigation, email, footer, enquiry band:** `js/components.js` (the `SITE` object at the top).
 - **Newsletter sign-up box (footer, every page):** `newsletter` in the `SITE` object in `js/components.js`. Sign-ups go to Formspree and arrive in your inbox with the subject "Newsletter sign-up". Leave it empty to hide the box. The "Our email newsletter" section of `privacy.html` describes it; update that if you move to another service such as Mailchimp.
 - **Programmes (names, levels, objectives, course details):** `js/programmes.js` (`PROGRAMMES` array).
+- **Smart word trainer (`learning.html#words`):** `js/words.js`. Words are in `WORDS` at the top: `{ w: "word", l: 0–5 (A1 … C2), t: "topic", m: "meaning", ex: "example sentence" }`. Use a topic from the level test (e.g. `phrasal verbs`, `idioms`) so the trainer and learning path can match words to what a student needs. Never change the spelling of a live word: saved progress is linked to it. It's spaced repetition (SM-2 style): new words repeat after 1 and 10 minutes, then 1 day, 3 days, about a week and longer; Forgot/Hard/Got it/Easy change the gap. New words per day (default 10) can be changed in the trainer's Settings. Saved in this browser only (`york-words-v1`). "Listen" appears only when the device has a built-in (offline) English voice.
+- **Learning path (`progress.html#path`, plus a "Your plan today" card on the home and Learning pages):** `js/path.js`. Built on the device from the saved level test result, the word trainer and quiz scores: level and skills, a daily plan that ticks itself off (review words, learn new words, one round or article for the weakest skill) and "Work on next" cards for the test's weak topics. To point a grammar topic at a guide, edit `GUIDES` at the top. The small card only shows for returning learners (a saved test result or a started trainer). `learning.html?quiz=grammar#arena` (or `vocab`, `gk`, `geo`) opens the quiz arena on that topic.
 - **Quiz questions:** `js/quiz.js` (`BANK`). Each question is `{ q, a: [4 options], c: correct index, x: explanation }`.
 - **Sentence scramble / word match content:** `js/quiz.js` (`SENTENCES`, `PAIRS`).
 - **FAQ questions and answers:** `faq.html`. Each question is one `acc-item` block; copy a block to add one. Answers with an `EDIT` comment (locations, fees, class times) need your real details.
@@ -41,8 +43,8 @@ Static website for YORK ENGLISH. Plain HTML, CSS and JavaScript with no build st
   - **A day in Oslo** (`oslo.html`): travel English with six stops around Oslo, no quiz, and a Nordic tune (`sfx.nordic`, 108 bpm). Edit the `STOPS` list at the top; scenes are timed in beats so the pop-up sounds stay on the beat.
   - **A day in Central Library, Singapore** (`central-library.html`): library English (A2–B1) with six stops at Central Library on Victoria Street (the street, help desk, bookshelves, quiet zone, reference library and self-checkout), no quiz, and a calm Singapore lo-fi tune (`sfx.sglofi`, 84 bpm: soft piano and a lo-fi beat with a guzheng melody, gamelan bells and light kompang; no drums in the Quiet Zone). About 2 minutes. Edit the `STOPS` list at the top; keep each `means` short (about 30 characters) so it fits on one line in the 9:16 format.
   - **Voice-over** (`blooms-taxonomy.html`, currently switched off with `VOICE_OVER = false` at the top of the page; the scenes keep the voice's pacing, snapped to the beat of the upbeat `sfx.groove` tune (104 bpm) so every pop-up sound lands on the beat; `sfx.song` is a calmer tune for use under a voice): the narration is in `lesson-videos/blooms-taxonomy.voice.txt`, one line per clip, with the Mac voice (`# voice: Daniel`) and speed at the top. After changing a line or the voice, run `python3 tools/make-voice.py blooms-taxonomy.voice.txt` inside `lesson-videos/` (macOS) and reload the page; the scenes re-time themselves to the new clips. Write tricky words the way they sound (e.g. `eye-elts` for IELTS). Add `# pitch: +200` to make the voice sound younger.
+- **School look and phone layout:** in `css/style.css`, the "School look" block sets the 15px base text size, the slightly smaller Bebas Neue headings and the wide one-per-row course and programme cards. The last block, "Phones look like a small desktop", gives screens under 640px a 13.5px base and the desktop's side-by-side layouts (title beside the laptop, two-column cards, four stats in a row). Course cards are split into `.course-main` (text) and `.course-side` (fees, teacher, button); programme cards into `.prog-main` and `.prog-side`, with their facts always shown.
 - **Online-class drawings:** drawn in SVG straight inside the pages, so they use the site's float and twinkle animations: the laptop class on the home page (`hero-art` in `index.html`), and the header pictures on About, Programmes and Contact (`page-hero-art`). The small laptop on each course card is `LAPTOP` in `js/programmes.js`; its screen takes the course category colour.
-- **Colourful laptops in page headers:** pages without their own drawing get a laptop from `js/components.js`. Put `<div class="page-hero-art" data-laptop="faq"></div>` in the header and the laptop for that key is drawn. Each key in `LAPTOPS` sets the lid colours and what is on the screen (resources, announcements, progress, faq, help, safety, privacy, instructors, level-test, app, 404, offline).
 - **Christmas theme:** set by `christmas` in `SITE` (`js/components.js`). `"auto"` turns it on from 1 December to 6 January, `true` keeps it on and `false` keeps it off. It adds snow, lights under the header, a Santa hat on the logo and Santa hats on the drawings. Anything in an SVG with `class="xmas-only"` only shows while the theme is on. To preview it on any day, add `?xmas=on` to a page address (`?xmas=off` hides it).
 - **Student reviews, likes and comments:** the reviews are written into `index.html` (`#student-reviews`), each with a `data-review` id. Likes and comments are saved in Supabase and stay hidden until it is set up:
   1. Create a free project at supabase.com.
@@ -62,14 +64,14 @@ The site installs on phones as an app from the browser, with no app store.
 ## Watermarks & motion
 - **Faint lion / YORK watermarks:** add `data-wm` to any section, e.g. `<section data-wm="lion:left york:bottom-right">`.
   Positions: `left`, `right`, `top-left`, `top-right`, `bottom-left`, `bottom-right`.
-- **Motion** (`js/motion.js`): custom cursor, magnetic buttons, 3D card tilt, scroll progress bar and parallax.
+- **Motion** (`js/motion.js`): a scroll progress bar and a gentle parallax on the watermarks. The custom cursor, magnetic buttons, 3D card tilt and mouse-follow pictures were removed in December 2026 because they overlapped; the drawings still float and twinkle.
   Cursor/tilt/magnet run only on mouse or trackpad devices; everything switches off for visitors who prefer reduced motion.
 
 ## Google Analytics & cookie banner
 Put the GA4 Measurement ID (e.g. `G-ABC123XYZ`) in `analyticsId` at the top of `js/components.js`.
 When it is set, a consent banner appears for new visitors; analytics cookies are only set after **Accept**
 (Google Consent Mode, advertising features always off). "Cookie settings" in the footer reopens the banner.
-Tracked events: `generate_lead`, `quiz_start`, `quiz_complete`, `game_complete`, `view_programme_details`, `contact_click`.
+Tracked events: `generate_lead`, `quiz_start`, `quiz_complete`, `game_complete`, `view_programme_details`, `contact_click`, `word_trainer_level`, `word_trainer_start`, `word_trainer_complete` (counts and level only, never the words or answers).
 Leave `analyticsId` empty to switch Analytics and the banner off.
 
 ## Search engines & sharing
@@ -98,3 +100,11 @@ The Videos tab in `resources.html` (link straight to it with `resources.html#vid
 python3 -m http.server 8000
 ```
 Then open http://localhost:8000.
+
+## Red and lion look and short cards (December 2026)
+
+- Page tops and the home hero are text only (no laptop drawings): YORK red, a flat navy diagonal on the right, a big faded white lion over it and a smaller one on the left (CSS blocks "Red and lion look" and "Lions everywhere"). Sections with `section--red` are red too.
+- Almost every section has `data-wm="lion:..."` for a faded lion; `york:...` also gives a lion now.
+- Course and programme cards are short; "Course details" / "Programme details" opens a pop-up built in `js/programmes.js` (Esc closes it, the keyboard stays inside it). Links such as `programmes.html#ielts` open that card's details.
+- Short plain notes (`.page-notice`) sit under the courses (fees in MMK may change, Myanmar time) and on the contact form (under 18). There are no separate legal terms pages.
+- A last CSS block, "Consistency fixes", sets one label size and colour rule, one lion strength per background (red .1, navy .08, light .06) and one button size. Keep red sections away from the red page top and the red enquiry band so they don't run together.

@@ -30,7 +30,7 @@
   <link rel="preload" href="assets/fonts/bebas-neue-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=20261209-1">
+  <link rel="stylesheet" href="css/style.css?v=20261210-20">
   <script>document.documentElement.classList.add("js")</script>
 </head>
 <body data-page="home">
@@ -41,6 +41,7 @@
     <!-- ============ HERO ============ -->
     <section class="hero" aria-labelledby="hero-title">
       <img class="petals" src="assets/img/petals.svg" alt="" aria-hidden="true">
+      <img class="lion-mark" src="assets/img/lion-white.svg" alt="" aria-hidden="true">
       <div class="wrap">
         <div class="hero-grid">
           <div>
@@ -61,111 +62,6 @@
             </ul>
           </div>
 
-          <!-- Original illustration: a live online class on a laptop -->
-          <div class="hero-art reveal" style="--d:.15s">
-            <svg viewBox="0 0 600 600" role="img" aria-labelledby="hero-art-t">
-              <title id="hero-art-t">Illustration of a laptop showing a live online English class, with a teacher and three students on screen and greetings in different languages around it</title>
-              <defs>
-                <linearGradient id="hero-screen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4A95FF"/><stop offset="1" stop-color="#1D4FD1"/></linearGradient>
-              </defs>
-              <!-- backdrop -->
-              <circle cx="300" cy="320" r="262" fill="#E9EEF4"/>
-              <circle cx="300" cy="320" r="214" fill="#F4F7FB"/>
-              <!-- stars -->
-              <g fill="#071B3A">
-                <circle class="twinkle" cx="58" cy="190" r="4"/>
-                <circle class="twinkle float-d1" cx="556" cy="300" r="3"/>
-                <circle class="twinkle float-d2" cx="62" cy="330" r="3"/>
-                <circle class="twinkle float-d3" cx="470" cy="572" r="4"/>
-              </g>
-              <path class="twinkle" d="M548 176l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" fill="#FFC845"/>
-              <path class="twinkle float-d2" d="M36 400l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#E50920"/>
-
-              <!-- paper plane + trail -->
-              <path class="trail" d="M168 64C214 34 262 28 302 40" fill="none" stroke="#071B3A" stroke-opacity=".35" stroke-width="2.5" stroke-dasharray="6 9" stroke-linecap="round"/>
-              <g class="float-b"><path d="M300 36l70-12-38 58-10-24z" fill="#fff" stroke="#071B3A" stroke-width="3" stroke-linejoin="round"/><path d="M322 58l10 24 4-22z" fill="#C9D3E0" stroke="#071B3A" stroke-width="3" stroke-linejoin="round"/><path d="M322 58l48-34" stroke="#071B3A" stroke-width="3"/></g>
-
-              <!-- connection signal -->
-              <g class="float float-d1" fill="none" stroke="#0FA394" stroke-width="7" stroke-linecap="round">
-                <path d="M274 122a37 37 0 0 1 52 0"/><path d="M258 106a60 60 0 0 1 84 0" opacity=".55"/>
-                <circle cx="300" cy="136" r="6" fill="#0FA394" stroke="none"/>
-              </g>
-
-              <!-- laptop -->
-              <ellipse cx="300" cy="472" rx="250" ry="14" fill="#071B3A" opacity=".08"/>
-              <rect x="104" y="150" width="392" height="262" rx="18" fill="#071B3A"/>
-              <rect x="118" y="164" width="364" height="232" rx="8" fill="#0D2a55"/>
-              <circle cx="300" cy="157" r="3" fill="#16386b"/>
-              <path d="M84 412h432l34 34a8 8 0 0 1-6 14H56a8 8 0 0 1-6-14z" fill="#C9D3E0"/>
-              <path d="M50 446h500a8 8 0 0 1-6 14H56a8 8 0 0 1-6-14z" fill="#AEBBCB"/>
-              <rect x="262" y="412" width="76" height="8" rx="4" fill="#AEBBCB"/>
-
-              <!-- screen: class window -->
-              <path d="M126 164h348a8 8 0 0 1 8 8v20H118v-20a8 8 0 0 1 8-8z" fill="#16386b"/>
-              <circle cx="133" cy="178" r="4" fill="#FF6B5A"/><circle cx="146" cy="178" r="4" fill="#FFC845"/><circle cx="159" cy="178" r="4" fill="#7FE3C4"/>
-              <text x="300" y="182" text-anchor="middle" font-family="Montserrat, sans-serif" font-weight="800" font-size="11" fill="#fff" opacity=".85">YORK ENGLISH · Speaking class</text>
-              <rect x="428" y="170" width="46" height="16" rx="8" fill="#E50920"/><circle class="twinkle" cx="439" cy="178" r="3" fill="#fff"/><text x="458" y="182" text-anchor="middle" font-family="Montserrat, sans-serif" font-weight="800" font-size="10" fill="#fff">LIVE</text>
-
-              <!-- teacher -->
-              <rect x="128" y="200" width="226" height="140" rx="8" fill="url(#hero-screen)"/>
-              <rect x="144" y="212" width="98" height="60" rx="4" fill="#fff"/>
-              <text x="158" y="250" font-family="Bebas Neue, Impact, sans-serif" font-size="30" fill="#E50920">ABC</text>
-              <path d="M206 228h24M206 240h18M206 252h22" stroke="#C9D3E0" stroke-width="4" stroke-linecap="round"/>
-              <path d="M232 340c0-34 18-52 46-52s46 18 46 52z" fill="#E50920"/>
-              <path d="M266 291l12 13 12-13" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-              <circle cx="278" cy="262" r="24" fill="#C98A54"/>
-              <path d="M254 260c0-18 10-30 24-30s25 11 24 28c-6-9-14-13-24-13s-18 6-24 15z" fill="#2B1D14"/>
-              <circle cx="270" cy="265" r="2.4" fill="#071B3A"/><circle cx="286" cy="265" r="2.4" fill="#071B3A"/>
-              <path d="M271 274q7 6 14 0" fill="none" stroke="#071B3A" stroke-width="2.4" stroke-linecap="round"/>
-              <rect x="136" y="320" width="62" height="14" rx="7" fill="#071B3A" opacity=".75"/>
-              <text x="167" y="330" text-anchor="middle" font-family="Montserrat, sans-serif" font-weight="800" font-size="9" fill="#fff">Teacher</text>
-
-              <!-- students -->
-              <rect x="362" y="200" width="110" height="42" rx="6" fill="#0FA394"/>
-              <path d="M376 242c0-10 7-15 16-15s16 5 16 15z" fill="#FFC845"/><circle cx="392" cy="218" r="10" fill="#F2C9A0"/><path d="M382 216c0-8 5-12 10-12s10 4 10 12c-3-4-6-5-10-5s-7 1-10 5z" fill="#4A2E1E"/>
-              <rect x="416" y="212" width="44" height="6" rx="3" fill="#fff" opacity=".75"/><rect x="416" y="224" width="30" height="6" rx="3" fill="#fff" opacity=".45"/>
-              <rect x="362" y="249" width="110" height="42" rx="6" fill="#7B5CFF"/>
-              <path d="M376 291c0-10 7-15 16-15s16 5 16 15z" fill="#7FE3C4"/><circle cx="392" cy="267" r="10" fill="#8D5A3B"/><path d="M381 266c0-9 5-13 11-13s11 4 11 13c-2-3-6-5-11-5s-9 2-11 5z" fill="#1A1A1A"/>
-              <g class="float"><rect x="410" y="254" width="7" height="15" rx="3.5" fill="#8D5A3B"/><rect x="407" y="262" width="13" height="10" rx="4" fill="#8D5A3B"/></g>
-              <rect x="428" y="261" width="36" height="6" rx="3" fill="#fff" opacity=".75"/><rect x="428" y="273" width="24" height="6" rx="3" fill="#fff" opacity=".45"/>
-              <rect x="362" y="298" width="110" height="42" rx="6" fill="#FF6B5A"/>
-              <path d="M376 340c0-10 7-15 16-15s16 5 16 15z" fill="#071B3A"/><circle cx="392" cy="316" r="10" fill="#E0AC7E"/><path d="M381 318c0-11 4-15 11-15s11 4 11 15l-3-5c-2-3-5-4-8-4s-6 1-8 4z" fill="#6B3E1F"/>
-              <rect x="416" y="310" width="44" height="6" rx="3" fill="#fff" opacity=".75"/><rect x="416" y="322" width="30" height="6" rx="3" fill="#fff" opacity=".45"/>
-
-              <!-- call controls -->
-              <rect x="128" y="348" width="344" height="38" rx="8" fill="#071B3A" opacity=".6"/>
-              <circle cx="248" cy="367" r="12" fill="#16386b"/><rect x="245" y="359" width="6" height="11" rx="3" fill="#fff"/><path d="M241 367a7 7 0 0 0 14 0M248 374v3" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
-              <circle cx="278" cy="367" r="12" fill="#16386b"/><rect x="270" y="362" width="11" height="10" rx="2" fill="#fff"/><path d="M281 365l6-3v10l-6-3z" fill="#fff"/>
-              <circle cx="308" cy="367" r="12" fill="#16386b"/><path d="M301 361h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-8l-4 3v-3h-2a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2z" fill="#fff"/>
-              <rect x="330" y="358" width="42" height="18" rx="9" fill="#E50920"/><path d="M342 369c5-4 13-4 18 0" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>
-
-              <!-- speech bubbles -->
-              <g class="float float-d2">
-                <rect x="404" y="70" width="124" height="52" rx="26" fill="#071B3A"/><path d="M430 118l-10 20 28-18z" fill="#071B3A"/>
-                <text x="466" y="104" text-anchor="middle" font-family="Montserrat, sans-serif" font-weight="800" font-size="20" fill="#fff">Hello!</text>
-              </g>
-              <g class="float float-d1">
-                <rect x="92" y="86" width="84" height="44" rx="22" fill="#FF6B5A"/><path d="M146 126l14 18 2-20z" fill="#FF6B5A"/>
-                <text x="134" y="115" text-anchor="middle" font-family="Montserrat, sans-serif" font-weight="800" font-size="18" fill="#fff">Hola</text>
-              </g>
-              <g class="float float-d3">
-                <rect x="14" y="488" width="150" height="48" rx="24" fill="#FFC845"/><path d="M128 490l22-18-4 20z" fill="#FFC845"/>
-                <text x="89" y="519" text-anchor="middle" font-family="Montserrat, sans-serif" font-weight="800" font-size="18" fill="#071B3A">Mingalaba</text>
-              </g>
-              <g class="float">
-                <rect x="440" y="490" width="110" height="46" rx="23" fill="#7B5CFF"/><path d="M466 492l-6-20 22 16z" fill="#7B5CFF"/>
-                <text x="495" y="520" text-anchor="middle" font-family="Montserrat, sans-serif" font-weight="800" font-size="18" fill="#fff">Bonjour</text>
-              </g>
-              <!-- small classes -->
-              <g class="float-b float-d2">
-                <rect x="192" y="492" width="216" height="38" rx="19" fill="#fff" stroke="#071B3A" stroke-width="2.5"/>
-                <circle class="twinkle" cx="214" cy="511" r="5" fill="#E50920"/>
-                <text x="309" y="516" text-anchor="middle" font-family="Montserrat, sans-serif" font-weight="800" font-size="13" fill="#071B3A">Live · max 10 students</text>
-              </g>
-              <!-- Christmas only (see the Christmas theme in js/components.js) -->
-              <g class="xmas-only" aria-hidden="true"><g transform="translate(80 102) rotate(-16)"><path d="M4 46C8 18 34-2 70 4c12 2 22 12 26 24-12-6-22-2-26 18z" fill="#E50920"/><rect x="-2" y="40" width="80" height="18" rx="9" fill="#fff"/><circle cx="97" cy="30" r="10" fill="#fff"/></g></g>
-            </svg>
-          </div>
         </div>
       </div>
       <svg class="hero-wave" viewBox="0 0 1440 140" preserveAspectRatio="none" aria-hidden="true">
@@ -181,6 +77,9 @@
         <span>Connect with the world</span><span>Grow beyond borders</span><span>Think freely</span><span>Think globally</span><span>Speak confidently</span><span>Act with integrity</span>
       </div>
     </div>
+
+    <!-- ============ YOUR PLAN TODAY (js/path.js; only shows for returning learners) ============ -->
+    <div class="lp-home" data-path-mini hidden></div>
 
     <!-- ============ INTRO ============ -->
     <section class="section" aria-labelledby="intro-title" data-wm="lion:left">
@@ -212,7 +111,7 @@
     </section>
 
     <!-- ============ LOGO FILM ============ -->
-    <section class="section" aria-labelledby="film-title">
+    <section class="section" aria-labelledby="film-title" data-wm="lion:bottom-right">
       <div class="wrap">
         <div class="sec-head">
           <div>
@@ -238,12 +137,12 @@
     </section>
 
     <!-- ============ WHY CHOOSE ============ -->
-    <section class="section" aria-labelledby="why-title" data-wm="york:top-right">
+    <section class="section section--red" aria-labelledby="why-title" data-wm="lion:top-right">
       <div class="wrap">
         <div class="why-solo">
           <div>
             <p class="eyebrow reveal">Why choose YORK ENGLISH</p>
-            <h2 id="why-title" class="display display--md reveal-line" style="color:var(--navy)"><span>More than a course.</span></h2>
+            <h2 id="why-title" class="display display--md reveal-line"><span>More than a course.</span></h2>
             <ol class="why-list mt-2">
               <li class="why-item reveal"><h3>Structured for every level</h3><p>Clear programmes and progression from beginner to advanced, so you always know your next step.</p></li>
               <li class="why-item reveal" style="--d:.05s"><h3>Practical and relevant</h3><p>English for everyday communication, academic study and professional life, not just for the test.</p></li>
@@ -302,22 +201,16 @@
           <div class="review-wall__head reveal">
             <p class="eyebrow">From Teacher Stella's students</p>
             <h3 class="display display--sm">Loved by learners.</h3>
-            <p class="review-wall__note">These reviews are shared with Teacher Stella's permission. To keep our students safe, their real names have been changed to nicknames.</p>
-            <p class="review-verify"><strong>Want to check a review yourself? 🔍</strong> Every review shows a <strong>Proof ID</strong>, the start of a digital fingerprint of the student's original screenshot. Our full list of fingerprints is sealed on the Bitcoin blockchain ⛓️, so it can never be secretly changed or backdated. If it's your review, just ask us for your original and check it in seconds with our proof checker. Nothing is uploaded, everything happens on your own device. 💚 <a href="help.html#check-proof">Check a review's proof</a></p>
+            <p class="review-wall__note">Shared with permission. Student names are changed to nicknames to keep them safe.</p>
             <details class="review-check" id="review-check">
-              <summary>How we check reviews 💚</summary>
-              <p class="review-check__intro">We're so grateful to every student who shares their story with us. 🌟 Here's how we make sure each review is real, kind to its writer and true to their words:</p>
+              <summary>How we check reviews</summary>
               <ol>
-                <li><strong>🎓 From real students only.</strong> Every review here comes from someone who has studied with Teacher Stella. Before we share it, we kindly check the student and their class against our class records.</li>
-                <li><strong>📁 We keep the original safe.</strong> Reviews reach us through our review form, our feedback forms, Facebook or a message to the teacher. We keep a private copy of each one, so we can always show where it came from.</li>
-                <li><strong>🔐 A digital fingerprint for every review.</strong> We make a <em>SHA-256 fingerprint</em> of each original screenshot: a unique code that would change completely if even one pixel were changed. The first 12 characters appear on each review as its <strong>Proof ID</strong>. If a review is ever questioned, we can privately show the original to the student or a trusted person, and anyone can check that its fingerprint still matches. The originals themselves stay private to protect our students. <a href="help.html#check-proof">Check a proof yourself</a>.</li>
-                <li><strong>🤝 We always ask first.</strong> We check with each student that the review is theirs and that they're happy for us to share it. Your words, shared only with your blessing.</li>
-                <li><strong>💬 Your words, just as you wrote them.</strong> Reviews written in English are shown word for word, little typos included, because they're yours. Reviews written in Burmese are translated with care and marked “Translated from Burmese”.</li>
-                <li><strong>🛡️ Only names change, to keep you safe.</strong> Student names become friendly nicknames, the teacher is always called Teacher Stella, and the names of other schools are removed. Nothing else is touched.</li>
-                <li><strong>💛 Honest, never paid.</strong> We never pay for reviews or offer discounts or gifts for them, and we would never hide a review just because it's critical. Every voice matters to us.</li>
-                <li><strong>✉️ Your review, always your choice.</strong> Would you like your review changed or taken down? Just email us at <a href="mailto:nest@yorkedu.study">nest@yorkedu.study</a> and we'll gladly take care of it within 7 days.</li>
+                <li><strong>Real students only.</strong> Every review comes from a student of Teacher Stella, checked against our class records and shared only with their permission.</li>
+                <li><strong>Their own words.</strong> English reviews are shown word for word. Burmese reviews are translated and marked “Translated from Burmese”. Only names change, and other schools' names are removed.</li>
+                <li><strong>A Proof ID on every review.</strong> It is the start of a SHA-256 fingerprint of the original screenshot. The full list is timestamped on the Bitcoin blockchain, so it can't be changed or backdated. <a href="help.html#check-proof">Check a review's proof</a>.</li>
+                <li><strong>Never paid.</strong> We don't pay or reward anyone for reviews, and we don't hide critical ones.</li>
+                <li><strong>Your choice.</strong> To change or remove your review, email <a href="mailto:nest@yorkedu.study">nest@yorkedu.study</a> and we'll do it within 7 days.</li>
               </ol>
-              <p class="review-check__outro">Thank you for trusting us with your stories. 💕</p>
             </details>
           </div>
           <div class="ship" data-ship hidden></div>
@@ -331,7 +224,7 @@
                 <span><strong>Zyrra</strong></span>
                 
               </figcaption>
-              <p class="review-proof"><span aria-hidden="true">🔐</span> Proof ID <a href="#review-check" title="SHA-256 fingerprint of the original: 35a2b568068d7586757cb84608d9758a1b80accf8e9cef11c5377cb39b195e2b"><code>35a2 b568 068d</code></a> · checked Dec 2026</p>
+              <p class="review-proof">Proof ID <a href="#review-check" title="SHA-256 fingerprint of the original: 35a2b568068d7586757cb84608d9758a1b80accf8e9cef11c5377cb39b195e2b"><code>35a2 b568 068d</code></a> · checked Dec 2026</p>
             </figure>
             <figure data-review="kepler-x" class="review-card" style="--c:var(--sky)">
               <blockquote>
@@ -345,7 +238,7 @@
                 <span><strong>Kepler-X</strong><small>Intermediate to Advanced · 2023</small></span>
                 
               </figcaption>
-              <p class="review-proof"><span aria-hidden="true">🔐</span> Proof ID <a href="#review-check" title="SHA-256 fingerprint of the original: 113a9c496ab5e5391bce9ab69080a30270150f62f32d5a183c35f6166f1ef9df"><code>113a 9c49 6ab5</code></a> · checked Dec 2026</p>
+              <p class="review-proof">Proof ID <a href="#review-check" title="SHA-256 fingerprint of the original: 113a9c496ab5e5391bce9ab69080a30270150f62f32d5a183c35f6166f1ef9df"><code>113a 9c49 6ab5</code></a> · checked Dec 2026</p>
             </figure>
             <figure data-review="lumora-1" class="review-card" style="--c:var(--teal)">
               <blockquote>
@@ -357,7 +250,7 @@
                 <span><strong>Lumora</strong><small>Pre-Intermediate to Advanced</small></span>
                 
               </figcaption>
-              <p class="review-proof"><span aria-hidden="true">🔐</span> Proof ID <a href="#review-check" title="SHA-256 fingerprint of the original: 933cd9a2cc0f171873ec0019d19b507ccf2e2d130da882e4ff3b1e5dc9c21b11"><code>933c d9a2 cc0f</code></a> · checked Dec 2026</p>
+              <p class="review-proof">Proof ID <a href="#review-check" title="SHA-256 fingerprint of the original: 933cd9a2cc0f171873ec0019d19b507ccf2e2d130da882e4ff3b1e5dc9c21b11"><code>933c d9a2 cc0f</code></a> · checked Dec 2026</p>
             </figure>
             <figure data-review="dazzra" class="review-card" style="--c:var(--violet)">
               <blockquote>
@@ -368,7 +261,7 @@
                 <span><strong>Dazzra</strong><small>One-to-one class</small></span>
                 <span class="review-card__tag">Translated from Burmese</span>
               </figcaption>
-              <p class="review-proof"><span aria-hidden="true">🔐</span> Proof ID <a href="#review-check" title="SHA-256 fingerprint of the original: 0e2c49c9b407168e3d359a0a06f007208c4e80dc6b01b7a4824fbc78b2729e06"><code>0e2c 49c9 b407</code></a> · checked Dec 2026</p>
+              <p class="review-proof">Proof ID <a href="#review-check" title="SHA-256 fingerprint of the original: 0e2c49c9b407168e3d359a0a06f007208c4e80dc6b01b7a4824fbc78b2729e06"><code>0e2c 49c9 b407</code></a> · checked Dec 2026</p>
             </figure>
             <figure data-review="nebbix" class="review-card" style="--c:var(--coral)">
               <blockquote>
@@ -380,7 +273,7 @@
                 <span><strong>Nebbix</strong><small>Intermediate Level 2</small></span>
                 
               </figcaption>
-              <p class="review-proof"><span aria-hidden="true">🔐</span> Proof ID <a href="#review-check" title="SHA-256 fingerprint of the original: 70b17cb824c9230cc25ec6b49ad7b2fce4e6413420b814306555daa2a3b8fdf5"><code>70b1 7cb8 24c9</code></a> · checked Dec 2026</p>
+              <p class="review-proof">Proof ID <a href="#review-check" title="SHA-256 fingerprint of the original: 70b17cb824c9230cc25ec6b49ad7b2fce4e6413420b814306555daa2a3b8fdf5"><code>70b1 7cb8 24c9</code></a> · checked Dec 2026</p>
             </figure>
             <figure data-review="aelyx" class="review-card" style="--c:#E59A00">
               <blockquote>
@@ -391,7 +284,7 @@
                 <span><strong>Aelyx</strong></span>
                 <span class="review-card__tag">Translated from Burmese</span>
               </figcaption>
-              <p class="review-proof"><span aria-hidden="true">🔐</span> Proof ID <a href="#review-check" title="SHA-256 fingerprint of the original: 8a821ca286305e15945f2c026c2cd0fc017f36429816ad6fb9f88a45748ed3fd"><code>8a82 1ca2 8630</code></a> · checked Dec 2026</p>
+              <p class="review-proof">Proof ID <a href="#review-check" title="SHA-256 fingerprint of the original: 8a821ca286305e15945f2c026c2cd0fc017f36429816ad6fb9f88a45748ed3fd"><code>8a82 1ca2 8630</code></a> · checked Dec 2026</p>
             </figure>
             <figure data-review="kryx" class="review-card is-more" style="--c:var(--red)">
               <blockquote>
@@ -402,7 +295,7 @@
                 <span><strong>Kryx</strong><small>Intermediate English</small></span>
                 
               </figcaption>
-              <p class="review-proof"><span aria-hidden="true">🔐</span> Proof ID <a href="#review-check" title="SHA-256 fingerprint of the original: 5f89617ebe5748ab73398b8bde6e1d0e6effee966a6b55e7fdbdcff2dcca5c13"><code>5f89 617e be57</code></a> · checked Dec 2026</p>
+              <p class="review-proof">Proof ID <a href="#review-check" title="SHA-256 fingerprint of the original: 5f89617ebe5748ab73398b8bde6e1d0e6effee966a6b55e7fdbdcff2dcca5c13"><code>5f89 617e be57</code></a> · checked Dec 2026</p>
             </figure>
             <figure data-review="vexalia" class="review-card is-more" style="--c:var(--sky)">
               <blockquote>
@@ -414,7 +307,7 @@
                 <span><strong>Vexalia</strong><small>Vocabulary Enrichment Course</small></span>
                 <span class="review-card__tag">Translated from Burmese</span>
               </figcaption>
-              <p class="review-proof"><span aria-hidden="true">🔐</span> Proof ID <a href="#review-check" title="SHA-256 fingerprint of the original: af6665a979b202a551d4c1c739eeb742578ba3c3af9a999c4d93727a6a8b5779"><code>af66 65a9 79b2</code></a> · checked Dec 2026</p>
+              <p class="review-proof">Proof ID <a href="#review-check" title="SHA-256 fingerprint of the original: af6665a979b202a551d4c1c739eeb742578ba3c3af9a999c4d93727a6a8b5779"><code>af66 65a9 79b2</code></a> · checked Dec 2026</p>
             </figure>
             <figure data-review="quorra" class="review-card is-more" style="--c:var(--teal)">
               <blockquote>
@@ -425,7 +318,7 @@
                 <span><strong>Quorra</strong><small>Advance Level</small></span>
                 
               </figcaption>
-              <p class="review-proof"><span aria-hidden="true">🔐</span> Proof ID <a href="#review-check" title="SHA-256 fingerprint of the original: 9e6905f879ac4a94891358e1ee11fff43acafa2071ff8a39435ba48b8d676c07"><code>9e69 05f8 79ac</code></a> · checked Dec 2026</p>
+              <p class="review-proof">Proof ID <a href="#review-check" title="SHA-256 fingerprint of the original: 9e6905f879ac4a94891358e1ee11fff43acafa2071ff8a39435ba48b8d676c07"><code>9e69 05f8 79ac</code></a> · checked Dec 2026</p>
             </figure>
             <figure data-review="lumora-2" class="review-card is-more" style="--c:var(--violet)">
               <blockquote>
@@ -436,7 +329,7 @@
                 <span><strong>Lumora</strong><small>Pre-Intermediate to Advanced</small></span>
                 <span class="review-card__tag">Translated from Burmese</span>
               </figcaption>
-              <p class="review-proof"><span aria-hidden="true">🔐</span> Proof ID <a href="#review-check" title="SHA-256 fingerprint of the original: 21a40d53919d34c4aa2d9630ed4493d37e943517cc3a3b86ee5535d1fe85b0ac"><code>21a4 0d53 919d</code></a> · checked Dec 2026</p>
+              <p class="review-proof">Proof ID <a href="#review-check" title="SHA-256 fingerprint of the original: 21a40d53919d34c4aa2d9630ed4493d37e943517cc3a3b86ee5535d1fe85b0ac"><code>21a4 0d53 919d</code></a> · checked Dec 2026</p>
             </figure>
             <figure data-review="orrin-7" class="review-card is-more" style="--c:var(--coral)">
               <blockquote>
@@ -447,7 +340,7 @@
                 <span><strong>Orrin-7</strong><small>IELTS Foundation · Special Grammar &amp; Idiom</small></span>
                 
               </figcaption>
-              <p class="review-proof"><span aria-hidden="true">🔐</span> Proof ID <a href="#review-check" title="SHA-256 fingerprint of the original: d1a94721d5a9539474ac9bd4894a2fc33a7a58f0cfe9ad55a8d6aa49d7eb511e"><code>d1a9 4721 d5a9</code></a> · checked Dec 2026</p>
+              <p class="review-proof">Proof ID <a href="#review-check" title="SHA-256 fingerprint of the original: d1a94721d5a9539474ac9bd4894a2fc33a7a58f0cfe9ad55a8d6aa49d7eb511e"><code>d1a9 4721 d5a9</code></a> · checked Dec 2026</p>
             </figure>
             <figure data-review="pixxel" class="review-card is-more" style="--c:#E59A00">
               <blockquote>
@@ -458,7 +351,7 @@
                 <span><strong>Pixxel</strong><small>Pre-Intermediate to Intermediate</small></span>
                 
               </figcaption>
-              <p class="review-proof"><span aria-hidden="true">🔐</span> Proof ID <a href="#review-check" title="SHA-256 fingerprint of the original: d1a94721d5a9539474ac9bd4894a2fc33a7a58f0cfe9ad55a8d6aa49d7eb511e"><code>d1a9 4721 d5a9</code></a> · checked Dec 2026</p>
+              <p class="review-proof">Proof ID <a href="#review-check" title="SHA-256 fingerprint of the original: d1a94721d5a9539474ac9bd4894a2fc33a7a58f0cfe9ad55a8d6aa49d7eb511e"><code>d1a9 4721 d5a9</code></a> · checked Dec 2026</p>
             </figure>
             <figure data-review="lyxi" class="review-card is-more" style="--c:var(--red)">
               <blockquote>
@@ -469,7 +362,7 @@
                 <span><strong>Lyxi</strong></span>
                 <span class="review-card__tag">Translated from Burmese</span>
               </figcaption>
-              <p class="review-proof"><span aria-hidden="true">🔐</span> Proof ID <a href="#review-check" title="SHA-256 fingerprint of the original: d6b81d803401e152d0452676bf4b01b342ccd5ecedafd27e5b2441b39fe9fb6f"><code>d6b8 1d80 3401</code></a> · checked Dec 2026</p>
+              <p class="review-proof">Proof ID <a href="#review-check" title="SHA-256 fingerprint of the original: d6b81d803401e152d0452676bf4b01b342ccd5ecedafd27e5b2441b39fe9fb6f"><code>d6b8 1d80 3401</code></a> · checked Dec 2026</p>
             </figure>
             <figure data-review="thraxon" class="review-card is-more" style="--c:var(--sky)">
               <blockquote>
@@ -482,7 +375,7 @@
                 <span><strong>Thraxon</strong><small>Pre-Intermediate to Advanced</small></span>
                 
               </figcaption>
-              <p class="review-proof"><span aria-hidden="true">🔐</span> Proof ID <a href="#review-check" title="SHA-256 fingerprint of the original: 4b8b335adb95d722e45aa8141033ad68e56ba269c2433d83379c68482cae3c08"><code>4b8b 335a db95</code></a> · checked Dec 2026</p>
+              <p class="review-proof">Proof ID <a href="#review-check" title="SHA-256 fingerprint of the original: 4b8b335adb95d722e45aa8141033ad68e56ba269c2433d83379c68482cae3c08"><code>4b8b 335a db95</code></a> · checked Dec 2026</p>
             </figure>
             <figure data-review="solara" class="review-card is-more" style="--c:var(--teal)">
               <blockquote>
@@ -493,7 +386,7 @@
                 <span><strong>Solara</strong></span>
                 <span class="review-card__tag">Translated from Burmese</span>
               </figcaption>
-              <p class="review-proof"><span aria-hidden="true">🔐</span> Proof ID <a href="#review-check" title="SHA-256 fingerprint of the original: 0a2d50686b5a48143c8644ef8057537e1fc00525ea790ff033ee7637060242da"><code>0a2d 5068 6b5a</code></a> · checked Dec 2026</p>
+              <p class="review-proof">Proof ID <a href="#review-check" title="SHA-256 fingerprint of the original: 0a2d50686b5a48143c8644ef8057537e1fc00525ea790ff033ee7637060242da"><code>0a2d 5068 6b5a</code></a> · checked Dec 2026</p>
             </figure>
             <figure data-review="jovrin" class="review-card is-more" style="--c:var(--violet)">
               <blockquote>
@@ -504,7 +397,7 @@
                 <span><strong>Jovrin</strong><small>Online class</small></span>
                 
               </figcaption>
-              <p class="review-proof"><span aria-hidden="true">🔐</span> Proof ID <a href="#review-check" title="SHA-256 fingerprint of the original: f8bf1da75a20fed5705571554b60e195f0a59f7de185bbe4c73475b25eca5033"><code>f8bf 1da7 5a20</code></a> · checked Dec 2026</p>
+              <p class="review-proof">Proof ID <a href="#review-check" title="SHA-256 fingerprint of the original: f8bf1da75a20fed5705571554b60e195f0a59f7de185bbe4c73475b25eca5033"><code>f8bf 1da7 5a20</code></a> · checked Dec 2026</p>
             </figure>
             <figure data-review="zorvak" class="review-card is-more" style="--c:var(--coral)">
               <blockquote>
@@ -515,7 +408,7 @@
                 <span><strong>Zorvak</strong><small>Special Grammar &amp; Idiom</small></span>
                 
               </figcaption>
-              <p class="review-proof"><span aria-hidden="true">🔐</span> Proof ID <a href="#review-check" title="SHA-256 fingerprint of the original: af442e5db67dacce70df103140a3f11d41187a04a4d0f29c9e23697c9578cdd6"><code>af44 2e5d b67d</code></a> · checked Dec 2026</p>
+              <p class="review-proof">Proof ID <a href="#review-check" title="SHA-256 fingerprint of the original: af442e5db67dacce70df103140a3f11d41187a04a4d0f29c9e23697c9578cdd6"><code>af44 2e5d b67d</code></a> · checked Dec 2026</p>
             </figure>
           </div>
           <div class="review-wall__more">
@@ -531,9 +424,11 @@
 
   <footer id="site-footer"></footer>
 
-  <script src="js/components.js?v=20261209-1"></script>
-  <script src="js/main.js?v=20261209-1"></script>
-  <script src="js/motion.js"></script>
+  <script src="js/components.js?v=20261210-17"></script>
+  <script src="js/main.js?v=20261210-14"></script>
+  <script src="js/words.js?v=20261210-2"></script>
+  <script src="js/path.js?v=20261210-2"></script>
+  <script src="js/motion.js?v=20261210-2"></script>
   <script src="js/logo-film.js"></script>
   <script>
     /* Student review box: sends the review to our inbox (Formspree, subject "Student review").

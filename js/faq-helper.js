@@ -172,10 +172,10 @@
     add("user", shown || text);
     if (text === "__contact") { add("bot", contactHtml()); track("faq_helper_question", { matched: true, question: "Contact us" }); return; }
     if (/^\s*(hi|hello|hey|hii+|good (morning|afternoon|evening)|mingalaba)\b/i.test(text) && text.split(/\s+/).length <= 4) {
-      add("bot", "<p>Hello! 👋 What would you like to know? Pick a topic or type your question.</p>");
+      add("bot", "<p>Hello! What would you like to know? Pick a topic or type your question.</p>");
       chips(TOPICS); return;
     }
-    if (/\b(thank|thanks|thx)\b/i.test(text)) { add("bot", "<p>You're welcome! Good luck with your English. 🦁</p>"); return; }
+    if (/\b(thank|thanks|thx)\b/i.test(text)) { add("bot", "<p>You're welcome! Good luck with your English.</p>"); return; }
     if (!/[a-z0-9]/i.test(text)) {
       add("bot", "<p>Sorry, I can only read questions in English for now. Our team is happy to help in Myanmar language too:</p>" + contactHtml());
       track("faq_helper_question", { matched: false }); return;

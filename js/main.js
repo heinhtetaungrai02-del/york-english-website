@@ -28,11 +28,14 @@
       c.correct += entry.correct || 0; c.total += entry.total || 0; c.games += 1;
       d.cats[entry.cat] = c;
       d.best[entry.cat] = Math.max(d.best[entry.cat] || 0, entry.points || 0);
-      const today = new Date().toISOString().slice(0, 10);
+      const now = new Date(); /* the learner's own local day, not UTC */
+      const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
       if (!d.days.includes(today)) d.days.push(today);
       d.log.unshift({ cat: entry.cat, label: entry.label, correct: entry.correct, total: entry.total, points: entry.points, at: Date.now() });
       d.log = d.log.slice(0, 20);
       Progress.save(d);
+      /* lets the learning path (js/path.js) tick off today's plan straight away */
+      try { window.dispatchEvent(new CustomEvent("york-progress", { detail: entry })); } catch (e) {}
       return d;
     },
     reset() { try { localStorage.removeItem(KEY); } catch (e) {} }

@@ -299,7 +299,7 @@
         <form class="lt-agree" novalidate>
           <label class="check"><input type="checkbox" name="rules"><span>I'll follow the test rules.</span></label>
           <label class="check"><input type="checkbox" name="privacy"><span>I've read how my privacy is protected.</span></label>
-          <label class="check lt-optional"><input type="checkbox" name="save"><span><b>Optional:</b> save my result on this device so I can see it later. <i>Leave this off on a shared or school computer.</i></span></label>
+          <label class="check lt-optional"><input type="checkbox" name="save"><span><b>Optional:</b> save my result on this device so I can see it later and get my own learning path and word trainer plan. <i>Leave this off on a shared or school computer.</i></span></label>
           <p class="err" aria-live="polite"></p>
           <button class="btn" type="submit">Continue ${arrow}</button>
         </form>
@@ -460,7 +460,7 @@
       skills, strong: strong.slice(0, 3), weak: weak.slice(0, 3),
       answered: resp.length, right: resp.filter((r) => r.ok).length, skipped: resp.filter((r) => r.skip).length,
       secs: Math.min(TIME_LIMIT, Math.round((Date.now() - state.t0) / 1000)), timeUp, away: state.away,
-      date: d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }),
+      date: d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }), at: d.getTime(),
       id: makeId(d, LEVELS[idx].code)
     };
     result.saved = !!state.who.save;
@@ -627,6 +627,11 @@
     const msg = encodeURIComponent(`Hi! I took the online level test and got ${r.level} (grammar ${r.skills.g.lvl}, vocabulary ${r.skills.v.lvl}, reading ${r.skills.r.lvl}). I'd like to find the right class for me. Report ID: ${r.id}`);
     const contact = `contact.html?programme=Level%20assessment&level=${r.level}&message=${msg}#enquire`;
     const progs = recommend(r);
+    const pathCard = r.saved || (readSaved() && readSaved().id === r.id)
+      ? `<section class="lt-card lt-path">
+          <div><h3>Your learning path is ready</h3><p>Your level and the topics above are now your personal plan: daily words at ${r.level} in the word trainer, starting with what you need most, plus the right guides and quizzes. It's all on this device.</p></div>
+          <div class="btn-row"><a class="btn" href="progress.html#path">See my learning path ${arrow}</a><a class="btn btn--ghost" href="learning.html#words">Start the word trainer</a></div>
+        </section>` : "";
     stage.innerHTML = `
       <div class="lt-result">
         <p class="eyebrow">${r.timeUp ? "Time's up! Here's your result" : "Done! Here's your result"}</p>
@@ -661,6 +666,8 @@
             <ul class="lt-list lt-list--next">${(r.weak.length ? r.weak : [`harder ${next.code} reading and vocabulary`]).map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
           </section>
         </div>
+
+        ${pathCard}
 
         <section class="lt-card lt-report" hidden>
           <div class="lt-report-img"><img alt="Your YORK ENGLISH level test score report"></div>

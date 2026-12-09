@@ -134,10 +134,66 @@
   ];
   window.YORK_COURSES = COURSES;
 
-  const USERS_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>';
   const mmk = (n) => "MMK " + n.toLocaleString("en-US");
   /* Small laptop on each course card: classes are live and online */
   const LAPTOP = '<svg class="course-laptop" viewBox="0 0 80 56" aria-hidden="true"><rect x="10" y="2" width="60" height="40" rx="4" fill="#fff"/><rect x="14" y="6" width="52" height="32" rx="2" style="fill:var(--accent)"/><circle cx="31" cy="18" r="5" fill="#fff"/><path d="M23 34c0-6 4-9 8-9s8 3 8 9z" fill="#fff"/><rect x="43" y="12" width="18" height="4" rx="2" fill="#fff" opacity=".8"/><rect x="43" y="20" width="12" height="4" rx="2" fill="#fff" opacity=".55"/><path d="M2 44h76l-4 8a3 3 0 0 1-3 2H9a3 3 0 0 1-3-2z" fill="#C9D3E0"/><g class="xmas-only" transform="translate(2 -10) rotate(-16) scale(.3)"><path d="M4 46C8 18 34-2 70 4c12 2 22 12 26 24-12-6-22-2-26 18z" fill="#E50920"/><rect x="-2" y="40" width="80" height="18" rx="9" fill="#fff"/><circle cx="97" cy="30" r="10" fill="#fff"/></g></svg>';
+
+  const firstSentence = (t) => (t.match(/^.*?[.!?](\s|$)/) || [t])[0].trim();
+  const NOTICE = 'Fees are in Myanmar kyat (MMK) and may change for future courses. Class times are in Myanmar time.';
+
+  /* Full course details, shown in the pop-up */
+  function courseDetails(c) {
+    const cat = CATS[c.cat];
+    const team = [].concat(c.teacher).map((k) => INSTRUCTORS[k]);
+    return `
+      <p class="cm-cat" style="color:${cat.accent}">${cat.name}</p>
+      <h2 id="cm-title">${c.name}</h2>
+      <dl class="cm-facts">
+        <div><dt>Duration</dt><dd>${c.weeks} weeks</dd></div>
+        <div><dt>Course fee</dt><dd>${c.fee ? mmk(c.fee) : c.feeNote}</dd></div>
+        <div><dt>Class size</dt><dd>Maximum ${MAX_CLASS} students</dd></div>
+        <div><dt>Format</dt><dd>${c.start ? c.start + ", live online" : "Live online"}</dd></div>
+      </dl>
+      <p>${c.desc}</p>
+      <h3>You will learn to</h3>
+      <ul>${c.points.map((p) => `<li>${p}</li>`).join("")}</ul>
+      <h3>${team.length > 1 ? "Instructors" : "Instructor"}</h3>
+      <p>${team.map((t) => `<a href="${t.href}">${t.name}</a>, ${t.title} (${t.place})`).join("<br>")}</p>
+      <p class="cm-notice">${NOTICE}</p>
+      <div class="btn-row"><a class="btn" href="contact.html?programme=${encodeURIComponent(c.name)}#enquire">Enquire about this course ${window.YORK_ARROW || ""}</a></div>`;
+  }
+
+  /* A simple pop-up shared by course and programme cards */
+  const pop = document.createElement("div");
+  pop.className = "modal course-modal";
+  pop.hidden = true;
+  pop.setAttribute("role", "dialog");
+  pop.setAttribute("aria-modal", "true");
+  pop.setAttribute("aria-labelledby", "cm-title");
+  pop.innerHTML = '<div class="modal-box"><button class="modal-close" type="button" aria-label="Close">&times;</button><div data-pop-body></div></div>';
+  let popFrom = null;
+  const closePop = () => { pop.hidden = true; document.body.style.overflow = ""; popFrom && popFrom.focus(); };
+  const openPop = (html, from, name) => {
+    pop.querySelector("[data-pop-body]").innerHTML = html;
+    popFrom = from;
+    pop.hidden = false;
+    document.body.style.overflow = "hidden";
+    pop.querySelector(".modal-box").scrollTop = 0;
+    pop.querySelector(".modal-close").focus();
+    window.yorkTrack && window.yorkTrack("view_course_details", { course: name });
+  };
+  pop.querySelector(".modal-close").addEventListener("click", closePop);
+  pop.addEventListener("click", (e) => { if (!pop.querySelector(".modal-box").contains(e.target)) closePop(); });
+  document.addEventListener("keydown", (e) => {
+    if (pop.hidden) return;
+    if (e.key === "Escape") closePop();
+    if (e.key === "Tab") {   // keep the keyboard inside the pop-up
+      const f = [...pop.querySelectorAll("a[href], button")];
+      if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+      else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+    }
+  });
+  document.body.appendChild(pop);
 
   function courseCard(c, i) {
     const cat = CATS[c.cat];
@@ -152,21 +208,17 @@
           <h3>${c.name}</h3>
         </div>
         <div class="course-body">
-          <p class="course-desc">${c.desc}</p>
-          <p class="course-sub">You will learn to</p>
-          <ul class="course-points">${c.points.map((p) => `<li>${p}</li>`).join("")}</ul>
-          <dl class="course-facts">
-            <div><dt>Duration</dt><dd>${c.weeks} weeks</dd></div>
-            <div><dt>Course fee</dt><dd>${c.fee ? mmk(c.fee) : `<span class="course-tba">${c.feeNote}</span>`}</dd></div>
-            <div><dt>Class size</dt><dd class="course-size">${USERS_ICON}Maximum ${MAX_CLASS} students</dd></div>
-          </dl>
-          <div class="course-teachers">${team.map((t) => `
-            <a class="course-teacher" href="${t.href}">
-              <span class="course-teacher__av" aria-hidden="true"><img src="assets/img/lion-white.svg" alt=""></span>
-              <span><small>${team.length > 1 ? "Instructors" : "Instructor"}</small><b>${t.name} <img class="flag" src="assets/img/flag-mm.svg" alt="Myanmar flag" width="21" height="14"></b><em>${t.title}</em><em>${t.place}</em></span>
-            </a>`).join("")}
+          <p class="course-desc">${firstSentence(c.desc)}</p>
+          <ul class="course-chips">
+            <li><b>${c.weeks}</b> weeks</li>
+            <li>${c.fee ? `<b>${mmk(c.fee)}</b>` : `<span class="course-tba">${c.feeNote}</span>`}</li>
+            <li>Max <b>${MAX_CLASS}</b> students</li>
+          </ul>
+          <p class="course-by">${team.length > 1 ? "Instructors" : "Instructor"}: ${team.map((t) => `<a href="${t.href}">${t.name}</a>`).join(" &amp; ")}</p>
+          <div class="course-actions">
+            <button class="btn btn--navy" type="button" data-course-open="${c.id}" aria-haspopup="dialog">Course details</button>
+            <a class="btn btn--ghost" href="contact.html?programme=${encodeURIComponent(c.name)}#enquire">Enquire</a>
           </div>
-          <a class="btn btn--navy" href="contact.html?programme=${encodeURIComponent(c.name)}#enquire">Enquire now ${window.YORK_ARROW || ""}</a>
         </div>
       </article>`;
   }
@@ -174,6 +226,12 @@
   const courseGrid = document.querySelector("[data-courses]");
   if (courseGrid) {
     courseGrid.innerHTML = COURSES.map(courseCard).join("");
+    courseGrid.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-course-open]");
+      if (!b) return;
+      const c = COURSES.find((x) => x.id === b.dataset.courseOpen);
+      openPop(courseDetails(c), b, c.name);
+    });
     const chips = document.querySelectorAll("[data-course-filters] .chip");
     const count = document.querySelector("[data-course-count]");
     if (count) count.textContent = `${COURSES.length} courses`;
@@ -189,11 +247,23 @@
     }));
   }
 
-  const chev = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+
+  /* Full programme details, shown in the pop-up */
+  function progDetails(p) {
+    const details = Object.entries(p.details).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
+    return `
+      <p class="cm-cat" style="color:${p.accent}">Programme · ${p.level}</p>
+      <h2 id="cm-title">${p.name}</h2>
+      <p>${p.desc}</p>
+      <h3>Learning objectives</h3>
+      <ul>${p.objectives.map((o) => `<li>${o}</li>`).join("")}</ul>
+      <dl class="cm-facts cm-facts--wide">${details}</dl>
+      <p class="cm-notice">${NOTICE}</p>
+      <div class="btn-row"><a class="btn" href="contact.html?programme=${encodeURIComponent(p.name)}#enquire">Enquire about this programme ${window.YORK_ARROW || ""}</a></div>`;
+  }
 
   function card(p, i, opts) {
     const n = String(i + 1).padStart(2, "0");
-    const details = Object.entries(p.details).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("");
     return `
       <article class="prog-card reveal" style="--accent:${p.accent};--d:${(i % 3) * 0.08}s" data-levels="${p.levels}" id="${p.id}">
         <div class="prog-art">
@@ -204,14 +274,11 @@
         <div class="prog-body">
           <h3>${p.name}</h3>
           <p>${p.desc}</p>
-          <p class="obj-title">Learning objectives</p>
-          <ul class="objectives">${p.objectives.map((o) => `<li>${o}</li>`).join("")}</ul>
-          ${opts.compact ? `<a class="btn btn--navy" href="programmes.html#${p.id}">Course details ${window.YORK_ARROW}</a>` : `
-          <div class="prog-details" id="details-${p.id}"><div><dl>${details}</dl></div></div>
           <div class="prog-actions">
-            <button class="btn btn--navy" type="button" data-prog-toggle aria-expanded="false" aria-controls="details-${p.id}"><span class="btn-label">Course details</span> ${chev}</button>
-            <a class="btn btn--ghost" href="contact.html?programme=${encodeURIComponent(p.name)}#enquire">Enquire</a>
-          </div>`}
+            ${opts.compact ? `<a class="btn btn--navy" href="programmes.html#${p.id}">Programme details ${window.YORK_ARROW}</a>` : `
+            <button class="btn btn--navy" type="button" data-prog-open="${p.id}" aria-haspopup="dialog">Programme details</button>
+            <a class="btn btn--ghost" href="contact.html?programme=${encodeURIComponent(p.name)}#enquire">Enquire</a>`}
+          </div>
         </div>
       </article>`;
   }
@@ -220,6 +287,12 @@
     const mode = el.dataset.programmes;
     const list = mode === "featured" ? PROGRAMMES.filter((p) => p.featured) : PROGRAMMES;
     el.innerHTML = list.map((p, i) => card(p, i, { compact: mode === "featured" })).join("");
+    el.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-prog-open]");
+      if (!b) return;
+      const p = PROGRAMMES.find((x) => x.id === b.dataset.progOpen);
+      openPop(progDetails(p), b, p.name);
+    });
   });
 
   // Fill programme <select> on contact form
@@ -230,15 +303,10 @@
     sel.insertAdjacentHTML("beforeend", '<optgroup label="Other"><option value="Level assessment">Level assessment</option><option value="General question">General question</option></optgroup>');
   }
 
-  // Open the card a visitor arrived for (programmes.html#ielts)
-  if (location.hash && document.querySelector("[data-programmes='all']")) {
+  // A link to a course or programme (programmes.html#ielts) scrolls to its card and opens its details
+  if (location.hash) {
     const target = document.getElementById(location.hash.slice(1));
-    if (target && target.classList.contains("prog-card")) {
-      requestAnimationFrame(() => {
-        const btn = target.querySelector("[data-prog-toggle]");
-        btn && btn.click();
-        target.scrollIntoView({ block: "center" });
-      });
-    }
+    const btn = target && target.querySelector("[data-course-open], [data-prog-open]");
+    if (btn) requestAnimationFrame(() => { target.scrollIntoView({ block: "center" }); btn.click(); });
   }
 })();

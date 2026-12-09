@@ -10,7 +10,7 @@
 
    After changing the PRECACHE list, raise VERSION so phones refresh.
    ========================================================= */
-const VERSION = "york-v7";
+const VERSION = "york-v16";
 const PRECACHE = [
   "./",
   "index.html",
@@ -33,6 +33,8 @@ const PRECACHE = [
   "js/search.js",
   "js/level-test.js",
   "js/avatar.js",
+  "js/words.js",
+  "js/path.js",
   "assets/fonts/bebas-neue-latin.woff2",
   "assets/fonts/montserrat-latin.woff2",
   "assets/fonts/montserrat-italic-latin.woff2",

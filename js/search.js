@@ -30,6 +30,8 @@
     { t: "Learning: quizzes and games", d: "Free vocabulary, grammar, general knowledge and geography quizzes.", u: "learning.html", k: "learning learn practise practice quiz quizzes games play free" },
     { t: "Quiz arena", d: "Choose a topic and 5, 8 or 10 questions, then play.", u: "learning.html#arena", k: "quiz quizzes vocabulary grammar general knowledge geography mixed points streak test yourself" },
     { t: "Learning games", d: "Sentence scramble and Word match.", u: "learning.html#games", k: "games sentence scramble word match matching pairs" },
+    { t: "Smart word trainer", d: "Learn new words a few minutes a day. Each word comes back just before you'd forget it.", u: "learning.html#words", k: "word trainer words vocabulary flashcards flash cards memorise memorize remember review spaced repetition daily new words anki" },
+    { t: "My learning path", d: "Your level, the topics to work on next and a short plan for every day.", u: "progress.html#path", k: "learning path plan my plan study plan daily plan today personal weak topics what next next steps recommend" },
     { t: "Resources", d: "Free learning materials, grammar guides, vocabulary cards, articles, videos and the podcast.", u: "resources.html", k: "resources materials free download worksheets" },
     { t: "Learning materials", d: "Phrase packs, email templates, planners and more.", u: "resources.html#materials", k: "materials worksheets templates planner phrases" },
     { t: "Grammar guides", d: "Short explanations with examples.", u: "resources.html#grammar", k: "grammar guides tenses rules explanations" },

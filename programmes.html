@@ -30,7 +30,7 @@
   <link rel="preload" href="assets/fonts/bebas-neue-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=20261209-1">
+  <link rel="stylesheet" href="css/style.css?v=20261210-20">
   <script>document.documentElement.classList.add("js")</script>
   <style>
     .cefr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
@@ -72,53 +72,6 @@
         <span class="dash reveal" style="--d:.2s;margin-top:1.6rem"></span>
         <p class="lead reveal" style="--d:.25s">Structured programmes for every age, level and goal. Each one has clear objectives, practical outcomes and a clear next step.</p>
         </div>
-        <div class="page-hero-art reveal" style="--d:.15s">
-          <!-- Original illustration: an online course on a laptop -->
-          <svg viewBox="0 0 460 380" role="img" aria-labelledby="course-t">
-            <title id="course-t">Illustration of an online English course on a laptop, with a lesson video, levels from A1 to C2, a progress bar and a certificate</title>
-            <!-- laptop -->
-            <rect x="60" y="64" width="340" height="226" rx="16" fill="#E9EEF4"/>
-            <rect x="74" y="78" width="312" height="198" rx="8" fill="#fff"/>
-            <path d="M82 78h296a8 8 0 0 1 8 8v16H74V86a8 8 0 0 1 8-8z" fill="#071B3A"/>
-            <circle cx="88" cy="90" r="3.5" fill="#E50920"/>
-            <text x="98" y="94" font-family="Montserrat, sans-serif" font-weight="800" font-size="10" fill="#fff">My course · Lesson 4</text>
-            <path d="M40 290h380l26 28a6 6 0 0 1-5 10H19a6 6 0 0 1-5-10z" fill="#C9D3E0"/>
-            <rect x="196" y="290" width="68" height="7" rx="3.5" fill="#AEBBCB"/>
-            <!-- lesson video -->
-            <rect x="86" y="114" width="176" height="104" rx="6" fill="#2F6FEB"/>
-            <circle cx="174" cy="166" r="22" fill="#fff"/><path d="M168 155l18 11-18 11z" fill="#E50920"/>
-            <rect x="86" y="228" width="150" height="8" rx="4" fill="#C9D3E0"/>
-            <rect x="86" y="244" width="110" height="8" rx="4" fill="#E9EEF4"/>
-            <!-- levels -->
-            <g font-family="Bebas Neue, Impact, sans-serif" font-size="13" text-anchor="middle">
-              <rect x="276" y="186" width="14" height="22" rx="3" fill="#0FA394"/><text x="283" y="222" fill="#071B3A">A1</text>
-              <rect x="294" y="176" width="14" height="32" rx="3" fill="#0FA394"/><text x="301" y="222" fill="#071B3A">A2</text>
-              <rect x="312" y="164" width="14" height="44" rx="3" fill="#0FA394"/><text x="319" y="222" fill="#071B3A">B1</text>
-              <rect x="330" y="150" width="14" height="58" rx="3" fill="#C9D3E0"/><text x="337" y="222" fill="#55637A">B2</text>
-              <rect x="348" y="136" width="14" height="72" rx="3" fill="#C9D3E0"/><text x="355" y="222" fill="#55637A">C1</text>
-              <rect x="366" y="120" width="14" height="88" rx="3" fill="#C9D3E0"/><text x="373" y="222" fill="#55637A">C2</text>
-            </g>
-            <rect x="276" y="236" width="104" height="10" rx="5" fill="#E9EEF4"/>
-            <rect x="276" y="236" width="56" height="10" rx="5" fill="#E50920"/>
-            <text x="276" y="264" font-family="Montserrat, sans-serif" font-weight="800" font-size="10" fill="#071B3A">Your progress</text>
-            <!-- certificate -->
-            <g class="float">
-              <rect x="336" y="10" width="112" height="76" rx="6" fill="#fff" stroke="#FFC845" stroke-width="4"/>
-              <path d="M352 30h80M352 44h64M352 58h48" stroke="#C9D3E0" stroke-width="5" stroke-linecap="round"/>
-              <path d="M420 74l-6 22 10-6 10 6-6-22z" fill="#E50920"/>
-              <circle cx="424" cy="70" r="12" fill="#E50920"/><circle cx="424" cy="70" r="6" fill="#FFC845"/>
-            </g>
-            <!-- next lesson -->
-            <g class="float-b float-d2">
-              <rect x="10" y="334" width="188" height="36" rx="18" fill="#fff"/>
-              <circle class="twinkle" cx="32" cy="352" r="5" fill="#E50920"/>
-              <text x="112" y="357" text-anchor="middle" font-family="Montserrat, sans-serif" font-weight="800" font-size="13" fill="#071B3A">Next: live lesson</text>
-            </g>
-            <path class="twinkle" d="M24 96l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" fill="#FFC845"/>
-            <!-- Christmas only (see the Christmas theme in js/components.js) -->
-            <g class="xmas-only" aria-hidden="true"><g transform="translate(36 16) rotate(-16)"><path d="M4 46C8 18 34-2 70 4c12 2 22 12 26 24-12-6-22-2-26 18z" fill="#E50920"/><rect x="-2" y="40" width="80" height="18" rx="9" fill="#fff"/><circle cx="97" cy="30" r="10" fill="#fff"/></g></g>
-          </svg>
-        </div>
       </div>
     </section>
 
@@ -140,6 +93,7 @@
           <button class="chip" type="button" data-cat="pro" aria-pressed="false">Business &amp; Professional</button>
         </div>
         <div class="course-grid" data-courses></div>
+        <p class="page-notice reveal"><b>Good to know:</b> fees are per course in Myanmar kyat (MMK) and may change for future courses. Class times are in Myanmar time. Questions about paying, missing a class or changing courses? <a href="contact.html#enquire">Just ask us</a>.</p>
 
         <div class="small-class reveal">
           <span class="small-class__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><b>Max 10</b></span>
@@ -209,10 +163,10 @@
   </main>
 
   <footer id="site-footer"></footer>
-  <script src="js/components.js?v=20261209-1"></script>
-  <script src="js/programmes.js?v=20261209-1"></script>
-  <script src="js/main.js?v=20261209-1"></script>
-  <script src="js/motion.js"></script>
+  <script src="js/components.js?v=20261210-17"></script>
+  <script src="js/programmes.js?v=20261210-17"></script>
+  <script src="js/main.js?v=20261210-14"></script>
+  <script src="js/motion.js?v=20261210-2"></script>
   <script>
     (function () {
       const LEVELS = [

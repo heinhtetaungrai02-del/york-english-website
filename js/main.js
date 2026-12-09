@@ -515,4 +515,10 @@
       } else load();
     }
   })();
+
+  /* A Proof ID opens "How we check reviews" */
+  document.querySelectorAll('a[href="#review-check"]').forEach((a) => a.addEventListener("click", () => {
+    const d = document.getElementById("review-check");
+    if (d) d.open = true;
+  }));
 })();

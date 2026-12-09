@@ -1656,3 +1656,7 @@ table.simple th { font-family: var(--f-sub); font-size: .72rem; letter-spacing: 
 .review-check__outro { margin: 0 0 1rem; color: var(--navy); font-weight: 700; font-size: .93rem; }
 .review-check ol { list-style: none; padding-left: 0; }
 .review-check li { padding: .55rem .75rem; background: var(--grey); border-radius: 12px; }
+.review-proof { margin: .8rem 0 0; font-size: .74rem; color: var(--muted); }
+.review-proof a { text-decoration: none; color: inherit; }
+.review-proof code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .74rem; background: var(--grey); color: var(--navy); border-radius: 6px; padding: .1rem .4rem; letter-spacing: .03em; }
+.review-proof a:hover code { background: #DDE6F2; }

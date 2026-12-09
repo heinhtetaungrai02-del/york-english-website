@@ -49,6 +49,7 @@ Static website for YORK ENGLISH. Plain HTML, CSS and JavaScript with no build st
   2. Open **SQL Editor**, paste `supabase/review-comments-and-likes.sql` and click **Run**.
   3. In **Project Settings → API**, copy the **Project URL** and the **anon public** key into `reviewsDb` in `js/components.js`.
   To hide a comment, open **Table Editor → review_comments** and set `hidden` to true.
+- **Review Proof IDs:** each review card shows a Proof ID, the first 12 characters of the SHA-256 fingerprint of the original screenshot. The originals and `proof-log.csv` live in `review-originals/`, which is in `.gitignore` so they are never published (they show real names). Keep those files exactly as they are: any change, even re-saving, changes the fingerprint. For a new review, save its screenshot as `review-originals/<review-id>.jpg`, run `shasum -a 256 review-originals/<review-id>.jpg`, add the line to `proof-log.csv` and put the first 12 characters on the card.
 - **Logo and lion emblem:** `assets/img/` (`logo.svg`, `logo-white.svg`, `lion-*.svg`, `favicon.svg`). They were traced from the brand board. Replace them with the official vector files if you have them, keeping the same file names.
 
 ## App (installable web app)

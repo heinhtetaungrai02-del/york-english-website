@@ -237,29 +237,6 @@
       </div>
     </section>
 
-    <!-- ============ INTERACTIVE PREVIEW ============ -->
-    <section class="section section--navy" aria-labelledby="play-title" style="overflow:hidden">
-      <div class="ghost" style="bottom:-4%;left:-3%" aria-hidden="true">PLAY</div>
-      <div class="wrap split split--wide-right" style="position:relative;z-index:1">
-        <div>
-          <p class="eyebrow reveal">Interactive learning</p>
-          <h2 id="play-title" class="display display--md">
-            <span class="reveal-line"><span>Learn it.</span></span>
-            <span class="reveal-line" style="--d:.08s"><span>Play it.</span></span>
-            <span class="reveal-line" style="--d:.16s"><span class="text-red">Own it.</span></span>
-          </h2>
-          <p class="lead reveal mt-2" style="--d:.2s">Fast, friendly challenges turn practice into a game. Beat the clock, build a streak and watch your progress grow.</p>
-          <div class="btn-row reveal mt-2" style="--d:.28s">
-            <a class="btn" href="learning.html">Explore learning games <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-            <a class="btn btn--ghost" href="level-test.html">Test your level, free</a>
-          </div>
-        </div>
-        <div class="reveal" style="--d:.1s">
-          <div id="preview-arena"></div>
-        </div>
-      </div>
-    </section>
-
     <!-- ============ WHY CHOOSE ============ -->
     <section class="section" aria-labelledby="why-title" data-wm="york:top-right">
       <div class="wrap">
@@ -285,7 +262,6 @@
               <g><rect x="86" y="420" width="4" height="22" fill="#0FA394"/><circle cx="88" cy="414" r="14" fill="#12B5A6"/></g>
               <g><rect x="420" y="320" width="4" height="22" fill="#0FA394"/><circle cx="422" cy="314" r="14" fill="#7FE3C4"/></g>
               <g><rect x="64" y="230" width="4" height="22" fill="#0FA394"/><circle cx="66" cy="224" r="12" fill="#12B5A6"/></g>
-              <g class="float"><rect x="330" y="400" width="112" height="44" rx="22" fill="#071B3A"/><path d="M350 440l-6 16 20-14z" fill="#071B3A"/><text x="386" y="428" text-anchor="middle" font-family="Montserrat, sans-serif" font-weight="800" font-size="15" fill="#fff">I can do it!</text></g>
               <g transform="translate(40 120)"><g class="float float-d2"><path d="M0 10l36 6 36-6v40l-36 6-36-6z" fill="#E50920"/><path d="M4 6l32 8v38l-32-6z" fill="#fff"/><path d="M68 6l-32 8v38l32-6z" fill="#F4F7FB"/></g></g>
             </svg>
           </div>
@@ -546,28 +522,9 @@
   <footer id="site-footer"></footer>
 
   <script src="js/components.js?v=20261209-1"></script>
-  <script src="js/quiz.js"></script>
   <script src="js/main.js?v=20261209-1"></script>
   <script src="js/motion.js"></script>
   <script src="js/logo-film.js"></script>
-  <script>
-    (function () {
-      const arena = YorkArena(document.getElementById("preview-arena"), {
-        cats: ["vocab", "grammar", "geo"], count: 5, title: "Quick challenge", cat: "mixed"
-      });
-      arena.intro(`
-        <div class="results" style="text-align:left">
-          <p class="q-count">5 questions · 20 seconds each</p>
-          <h3 class="q-text" style="font-family:var(--f-sub);text-transform:none;font-size:clamp(1.3rem,2.6vw,1.8rem);margin-bottom:.8rem">Test yourself across vocabulary, grammar and world geography.</h3>
-          <p>Answer quickly for bonus points. Build a streak for even more.</p>
-          <div class="answers" aria-hidden="true" style="margin:1.4rem 0;pointer-events:none">
-            <span class="answer"><span class="key">A</span>Vocabulary</span><span class="answer"><span class="key">B</span>Grammar</span>
-            <span class="answer"><span class="key">C</span>Knowledge</span><span class="answer"><span class="key">D</span>Geography</span>
-          </div>
-          <button class="btn" type="button" data-a-start>Start the challenge</button>
-        </div>`);
-    })();
-  </script>
   <script>
     /* Student review box: sends the review to our inbox (Formspree, subject "Student review").
        Nothing is shown on the site until the team adds approved reviews by hand. */

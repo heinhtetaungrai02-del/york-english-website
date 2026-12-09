@@ -1624,3 +1624,31 @@ table.simple th { font-family: var(--f-sub); font-size: .72rem; letter-spacing: 
 .review-check ol { margin: 0 0 1rem; padding-left: 1.2rem; color: #2B3A52; font-size: .92rem; line-height: 1.55; }
 .review-check li { margin-bottom: .5rem; }
 .review-check li strong { color: var(--navy); }
+
+/* ---------- Likes and comments on reviews (shown only when SITE.reviewsDb is set) ---------- */
+.review-actions { display: none; }
+.has-review-db .review-actions { display: flex; gap: .5rem; margin-top: 1rem; padding-top: .9rem; border-top: 1px solid var(--grey); }
+.review-actions button { display: inline-flex; align-items: center; gap: .4rem; border: 1.5px solid var(--grey); background: #fff; border-radius: 999px; padding: .4rem .85rem; font-family: var(--f-sub); font-weight: 700; font-size: .82rem; color: var(--navy); cursor: pointer; transition: border-color .2s, background .2s; }
+.review-actions button:hover { border-color: var(--navy); }
+.ra-heart::before { content: "♡"; font-size: 1.05rem; line-height: 1; color: var(--red); }
+.ra-like.is-on { background: #FFF1F3; border-color: #FFC2CB; }
+.ra-like.is-on .ra-heart::before { content: "❤️"; font-size: .9rem; }
+.ra-like.is-pop .ra-heart { animation: gx-pop .45s var(--ease); display: inline-block; }
+@keyframes gx-pop { 40% { transform: scale(1.4); } }
+.ra-com[aria-expanded="true"] { background: var(--grey); }
+.review-comments { margin-top: .9rem; }
+.rc-list { list-style: none; margin: 0 0 .8rem; padding: 0; display: grid; gap: .7rem; }
+.rc-list li { display: flex; gap: .6rem; align-items: flex-start; }
+.rc-av { width: 30px; height: 30px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--c, var(--sky)); color: #fff; font-family: var(--f-sub); font-weight: 800; font-size: .8rem; }
+.rc-head { margin: 0; font-size: .8rem; color: var(--muted); }
+.rc-head strong { color: var(--navy); }
+.rc-body { margin: .1rem 0 0; font-size: .92rem; line-height: 1.5; color: #2B3A52; background: var(--grey); border-radius: 4px 14px 14px 14px; padding: .5rem .75rem; overflow-wrap: anywhere; }
+.rc-empty { margin: 0 0 .8rem; font-size: .88rem; color: var(--muted); }
+.rc-form { display: grid; gap: .5rem; }
+.rc-form input, .rc-form textarea { width: 100%; font: inherit; font-size: .92rem; border: 1.5px solid var(--grey-2); border-radius: 10px; padding: .55rem .75rem; resize: vertical; }
+.rc-form input:focus, .rc-form textarea:focus { outline: none; border-color: var(--navy); }
+.rc-row { display: flex; align-items: center; gap: .7rem; justify-content: space-between; }
+.rc-row small { color: var(--muted); font-size: .75rem; line-height: 1.35; }
+.rc-post { padding: .55rem 1.2rem; font-size: .78rem; flex: none; }
+.rc-status { margin: 0; font-size: .84rem; min-height: 1em; }
+.rc-status.is-ok { color: #1E8A4F; } .rc-status.is-bad { color: var(--red); }

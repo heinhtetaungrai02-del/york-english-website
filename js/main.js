@@ -373,4 +373,146 @@
     const first = wall.querySelector(".review-card.is-more");
     if (first) { first.setAttribute("tabindex", "-1"); first.focus({ preventScroll: true }); }
   });
+
+  /* ---------- Likes and comments on student reviews ----------
+     Saved in Supabase (see supabase/review-comments-and-likes.sql).
+     Switched on by SITE.reviewsDb in js/components.js; hidden while it is empty.
+     Each browser gets a random device code so it can like a review once. */
+  (function () {
+    const db = (window.YORK_SITE || {}).reviewsDb || {};
+    const cards = document.querySelectorAll(".review-card[data-review]");
+    if (!cards.length) return;
+    window.YorkReviews = { start };
+    if (db.url && db.key) start(db);
+
+    function start(cfg) {
+      const store = {
+        get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+        set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } },
+      };
+      let device = store.get("york-device", null);
+      if (!device) {
+        device = window.crypto && crypto.randomUUID ? crypto.randomUUID()
+          : "10000000-1000-4000-8000-100000000000".replace(/[018]/g, (c) => (c ^ Math.random() * 16 >> c / 4).toString(16));
+        store.set("york-device", device);
+      }
+      const liked = new Set(store.get("york-liked", []));
+      const rpc = (fn, body) => fetch(`${cfg.url.replace(/\/$/, "")}/rest/v1/rpc/${fn}`, {
+        method: "POST",
+        headers: { apikey: cfg.key, Authorization: `Bearer ${cfg.key}`, "Content-Type": "application/json" },
+        body: JSON.stringify(body || {}),
+      }).then(async (r) => {
+        const data = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(data.message || "Something went wrong.");
+        return data;
+      });
+      const ago = (iso) => {
+        const s = (Date.now() - new Date(iso)) / 1000, rtf = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
+        for (const [u, n] of [["year", 31536000], ["month", 2592000], ["week", 604800], ["day", 86400], ["hour", 3600], ["minute", 60]])
+          if (s >= n) return rtf.format(-Math.floor(s / n), u);
+        return "just now";
+      };
+      const CARD = {};
+      cards.forEach((card) => {
+        const id = card.dataset.review, name = card.querySelector("figcaption strong").textContent;
+        const bar = document.createElement("div");
+        bar.className = "review-actions";
+        bar.innerHTML = `
+          <button class="ra-like" type="button" aria-pressed="false"><span class="ra-heart" aria-hidden="true"></span><span class="ra-n">0</span><span class="sr-only"> likes. Like ${name}'s review</span></button>
+          <button class="ra-com" type="button" aria-expanded="false" aria-controls="rc-${id}"><span aria-hidden="true">💬</span> <span class="ra-n">0</span> <span class="ra-label">comments</span></button>`;
+        const box = document.createElement("div");
+        box.className = "review-comments"; box.id = `rc-${id}`; box.hidden = true;
+        box.innerHTML = `
+          <ul class="rc-list"></ul>
+          <p class="rc-empty">No comments yet. Say something kind to ${name}!</p>
+          <form class="rc-form" novalidate>
+            <label class="sr-only" for="rcn-${id}">Your nickname</label>
+            <input id="rcn-${id}" name="name" maxlength="30" autocomplete="nickname" placeholder="Your nickname" required>
+            <label class="sr-only" for="rcb-${id}">Your comment</label>
+            <textarea id="rcb-${id}" name="body" maxlength="500" rows="2" placeholder="Write a kind comment…" required></textarea>
+            <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+            <div class="rc-row"><small>Comments are public. Please don't share personal details.</small><button class="btn rc-post" type="submit">Post</button></div>
+            <p class="rc-status" role="status" aria-live="polite"></p>
+          </form>`;
+        card.append(bar, box);
+        const nameIn = box.querySelector("[name=name]");
+        nameIn.value = store.get("york-comment-name", "");
+        CARD[id] = { card, bar, box, list: box.querySelector(".rc-list"), likes: 0, comments: [] };
+
+        const likeBtn = bar.querySelector(".ra-like");
+        likeBtn.addEventListener("click", async () => {
+          const c = CARD[id], was = liked.has(id);
+          setLike(id, !was, c.likes + (was ? -1 : 1));
+          likeBtn.classList.remove("is-pop"); void likeBtn.offsetWidth; if (!was) likeBtn.classList.add("is-pop");
+          try {
+            const r = await rpc("toggle_review_like", { p_review: id, p_device: device });
+            setLike(id, r.liked, r.count);
+          } catch (e) { setLike(id, was, c.likes + (was ? 1 : -1)); }
+        });
+        const comBtn = bar.querySelector(".ra-com");
+        comBtn.addEventListener("click", () => {
+          const open = box.hidden;
+          box.hidden = !open; comBtn.setAttribute("aria-expanded", String(open));
+          if (open && !nameIn.value) nameIn.focus(); else if (open) box.querySelector("textarea").focus();
+        });
+        box.querySelector(".rc-form").addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const f = e.currentTarget, st = f.querySelector(".rc-status"), btn = f.querySelector(".rc-post");
+          if (f.website.value) return;                                  // bots fill the hidden box
+          const n = f.name.value.trim(), b = f.body.value.trim();
+          if (!n || !b) { st.textContent = "Please add your nickname and a comment."; st.className = "rc-status is-bad"; return; }
+          btn.disabled = true; st.textContent = "Posting…"; st.className = "rc-status";
+          try {
+            const row = await rpc("add_review_comment", { p_review: id, p_name: n, p_body: b, p_device: device });
+            store.set("york-comment-name", n);
+            CARD[id].comments.push(row); renderComments(id);
+            f.body.value = ""; st.textContent = "Thank you! Your comment is posted."; st.className = "rc-status is-ok";
+          } catch (err) {
+            st.textContent = /wait/i.test(err.message) ? err.message : "Sorry, your comment couldn't be posted. Please try again.";
+            st.className = "rc-status is-bad";
+          }
+          btn.disabled = false;
+        });
+      });
+
+      function setLike(id, on, count) {
+        const c = CARD[id]; c.likes = Math.max(0, count);
+        on ? liked.add(id) : liked.delete(id); store.set("york-liked", [...liked]);
+        const b = c.bar.querySelector(".ra-like");
+        b.classList.toggle("is-on", on); b.setAttribute("aria-pressed", String(on));
+        b.querySelector(".ra-n").textContent = c.likes;
+      }
+      function renderComments(id) {
+        const c = CARD[id];
+        c.list.innerHTML = "";
+        c.comments.forEach((row) => {
+          const li = document.createElement("li");
+          const av = document.createElement("span"); av.className = "rc-av"; av.textContent = (row.name || "?").trim().charAt(0).toUpperCase(); av.setAttribute("aria-hidden", "true");
+          const wrap = document.createElement("div");
+          const head = document.createElement("p"); head.className = "rc-head";
+          const who = document.createElement("strong"); who.textContent = row.name;
+          const when = document.createElement("time"); when.dateTime = row.created_at; when.textContent = ago(row.created_at);
+          head.append(who, " · ", when);
+          const body = document.createElement("p"); body.className = "rc-body"; body.textContent = row.body;
+          wrap.append(head, body); li.append(av, wrap); c.list.append(li);
+        });
+        c.box.querySelector(".rc-empty").hidden = c.comments.length > 0;
+        c.bar.querySelector(".ra-com .ra-n").textContent = c.comments.length;
+        c.bar.querySelector(".ra-label").textContent = c.comments.length === 1 ? "comment" : "comments";
+      }
+
+      document.documentElement.classList.add("has-review-db");
+      Object.keys(CARD).forEach((id) => { setLike(id, liked.has(id), 0); renderComments(id); });
+      const load = () => rpc("review_feed").then((feed) => {
+        Object.values(CARD).forEach((c) => { c.comments = []; });
+        (feed.comments || []).forEach((row) => { if (CARD[row.review_id]) CARD[row.review_id].comments.push(row); });
+        Object.keys(CARD).forEach((id) => { setLike(id, liked.has(id), (feed.likes || {})[id] || 0); renderComments(id); });
+      }).catch(() => document.documentElement.classList.remove("has-review-db"));
+      const wall = document.querySelector(".review-wall");
+      if ("IntersectionObserver" in window && wall) {
+        const io = new IntersectionObserver(([en]) => { if (en.isIntersecting) { io.disconnect(); load(); } }, { rootMargin: "400px" });
+        io.observe(wall);
+      } else load();
+    }
+  })();
 })();

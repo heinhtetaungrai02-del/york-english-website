@@ -44,6 +44,11 @@ Static website for YORK ENGLISH. Plain HTML, CSS and JavaScript with no build st
 - **Online-class drawings:** drawn in SVG straight inside the pages, so they use the site's float and twinkle animations: the laptop class on the home page (`hero-art` in `index.html`), and the header pictures on About, Programmes and Contact (`page-hero-art`). The small laptop on each course card is `LAPTOP` in `js/programmes.js`; its screen takes the course category colour.
 - **Colourful laptops in page headers:** pages without their own drawing get a laptop from `js/components.js`. Put `<div class="page-hero-art" data-laptop="faq"></div>` in the header and the laptop for that key is drawn. Each key in `LAPTOPS` sets the lid colours and what is on the screen (resources, announcements, progress, faq, help, safety, privacy, instructors, level-test, app, 404, offline).
 - **Christmas theme:** set by `christmas` in `SITE` (`js/components.js`). `"auto"` turns it on from 1 December to 6 January, `true` keeps it on and `false` keeps it off. It adds snow, lights under the header, a Santa hat on the logo and Santa hats on the drawings. Anything in an SVG with `class="xmas-only"` only shows while the theme is on. To preview it on any day, add `?xmas=on` to a page address (`?xmas=off` hides it).
+- **Student reviews, likes and comments:** the reviews are written into `index.html` (`#student-reviews`), each with a `data-review` id. Likes and comments are saved in Supabase and stay hidden until it is set up:
+  1. Create a free project at supabase.com.
+  2. Open **SQL Editor**, paste `supabase/review-comments-and-likes.sql` and click **Run**.
+  3. In **Project Settings → API**, copy the **Project URL** and the **anon public** key into `reviewsDb` in `js/components.js`.
+  To hide a comment, open **Table Editor → review_comments** and set `hidden` to true.
 - **Logo and lion emblem:** `assets/img/` (`logo.svg`, `logo-white.svg`, `lion-*.svg`, `favicon.svg`). They were traced from the brand board. Replace them with the official vector files if you have them, keeping the same file names.
 
 ## App (installable web app)

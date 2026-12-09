@@ -364,15 +364,153 @@
     });
   }
 
-  /* ---------- Student reviews: "Show all reviews" ---------- */
+  /* ---------- Student reviews: the spacecraft ----------
+     Each review arrives as a transmission: the student's alien flies in
+     in their saucer, the name decodes and the message scans onto the
+     ship's screen. ◀ ▶ (or the arrow keys) move between transmissions,
+     🚀 Warp jumps to a random one through hyperspace. Built from the
+     review cards, which stay as the plain list ("Read all as a list"). */
   const wall = document.querySelector(".review-wall");
   const more = wall && wall.querySelector(".review-more");
+  const ship = wall && wall.querySelector("[data-ship]");
+  const total = wall ? wall.querySelectorAll(".review-card").length : 0;
   if (more) more.addEventListener("click", () => {
-    wall.classList.add("is-open");
-    more.setAttribute("aria-expanded", "true");
-    const first = wall.querySelector(".review-card.is-more");
-    if (first) { first.setAttribute("tabindex", "-1"); first.focus({ preventScroll: true }); }
+    if (!ship) {   // no spacecraft: the old "show all" behaviour
+      wall.classList.add("is-open"); more.setAttribute("aria-expanded", "true"); return;
+    }
+    const open = !wall.classList.contains("is-open");
+    wall.classList.toggle("is-open", open);
+    more.setAttribute("aria-expanded", String(open));
+    more.textContent = open ? "Hide the list" : `Read all ${total} reviews as a list`;
   });
+  if (ship) {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const T = [...wall.querySelectorAll(".review-card")].map((c) => ({
+      name: c.querySelector("figcaption strong").textContent,
+      course: (c.querySelector("figcaption small") || {}).textContent || "",
+      html: c.querySelector("blockquote").innerHTML,
+      translated: !!c.querySelector(".review-card__tag"),
+      proof: (c.querySelector(".review-proof code") || {}).textContent || "",
+      color: c.style.getPropertyValue("--c") || "var(--red)",
+      avatar: c.querySelector(".review-card__avatar").innerHTML,
+    }));
+    wall.classList.add("has-ship");
+    more.textContent = `Read all ${total} reviews as a list`;
+    ship.innerHTML = `
+      <div class="ship-window">
+        <canvas class="ship-stars" aria-hidden="true"></canvas>
+        <div class="ship-planet" aria-hidden="true"></div>
+        <div class="ship-ufo" aria-hidden="true">
+          <div class="ship-dome"><span class="ship-pilot"></span></div>
+          <svg class="ship-saucer" viewBox="0 0 160 52"><ellipse cx="80" cy="22" rx="78" ry="20" fill="#C9D3E0"/><ellipse cx="80" cy="18" rx="78" ry="14" fill="#E9EEF4"/><ellipse cx="80" cy="32" rx="44" ry="9" fill="#8FA3BF"/>
+            <g class="ship-lights"><circle cx="22" cy="24" r="4.5" fill="#FFC845"/><circle cx="50" cy="29" r="4.5" fill="#FF5D73"/><circle cx="80" cy="31" r="4.5" fill="#7FE3C4"/><circle cx="110" cy="29" r="4.5" fill="#3D8BFF"/><circle cx="138" cy="24" r="4.5" fill="#FFC845"/></g></svg>
+          <div class="ship-beam"></div>
+        </div>
+        <div class="ship-hud" aria-hidden="true"><span class="ship-rec">● LIVE</span><span class="ship-coords"></span></div>
+      </div>
+      <div class="ship-console">
+        <div class="ship-screen" tabindex="0" aria-live="polite" aria-label="Student review">
+          <p class="ship-label"><span class="ship-signal" aria-hidden="true"><i></i><i></i><i></i><i></i></span> Incoming transmission <span class="ship-num"></span></p>
+          <p class="ship-from"><span class="ship-from-av" aria-hidden="true"></span><span><strong class="ship-name"></strong><small class="ship-course"></small></span></p>
+          <blockquote class="ship-text"></blockquote>
+          <p class="ship-foot"><span class="ship-proof"></span><span class="review-card__tag ship-tag" hidden>Translated from Burmese</span></p>
+        </div>
+        <div class="ship-controls">
+          <button class="ship-btn" type="button" data-go="-1" aria-label="Previous review">◀</button>
+          <button class="ship-btn ship-warp" type="button" data-go="warp">🚀 Warp</button>
+          <button class="ship-btn" type="button" data-go="1" aria-label="Next review">▶</button>
+        </div>
+        <div class="ship-crew" aria-label="Choose a student">${T.map((t, i) => `<button class="ship-crew-btn" type="button" data-i="${i}" style="--c:${t.color}" aria-label="Read ${t.name}'s review${T.filter((x) => x.name === t.name).length > 1 ? ` (${T.slice(0, i + 1).filter((x) => x.name === t.name).length})` : ""}">${t.avatar}</button>`).join("")}</div>
+      </div>`;
+    ship.hidden = false;
+    const $ = (s) => ship.querySelector(s);
+    const crew = [...ship.querySelectorAll(".ship-crew-btn")];
+    const ufo = $(".ship-ufo"), screen = $(".ship-screen");
+
+    /* starfield on a canvas, with a hyperspace warp */
+    const cv = $(".ship-stars"), cx = cv.getContext("2d");
+    let W = 0, H = 0, stars = [], speed = 0.6, target = 0.6, raf = 0, visible = true;
+    function size() {
+      const r = cv.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = cv.width = Math.round(r.width * dpr); H = cv.height = Math.round(r.height * dpr);
+      stars = Array.from({ length: Math.round(W * H / 2600) }, () => ({ x: (Math.random() - .5) * W, y: (Math.random() - .5) * H, z: Math.random() * W }));
+      if (reduce) draw();
+    }
+    function draw() {
+      speed += (target - speed) * 0.08;
+      cx.fillStyle = speed > 3 ? "rgba(4,16,39,.35)" : "#041027"; cx.fillRect(0, 0, W, H);
+      for (const s of stars) {
+        const pz = s.z; s.z -= speed * (W / 400);
+        if (s.z < 1) { s.x = (Math.random() - .5) * W; s.y = (Math.random() - .5) * H; s.z = W; continue; }
+        const k = W / 2 / s.z, x = W / 2 + s.x * k, y = H / 2 + s.y * k;
+        const pk = W / 2 / pz, px = W / 2 + s.x * pk, py = H / 2 + s.y * pk;
+        const b = Math.min(1, 1.4 - s.z / W);
+        cx.strokeStyle = `rgba(207,224,255,${b})`; cx.lineWidth = Math.max(1, 2.2 * (1 - s.z / W));
+        cx.beginPath(); cx.moveTo(px, py); cx.lineTo(x + (speed < 1.5 ? 0.6 : 0), y); cx.stroke();
+      }
+      if (!reduce && visible) raf = requestAnimationFrame(draw);
+    }
+    size(); window.addEventListener("resize", size);
+    if ("IntersectionObserver" in window) new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting; cancelAnimationFrame(raf); if (visible && !reduce) raf = requestAnimationFrame(draw);
+    }).observe(ship);
+    else if (!reduce) raf = requestAnimationFrame(draw);
+
+    /* the name decodes from alien symbols */
+    const GLYPHS = "⌖⟁⋔⍜⎔⏃⟟⋉⍀⌰☍⏚△◇";
+    let decodeT = 0;
+    function decode(el, text) {
+      clearInterval(decodeT);
+      if (reduce) { el.textContent = text; return; }
+      let n = 0;
+      decodeT = setInterval(() => {
+        n += 0.5;
+        el.textContent = [...text].map((ch, i) => (i < n ? ch : GLYPHS[Math.floor(Math.random() * GLYPHS.length)])).join("");
+        if (n >= text.length) clearInterval(decodeT);
+      }, 40);
+    }
+
+    let cur = -1;
+    function show(i) {
+      cur = (i + T.length) % T.length;
+      const t = T[cur];
+      ship.style.setProperty("--c", t.color);
+      $(".ship-num").textContent = `${String(cur + 1).padStart(2, "0")} / ${T.length}`;
+      $(".ship-pilot").innerHTML = t.avatar; $(".ship-from-av").innerHTML = t.avatar;
+      decode($(".ship-name"), t.name);
+      $(".ship-course").textContent = t.course;
+      $(".ship-text").innerHTML = t.html;
+      $(".ship-proof").innerHTML = t.proof ? `<span aria-hidden="true">🛰️</span> Signal verified · Proof ID <code>${t.proof}</code>` : "";
+      $(".ship-tag").hidden = !t.translated;
+      $(".ship-coords").textContent = `SECTOR ${String.fromCharCode(65 + (cur % 26))}-${(cur * 37 + 11) % 97}`;
+      crew.forEach((b, k) => { const on = k === cur; b.classList.toggle("is-on", on); b.setAttribute("aria-pressed", String(on)); });
+      [ufo, screen].forEach((el) => { el.classList.remove("is-in"); void el.offsetWidth; el.classList.add("is-in"); });
+      const on = crew[cur];
+      if (on) on.scrollIntoView({ block: "nearest", inline: "center", behavior: reduce ? "auto" : "smooth" });
+    }
+    function warp(to) {
+      if (reduce) { show(to); return; }
+      target = 45; ship.classList.add("is-warping");
+      setTimeout(() => { target = 0.6; ship.classList.remove("is-warping"); show(to); }, 650);
+    }
+    ship.querySelector(".ship-controls").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-go]"); if (!b) return;
+      if (b.dataset.go === "warp") { let r; do { r = Math.floor(Math.random() * T.length); } while (r === cur && T.length > 1); warp(r); }
+      else show(cur + +b.dataset.go);
+    });
+    crew.forEach((b) => b.addEventListener("click", () => warp(+b.dataset.i)));
+    ship.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); show(cur + (e.key === "ArrowRight" ? 1 : -1)); }
+    });
+    // swipe on the screen to move between transmissions
+    let sx = null;
+    screen.addEventListener("touchstart", (e) => { sx = e.touches[0].clientX; }, { passive: true });
+    screen.addEventListener("touchend", (e) => {
+      if (sx === null) return; const dx = e.changedTouches[0].clientX - sx; sx = null;
+      if (Math.abs(dx) > 50) show(cur + (dx < 0 ? 1 : -1));
+    });
+    show(0);
+  }
 
   /* ---------- Likes and comments on student reviews ----------
      Saved in Supabase (see supabase/review-comments-and-likes.sql).

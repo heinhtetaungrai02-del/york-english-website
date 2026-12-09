@@ -1660,3 +1660,84 @@ table.simple th { font-family: var(--f-sub); font-size: .72rem; letter-spacing: 
 .review-proof a { text-decoration: none; color: inherit; }
 .review-proof code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .74rem; background: var(--grey); color: var(--navy); border-radius: 6px; padding: .1rem .4rem; letter-spacing: .03em; }
 .review-proof a:hover code { background: #DDE6F2; }
+
+/* ---------- Spacecraft review console (js/main.js builds it from the review cards) ---------- */
+.has-ship:not(.is-open) .review-grid { display: none; }
+.has-ship.is-open .review-grid { margin-top: 1.6rem; }
+.has-ship .review-card.is-more { display: block; }
+.ship { --c: var(--red); position: relative; margin-bottom: 1.4rem; padding: clamp(.7rem, 2vw, 1.1rem); border-radius: 30px;
+  background: linear-gradient(160deg, #1B2F55, #0B1A36 55%, #07122A); border: 2px solid #2A4472;
+  box-shadow: 0 30px 60px -30px rgba(7,27,58,.7), inset 0 1px 0 rgba(255,255,255,.08); color: #CFE0FF; }
+.ship::before { content: ""; position: absolute; top: 10px; left: 50%; width: 46px; height: 5px; margin-left: -23px; border-radius: 3px; background: #2A4472; }
+.ship-window { position: relative; height: clamp(190px, 26vw, 290px); border-radius: 22px 22px 70px 70px / 22px 22px 40px 40px; overflow: hidden;
+  border: 3px solid #35558C; box-shadow: inset 0 0 40px rgba(61,139,255,.25), 0 0 0 6px #10213F; background: #041027; }
+.ship-stars { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.ship-planet { position: absolute; right: -60px; bottom: -110px; width: 260px; height: 260px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #FF8A95, #E50920 45%, #6E0410); box-shadow: 0 0 60px rgba(229,9,32,.35); }
+.ship-planet::after { content: ""; position: absolute; inset: 40% -28%; border-radius: 50%; border: 4px solid rgba(255,200,69,.6); transform: rotate(-16deg); }
+.ship-hud { position: absolute; left: 0; right: 0; top: 0; display: flex; justify-content: space-between; padding: .7rem 1.1rem;
+  font: 700 .68rem/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .14em; color: #7FE3C4; text-shadow: 0 0 6px rgba(127,227,196,.6); pointer-events: none; }
+.ship-rec { color: #FF5D73; animation: ship-blink 1.4s steps(2) infinite; }
+@keyframes ship-blink { 50% { opacity: .3; } }
+.ship-ufo { position: absolute; left: 50%; top: 18%; width: clamp(150px, 20vw, 210px); transform: translateX(-50%); }
+.ship-ufo.is-in { animation: ship-arrive 1s var(--ease) both, ship-hover 3.2s ease-in-out 1s infinite; }
+@keyframes ship-arrive { from { transform: translate(-260%, -70%) scale(.35) rotate(-14deg); opacity: 0; } 70% { transform: translate(-46%, 6%) scale(1.05) rotate(4deg); opacity: 1; } to { transform: translateX(-50%); } }
+@keyframes ship-hover { 50% { transform: translate(-50%, -7px) rotate(-2deg); } }
+.ship-dome { position: relative; width: 44%; aspect-ratio: 1.15; margin: 0 auto -10%; border-radius: 50% 50% 12% 12% / 70% 70% 30% 30%;
+  background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.45), rgba(127,183,255,.15) 60%); border: 2px solid rgba(255,255,255,.55); overflow: hidden; z-index: 1; display: grid; place-items: end center; }
+.ship-pilot { width: 82%; display: block; margin-bottom: -6%; }
+.ship-pilot svg { width: 100%; display: block; }
+.ship-saucer { position: relative; display: block; width: 100%; z-index: 2; filter: drop-shadow(0 6px 10px rgba(0,0,0,.4)); }
+.ship-lights circle { animation: ship-light 1.2s ease-in-out infinite; }
+.ship-lights circle:nth-child(2n) { animation-delay: -.6s; }
+@keyframes ship-light { 50% { opacity: .35; } }
+.ship-beam { position: absolute; left: 30%; right: 30%; top: 92%; height: 140%; clip-path: polygon(30% 0, 70% 0, 100% 100%, 0 100%);
+  background: linear-gradient(to bottom, var(--c), transparent 85%); opacity: 0; mix-blend-mode: screen; }
+.ship-ufo.is-in .ship-beam { animation: ship-beam 2.4s ease .8s both; }
+@keyframes ship-beam { 15% { opacity: .55; } 60% { opacity: .35; } to { opacity: 0; } }
+.ship.is-warping .ship-window { animation: ship-shake .65s linear; }
+.ship.is-warping .ship-ufo { opacity: 0; transition: opacity .2s; }
+@keyframes ship-shake { 20%, 60% { transform: translate(2px, -1px); } 40%, 80% { transform: translate(-2px, 1px); } }
+.ship-console { display: grid; gap: .9rem; margin-top: 1rem; }
+@media (min-width: 900px) { .ship-console { grid-template-columns: 1fr auto; grid-template-areas: "screen controls" "crew crew"; align-items: center; }
+  .ship-screen { grid-area: screen; } .ship-controls { grid-area: controls; flex-direction: column; } .ship-crew { grid-area: crew; } }
+.ship-screen { position: relative; border-radius: 18px; padding: 1.2rem 1.3rem 1rem; background: #061631; border: 1px solid rgba(127,227,196,.3);
+  box-shadow: inset 0 0 30px rgba(61,139,255,.15); color: #E6EEF9; min-height: 220px; outline: none; }
+.ship-screen::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: repeating-linear-gradient(to bottom, rgba(255,255,255,.035) 0 1px, transparent 1px 3px); }
+.ship-screen:focus-visible { box-shadow: 0 0 0 3px var(--sky); }
+.ship-screen.is-in .ship-text, .ship-screen.is-in .ship-foot { animation: ship-scan .8s var(--ease) both; }
+@keyframes ship-scan { from { clip-path: inset(0 0 100% 0); filter: brightness(2); } to { clip-path: inset(0 0 -10% 0); filter: none; } }
+.ship-label { margin: 0 0 .8rem; display: flex; align-items: center; gap: .55rem; font: 700 .7rem/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .14em; text-transform: uppercase; color: #7FE3C4; }
+.ship-num { margin-left: auto; color: #9FB0C9; }
+.ship-signal { display: inline-flex; align-items: flex-end; gap: 2px; height: 12px; }
+.ship-signal i { width: 3px; background: #7FE3C4; border-radius: 1px; animation: ship-sig 1s ease-in-out infinite; }
+.ship-signal i:nth-child(1) { height: 30%; } .ship-signal i:nth-child(2) { height: 55%; animation-delay: -.25s; } .ship-signal i:nth-child(3) { height: 80%; animation-delay: -.5s; } .ship-signal i:nth-child(4) { height: 100%; animation-delay: -.75s; }
+@keyframes ship-sig { 50% { opacity: .35; } }
+.ship-from { margin: 0 0 .9rem; display: flex; align-items: center; gap: .7rem; }
+.ship-from-av { width: 46px; height: 46px; flex: none; border-radius: 50%; overflow: hidden; background: #0E2A55; box-shadow: 0 0 0 2px var(--c), 0 0 14px var(--c); }
+.ship-from-av svg { width: 100%; height: 100%; display: block; }
+.ship-name { display: block; font-family: var(--f-sub); font-weight: 800; font-size: 1.1rem; color: #fff; letter-spacing: .02em; }
+.ship-course { display: block; font-size: .8rem; color: #9FB0C9; }
+.ship-text { margin: 0 0 .9rem; font-size: 1rem; line-height: 1.65; }
+.ship-text p { margin: 0 0 .7rem; } .ship-text p:last-child { margin-bottom: 0; }
+.ship-foot { margin: 0; display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; justify-content: space-between; font-size: .74rem; color: #9FB0C9; }
+.ship-foot code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: #7FE3C4; background: rgba(127,227,196,.1); padding: .1rem .4rem; border-radius: 6px; }
+.ship-tag { background: rgba(255,255,255,.1); color: #CFE0FF; }
+.ship-controls { display: flex; gap: .6rem; justify-content: center; }
+.ship-btn { min-width: 50px; height: 50px; border-radius: 999px; border: 2px solid #35558C; background: radial-gradient(circle at 50% 35%, #1E3A6B, #0B1A36);
+  color: #CFE0FF; font: 800 .95rem/1 var(--f-sub); cursor: pointer; box-shadow: 0 4px 0 #050D1F; transition: transform .1s, border-color .2s, box-shadow .1s; }
+.ship-btn:hover { border-color: #7FE3C4; color: #fff; }
+.ship-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #050D1F; }
+.ship-btn:focus-visible { outline: 3px solid var(--sky); outline-offset: 2px; }
+.ship-warp { padding: 0 1.1rem; background: radial-gradient(circle at 50% 35%, #FF4655, #B80619); border-color: #FF7A86; color: #fff; letter-spacing: .06em; text-transform: uppercase; font-size: .8rem; }
+.ship-crew { display: flex; gap: .55rem; overflow-x: auto; padding: .5rem .3rem .6rem; scrollbar-width: thin; scroll-snap-type: x proximity; }
+.ship-crew-btn { flex: none; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: #0E2A55; cursor: pointer; scroll-snap-align: center;
+  box-shadow: 0 0 0 2px rgba(255,255,255,.25); transition: transform .25s var(--ease), box-shadow .25s; }
+.ship-crew-btn svg { width: 100%; height: 100%; display: block; border-radius: 50%; }
+.ship-crew-btn:hover { transform: translateY(-3px); }
+.ship-crew-btn.is-on { box-shadow: 0 0 0 3px var(--c), 0 0 18px 3px var(--c); transform: translateY(-3px) scale(1.08); }
+.ship-crew-btn:focus-visible { outline: 3px solid var(--sky); outline-offset: 3px; }
+@media (max-width: 600px) { .ship { border-radius: 22px; } .ship-screen { padding: 1rem; min-height: 0; } .ship-planet { width: 180px; height: 180px; right: -50px; bottom: -80px; } }
+@media (prefers-reduced-motion: reduce) { .ship-ufo.is-in, .ship-screen.is-in .ship-text, .ship-screen.is-in .ship-foot, .ship-lights circle, .ship-signal i, .ship-rec { animation: none; } }
+.has-ship.is-open .review-wall__more { display: block; }

@@ -1762,3 +1762,7 @@ table.simple th { font-family: var(--f-sub); font-size: .72rem; letter-spacing: 
 .is-bad .proof-seal { background: var(--red); }
 @keyframes proof-stamp { from { transform: scale(2.2) rotate(-25deg); opacity: 0; } }
 .proof-spin { width: 18px; height: 18px; border-radius: 50%; border: 3px solid #C9D3E0; border-top-color: var(--sky); animation: spin .8s linear infinite; }
+.review-verify { margin: 1rem 0 0; padding: .9rem 1.1rem; border-radius: var(--radius); background: #EAF7F0; border: 1px solid #CDEBDA; color: #2B3A52; font-size: .93rem; line-height: 1.6; }
+.review-verify strong { color: var(--navy); }
+.review-verify a { font-weight: 700; color: #1E8A4F; white-space: nowrap; }
+.review-verify a::after { content: " →"; }

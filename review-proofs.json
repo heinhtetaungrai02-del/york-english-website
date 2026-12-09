@@ -1,0 +1,127 @@
+{
+  "name": "YORK ENGLISH student review proofs",
+  "about": "SHA-256 fingerprints of the original screenshot of every student review on yorkedu.study. The screenshots stay private because they show students' real names. This file is timestamped on the Bitcoin blockchain with OpenTimestamps (review-proofs.json.ots), which proves these fingerprints existed on that date and have not changed since. Check one at https://www.yorkedu.study/help.html#check-proof",
+  "algorithm": "SHA-256",
+  "published": "2026-12-10",
+  "reviews": [
+    {
+      "id": "zyrra",
+      "proof_id": "35a2b568068d",
+      "sha256": "35a2b568068d7586757cb84608d9758a1b80accf8e9cef11c5377cb39b195e2b",
+      "source": "Facebook recommendation",
+      "checked": "2026-12-10"
+    },
+    {
+      "id": "kepler-x",
+      "proof_id": "113a9c496ab5",
+      "sha256": "113a9c496ab5e5391bce9ab69080a30270150f62f32d5a183c35f6166f1ef9df",
+      "source": "Facebook recommendation",
+      "checked": "2026-12-10"
+    },
+    {
+      "id": "lumora-1",
+      "proof_id": "933cd9a2cc0f",
+      "sha256": "933cd9a2cc0f171873ec0019d19b507ccf2e2d130da882e4ff3b1e5dc9c21b11",
+      "source": "Feedback form",
+      "checked": "2026-12-10"
+    },
+    {
+      "id": "dazzra",
+      "proof_id": "0e2c49c9b407",
+      "sha256": "0e2c49c9b407168e3d359a0a06f007208c4e80dc6b01b7a4824fbc78b2729e06",
+      "source": "Facebook recommendation",
+      "checked": "2026-12-10"
+    },
+    {
+      "id": "nebbix",
+      "proof_id": "70b17cb824c9",
+      "sha256": "70b17cb824c9230cc25ec6b49ad7b2fce4e6413420b814306555daa2a3b8fdf5",
+      "source": "Message to the teacher",
+      "checked": "2026-12-10"
+    },
+    {
+      "id": "aelyx",
+      "proof_id": "8a821ca28630",
+      "sha256": "8a821ca286305e15945f2c026c2cd0fc017f36429816ad6fb9f88a45748ed3fd",
+      "source": "Facebook comment",
+      "checked": "2026-12-10"
+    },
+    {
+      "id": "kryx",
+      "proof_id": "5f89617ebe57",
+      "sha256": "5f89617ebe5748ab73398b8bde6e1d0e6effee966a6b55e7fdbdcff2dcca5c13",
+      "source": "Facebook recommendation",
+      "checked": "2026-12-10"
+    },
+    {
+      "id": "vexalia",
+      "proof_id": "af6665a979b2",
+      "sha256": "af6665a979b202a551d4c1c739eeb742578ba3c3af9a999c4d93727a6a8b5779",
+      "source": "Facebook recommendation",
+      "checked": "2026-12-10"
+    },
+    {
+      "id": "quorra",
+      "proof_id": "9e6905f879ac",
+      "sha256": "9e6905f879ac4a94891358e1ee11fff43acafa2071ff8a39435ba48b8d676c07",
+      "source": "Message to the teacher",
+      "checked": "2026-12-10"
+    },
+    {
+      "id": "lumora-2",
+      "proof_id": "21a40d53919d",
+      "sha256": "21a40d53919d34c4aa2d9630ed4493d37e943517cc3a3b86ee5535d1fe85b0ac",
+      "source": "Facebook recommendation",
+      "checked": "2026-12-10"
+    },
+    {
+      "id": "orrin-7",
+      "proof_id": "d1a94721d5a9",
+      "sha256": "d1a94721d5a9539474ac9bd4894a2fc33a7a58f0cfe9ad55a8d6aa49d7eb511e",
+      "source": "Feedback form",
+      "checked": "2026-12-10"
+    },
+    {
+      "id": "pixxel",
+      "proof_id": "d1a94721d5a9",
+      "sha256": "d1a94721d5a9539474ac9bd4894a2fc33a7a58f0cfe9ad55a8d6aa49d7eb511e",
+      "source": "Feedback form",
+      "checked": "2026-12-10"
+    },
+    {
+      "id": "lyxi",
+      "proof_id": "d6b81d803401",
+      "sha256": "d6b81d803401e152d0452676bf4b01b342ccd5ecedafd27e5b2441b39fe9fb6f",
+      "source": "Facebook recommendation",
+      "checked": "2026-12-10"
+    },
+    {
+      "id": "thraxon",
+      "proof_id": "4b8b335adb95",
+      "sha256": "4b8b335adb95d722e45aa8141033ad68e56ba269c2433d83379c68482cae3c08",
+      "source": "Feedback form",
+      "checked": "2026-12-10"
+    },
+    {
+      "id": "solara",
+      "proof_id": "0a2d50686b5a",
+      "sha256": "0a2d50686b5a48143c8644ef8057537e1fc00525ea790ff033ee7637060242da",
+      "source": "Facebook comment",
+      "checked": "2026-12-10"
+    },
+    {
+      "id": "jovrin",
+      "proof_id": "f8bf1da75a20",
+      "sha256": "f8bf1da75a20fed5705571554b60e195f0a59f7de185bbe4c73475b25eca5033",
+      "source": "Facebook recommendation",
+      "checked": "2026-12-10"
+    },
+    {
+      "id": "zorvak",
+      "proof_id": "af442e5db67d",
+      "sha256": "af442e5db67dacce70df103140a3f11d41187a04a4d0f29c9e23697c9578cdd6",
+      "source": "Feedback form",
+      "checked": "2026-12-10"
+    }
+  ]
+}

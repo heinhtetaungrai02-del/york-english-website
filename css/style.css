@@ -1741,3 +1741,24 @@ table.simple th { font-family: var(--f-sub); font-size: .72rem; letter-spacing: 
 @media (max-width: 600px) { .ship { border-radius: 22px; } .ship-screen { padding: 1rem; min-height: 0; } .ship-planet { width: 180px; height: 180px; right: -50px; bottom: -80px; } }
 @media (prefers-reduced-motion: reduce) { .ship-ufo.is-in, .ship-screen.is-in .ship-text, .ship-screen.is-in .ship-foot, .ship-lights circle, .ship-signal i, .ship-rec { animation: none; } }
 .has-ship.is-open .review-wall__more { display: block; }
+
+/* ---------- Check a review proof (help.html#check-proof) ---------- */
+.proof-check { margin: 1rem 0 1.2rem; display: grid; gap: .8rem; }
+.proof-drop { display: flex; align-items: center; gap: .9rem; padding: 1.1rem 1.2rem; border-radius: 16px; cursor: pointer;
+  border: 2px dashed #9FB0C9; background: linear-gradient(135deg, #F4F7FB, #EAF2FF); transition: border-color .2s, background .2s, transform .2s; }
+.proof-drop:hover, .proof-drop.is-over { border-color: var(--sky); background: #E3EEFF; transform: translateY(-2px); }
+.proof-drop:focus-within { outline: 3px solid var(--sky); outline-offset: 2px; }
+.proof-drop__icon { font-size: 1.8rem; }
+.proof-drop strong { display: block; color: var(--navy); }
+.proof-drop small { color: var(--muted); }
+.proof-result:empty { display: none; }
+.proof-result { display: flex; gap: .8rem; align-items: flex-start; padding: 1rem 1.1rem; border-radius: 16px; background: var(--grey); color: #2B3A52; font-size: .93rem; line-height: 1.5; animation: pop-in .4s var(--ease); }
+.proof-result small { display: block; margin-top: .3rem; color: var(--muted); }
+.proof-result code { display: block; margin-top: .5rem; font: .7rem/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; word-break: break-all; color: var(--muted); }
+.proof-result.is-ok { background: #E8F8EF; }
+.proof-result.is-bad { background: #FFF1F3; }
+.proof-seal { flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 1.3rem; }
+.is-ok .proof-seal { background: #2BB673; box-shadow: 0 0 0 6px rgba(43,182,115,.2); animation: proof-stamp .5s var(--ease); }
+.is-bad .proof-seal { background: var(--red); }
+@keyframes proof-stamp { from { transform: scale(2.2) rotate(-25deg); opacity: 0; } }
+.proof-spin { width: 18px; height: 18px; border-radius: 50%; border: 3px solid #C9D3E0; border-top-color: var(--sky); animation: spin .8s linear infinite; }

@@ -659,4 +659,44 @@
     const d = document.getElementById("review-check");
     if (d) d.open = true;
   }));
+
+  /* ---------- Check a review proof (Help Centre #check-proof) ----------
+     Works out the SHA-256 fingerprint of a chosen file inside the browser
+     (nothing is uploaded) and looks it up in review-proofs.json. */
+  document.querySelectorAll("[data-proof-check]").forEach((box) => {
+    const input = box.querySelector("input[type=file]"), drop = box.querySelector(".proof-drop"), out = box.querySelector(".proof-result");
+    let record = null;
+    // "lumora-1" → "Lumora (1)" when a student has two reviews; "orrin-7" stays "Orrin-7"
+    const nice = (id) => {
+      const base = id.replace(/-\d+$/, "");
+      const twin = record && base !== id && record.reviews.filter((r) => r.id.replace(/-\d+$/, "") === base).length > 1;
+      return (twin ? `${base} (${id.slice(base.length + 1)})` : id).replace(/(^|-)([a-z])/g, (m, a, b) => a + b.toUpperCase());
+    };
+    async function check(file) {
+      if (!file) return;
+      out.className = "proof-result is-busy"; out.innerHTML = `<span class="proof-spin" aria-hidden="true"></span> Scanning ${file.name}…`;
+      try {
+        if (!window.crypto || !crypto.subtle) throw new Error("This browser can't make fingerprints. Please try Chrome, Safari or Edge.");
+        const [buf, rec] = await Promise.all([file.arrayBuffer(), record || fetch("review-proofs.json", { cache: "no-cache" }).then((r) => r.json())]);
+        record = rec;
+        const hex = [...new Uint8Array(await crypto.subtle.digest("SHA-256", buf))].map((b) => b.toString(16).padStart(2, "0")).join("");
+        const hits = rec.reviews.filter((r) => r.sha256 === hex);
+        await new Promise((r) => setTimeout(r, 700));   // a moment for the scan animation
+        if (hits.length) {
+          out.className = "proof-result is-ok";
+          out.innerHTML = `<span class="proof-seal" aria-hidden="true">✓</span><div><strong>It's a match! 🎉</strong> This is the original of ${hits.map((h) => `<b>${nice(h.id)}</b>'s review`).join(" and ")}.<small>Proof ID ${hits[0].proof_id.replace(/(.{4})(?=.)/g, "$1 ")} · ${hits[0].source} · checked ${hits[0].checked}</small><code>${hex}</code></div>`;
+        } else {
+          out.className = "proof-result is-bad";
+          out.innerHTML = `<span class="proof-seal" aria-hidden="true">✕</span><div><strong>No match, sorry.</strong> This file isn't one of our originals. Please use the exact file we sent you: re-saving, cropping or sending a picture through Messenger changes its fingerprint.<code>${hex}</code></div>`;
+        }
+      } catch (e) {
+        out.className = "proof-result is-bad";
+        out.textContent = e.message || "Sorry, something went wrong. Please try again.";
+      }
+    }
+    input.addEventListener("change", () => check(input.files[0]));
+    ["dragenter", "dragover"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add("is-over"); }));
+    ["dragleave", "drop"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove("is-over"); }));
+    drop.addEventListener("drop", (e) => check(e.dataTransfer.files[0]));
+  });
 })();

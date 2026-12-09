@@ -167,7 +167,7 @@
                 <ol>
                   <li><strong>🎓 From real students only.</strong> Every review here comes from someone who has studied with Teacher Stella. Before we share it, we kindly check the student and their class against our class records.</li>
                   <li><strong>📁 We keep the original safe.</strong> Reviews reach us through our review form, our feedback forms, Facebook or a message to the teacher. We keep a private copy of each one, so we can always show where it came from.</li>
-                  <li><strong>🔐 A digital fingerprint for every review.</strong> We make a <em>SHA-256 fingerprint</em> of each original screenshot: a unique code that would change completely if even one pixel were changed. The first 12 characters appear on each review as its <strong>Proof ID</strong>. If a review is ever questioned, we can privately show the original to the student or a trusted person, and anyone can check that its fingerprint still matches. The originals themselves stay private to protect our students.</li>
+                  <li><strong>🔐 A digital fingerprint for every review.</strong> We make a <em>SHA-256 fingerprint</em> of each original screenshot: a unique code that would change completely if even one pixel were changed. The first 12 characters appear on each review as its <strong>Proof ID</strong>. If a review is ever questioned, we can privately show the original to the student or a trusted person, and anyone can check that its fingerprint still matches. The originals themselves stay private to protect our students. <a href="#check-proof">Check a proof yourself</a>.</li>
                   <li><strong>🤝 We always ask first.</strong> We check with each student that the review is theirs and that they're happy for us to share it. Your words, shared only with your blessing.</li>
                   <li><strong>💬 Your words, just as you wrote them.</strong> Reviews written in English are shown word for word, little typos included, because they're yours. Reviews written in Burmese are translated with care and marked “Translated from Burmese”.</li>
                   <li><strong>🛡️ Only names change, to keep you safe.</strong> Student names become friendly nicknames, the teacher is always called Teacher Stella, and the names of other schools are removed. Nothing else is touched.</li>
@@ -175,6 +175,22 @@
                   <li><strong>✉️ Your review, always your choice.</strong> Would you like your review changed or taken down? Just email us at <a href="mailto:nest@yorkedu.study">nest@yorkedu.study</a> and we'll gladly take care of it within 7 days.</li>
                 </ol>
                 <p>Thank you for trusting us with your stories. 💕 Read the reviews on the <a href="index.html#student-reviews">home page</a>.</p>
+              </div></div></div></div>
+              <div class="acc-item" id="check-proof"><button class="acc-btn" type="button" aria-expanded="false"><span class="t">How can I check a review's proof? 🔐</span><span class="plus" aria-hidden="true"></span></button><div class="acc-panel"><div><div class="inner">
+                <p>Every review has a Proof ID: the start of the SHA-256 fingerprint of its original screenshot. Here's how you can check one yourself. 😊</p>
+                <ol>
+                  <li><strong>Ask us for the original.</strong> If it's your own review, email <a href="mailto:nest@yorkedu.study">nest@yorkedu.study</a> with its Proof ID and we'll send you the original file, by email or Google Drive so it stays exactly the same.</li>
+                  <li><strong>Check it here.</strong> Choose the file below. Your file never leaves your device: the fingerprint is worked out right here in your browser.</li>
+                </ol>
+                <div class="proof-check" data-proof-check>
+                  <label class="proof-drop">
+                    <input type="file" accept="image/*" class="sr-only">
+                    <span class="proof-drop__icon" aria-hidden="true">🛰️</span>
+                    <span><strong>Choose the original screenshot</strong><small>or drop it here · nothing is uploaded</small></span>
+                  </label>
+                  <div class="proof-result" role="status" aria-live="polite"></div>
+                </div>
+                <p><strong>For the extra curious: check the whole record on the blockchain. ⛓️</strong> All our fingerprints are listed in <a href="review-proofs.json">review-proofs.json</a>, and that file is timestamped on the Bitcoin blockchain with OpenTimestamps. Download <a href="review-proofs.json" download>review-proofs.json</a> and <a href="review-proofs.json.ots" download>review-proofs.json.ots</a>, then drop both on <a href="https://opentimestamps.org" target="_blank" rel="noopener">opentimestamps.org</a>. It shows the date the record was sealed, which proves our fingerprints haven't been changed since.</p>
               </div></div></div></div>
               <div class="acc-item" id="level-assessment"><button class="acc-btn" type="button" aria-expanded="false"><span class="t">How do I ask a teacher to check my level?</span><span class="plus" aria-hidden="true"></span></button><div class="acc-panel"><div><div class="inner">
                 <ol>

@@ -380,3 +380,18 @@
     if (choice.outcome === "accepted") { prompt = null; root.classList.remove("can-install"); }
   });
 })();
+
+/* ---------- Sports motion on page tops and the enquiry band ----------
+   A giant YORK that scrolls slowly behind the content (outline and faint
+   fill alternating), light streaks that sweep across now and then, and
+   blinking broadcast chevrons. Decorative only; the CSS block
+   "Sports motion" styles it and keeps it still when motion is reduced. */
+(function () {
+  const words = Array.from({ length: 4 }, (_, i) => `<b${i % 2 ? ' class="f"' : ""}>YORK</b>`).join("");
+  const fx = `<div class="sport-fx" aria-hidden="true">
+      <div class="sport-word"><span>${words}</span><span>${words}</span></div>
+      <i class="streak s1"></i><i class="streak s2"></i><i class="streak s3"></i>
+      <div class="chevrons"><i></i><i></i><i></i></div>
+    </div>`;
+  document.querySelectorAll(".hero, .page-hero, .cta").forEach((el) => el.insertAdjacentHTML("afterbegin", fx));
+})();

@@ -2386,3 +2386,202 @@ body { line-height: 1.6; }
 .foot-roar { margin: .7rem 0 0; font-family: var(--f-sub); font-weight: 800; font-size: .66rem; letter-spacing: .1em; white-space: nowrap; text-transform: uppercase; color: #fff; opacity: .75; }
 .foot-roar::before { content: ""; display: inline-block; width: 18px; height: 3px; margin: 0 .5em .2em 0; background: var(--red); vertical-align: middle; }
 @media (max-width: 639px) { .foot-roar { white-space: normal; } }
+
+/* =========================================================
+   Hero lion motion (December 2026)
+   Home hero only. The big lion on the navy side rises in, then breathes
+   and turns its head slowly, with a stronger "roar" swell in each cycle.
+   The small lion on the left sways the other way. Uses the scale / rotate
+   properties so it never fights js/motion.js, which sets translate for
+   scroll parallax. Still when motion is reduced.
+   ========================================================= */
+.hero .lion-mark { opacity: .14; transform-origin: 55% 45%; }
+.js .hero .lion-mark {
+  animation: lion-rise 1.4s var(--ease) .2s backwards, lion-breathe 8s ease-in-out 1.6s infinite;
+}
+.js .hero::after { transform-origin: 50% 80%; animation: lion-sway 10s ease-in-out 1s infinite; }
+
+@keyframes lion-rise { from { opacity: 0; scale: .84; rotate: -6deg; } }
+@keyframes lion-breathe {
+  0%, 100% { scale: 1;     rotate: 0deg;    opacity: .14; }
+  25%      { scale: 1.035; rotate: -1.8deg; opacity: .15; }
+  50%      { scale: 1.015; rotate: 1.2deg;  opacity: .14; }
+  66%      { scale: 1.075; rotate: -.6deg;  opacity: .2;  }   /* roar */
+  74%      { scale: 1.04;  rotate: -.4deg;  opacity: .16; }
+}
+@keyframes lion-sway {
+  0%, 100% { rotate: 0deg;  scale: 1; }
+  50%      { rotate: 3deg;  scale: 1.04; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .js .hero .lion-mark, .js .hero::after { animation: none; }
+}
+
+/* =========================================================
+   League look (December 2026) - home page first
+   Like a league standings graphic: slanted section edges, angled
+   "mixed grid" tiles in red / navy / purple-blue, label chips, and the
+   "Why choose" list as table rows with slanted number boxes.
+   Scoped to bodybody while it is tried out.
+   ========================================================= */
+:root { --purple: #6E1B5F; --royal: #2A2C86; }
+
+/* Slanted edges */
+body .hero { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 3.2vw), 0 100%); }
+body .section--red {
+  clip-path: polygon(0 3vw, 100% 0, 100% calc(100% - 3vw), 0 100%);
+  padding-block: calc(clamp(2.8rem, 5.5vw, 4.6rem) + 3vw);
+}
+
+/* Label chips */
+body .section .eyebrow {
+  padding: .42rem 1rem .4rem .8rem; color: #fff; background: var(--navy);
+  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+}
+body .section .eyebrow::before { width: 18px; background: var(--red); }
+body .section--navy .eyebrow { background: var(--red); }
+body .section--navy .eyebrow::before { background: #fff; }
+
+/* Mixed grid tiles (the four stats) */
+body .stats {
+  grid-template-columns: 1.3fr 1fr 1fr 1.15fr; gap: .6rem;
+  background: none; border: 0; border-radius: 0; overflow: visible;
+}
+body .stat {
+  --cut: 18px; position: relative; border: 0; color: #fff;
+  padding: 1.5rem 1.3rem 1.3rem;
+  clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut)));
+}
+body .stat::before { content: ""; position: absolute; left: 1.3rem; top: .8rem; width: 30px; height: 5px; background: #fff; transform: skewX(-20deg); }
+body .stat:nth-child(1) { background: linear-gradient(135deg, var(--red) 0%, #C3112F 55%, var(--purple) 100%); }
+body .stat:nth-child(2) { background: linear-gradient(115deg, transparent 64%, var(--red) 64% 68%, transparent 68%), var(--navy); }
+body .stat:nth-child(3) { background: linear-gradient(135deg, var(--royal), var(--purple)); }
+body .stat:nth-child(4) { background: linear-gradient(115deg, transparent 66%, rgba(229, 9, 32, .9) 66% 69%, transparent 69%), #EEF1F6; color: var(--navy); }
+body .stat:nth-child(4)::before { background: var(--red); }
+body .stat b { color: inherit; }
+body .stat b i { color: #fff; opacity: .7; }
+body .stat:nth-child(4) b i { color: var(--red); opacity: 1; }
+body .stat span { color: rgba(255, 255, 255, .88); }
+body .stat:nth-child(4) span { color: var(--muted); }
+
+/* Standings rows ("Why choose") */
+body .why-list { display: grid; gap: .45rem; border: 0; padding-left: 0; }
+body .why-list::before {
+  content: "Pos\00a0\00a0\00a0\00a0\00a0\00a0Why YORK ENGLISH";
+  font-family: var(--f-sub); font-weight: 800; font-size: .7rem; letter-spacing: .14em;
+  text-transform: uppercase; color: rgba(255, 255, 255, .85); padding-left: .6rem;
+}
+body .why-item {
+  grid-template-columns: 4.4rem 1fr; gap: .15rem 1.2rem; align-items: center;
+  padding: .9rem 2rem .9rem 0; border: 0; background: #fff; color: var(--navy);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 18px) 100%, 0 100%);
+  transition: translate .3s var(--ease);
+}
+body .why-item::before {
+  grid-row: span 2; align-self: stretch; margin-block: -.9rem;
+  display: grid; place-items: center; color: #fff; background: var(--navy);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+}
+body .why-item:nth-child(1)::before { background: var(--red); }
+body .why-item:nth-child(even)::before { background: var(--royal); }
+body .section .why-item h3 { color: var(--navy); }
+body .section.section--red .why-item p { color: var(--muted); }
+body .why-item:hover { translate: 6px 0; }
+body .why-item:hover::before { transform: none; }
+body .section .why-item:hover h3 { color: var(--red); }
+
+/* Film frame */
+body .logo-film { clip-path: polygon(0 0, calc(100% - 28px) 0, 100% 28px, 100% 100%, 28px 100%, 0 calc(100% - 28px)); }
+
+@media (max-width: 639px) {
+  body .stats { grid-template-columns: repeat(4, 1fr); gap: .35rem; }
+  body .stat { --cut: 10px; padding: 1.1rem .55rem .7rem; }
+  body .section .eyebrow { letter-spacing: .1em; padding: .38rem .8rem .36rem .65rem; gap: .5rem; }
+  body .section .eyebrow::before { width: 12px; }
+  body .stat::before { left: .55rem; top: .5rem; width: 18px; height: 4px; }
+  body .stat:nth-child(2) { background: linear-gradient(115deg, transparent 84%, var(--red) 84% 89%, transparent 89%), var(--navy); }
+  body .stat:nth-child(4) { background: linear-gradient(115deg, transparent 84%, rgba(229, 9, 32, .9) 84% 89%, transparent 89%), #EEF1F6; }
+  body .why-list { grid-template-columns: 1fr; }
+  body .why-item { grid-template-columns: 3rem 1fr; gap: .1rem .8rem; padding: .7rem 1.4rem .7rem 0; }
+  body .why-item::before { margin-block: -.7rem; }
+}
+/* Slanted page tops and red / navy sections, every page */
+body .page-hero { z-index: 1; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 3.2vw), 0 100%); }
+body .page-hero + .section { margin-top: -3.2vw; padding-top: calc(clamp(2.8rem, 5.5vw, 4.6rem) + 3.2vw); }
+body .section--red, body .section--navy { z-index: 1; padding-block: calc(clamp(2.8rem, 5.5vw, 4.6rem) + 3vw); }
+body .section--navy { clip-path: polygon(0 0, 100% 3vw, 100% 100%, 0 calc(100% - 3vw)); }
+body .section + :is(.section--red, .section--navy) { margin-top: -3vw; }
+body :is(.section--red, .section--navy) + .section { margin-top: -3vw; }
+body :is(.section--red, .section--navy) + .section:not(.section--red):not(.section--navy) { padding-top: calc(clamp(2.8rem, 5.5vw, 4.6rem) + 3vw); }
+
+/* Card grids: cut corners and a rotating top stripe */
+body :is(.prog-card, .course-card, .res-card, .game-card, .c-card, .policy-card, .mv-card, .app-card, .contact-box, .update, .principle, .trust-grid > li, .tp-stats > div) {
+  --cut: 16px; --acc: var(--red);
+  border-radius: 0; border-top: 5px solid var(--acc);
+  clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut)));
+}
+body :is(.prog-card, .course-card, .res-card, .game-card, .c-card, .policy-card, .mv-card, .app-card, .contact-box, .update, .principle, .trust-grid > li, .tp-stats > div):nth-child(4n+2) { --acc: var(--navy); }
+body :is(.prog-card, .course-card, .res-card, .game-card, .c-card, .policy-card, .mv-card, .app-card, .contact-box, .update, .principle, .trust-grid > li, .tp-stats > div):nth-child(4n+3) { --acc: var(--royal); }
+body :is(.prog-card, .course-card, .res-card, .game-card, .c-card, .policy-card, .mv-card, .app-card, .contact-box, .update, .principle, .trust-grid > li, .tp-stats > div):nth-child(4n+4) { --acc: var(--purple); }
+body .section--navy :is(.principle, .mv-card, .tp-stats > div):nth-child(4n+2), body .mv-card.navy { --acc: var(--red); }
+@media (max-width: 639px) {
+  body :is(.prog-card, .course-card, .res-card, .game-card, .c-card, .policy-card, .mv-card, .app-card, .contact-box, .update, .principle, .trust-grid > li, .tp-stats > div) { --cut: 10px; border-top-width: 4px; }
+}
+@media (prefers-reduced-motion: reduce) { body .why-item { transition: none; } }
+
+/* =========================================================
+   Sports motion (December 2026)
+   Added by js/components.js to the home hero, every page top and the
+   enquiry band: a giant slanted YORK scrolling behind the content,
+   light streaks sweeping across, and three blinking chevrons.
+   It sits under the lions and the text (z-index 0). Still when motion
+   is reduced; hidden when printed.
+   ========================================================= */
+.sport-fx { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.sport-word {
+  position: absolute; left: 0; bottom: -.1em; display: flex; width: max-content;
+  font-family: var(--f-display); font-size: clamp(9rem, 26vw, 24rem); line-height: .8;
+  letter-spacing: .02em; white-space: nowrap; transform: skewX(-10deg);
+  animation: sport-scroll 46s linear infinite;
+}
+.sport-word span { display: flex; }
+.sport-word b { font-weight: 400; padding-right: .22em; color: transparent; -webkit-text-stroke: 2px rgba(255, 255, 255, .32); }
+.sport-word b.f { color: rgba(255, 255, 255, .12); -webkit-text-stroke: 0; }
+.hero .sport-word, .page-hero .sport-word { bottom: 3.6vw; }
+.page-hero .sport-word { font-size: clamp(8rem, 20vw, 18rem); }
+.cta .sport-word { font-size: clamp(8rem, 18vw, 16rem); top: -.12em; bottom: auto; animation-direction: reverse; }
+@keyframes sport-scroll { to { translate: -50% 0; } }
+
+.streak {
+  position: absolute; top: -25%; left: 0; width: 12px; height: 150%;
+  background: linear-gradient(transparent, rgba(255, 255, 255, .6), transparent);
+  transform: skewX(-28deg); translate: -30vw 0; opacity: .9;
+  animation: sport-sweep 7s cubic-bezier(.5, 0, .3, 1) infinite;
+}
+.streak.s2 { width: 5px; background: linear-gradient(transparent, #fff, transparent); animation-duration: 9s; animation-delay: 1.4s; }
+.streak.s3 { width: 34px; background: linear-gradient(transparent, rgba(255, 255, 255, .18), transparent); animation-duration: 11s; animation-delay: 3.2s; }
+@keyframes sport-sweep { 0% { translate: -30vw 0; } 24%, 100% { translate: 130vw 0; } }
+
+.chevrons { position: absolute; right: 4%; bottom: 12%; display: flex; gap: 4px; }
+.chevrons i {
+  width: 22px; height: 34px; background: #fff; opacity: .2;
+  clip-path: polygon(0 0, 45% 0, 100% 50%, 45% 100%, 0 100%, 55% 50%);
+  animation: sport-blink 1.5s ease-in-out infinite;
+}
+.chevrons i:nth-child(2) { animation-delay: .2s; }
+.chevrons i:nth-child(3) { animation-delay: .4s; background: var(--red); }
+.cta .chevrons { bottom: auto; top: 14%; }
+@keyframes sport-blink { 0%, 100% { opacity: .2; } 30% { opacity: 1; } 60% { opacity: .2; } }
+
+@media (max-width: 639px) {
+  .sport-word b { -webkit-text-stroke-width: 1.5px; }
+  .chevrons { right: 5%; bottom: 8%; gap: 3px; }
+  .chevrons i { width: 13px; height: 20px; }
+  .streak.s3 { width: 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sport-word, .streak, .chevrons i { animation: none; }
+  .streak { display: none; }
+  .chevrons i { opacity: .6; }
+}
+@media print { .sport-fx { display: none; } }

@@ -73,15 +73,22 @@
     header.after(mm);
   }
 
+  /* Knitted supporters' scarf, shown just above every enquiry band */
+  const scarf = () => {
+    const unit = '<span>YORK</span><img src="assets/img/lion-white.svg" alt=""><span class="r">ENGLISH</span><i></i><span>LION POWER</span><i></i><span class="r">COME ON YORK!</span><i></i>';
+    return `<div class="scarf" aria-hidden="true"><div class="scarf-knit">${unit.repeat(6)}</div></div>`;
+  };
+
   /* Enquiry CTA band (pages include <section data-cta></section>) */
   document.querySelectorAll("[data-cta]").forEach((el) => {
+    el.insertAdjacentHTML("beforebegin", scarf());
     const title = el.dataset.title || 'Start your<br>English journey.';
     el.className = "section cta";
     el.innerHTML = `
       <img class="lion-mark" src="assets/img/lion-white.svg" alt="" aria-hidden="true">
       <div class="wrap cta-inner">
         <div class="reveal">
-          <p class="eyebrow">Enquiries</p>
+          <p class="eyebrow">Join the pride</p>
           <h2 class="display display--md">${title}</h2>
           <p class="mt-2">Tell us about your goals and current level. Our team will recommend the right programme and next steps.</p>
           <div class="btn-row mt-2">
@@ -124,6 +131,7 @@
           <div class="foot-brand">
             <img src="assets/img/logo-white.svg" alt="York English" width="128" height="64">
             <p class="foot-slogan">Connect with the world.<br><span>Grow beyond borders.</span></p>
+            <p class="foot-roar">Lion power. Every learner, every day.</p>
           </div>
           <div>
             <h3>Explore</h3>

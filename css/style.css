@@ -2282,3 +2282,107 @@ body { line-height: 1.6; }
 @media (max-width: 639px) {
   .course-actions .btn, .prog-actions .btn, .prog-card .btn, .course-card .btn { min-height: 40px; padding: .5rem .6rem; font-size: .7rem; }
 }
+
+/* =========================================================
+   Long text rearranged (December 2026)
+   The instructor standards document shows its sections side by side as
+   cards (one column when printed and on small phones).
+   ========================================================= */
+.doc { max-width: 1120px; }
+.doc-grid { display: grid; gap: 1rem; }
+@media (min-width: 760px) { .doc-grid { display: block; columns: 2; column-gap: 1rem; } .doc-grid .doc-sec { break-inside: avoid; margin-bottom: 1rem !important; } }
+.doc-grid .doc-sec { margin: 0; padding: 1.1rem 1.3rem; background: #F7F9FC; border: 1px solid #E3E8F0; border-radius: 8px; font-size: .94rem; line-height: 1.6; }
+.doc-grid .doc-sec p:last-child, .doc-grid .doc-sec ol:last-child, .doc-grid .doc-sec ul:last-child { margin-bottom: 0; }
+.doc-grid .doc-sec h3 { font-size: 1rem; }
+.doc-toc { display: none; }
+@media print {
+  .doc-toc { display: block; }
+  .doc-grid { display: block; }
+  .doc-grid .doc-sec { background: none; border: 0; padding: 0; margin-top: 1.6rem; }
+}
+
+/* Help and FAQ: questions side by side on wide screens */
+@media (min-width: 1100px) {
+  .faq .acc { display: grid; grid-template-columns: 1fr 1fr; column-gap: 1.6rem; align-items: start; border-top: 0; }
+  .faq .acc-item { border-top: 1px solid var(--grey); border-bottom: 0; }
+  .faq .acc-item:nth-last-child(-n+2) { border-bottom: 1px solid var(--grey); }
+  .faq .acc-btn { padding: .95rem 0; }
+  .faq .acc-btn .t { font-size: 1rem; }
+  .faq-group + .faq-group { margin-top: 2rem; }
+}
+
+/* Shorter cards */
+.prog-art { aspect-ratio: 16 / 7; }
+.mv-card { padding: clamp(1.4rem, 3vw, 2.2rem); }
+.mv-card h2 { margin-bottom: .8rem; }
+.mv-card .statement { font-size: clamp(1rem, 1.6vw, 1.12rem); margin-bottom: .9rem; }
+.mv-card p { font-size: .9rem; }
+
+/* =========================================================
+   Sports-style backgrounds (December 2026)
+   Artwork in assets/img/patterns: YORK red sweeping diagonally into
+   crimson, purple and royal blue (mix-red.svg), navy deepening into royal
+   blue with red blades (mix-navy.svg), corner stripe bundles and halftone
+   dots. The text side of each picture stays red or navy so white text reads.
+   ========================================================= */
+.hero, .page-hero, .section--red, .cta {
+  background-color: var(--red);
+  background-image: url("../assets/img/patterns/stripes-white.svg"), url("../assets/img/patterns/halftone-white.svg"), url("../assets/img/patterns/mix-red.svg");
+  background-repeat: no-repeat;
+  background-position: left -60px top -40px, right 6% top -20px, center;
+  background-size: 300px auto, 420px auto, cover;
+}
+.hero::before, .page-hero::before { display: none; }   /* the blue side is now part of the artwork */
+.section--navy, .site-footer {
+  background-image: url("../assets/img/patterns/stripes-white.svg"), url("../assets/img/patterns/mix-navy.svg");
+  background-repeat: no-repeat;
+  background-position: left -80px bottom -60px, center;
+  background-size: 260px auto, cover;
+}
+.section--grey {
+  background-image: url("../assets/img/patterns/stripes-navy.svg"), url("../assets/img/patterns/halftone-navy.svg");
+  background-repeat: no-repeat;
+  background-position: right -60px top -40px, left 0 bottom 0;
+  background-size: 300px auto, 420px auto;
+}
+.section:not(.section--grey):not(.section--navy):not(.section--red):not(.cta) {
+  background-image: url("../assets/img/patterns/stripes-navy.svg");
+  background-repeat: no-repeat; background-position: right -80px top -60px; background-size: 260px auto;
+}
+@media (max-width: 639px) {
+  .hero, .page-hero, .section--red, .cta { background-size: 180px auto, 240px auto, cover; background-position: left -50px top -30px, right -20px top -10px, 30% center; }
+  .section--navy, .site-footer { background-size: 160px auto, cover; }
+  .section--grey { background-size: 180px auto, 240px auto; }
+  .section:not(.section--grey):not(.section--navy):not(.section--red):not(.cta) { background-size: 160px auto; }
+}
+
+/* =========================================================
+   Supporters' touches (December 2026)
+   A knitted scarf above every enquiry band, built in js/components.js.
+   ========================================================= */
+.scarf {
+  position: relative; overflow: hidden; height: 74px;
+  background-color: var(--navy);
+  background-image: url("../assets/img/patterns/knit.svg");
+  background-size: 12px 12px;
+  border-top: 9px solid var(--red); border-bottom: 9px solid var(--red);
+  box-shadow: inset 0 5px 0 #fff, inset 0 -5px 0 #fff, inset 0 13px 0 #1D2F86, inset 0 -13px 0 #1D2F86;
+}
+.scarf::before, .scarf::after { content: ""; position: absolute; left: 0; right: 0; height: 9px; background: url("../assets/img/patterns/knit.svg") 0 0 / 12px 12px; }
+.scarf::before { top: -9px; } .scarf::after { bottom: -9px; }
+.scarf-knit {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 1.1rem;
+  white-space: nowrap; font-family: var(--f-display); font-size: 1.9rem; letter-spacing: .08em; color: #fff; line-height: 1;
+}
+.scarf-knit .r { color: var(--red); text-shadow: 0 0 0 #fff; }
+.scarf-knit img { width: 30px; height: auto; opacity: .95; }
+.scarf-knit i { width: 10px; height: 10px; background: var(--red); transform: rotate(45deg); flex-shrink: 0; }
+
+@media (max-width: 639px) {
+  .scarf { height: 56px; }
+  .scarf-knit { font-size: 1.4rem; gap: .8rem; }
+  .scarf-knit img { width: 22px; }
+}
+.foot-roar { margin: .7rem 0 0; font-family: var(--f-sub); font-weight: 800; font-size: .66rem; letter-spacing: .1em; white-space: nowrap; text-transform: uppercase; color: #fff; opacity: .75; }
+.foot-roar::before { content: ""; display: inline-block; width: 18px; height: 3px; margin: 0 .5em .2em 0; background: var(--red); vertical-align: middle; }
+@media (max-width: 639px) { .foot-roar { white-space: normal; } }

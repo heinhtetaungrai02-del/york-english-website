@@ -258,7 +258,7 @@
         ${p.level !== null ? `<div class="lp-badge lp-badge--sm"><b>${LEVELS[p.level]}</b></div>` : ""}
         <div class="lp-mini-text">
           <p class="lp-kicker">${t && t.name ? `Welcome back, ${esc(t.name)}` : "Welcome back"}${p.streak ? ` · ${p.streak}-day streak` : ""}</p>
-          <p class="lp-mini-title">${done === p.items.length ? "Today's plan is done. Great work!" : `Your plan today: <b>${done} of ${p.items.length}</b> done`}</p>
+          <p class="lp-mini-title">${done === p.items.length ? "Today's plan is done. Lion power!" : `Your plan today: <b>${done} of ${p.items.length}</b> done`}</p>
           <p class="lp-mini-next">${nextItem ? `Next: ${esc(nextItem.t)}` : "Come back tomorrow for new words."}</p>
         </div>
         <div class="lp-mini-actions">

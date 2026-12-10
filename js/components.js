@@ -148,6 +148,10 @@
             </ul>
           </div>
         </div>
+        <p class="foot-official">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>
+          <span><strong>Official website: www.yorkedu.study</strong> · Registered domain, secured with HTTPS. We only email you from <strong>@${SITE.email.split("@")[1]}</strong> addresses.</span>
+        </p>
         <div class="foot-bottom">
           <span>© ${year} YORK ENGLISH. All rights reserved.</span>
           <span class="foot-legal"><a href="privacy.html">Privacy</a>${SITE.analyticsId ? '<button type="button" data-cookie-settings>Cookie settings</button>' : ""}</span>

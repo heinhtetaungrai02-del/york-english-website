@@ -2585,3 +2585,15 @@ body .section--navy :is(.principle, .mv-card, .tp-stats > div):nth-child(4n+2), 
   .chevrons i { opacity: .6; }
 }
 @media print { .sport-fx { display: none; } }
+
+/* Official-website note in the footer (js/components.js): helps visitors
+   recognise the real site and real emails. */
+.foot-official {
+  position: relative; z-index: 2; margin: 2.4rem 0 0; display: flex; gap: .7rem; align-items: flex-start;
+  padding: .85rem 1.1rem; background: rgba(255, 255, 255, .06); border-left: 4px solid var(--red);
+  font-size: .82rem; line-height: 1.5; color: #B8C4D8;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+}
+.foot-official svg { width: 20px; height: 20px; flex-shrink: 0; color: #fff; margin-top: .05rem; }
+.foot-official strong { color: #fff; font-weight: 600; }
+.foot-official + .foot-bottom { margin-top: 1.2rem; }

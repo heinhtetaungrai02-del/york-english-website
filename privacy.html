@@ -30,10 +30,23 @@
   <link rel="preload" href="assets/fonts/bebas-neue-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=20261210-20">
+  <link rel="stylesheet" href="css/style.css?v=20261210-32">
   <script>document.documentElement.classList.add("js")</script>
   <style>
-    .policy { max-width: 760px; }
+    .policy { max-width: none; }
+    .policy > p { max-width: 760px; }
+    .policy-grid { display: grid; gap: 1rem; margin-top: 1.8rem; }
+    @media (min-width: 900px) { .policy-grid { display: block; columns: 2; column-gap: 1.2rem; } .policy-card { break-inside: avoid; margin-bottom: 1.2rem; } }
+    .policy-card { background: #fff; border: 1px solid var(--grey); border-top: 3px solid var(--red); border-radius: 8px; padding: 1.1rem 1.3rem; }
+    .policy-card > h2:first-child { margin-top: 0; }
+    .policy-card p, .policy-card li { font-size: .94rem; }
+    .policy-card p:last-child, .policy-card ul:last-child { margin-bottom: 0; }
+    @media (max-width: 639px) {
+      .policy-grid { gap: .6rem; margin-top: 1.2rem; }
+      .policy-card { padding: .85rem .9rem; }
+      .policy-card h2 { font-size: 1.05rem; margin-bottom: .45rem; }
+      .policy-card p, .policy-card li { font-size: .86rem; line-height: 1.5; }
+    }
     .policy h2 { font-family: var(--f-sub); font-weight: 800; color: var(--navy); font-size: 1.25rem; margin: 2.4rem 0 .7rem; }
     .policy p, .policy li { color: #2B3A52; font-size: 1.02rem; }
     .policy ul { padding-left: 1.2rem; display: grid; gap: .4rem; margin-bottom: 1rem; }
@@ -61,21 +74,27 @@
         <p class="updated">Last updated: 10 December 2026</p>
         <p>This policy explains what information YORK ENGLISH collects when you use this website, why we collect it and the choices you have. We keep data collection to a minimum.</p>
 
+        <div class="policy-grid">
+        <div class="policy-card">
         <h2>Who we are</h2>
         <p>YORK ENGLISH provides English language programmes in Myanmar and Singapore. For any question about this policy or your information, email <a href="mailto:nest@yorkedu.study">nest@yorkedu.study</a>.</p>
-
+        </div>
+        <div class="policy-card">
         <h2>Enquiries you send us</h2>
         <p>When you send an enquiry, we receive the details you choose to give us: your name, email address, location, programme of interest, level and message. We use them only to reply to you and to help you choose a programme. We do not sell your information or share it for marketing.</p>
         <p>Enquiries sent with the form on our <a href="contact.html">Contact</a> page are delivered to our email inbox by <strong>Formspree</strong>, a form service that receives and stores them on our behalf. Formspree handles this data under its own privacy policy: <a href="https://formspree.io/legal/privacy-policy" rel="noopener" target="_blank">formspree.io/legal/privacy-policy</a>.</p>
-
+        </div>
+        <div class="policy-card">
         <h2 id="newsletter">Our email newsletter</h2>
         <p>If you sign up with the newsletter box at the bottom of our pages, we receive your email address. We use it only to send you YORK ENGLISH news, such as new lessons, podcast episodes and intake dates. We do not sell it or share it for marketing. Sign-ups are delivered to our inbox by <strong>Formspree</strong>, the same form service as our enquiry form.</p>
         <p>You can unsubscribe at any time by replying to any newsletter or emailing <a href="mailto:nest@yorkedu.study">nest@yorkedu.study</a>, and we will remove your address.</p>
-
+        </div>
+        <div class="policy-card">
         <h2 id="reviews">Student reviews</h2>
         <p>If you send a review with the review box on our home page, we receive your first name, course, star rating and review through <strong>Formspree</strong>. We show a review on our website only if you ticked the box to allow it, and only your first name, course, rating and review. To change or remove your review, email <a href="mailto:nest@yorkedu.study">nest@yorkedu.study</a>.</p>
         <p id="review-comments">You can also like reviews and comment on them. Comments are public: everyone can see the nickname, comment and time you post, so please don't share personal details. Likes and comments are saved by <strong>Supabase</strong>, our database provider, together with a random code made by your browser. The code lets you like each review once and helps us stop spam; it is not linked to your name. Your browser also remembers which reviews you liked and the nickname you used. We may hide comments that are unkind, off-topic or share personal information. To remove your comment, email <a href="mailto:nest@yorkedu.study">nest@yorkedu.study</a> with the review, nickname and roughly when you posted.</p>
-
+        </div>
+        <div class="policy-card">
         <h2>Website analytics and cookies</h2>
         <p>With your permission, we use <strong>Google Analytics</strong> to understand how visitors use our website, for example which pages are viewed, how people find us and whether quizzes and enquiry forms are used. This helps us improve the site.</p>
         <ul>
@@ -86,11 +105,13 @@
           <li>You can change your choice at any time using <strong>Cookie settings</strong> in the footer of every page.</li>
         </ul>
         <p>Google processes this data under its own privacy policy: <a href="https://policies.google.com/privacy" rel="noopener" target="_blank">policies.google.com/privacy</a>.</p>
-
+        </div>
+        <div class="policy-card">
         <h2>Learning progress saved on your device</h2>
         <p>Your avatar and nickname, quiz scores, badges and weekly goals on the <a href="progress.html">My Progress</a> page are stored only in your own browser (local storage). They are never sent to us. You can delete them at any time with the "Start again" and "Reset my progress" buttons, or by clearing your browser data.</p>
         <p>The same goes for the <a href="learning.html#words">word trainer</a> (which words you've seen, how well you knew them and when each is due again) and your <a href="progress.html#path">learning path</a>, which is worked out on your device from your saved level test result, word trainer and quiz scores. Use "Reset the word trainer" in the trainer's settings to delete your words. The trainer's "Listen" button only uses voices built into your device, so the words are not sent to a speech service. If you accept analytics cookies, we count when a trainer session starts or ends (the number of words and your level, never which words or your answers).</p>
-
+        </div>
+        <div class="policy-card">
         <h2 id="level-test">Free level test</h2>
         <p>Our <a href="level-test.html">level test</a> runs entirely in your browser. You don't need an account, email address or phone number to take it.</p>
         <ul>
@@ -103,24 +124,30 @@
           <li>While you answer, the test discourages screenshots and copying, and shows your name faintly across the screen. If you leave the page or press screenshot keys more than twice, the test is cancelled. This only protects the test questions; nothing is recorded or sent, apart from an anonymous count of cancelled tests in Google Analytics if you accepted cookies.</li>
         </ul>
         <p>If you're under 18, please ask a parent or guardian to read this section with you.</p>
-
+        </div>
+        <div class="policy-card">
         <h2>The YORK ENGLISH app</h2>
         <p>If you add YORK ENGLISH to your home screen, copies of the pages, fonts and pictures you open are saved on your device so they load quickly and work offline. These copies stay on your device and contain nothing about you. You can remove them by uninstalling the app or clearing this website's data in your browser.</p>
-
+        </div>
+        <div class="policy-card">
         <h2>Fonts and hosting</h2>
         <p>This website is hosted on GitHub Pages. Its fonts are stored on our own website, so no font service receives your information. Like any website host, GitHub receives technical information such as your IP address and browser type when it delivers pages to you.</p>
-
+        </div>
+        <div class="policy-card">
         <h2>Your rights</h2>
         <p>You can ask us what information we hold about you from an enquiry or newsletter sign-up, ask us to correct it or ask us to delete it. Email <a href="mailto:nest@yorkedu.study">nest@yorkedu.study</a> and we will respond as soon as possible.</p>
-
+        </div>
+        <div class="policy-card">
         <h2>Changes to this policy</h2>
         <p>We may update this policy from time to time. The date at the top shows when it was last changed.</p>
+        </div>
+        </div>
       </div>
     </section>
   </main>
 
   <footer id="site-footer"></footer>
-  <script src="js/components.js?v=20261210-17"></script>
+  <script src="js/components.js?v=20261210-19"></script>
   <script src="js/main.js?v=20261210-14"></script>
   <script src="js/motion.js?v=20261210-2"></script>
 </body>

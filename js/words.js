@@ -390,7 +390,7 @@
         <div class="wt-home-top">
           <div>
             <p class="wt-kicker">${LEVELS[lv.idx]} · ${LEVEL_NAMES[lv.idx]}${lv.from === "test" ? " (from your level test)" : ""}</p>
-            <h3 class="wt-title">${allDone ? (st.seen ? "All done for now. Great work!" : "No words left at this level.") : st.seen ? "Ready for today's words?" : "Let's learn your first words."}</h3>
+            <h3 class="wt-title">${allDone ? (st.seen ? "All done for now. Roar!" : "No words left at this level.") : st.seen ? "Ready for today's words?" : "Let's learn your first words."}</h3>
           </div>
           <button type="button" class="wt-change" data-change>Change level</button>
         </div>
@@ -566,7 +566,7 @@
     root.innerHTML = `
       <div class="wt-home wt-done">
         <p class="wt-kicker">Session complete</p>
-        <h3 class="wt-title">${pct >= 80 ? "Brilliant memory!" : pct >= 50 ? "Nice work. It's sticking." : "Good start. Forgetting is part of learning."}</h3>
+        <h3 class="wt-title">${pct >= 80 ? "Brilliant memory. Lion power!" : pct >= 50 ? "Nice work. It's sticking." : "Good start. Forgetting is part of learning."}</h3>
         <div class="wt-stats">
           <div><b>${sess.reviewed}</b><span>words practised</span></div>
           <div><b>${sess.newCount}</b><span>new words</span></div>

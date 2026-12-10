@@ -638,7 +638,7 @@
         <div class="lt-hero">
           <div class="lt-badge"><b>${lv.code}</b><span>${lv.name}</span></div>
           <div>
-            <h2 class="lt-h">Nice one, ${esc(r.name)}!</h2>
+            <h2 class="lt-h">Roar, ${esc(r.name)}! Nice one!</h2>
             <p class="lt-lead">${where} ${lv.can}</p>
           </div>
         </div>

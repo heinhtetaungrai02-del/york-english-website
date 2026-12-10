@@ -669,12 +669,14 @@
   document.querySelectorAll("[data-proof-check]").forEach((box) => {
     const input = box.querySelector("input[type=file]"), drop = box.querySelector(".proof-drop"), out = box.querySelector(".proof-result");
     let record = null;
-    // "lumora-1" → "Lumora (1)" when a student has two reviews; "orrin-7" stays "Orrin-7"
-    const nice = (id) => {
-      const base = id.replace(/-\d+$/, "");
-      const twin = record && base !== id && record.reviews.filter((r) => r.id.replace(/-\d+$/, "") === base).length > 1;
-      return (twin ? `${base} (${id.slice(base.length + 1)})` : id).replace(/(^|-)([a-z])/g, (m, a, b) => a + b.toUpperCase());
+    // review-proofs.json is timestamped, so its ids stay as they are; this turns each id into the student's real name
+    const NAMES = {
+      "zyrra": "Dabria", "kepler-x": "Kant KawHaling", "lumora-1": "Lin Phyu Phyu Thaw (1)", "lumora-2": "Lin Phyu Phyu Thaw (2)",
+      "dazzra": "Nang Thandar Linn", "nebbix": "Eaindra", "aelyx": "Ei KhaingAmt", "kryx": "Estella Emma", "vexalia": "Zun Phyu Phyo",
+      "quorra": "Kavita", "orrin-7": "Myint Myat Hmuu Thar", "pixxel": "Ngwe Yu May", "lyxi": "Su Lei Lei Naing",
+      "thraxon": "Htoo Myat Naung", "solara": "Nan Nan", "jovrin": "Lai Ým Oo", "zorvak": "Bhone Pyae Naing"
     };
+    const nice = (id) => NAMES[id] || id;
     async function check(file) {
       if (!file) return;
       out.className = "proof-result is-busy"; out.innerHTML = `<span class="proof-spin" aria-hidden="true"></span> Scanning ${file.name}…`;

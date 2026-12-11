@@ -517,13 +517,14 @@ alter table public.students add column if not exists school_student_id bigint re
 create index if not exists students_school_student_idx on public.students (school_student_id);
 
 -- Only school staff can link a class place to a school record.
+-- (The SQL Editor and other trusted tools have no signed-in user and may.)
 create or replace function public.students_link_guard()
 returns trigger language plpgsql security definer set search_path = public as $$
 declare
   v_before bigint;
 begin
   if tg_op = 'UPDATE' then v_before := old.school_student_id; end if;
-  if new.school_student_id is distinct from v_before and not public.is_school_staff() then
+  if new.school_student_id is distinct from v_before and auth.uid() is not null and not public.is_school_staff() then
     raise exception 'Only school staff can link a student to a school record.';
   end if;
   return new;

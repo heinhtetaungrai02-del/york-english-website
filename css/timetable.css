@@ -1,6 +1,6 @@
 /* =========================================================
    YORK ENGLISH — Class timetable (programmes#timetable)
-   A sports fixture board: kick-off countdown, the week as a
+   A clear class board: countdown to the first class, the week as a
    league table, and one fixture card per class.
    Data and text: TIMETABLE in js/programmes.js.
    ========================================================= */
@@ -15,7 +15,7 @@
 .tt-zone button[aria-pressed="true"] { background: var(--red); color: #fff; }
 .tt-zone button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 
-/* kick-off countdown */
+/* countdown to the first class */
 .tt-ko { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.6rem; padding: 1.2rem 1.4rem; margin-bottom: 2rem;
   background: linear-gradient(100deg, var(--red) 0 58%, #B80619 58% 100%);
   clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut))); }
@@ -59,8 +59,8 @@
 .tt-level { font: 700 .66rem/1 var(--f-sub); letter-spacing: .12em; text-transform: uppercase; padding: .38rem .6rem; background: rgba(255,255,255,.2); transform: skewX(-10deg); }
 .tt-status { margin-left: auto; display: inline-flex; align-items: center; gap: .4rem; font: 700 .7rem/1.2 var(--f-sub); text-align: right; }
 .tt-status i { width: 8px; height: 8px; border-radius: 50%; background: #fff; flex: none; }
-.tt-status.is-soon i { background: #FFC845; animation: tt-pulse 1.6s infinite; }
-.tt-status.is-live i { background: #7FE3C4; animation: tt-pulse 1.6s infinite; }
+.tt-status.is-soon i { background: #FFC845; }
+.tt-status.is-live i { background: #7FE3C4; }
 .tt-card h3 { font: 800 1.08rem/1.25 var(--f-sub); margin: 0 0 .9rem; min-height: 2.5em; }
 .tt-days { list-style: none; display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin: 0 0 1rem; padding: 0; }
 .tt-days li { text-align: center; padding: .35rem 0; font: 800 .68rem/1 var(--f-sub); letter-spacing: .04em; text-transform: uppercase; background: var(--grey); color: #9AA6B8; transform: skewX(-10deg); }
@@ -78,8 +78,8 @@
 .tt-note a { color: #fff; }
 
 @keyframes tt-in { from { opacity: 0; transform: translateY(14px); } }
-@keyframes tt-pulse { 50% { opacity: .35; } }
-@media (prefers-reduced-motion: reduce) { .tt-card, .tt-status i { animation: none !important; } .tt-fix { transition: none; } }
+
+@media (prefers-reduced-motion: reduce) { .tt-card { animation: none !important; } .tt-fix { transition: none; } }
 @media (max-width: 520px) {
   .tt-row { grid-template-columns: 4rem minmax(0, 1fr); }
   .tt-fix { flex: 1 1 100%; }

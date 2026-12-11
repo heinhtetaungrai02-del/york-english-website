@@ -426,7 +426,7 @@
 /* ---------- Matchday ticker ----------
    The ticker sits under the header on every public page, like the
    scores bar on a sports broadcast. Edit TICKER below. Before the
-   intake starts it counts down to kick-off; afterwards it shows the
+   intake starts it counts down to the first class; afterwards it shows the
    "term under way" lines.
    Styles: "Matchday look" in css/style.css. */
 (function () {
@@ -435,7 +435,7 @@
   const TERM_END = Date.UTC(2027, 2, 15);
   const days = Math.ceil((KICKOFF - Date.now()) / 864e5);
   const TICKER = Date.now() < KICKOFF ? [
-    `<b>${days <= 1 ? "Kick-off today" : days + " days"}</b>${days <= 1 ? "" : " to kick-off"}`,
+    `<b>${days <= 1 ? "Classes start today" : days + " days"}</b>${days <= 1 ? "" : " until classes start"}`,
     "<b>Jan 2027 intake</b> Five live online classes",
     "<b>Mon · Tue · Wed</b> Elementary 8:00 PM",
     "<b>Fri · Sat · Sun</b> Pre-intermediate 5:30 PM · Intermediate 7:30 PM",

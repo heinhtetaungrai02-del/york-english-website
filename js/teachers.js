@@ -567,6 +567,7 @@
       { id: "classes", label: r === "teacher" ? "My classes" : "Classes" },
       ...x("timetable", "Timetable"),
       ...x("quiz", "York Quiz Live"),
+      ...x("board", "York Whiteboard"),
       ...x("students", "Students"),
       ...x("admissions", "Admissions"),
       ...(r !== "teacher" ? [{ id: "fees", label: "Fees" }] : []),
@@ -1918,6 +1919,8 @@
   const EXT = (window.YORK_SCHOOL && window.YORK_SCHOOL(P)) || { views: {} };
   /* Live quiz (js/live-quiz.js, loaded before this file) */
   if (window.YORK_LIVEQUIZ) Object.assign(EXT.views, window.YORK_LIVEQUIZ(P).views);
+  /* Shared whiteboard (js/whiteboard-host.js, loaded before this file) */
+  if (window.YORK_WHITEBOARD) Object.assign(EXT.views, window.YORK_WHITEBOARD(P).views);
 
   /* =========================================================
      Start

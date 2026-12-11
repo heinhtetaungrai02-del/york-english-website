@@ -34,7 +34,7 @@
   <link rel="preload" href="assets/fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/style.css?v=20261211-10">
-  <link rel="stylesheet" href="css/whiteboard.css?v=1">
+  <link rel="stylesheet" href="css/whiteboard.css?v=2">
   <script>document.documentElement.classList.add("js")</script>
 </head>
 <body data-page="whiteboard">
@@ -68,6 +68,7 @@
           <button type="button" data-size="1" aria-label="Medium" title="Medium"><i style="--d:9px"></i></button>
           <button type="button" data-size="2" aria-label="Thick" title="Thick"><i style="--d:15px"></i></button>
         </div>
+        <button type="button" class="wb-share" data-act="share" aria-haspopup="dialog" title="Draw together with a code"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.6"/><path d="M15.8 14.2c2.6-.4 4.4 1.2 4.9 4.3"/></svg><span>Draw together</span></button>
         <div class="wb-group wb-actions" role="group" aria-label="Board">
           <button type="button" data-act="undo" aria-label="Undo (Ctrl+Z)" title="Undo (Ctrl+Z)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 010 11H11"/></svg></button>
           <button type="button" data-act="redo" aria-label="Redo (Ctrl+Y)" title="Redo (Ctrl+Y)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 000 11H13"/></svg></button>
@@ -82,14 +83,18 @@
         <canvas class="wb-ink" data-ink aria-hidden="true"></canvas>
         <canvas class="wb-live" data-live role="img" aria-label="Whiteboard. Draw with a mouse, finger or pen."></canvas>
         <p class="wb-hint" data-hint>Draw with your mouse, finger or pen. Your board is kept in this browser.</p>
+        <button type="button" class="wb-room" data-room hidden></button>
+        <p class="wb-turn" aria-hidden="true">Turn your phone sideways for a bigger board.</p>
+        <p class="wb-note" data-note role="status" aria-live="polite" hidden></p>
+        <div class="wb-panel" data-panel role="dialog" aria-modal="false" aria-labelledby="wb-panel-title" hidden></div>
         <p class="wb-credit">York Whiteboard · Developed by York English Team</p>
       </div>
       <noscript><p class="wb-noscript">York Whiteboard needs JavaScript. Please turn it on and reload the page.</p></noscript>
     </div>
   </main>
 
-  <script src="js/components.js?v=20261212-4"></script>
+  <script src="js/components.js?v=20261212-5"></script>
   <script src="js/main.js?v=20261211-2"></script>
-  <script src="js/whiteboard.js?v=1"></script>
+  <script src="js/whiteboard.js?v=2"></script>
 </body>
 </html>

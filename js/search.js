@@ -46,7 +46,7 @@
     { t: "Contact us", d: "Email us or send an enquiry. Our team replies by email or WhatsApp.", u: "contact", k: "contact email phone call telephone number whatsapp address location myanmar singapore reach" },
     { t: "Send an enquiry", d: "Tell us about your goals and we'll recommend a programme.", u: "contact#enquire", k: "enquire enquiry inquiry form message apply join sign up signup register booking book" },
     { t: "York Games", d: "All our English games in one place: York Quiz Live for class, plus quizzes and word games to play on your own.", u: "games", k: "games york games play fun quiz word games arena scramble match kids" },
-    { t: "York Whiteboard", d: "A free online whiteboard for class: draw, highlight, write and save your board as a picture.", u: "whiteboard", k: "whiteboard white board draw drawing board class tool teacher pen write sketch" },
+    { t: "York Whiteboard", d: "A free online whiteboard for class. Draw together: type the code from your teacher to join the class board.", u: "whiteboard", k: "whiteboard white board draw drawing board class tool teacher pen write sketch together shared code join collaborate" },
     { t: "Join York Quiz Live", d: "In class? Type the game PIN from your teacher's screen and your name, and pick an animal avatar.", u: "play", k: "live quiz game pin join play class game kahoot quiz competition" },
     { t: "Free level test", d: "22 questions, 8 minutes, your level from A1 to C2.", u: "level-test", k: "level test placement test assessment exam check my level english test free cefr" },
     { t: "Our instructors", d: "Teacher profiles and our Instructor Selection and Quality Standards.", u: "instructors", k: "instructors teachers teacher tutors staff stella david chen standards quality" },

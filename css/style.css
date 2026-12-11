@@ -2605,11 +2605,10 @@ body .section--navy :is(.principle, .mv-card, .tp-stats > div):nth-child(4n+2), 
    Matchday look (December 2026)
    A brighter, more cheerful sports feel on every page, in YORK's own
    red / navy with a gold highlight (no other league's name, logo or
-   colours): a match ticker under the header, a kit stripe on the
-   header, slanted sporty buttons, kit stripes under section titles,
-   pitch lines on grey sections, a lift on cards, and goal confetti
-   (window.yorkGoal in js/components.js). Off when motion is reduced
-   and when printed.
+   colours): a news ticker under the header, a kit stripe on the
+   header, slanted sporty buttons, kit stripes under section titles
+   and a gentle lift on cards. Off when motion is reduced and when
+   printed. Kept calm and professional: no roar button or confetti.
    ========================================================= */
 :root { --gold: #FFC845; --kit: linear-gradient(90deg, var(--red) 0 46%, var(--gold) 46% 64%, var(--navy) 64% 100%); }
 
@@ -2619,7 +2618,7 @@ body .section--navy :is(.principle, .mv-card, .tp-stats > div):nth-child(4n+2), 
 /* Match ticker */
 .ticker { position: relative; z-index: 2; display: flex; align-items: stretch; margin-top: 4px; background: var(--navy); color: #fff; overflow: hidden; font: 700 .74rem/1 var(--f-sub); letter-spacing: .1em; text-transform: uppercase; }
 .ticker-tag { flex: none; display: flex; align-items: center; gap: .5rem; padding: .7rem 1.6rem .7rem 1rem; background: var(--red); color: #fff; text-decoration: none; clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%); }
-.ticker-tag img { width: 22px; height: 22px; animation: lion-nod 2.4s ease-in-out infinite; }
+.ticker-tag img { width: 22px; height: 22px; }
 .ticker-tag:hover { background: #C4071B; }
 .ticker-run { flex: 1; min-width: 0; overflow: hidden; display: flex; -webkit-mask-image: linear-gradient(90deg, transparent, #000 3%, #000 95%, transparent); mask-image: linear-gradient(90deg, transparent, #000 3%, #000 95%, transparent); }
 .ticker-track { display: flex; flex: none; width: max-content; animation: ticker 48s linear infinite; }
@@ -2654,26 +2653,12 @@ body .section--navy :is(.principle, .mv-card, .tp-stats > div):nth-child(4n+2), 
 .reveal.in h2.display::after, h2.display.reveal.in::after, .display--sm.reveal.in::after { animation: kit-in .7s .2s var(--ease) both; }
 @keyframes kit-in { from { width: 0; } }
 
-/* Pitch lines on grey sections: halfway line, centre circle, penalty boxes */
-.section--grey {
-  background-color: var(--grey);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 600'%3E%3Cg fill='none' stroke='%23fff' stroke-width='3' opacity='.75'%3E%3Crect x='24' y='24' width='1152' height='552'/%3E%3Cpath d='M600 24v552'/%3E%3Ccircle cx='600' cy='300' r='90'/%3E%3Crect x='24' y='160' width='150' height='280'/%3E%3Crect x='1026' y='160' width='150' height='280'/%3E%3Crect x='24' y='235' width='55' height='130'/%3E%3Crect x='1121' y='235' width='55' height='130'/%3E%3C/g%3E%3Ccircle cx='600' cy='300' r='6' fill='%23fff' opacity='.75'/%3E%3C/svg%3E");
-  background-size: min(1400px, 100%) auto; background-position: center; background-repeat: no-repeat;
-}
-
-/* Cards: a quick lift, like a player stepping up */
+/* Cards: a gentle lift on hover */
 :is(.prog-card, .course-card, .res-card, .game-card, .c-card, .policy-card, .app-card, .update, .principle, .trust-grid > li) { transition: transform .3s var(--ease); }
 :is(.prog-card, .course-card, .res-card, .game-card, .c-card, .policy-card, .app-card, .update, .principle, .trust-grid > li):hover { transform: translateY(-5px); }
 
-/* Gold highlight on the brand slab's corner, for a little extra cheer */
+/* Gold highlight on the brand slab's corner */
 .slab::after { content: ""; position: absolute; right: -.12em; top: -.08em; width: .22em; height: .22em; background: var(--gold); transform: skewX(-14deg); z-index: -1; }
-
-/* Goal confetti */
-.goal-fx { position: fixed; inset: 0; z-index: 9999; pointer-events: none; overflow: hidden; }
-.goal-fx i { position: absolute; top: -20px; width: 10px; height: 16px; background: var(--c); transform: skewX(-20deg); animation: goal-fall var(--t) cubic-bezier(.2, .6, .4, 1) forwards; }
-.goal-word { position: absolute; left: 50%; top: 38%; translate: -50% -50%; font: 400 clamp(4rem, 16vw, 11rem)/1 var(--f-display); letter-spacing: .04em; color: #fff; padding: .05em .35em 0; background: var(--red); transform: skewX(-12deg); box-shadow: 10px 10px 0 var(--gold); animation: goal-pop 1.6s var(--ease) forwards; }
-@keyframes goal-fall { to { transform: translate(var(--x), 110vh) rotate(var(--r)) skewX(-20deg); opacity: .9; } }
-@keyframes goal-pop { 0% { scale: .3; opacity: 0; } 18% { scale: 1.08; opacity: 1; } 30%, 75% { scale: 1; opacity: 1; } 100% { scale: 1.1; opacity: 0; } }
 
 @media (max-width: 639px) {
   .ticker { font-size: .68rem; }
@@ -2685,23 +2670,18 @@ body .section--navy :is(.principle, .mv-card, .tp-stats > div):nth-child(4n+2), 
   .ticker-track { animation: none; }
   .ticker-run { overflow-x: auto; }
   .ticker-track span:nth-child(n + 6) { display: none; }
-  .ticker-tag img, .mane, .roar-btn img, .foot-roar::before { animation: none !important; }
-  .goal-fx { display: none; }
+  .mane { animation: none !important; }
   .reveal.in h2.display::after, h2.display.reveal.in::after { animation: none; }
 }
-@media print { .ticker, .goal-fx, .site-header::after { display: none; } .section--grey { background-image: none; } }
+@media print { .ticker, .site-header::after { display: none; } }
 
 
 /* =========================================================
-   Lion power (December 2026)
-   More lion on top of the matchday look: a golden mane of rays turning
-   slowly behind the big lion in every page top and enquiry band, a
-   nodding lion in the ticker, lions in the goal confetti,
-   a "Give a lion roar" cheer button (js/components.js) and a gold
-   "Lion power" footer line. Uses the brand lion only (no mascot).
+   Golden mane (December 2026)
+   A golden mane of rays turning slowly behind the big brand lion in
+   every page top and enquiry band (added with the sports motion in
+   js/components.js). Still when motion is reduced; hidden when printed.
    ========================================================= */
-@keyframes lion-nod { 0%, 100% { transform: rotate(0); } 40% { transform: rotate(-10deg) scale(1.08); } 55% { transform: rotate(4deg); } }
-
 /* Golden mane behind the lion */
 .mane {
   position: absolute; right: -16%; bottom: -22%; width: min(1000px, 120vw); aspect-ratio: 1; border-radius: 50%;
@@ -2712,46 +2692,7 @@ body .section--navy :is(.principle, .mv-card, .tp-stats > div):nth-child(4n+2), 
 .page-hero .mane { right: -14%; bottom: -46%; width: min(820px, 110vw); }
 .cta .mane { right: -12%; bottom: -60%; width: min(760px, 110vw); }
 @keyframes mane-turn { to { rotate: 360deg; } }
-
-
-/* Lion roar button in the enquiry band */
-.roar-btn { display: inline-flex; align-items: center; gap: .7rem; justify-self: start; min-height: 52px; padding: .5rem 1.6rem .5rem .9rem; border: 0; cursor: pointer;
-  background: var(--gold); color: var(--navy); font: 800 .86rem/1 var(--f-sub); letter-spacing: .1em; text-transform: uppercase;
-  clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); transition: transform .2s var(--ease), filter .2s; }
-.roar-btn img { width: 34px; height: 34px; padding: 3px; background: var(--red); clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%); }
-.roar-btn:hover img { animation: lion-nod .8s ease-in-out infinite; }
-.roar-btn:hover { filter: brightness(1.05); transform: translateY(-2px); }
-.roar-btn:active { transform: scale(.96); }
-.roar-btn:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
-.roar-count { margin: 0 0 .6rem; min-height: 1.2em; font: 700 .85rem/1.3 var(--f-sub); color: #fff; }
-.cta.is-roaring .cta-inner { animation: roar-shake .6s cubic-bezier(.36, .07, .19, .97); }
-@keyframes roar-shake { 10%, 90% { translate: -2px 0; } 20%, 80% { translate: 4px 0; } 30%, 50%, 70% { translate: -7px 0; } 40%, 60% { translate: 7px 0; } }
-
-/* YORK chant under the roar button: the three YORKs light up one by one, like a crowd clapping */
-.chant { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .5rem; margin: .7rem 0 .2rem; font: 400 1.5rem/1 var(--f-display); letter-spacing: .06em; text-transform: uppercase; }
-.chant span, .chant b { padding: .22rem .5rem .12rem; transform: skewX(-12deg); color: rgba(255, 255, 255, .45); background: rgba(4, 13, 34, .35); animation: chant-beat 2.4s steps(1) infinite; }
-.chant b { font-weight: 400; color: var(--navy); background: rgba(255, 200, 69, .45); }
-.chant span:nth-child(2) { animation-delay: .4s; } .chant span:nth-child(3) { animation-delay: .8s; } .chant b { animation-name: chant-cheer; animation-delay: 1.2s; }
-@keyframes chant-beat { 0% { color: #fff; background: var(--red); scale: 1.12; } 16%, 100% { color: rgba(255, 255, 255, .45); background: rgba(4, 13, 34, .35); scale: 1; } }
-@keyframes chant-cheer { 0%, 40% { background: var(--gold); scale: 1.08; } 50%, 100% { background: rgba(255, 200, 69, .45); scale: 1; } }
-
-/* Lions in the goal confetti, and in the big word */
-.goal-fx .goal-lion { position: absolute; top: -60px; width: 46px; height: 46px; animation: goal-fall var(--t) cubic-bezier(.2, .6, .4, 1) forwards; }
-.goal-word.is-long { font-size: clamp(2rem, 9vw, 7rem); white-space: nowrap; }
-.goal-word img { height: .78em; width: auto; vertical-align: -.06em; margin-right: .18em; }
-
-/* Gold "Lion power" footer line */
-.foot-roar { display: inline-flex; align-items: center; gap: .6rem; margin-top: 1.2rem; padding: .5rem 1.2rem .45rem .7rem; background: var(--gold); color: var(--navy) !important;
-  font: 400 1.25rem/1 var(--f-display) !important; letter-spacing: .08em; text-transform: uppercase; clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); }
-.foot-brand { flex-wrap: wrap; }
-.foot-brand .foot-roar { flex-basis: 100%; max-width: max-content; }
-.foot-roar::before { flex: none; content: ""; width: 26px; height: 26px; background: url("../assets/img/lion-navy.svg") center / contain no-repeat; animation: lion-nod 2.4s ease-in-out infinite; }
-
-@media (max-width: 639px) {
-  .roar-btn { min-height: 48px; font-size: .78rem; }
-}
-@media (prefers-reduced-motion: reduce) { .cta.is-roaring .cta-inner { animation: none; } .chant span, .chant b { animation: none; } .chant span { color: #fff; } }
-@media print { .mane, .roar-btn, .roar-count, .chant { display: none !important; } }
+@media print { .mane { display: none !important; } }
 
 /* =========================================================
    Dark blue finish (December 2026)

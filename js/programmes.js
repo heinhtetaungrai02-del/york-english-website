@@ -289,7 +289,7 @@
     });
     const status = (c) => {
       const now = Date.now();
-      if (now < c.kick) { const n = Math.ceil((c.kick - now) / DAY_MS); return { cls: "is-soon", text: n <= 1 ? "Kicks off today" : `Kicks off in ${n} days` }; }
+      if (now < c.kick) { const n = Math.ceil((c.kick - now) / DAY_MS); return { cls: "is-soon", text: n <= 1 ? "Starts today" : `Starts in ${n} days` }; }
       if (now <= c.whistle) return { cls: "is-live", text: `Week ${Math.min(c.weeks, Math.floor((now - c.firstDay) / (7 * DAY_MS)) + 1)} of ${c.weeks}` };
       return { cls: "is-done", text: "Finished" };
     };
@@ -298,11 +298,11 @@
     function kickoff() {
       const next = classes.filter((c) => c.kick > Date.now()).sort((a, b) => a.kick - b.kick)[0];
       const el = ttRoot.querySelector("[data-tt-kickoff]");
-      if (!next) { el.innerHTML = '<p class="tt-ko__label">Term under way</p><p class="tt-ko__next">Classes are running. Ask us about joining or the next intake.</p>'; return; }
+      if (!next) { el.innerHTML = '<p class="tt-ko__label">Classes are running</p><p class="tt-ko__next">Ask us about joining a class or about the next intake.</p>'; return; }
       const left = next.kick - Date.now();
       const tile = (n, label) => `<span class="tt-tile"><b>${String(n).padStart(2, "0")}</b><small>${label}</small></span>`;
       el.innerHTML = `
-        <p class="tt-ko__label">Kick-off</p>
+        <p class="tt-ko__label">Classes start in</p>
         <div class="tt-ko__tiles" role="timer" aria-label="Time until the first class">${tile(Math.floor(left / DAY_MS), "Days")}${tile(Math.floor(left / 36e5) % 24, "Hours")}${tile(Math.floor(left / 6e4) % 60, "Mins")}</div>
         <p class="tt-ko__next">First class: <b>${next.title}</b><br>${dayName(next.firstDay, { weekday: "long", day: "numeric", month: "long" })} · ${range(next)} ${ZONES[zone].name}</p>`;
     }
@@ -313,7 +313,7 @@
         const on = classes.filter((c) => c.days.includes(i)).sort((a, b) => toMin(a.start) - toMin(b.start));
         return `<li class="tt-row${on.length ? "" : " is-rest"}${i === today ? " is-today" : ""}">
           <span class="tt-day"><b>${d.slice(0, 3)}</b>${i === today ? "<small>Today</small>" : ""}</span>
-          <span class="tt-fixtures">${on.length ? on.map((c) => `<a class="tt-fix" href="#tt-${c.course.id}" style="--c:${c.colour}"><b>${range(c)}</b><span>${c.short}</span></a>`).join("") : '<span class="tt-rest">Rest day</span>'}</span>
+          <span class="tt-fixtures">${on.length ? on.map((c) => `<a class="tt-fix" href="#tt-${c.course.id}" style="--c:${c.colour}"><b>${range(c)}</b><span>${c.short}</span></a>`).join("") : '<span class="tt-rest">No classes</span>'}</span>
         </li>`;
       }).join("");
     }
@@ -332,7 +332,7 @@
           <dl class="tt-score">
             <div><dt>Time</dt><dd>${range(c)}</dd></div>
             <div><dt>Length</dt><dd>${c.weeks} weeks</dd></div>
-            <div><dt>Kick-off</dt><dd>${dayName(c.firstDay)}</dd></div>
+            <div><dt>Starts</dt><dd>${dayName(c.firstDay)}</dd></div>
           </dl>
           <p class="tt-meta">${c.days.length * c.weeks} classes of 90 minutes · last class ${dayName(c.lastDay, { weekday: "short", day: "numeric", month: "short", year: "numeric" })} (planned)${c.course.fee ? ` · <b>${mmk(c.course.fee)}</b>` : ""}</p>
           <div class="tt-actions">

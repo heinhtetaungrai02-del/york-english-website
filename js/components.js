@@ -161,7 +161,7 @@
           ${[
             ["Explore", [["/", "Home"], ["about", "About Us"], ["programmes", "Programmes"], ["instructors", "Our instructors"], ["level-test", "Free level test"]]],
             ["Learn", [["learning", "Learning"], ["games", "York Games"], ["resources", "Resources"], ["resources#podcast", "Podcast: The York Lounge"], ["progress", "My Progress"], ["app", "Get the app"]]],
-            ["Help", [["announcements", "Announcements"], ["faq", "FAQ"], ["help", "Help Centre"], ["safety", "Student safety"], ["contact", "Contact"]]]
+            ["Help", [["announcements", "Announcements"], ["faq", "FAQ"], ["help", "Help Centre"], ["safety", "Student safety"], ["esg", "Our ESG commitments"], ["contact", "Contact"]]]
           ].map(([title, links]) => `
           <div class="foot-col">
             <h3>${title}</h3>
@@ -286,7 +286,7 @@
   document.body.appendChild(veil);
 
   /* FAQ helper chat bubble (js/faq-helper.js) and site search (js/search.js), on every page */
-  ["js/faq-helper.js?v=20261210-2", "js/search.js?v=20261212-4"].forEach((src) => {
+  ["js/faq-helper.js?v=20261210-2", "js/search.js?v=20261212-5"].forEach((src) => {
     const s = document.createElement("script");
     s.src = src;
     s.defer = true;

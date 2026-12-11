@@ -70,7 +70,10 @@
     const p = ["select=*"];
     Object.entries(q.eq || {}).forEach(([k, v]) => p.push(`${k}=eq.${encodeURIComponent(v)}`));
     Object.entries(q.in || {}).forEach(([k, v]) => p.push(`${k}=in.(${v.map(encodeURIComponent).join(",")})`));
+    Object.entries(q.gte || {}).forEach(([k, v]) => p.push(`${k}=gte.${encodeURIComponent(v)}`));
+    Object.entries(q.lte || {}).forEach(([k, v]) => p.push(`${k}=lte.${encodeURIComponent(v)}`));
     if (q.order) p.push(`order=${q.order}`);
+    if (q.limit) p.push(`limit=${Number(q.limit)}`);
     return p.join("&");
   }
 
@@ -120,7 +123,12 @@
       if (r.status === 401) { keep(null); throw new AuthError("Your session has ended. Please sign in again."); }
       if (r.status === 204) return null;
       const d = await r.json().catch(() => null);
-      if (!r.ok) throw new Error((d && (d.message || d.hint)) || "Couldn't save. Please try again.");
+      if (!r.ok) {
+        if (d && d.code === "23503" && /payments/.test(`${d.message} ${d.details}`)) {
+          throw new Error("Fee payments are recorded for this student (or a student in this class), so it can't be deleted. Mark the student as left, or archive the class, instead.");
+        }
+        throw new Error((d && (d.message || d.hint)) || "Couldn't save. Please try again.");
+      }
       return d;
     }
 
@@ -162,6 +170,8 @@
         return rest(`${table}?${querystring(qq)}`);
       },
       insert: (table, row) => rest(table, { method: "POST", body: row, prefer: "return=representation" }).then((r) => r[0]),
+      insertMany: (table, rows) => (rows.length ? rest(table, { method: "POST", body: rows, prefer: "return=representation" }) : Promise.resolve([])),
+      rpc: (name, args) => rest(`rpc/${name}`, { method: "POST", body: args || {} }),
       update: (table, id, patch) => rest(`${table}?id=eq.${id}`, { method: "PATCH", body: patch, prefer: "return=representation" }).then((r) => r[0]),
       remove: (table, id) => rest(`${table}?id=eq.${id}`, { method: "DELETE" }),
       upsert: (table, rows, onConflict) => rest(`${table}?on_conflict=${onConflict}`, { method: "POST", body: rows, prefer: "resolution=merge-duplicates,return=representation" }),
@@ -196,18 +206,19 @@
 
   function demoApi() {
     let nextId = 100;
-    const D = { classes: [], students: [], lessons: [], attendance: [], homework: [], marks: [] };
+    const D = { classes: [], students: [], lessons: [], attendance: [], homework: [], marks: [], class_fees: [], student_fees: [], payments: [],
+      teachers: [], school_students: [], reports: [], announcements: [], audit_log: [] };
     const add = (t, row) => { const r = Object.assign({ id: nextId++ }, row); D[t].push(r); return r; };
 
-    const c1 = add("classes", { name: "B1 Evening Conversation", level: "B1", schedule: "Mon & Wed, 7:00–8:30 PM (Myanmar time)", room: "", notes: "Focus on speaking confidence and everyday topics.", archived: false });
-    const c2 = add("classes", { name: "IELTS Preparation", level: "B2", schedule: "Tue & Thu, 6:30–8:00 PM (Myanmar time)", room: "", notes: "Target band 6.5. Writing Task 2 every week.", archived: false });
+    const c1 = add("classes", { teacher_id: "demo", name: "B1 Evening Conversation", level: "B1", schedule: "Mon & Wed, 7:00–8:30 PM (Myanmar time)", room: "", notes: "Focus on speaking confidence and everyday topics.", archived: false });
+    const c2 = add("classes", { teacher_id: "demo-2", name: "IELTS Preparation", level: "B2", schedule: "Tue & Thu, 6:30–8:00 PM (Myanmar time)", room: "", notes: "Target band 6.5. Writing Task 2 every week.", archived: false });
     const names1 = [["Aye Chan Mon", "B1"], ["Htet Myat Aung", "B1"], ["Khin Thiri Zaw", "A2"], ["Min Khant Kyaw", "B1"], ["Phyo Thandar Win", "B2"], ["Zin Mar Oo", "B1"]];
     const names2 = [["Ei Shwe Sin", "B2"], ["Kaung Htet Naing", "B2"], ["May Thu Kyaw", "C1"], ["Nay Lin Htun", "B1"], ["Su Myat Noe", "B2"]];
     const s1 = names1.map(([n, l]) => add("students", { class_id: c1.id, full_name: n, level: l, email: "", phone: "", notes: "", active: true }));
     const s2 = names2.map(([n, l]) => add("students", { class_id: c2.id, full_name: n, level: l, email: "", phone: "", notes: "", active: true }));
 
     const lessonsFor = (cls, list) => list.map(([off, time, topic, obj, plan, status]) =>
-      add("lessons", { class_id: cls.id, lesson_date: addDays(off), start_time: time, topic, objectives: obj, plan, materials: "", status }));
+      add("lessons", { class_id: cls.id, lesson_date: addDays(off), start_time: time, duration_min: 90, topic, objectives: obj, plan, materials: "", status }));
     const l1 = lessonsFor(c1, [
       [-14, "19:00:00", "Talking about your weekend", "Use past simple to describe events; ask follow-up questions.", "10 min warm-up: photo chat\n20 min: past simple review\n30 min: pair interviews\n15 min: share and feedback", "taught"],
       [-7, "19:00:00", "Food and ordering at a restaurant", "Polite requests (Could I…? I'd like…); food vocabulary.", "Warm-up: favourite dish\nRole play: waiter and customer\nVocabulary game", "taught"],
@@ -230,6 +241,16 @@
     [14, 17, 12, null, 19, 15].forEach((sc, j) => D.marks.push({ homework_id: h1.id, student_id: s1[j].id, score: sc, submitted: sc !== null, comment: sc >= 17 ? "Great detail!" : "" }));
     [6.5, 6, 7.5, null, 6.5].forEach((sc, j) => D.marks.push({ homework_id: h3.id, student_id: s2[j].id, score: sc, submitted: sc !== null, comment: "" }));
 
+    D.class_fees.push({ class_id: c1.id, fee_mmk: 150000 }, { class_id: c2.id, fee_mmk: 250000 });
+    D.student_fees.push({ student_id: s1[2].id, discount_mmk: 30000, note: "Sibling discount" });
+    const payDefaults = () => ({ reference: "", note: "", void: false, void_reason: "", recorded_by: "demo", created_at: new Date().toISOString() });
+    const pay = (st, amount, off, method, reference) => add("payments", Object.assign(payDefaults(), { student_id: st.id, amount_mmk: amount, paid_on: addDays(off), method, reference: reference || "" }));
+    pay(s2[0], 250000, -150, "bank", "CB-77120"); pay(s2[1], 125000, -120, "kbzpay", "0101 2384 5521");
+    pay(s2[2], 250000, -95, "wavepay", "WP-559201"); pay(s2[1], 125000, -62, "kbzpay", "0101 2391 0067");
+    pay(s1[0], 150000, -40, "cash"); pay(s1[1], 75000, -33, "kbzpay", "0101 2402 7719"); pay(s1[2], 120000, -28, "wavepay", "WP-601877");
+    pay(s2[3], 100000, -12, "ayapay", "AYA-88213"); pay(s1[1], 75000, -6, "kbzpay", "0101 2410 3345"); pay(s1[5], 150000, -2, "cash");
+    const wrong = pay(s1[3], 50000, -9, "cash"); Object.assign(wrong, { void: true, void_reason: "Recorded twice by mistake" }); pay(s1[3], 50000, -9, "cash");
+
     const match = (r, q) => Object.entries(q.eq || {}).every(([k, v]) => String(r[k]) === String(v))
       && Object.entries(q.in || {}).every(([k, v]) => v.map(String).includes(String(r[k])));
     const sorter = (order) => (a, b) => {
@@ -243,7 +264,41 @@
     };
     const copy = (x) => JSON.parse(JSON.stringify(x));
     const wait = (v) => new Promise((res) => setTimeout(() => res(copy(v)), 120));
-    const teacherRow = { id: "demo", full_name: "Demo Teacher", is_admin: false };
+    const teacherRow = { id: "demo", full_name: "Demo Teacher", is_admin: true, is_office: false };
+    D.teachers.push(teacherRow,
+      { id: "demo-2", full_name: "Sample Teacher Two", is_admin: false, is_office: false },
+      { id: "demo-3", full_name: "Sample Office", is_admin: false, is_office: true });
+    if (EXT.seed) EXT.seed({ D, add, addDays, c1, c2, s1, s2, l1, l2 });
+    nextId = Math.max(nextId, 1000);
+
+    /* The demo copies the database rules, so switching "View as" shows what each role can see. */
+    const role = () => (teacherRow.is_admin ? "admin" : teacherRow.is_office ? "office" : "teacher");
+    const staff = () => role() !== "teacher";
+    const STAFF_ONLY = ["school_students", "class_fees", "student_fees", "payments"];
+    const myClass = (id) => staff() || (D.classes.find((c) => c.id === id) || {}).teacher_id === "demo";
+    const studentClass = (id) => (D.students.find((s) => s.id === id) || {}).class_id;
+    const visible = (table, r) => {
+      if (STAFF_ONLY.includes(table)) return staff();
+      if (table === "audit_log") return role() === "admin";
+      if (table === "teachers") return staff() || r.id === "demo";
+      if (table === "classes") return staff() || r.teacher_id === "demo";
+      if (["students", "lessons", "homework"].includes(table)) return myClass(r.class_id);
+      if (table === "attendance" || table === "marks" || table === "reports") return myClass(studentClass(r.student_id));
+      if (table === "announcements") return r.audience !== "class" || myClass(r.class_id);
+      return true;
+    };
+    const AUDITED = ["teachers", "classes", "students", "school_students", "reports", "announcements", "class_fees", "student_fees", "payments"];
+    const audit = (table, action, row, before) => {
+      if (!AUDITED.includes(table)) return;
+      let changes = row;
+      if (action === "update") {
+        changes = {};
+        Object.keys(row).forEach((k) => { if (k !== "updated_at" && JSON.stringify(row[k]) !== JSON.stringify(before[k])) changes[k] = [before[k], row[k]]; });
+        if (!Object.keys(changes).length) return;
+      }
+      D.audit_log.unshift({ id: nextId++, at: new Date().toISOString(), actor: "demo", table_name: table,
+        row_id: String(row.id != null ? row.id : row.class_id != null ? row.class_id : row.student_id != null ? row.student_id : ""), action, changes: copy(changes) });
+    };
 
     return {
       demo: true,
@@ -251,6 +306,19 @@
       signedIn: () => true,
       signOut: async () => {},
       teacher: () => wait(teacherRow),
+      setRole(r) { teacherRow.is_admin = r === "admin"; teacherRow.is_office = r === "office"; },
+      rpc(name, args) {
+        if (name === "set_staff_role") {
+          if (role() !== "admin") return Promise.reject(new Error("Only school admins can change staff roles."));
+          if (args.p_teacher === "demo" && args.p_role !== "admin") return Promise.reject(new Error("You can't remove your own admin role. Ask another admin to do it."));
+          const t = D.teachers.find((x) => x.id === args.p_teacher);
+          const before = copy(t);
+          Object.assign(t, { is_admin: args.p_role === "admin", is_office: args.p_role === "office" });
+          audit("teachers", "update", t, before);
+          return wait(null);
+        }
+        return Promise.reject(new Error("Not available in the demo."));
+      },
       saveName: (name) => { teacherRow.full_name = name; return wait(teacherRow); },
       setPassword: async () => { throw new Error("Passwords can't be changed in the demo."); },
       myProfile: () => wait(D.profile || null),
@@ -260,29 +328,46 @@
       removePhoto: async () => {},
       list(table, q) {
         const qq = q || {};
-        let rows = D[table].filter((r) => match(r, qq));
+        let rows = D[table].filter((r) => visible(table, r) && match(r, qq)
+          && Object.entries(qq.gte || {}).every(([k, v]) => String(r[k]) >= String(v))
+          && Object.entries(qq.lte || {}).every(([k, v]) => String(r[k]) <= String(v)));
         if (qq.order) rows = rows.slice().sort(sorter(qq.order));
+        if (qq.limit) rows = rows.slice(0, qq.limit);
         return wait(rows);
       },
       insert(table, row) {
-        const r = add(table, Object.assign(table === "classes" ? { teacher_id: "demo" } : {}, row));
+        const defaults = table === "classes" ? { teacher_id: "demo" } : table === "payments" ? payDefaults()
+          : table === "school_students" ? { email: "", phone: "", is_minor: false, guardian_name: "", guardian_phone: "", status: "enquiry", source: "", interest: "", level: null, next_step: "", next_step_on: null, notes: "", portal_access: false, user_id: null, created_at: new Date().toISOString() }
+          : table === "reports" ? { written_by: "demo", completed: false, published: false, comment: "" }
+          : table === "announcements" ? { created_by: "demo", pinned: false, body: "", class_id: null, created_at: new Date().toISOString() }
+          : table === "lessons" ? { duration_min: 90 }
+          : table === "students" ? { active: true, email: "", phone: "", notes: "", level: null, school_student_id: null, created_at: new Date().toISOString() } : {};
+        if (STAFF_ONLY.includes(table) && !staff()) return Promise.reject(new Error("Only school staff can do this."));
+        const r = add(table, Object.assign(defaults, row, { updated_at: new Date().toISOString() }));
+        audit(table, "insert", r);
         return wait(r);
       },
+      insertMany(table, rows) { return Promise.all(rows.map((row) => this.insert(table, row))); },
       update(table, id, patch) {
         const r = D[table].find((x) => x.id === id);
-        Object.assign(r, patch);
+        const before = copy(r);
+        Object.assign(r, patch, { updated_at: new Date().toISOString() });
+        audit(table, "update", r, before);
         return wait(r);
       },
       remove(table, id) {
         const kill = (t, f) => { D[t] = D[t].filter((x) => !f(x)); };
+        const gone = D[table].find((x) => x.id === id);
+        if (gone) audit(table, "delete", gone);
         kill(table, (x) => x.id === id);
         if (table === "classes") {
           const st = D.students.filter((s) => s.class_id === id).map((s) => s.id);
-          ["students", "lessons", "homework"].forEach((t) => kill(t, (x) => x.class_id === id));
+          ["students", "lessons", "homework", "announcements"].forEach((t) => kill(t, (x) => x.class_id === id));
           kill("attendance", (a) => st.includes(a.student_id));
           kill("marks", (m) => st.includes(m.student_id));
         }
-        if (table === "students") { kill("attendance", (a) => a.student_id === id); kill("marks", (m) => m.student_id === id); }
+        if (table === "students") { kill("attendance", (a) => a.student_id === id); kill("marks", (m) => m.student_id === id); kill("reports", (m) => m.student_id === id); }
+        if (table === "school_students") D.students.forEach((x) => { if (x.school_student_id === id) x.school_student_id = null; });
         if (table === "lessons") kill("attendance", (a) => a.lesson_id === id);
         if (table === "homework") kill("marks", (m) => m.homework_id === id);
         return wait(null);
@@ -291,7 +376,8 @@
         const keys = onConflict.split(",");
         rows.forEach((row) => {
           const found = D[table].find((x) => keys.every((k) => String(x[k]) === String(row[k])));
-          if (found) Object.assign(found, row); else D[table].push(Object.assign({}, row));
+          if (found) { const before = copy(found); Object.assign(found, row); audit(table, "update", found, before); }
+          else { const r = Object.assign({}, row); D[table].push(r); audit(table, "insert", r); }
         });
         return wait(rows);
       },
@@ -314,8 +400,13 @@
     lessonFilter: "upcoming",
     view: "classes",
     profile: null,
+    fees: null,
   };
   const cls = () => S.classes.find((c) => c.id === S.classId);
+  const roleOf = (t) => (t && t.is_admin ? "admin" : t && t.is_office ? "office" : "teacher");
+  const myRole = () => roleOf(S.teacher);
+  const isStaff = () => myRole() !== "teacher";
+  const ROLE_NAMES = { admin: "School admin", office: "Office staff", teacher: "Teacher" };
   const activeStudents = () => S.students.filter((s) => s.active).sort(byName);
 
   /* ---------- status line ---------- */
@@ -455,6 +546,10 @@
     try {
       S.teacher = await S.api.teacher();
       if (!S.teacher) {
+        if (!S.api.demo) {
+          const me = await S.api.rpc("student_portal").catch(() => null);
+          if (me) { location.replace("student"); return; }
+        }
         root.innerHTML = `
           <div class="tch-auth">${lion}<h2>Not a teacher account</h2>
           <p>You're signed in, but this account isn't set up as a York English teacher. Please ask the school office to invite you.</p>
@@ -463,7 +558,8 @@
         return;
       }
       await loadClasses();
-      renderApp();
+      if (isStaff() && EXT.views.dashboard) await openView("dashboard");
+      else renderApp();
     } catch (err) { fail(err); if (!err.auth) root.innerHTML = `<p class="tch-loading">Couldn't load the portal. <button class="tch-link" type="button" onclick="location.reload()">Try again</button></p>`; }
   }
 
@@ -535,14 +631,17 @@
     root.innerHTML = `
       ${S.api.demo ? '<p class="tch-demo-note"><strong>Demo:</strong> sample classes only. Nothing you change is saved, and refreshing the page starts again.</p>' : ""}
       <div class="tch-bar">
-        <p>Signed in as <strong>${esc(name)}</strong>${S.teacher.is_admin ? ' <span class="tch-chip tch-chip--navy">School admin</span>' : ""}</p>
+        <p>Signed in as <strong>${esc(name)}</strong> <span class="tch-chip${isStaff() ? " tch-chip--navy" : ""}">${ROLE_NAMES[myRole()]}</span></p>
         <div class="tch-bar__actions">
-          <button class="tch-btn-sm${S.view === "profile" ? " is-on" : ""}" type="button" data-my-profile${S.view === "profile" ? ' aria-current="page"' : ""}>My website profile</button>
+          ${S.api.demo ? `<label class="tch-demo-role">View as <select data-demo-role>${["admin", "office", "teacher"].map((r) => `<option value="${r}"${myRole() === r ? " selected" : ""}>${ROLE_NAMES[r]}</option>`).join("")}</select></label>` : ""}
           <button class="tch-btn-sm" type="button" data-account>Account</button>
           <button class="tch-btn-sm" type="button" data-signout>${S.api.demo ? "Leave demo" : "Sign out"}</button>
         </div>
       </div>
-      ${S.view === "profile" ? profileView() : `<div class="tch-layout">
+      <nav class="tch-nav" aria-label="Portal sections">
+        ${navItems().map((n) => `<button type="button" data-view="${n.id}"${S.view === n.id ? ' class="is-on" aria-current="page"' : ""}>${esc(n.label)}</button>`).join("")}
+      </nav>
+      ${S.view === "profile" ? profileView() : S.view === "fees" ? feesView() : EXT.views[S.view] ? `<div class="tch-xview">${EXT.views[S.view].render()}</div>` : `<div class="tch-layout">
         <aside class="tch-side" aria-label="Your classes">
           <h2 class="tch-h">Classes</h2>
           <ul class="tch-classes">
@@ -561,6 +660,45 @@
       </div>`}`;
     wireApp();
     if (S.view === "profile") wireProfile();
+    if (S.view === "fees") wireFees();
+    if (EXT.views[S.view] && EXT.views[S.view].wire) EXT.views[S.view].wire();
+  }
+
+  /* The menu: each person sees only the sections their role may use. */
+  function navItems() {
+    const r = myRole();
+    const x = (id, label) => (EXT.views[id] && EXT.views[id].roles.includes(r) ? [{ id, label }] : []);
+    return [
+      ...x("dashboard", "Dashboard"),
+      { id: "classes", label: r === "teacher" ? "My classes" : "Classes" },
+      ...x("timetable", "Timetable"),
+      ...x("students", "Students"),
+      ...x("admissions", "Admissions"),
+      ...(r !== "teacher" ? [{ id: "fees", label: "Fees" }] : []),
+      ...x("reports", "Reports"),
+      ...x("announcements", "Announcements"),
+      ...x("staff", "Staff"),
+      ...x("log", "Change log"),
+      { id: "profile", label: "My website profile" },
+    ];
+  }
+
+  async function openView(id) {
+    if (S.view === "profile" && S.dirty && !confirm("Leave without saving your profile changes?")) return;
+    S.dirty = false;
+    if (id === "profile") return openProfile();
+    if (id === "fees") return openFees();
+    const v = EXT.views[id];
+    if (id === "classes" || !v) { S.view = "classes"; renderApp(); scrollToPortal(); return; }
+    S.view = id;
+    root.innerHTML = '<p class="tch-loading">Loading…</p>';
+    try { if (v.load) await v.load(); }
+    catch (err) { S.view = "classes"; renderApp(); fail(err); return; }
+    renderApp(); scrollToPortal();
+  }
+  function scrollToPortal() {
+    const y = root.getBoundingClientRect().top + window.scrollY - 100;
+    if (window.scrollY > y) window.scrollTo(0, y);
   }
 
   function emptyView() {
@@ -574,7 +712,7 @@
 
   function classView() {
     const c = cls(), n = activeStudents().length;
-    const teacherNote = S.teacher.is_admin && c.teacher_id && c.teacher_id !== S.teacher.id ? '<span class="tch-chip">Another teacher\'s class</span>' : "";
+    const teacherNote = isStaff() && c.teacher_id && c.teacher_id !== S.teacher.id ? '<span class="tch-chip">Another teacher\'s class</span>' : "";
     return `
       <header class="tch-class-head">
         <div>
@@ -809,7 +947,16 @@
     const on = (sel, fn) => root.querySelectorAll(sel).forEach((el) => el.addEventListener("click", (e) => fn(el, e)));
     on("[data-signout]", signOut);
     on("[data-account]", accountForm);
-    on("[data-my-profile]", openProfile);
+    on("[data-view]", (el) => openView(el.dataset.view));
+    const demoRole = root.querySelector("[data-demo-role]");
+    if (demoRole) demoRole.addEventListener("change", async () => {
+      S.api.setRole(demoRole.value);
+      S.teacher = await S.api.teacher();
+      S.classId = null;
+      await loadClasses();
+      await openView(isStaff() ? "dashboard" : "classes");
+      toast(`Now viewing as: ${ROLE_NAMES[myRole()]}`);
+    });
     on("[data-back-classes]", () => {
       if (S.dirty && !confirm("Leave without saving your profile changes?")) return;
       S.view = "classes"; S.dirty = false; renderApp(); window.scrollTo(0, root.getBoundingClientRect().top + window.scrollY - 100); });
@@ -1109,14 +1256,17 @@
       fields: [
         { name: "lesson_date", label: "Date", type: "date", required: true, half: true, value: today() },
         { name: "start_time", label: "Start time", type: "time", half: true },
-        { name: "topic", label: "Topic", required: true, max: 120, placeholder: "e.g. Travel plans" },
+        { name: "duration_min", label: "Length (minutes)", type: "number", min: 15, step: 5, half: true, value: 90 },
+        { name: "topic", label: "Topic", required: true, max: 120, placeholder: "e.g. Travel plans", half: true },
         { name: "objectives", label: "Objectives", type: "textarea", max: 2000, rows: 2, placeholder: "By the end of the lesson, students can…" },
         { name: "plan", label: "Lesson plan", type: "textarea", max: 5000, rows: 6, placeholder: "Warm-up, main activities and timing, wrap-up…" },
         { name: "materials", label: "Materials and links", type: "textarea", max: 1000, rows: 2, placeholder: "Slides, videos, worksheets (paste links)" },
         { name: "status", label: "Status", type: "select", options: [["planned", "Planned"], ["taught", "Taught"], ["cancelled", "Cancelled"]], value: "planned" },
       ],
       onSubmit: async (d) => {
-        const row = { lesson_date: d.lesson_date, start_time: d.start_time || null, topic: d.topic, objectives: d.objectives, plan: d.plan, materials: d.materials, status: d.status };
+        const minutes = Number(d.duration_min) || 90;
+        if (minutes < 15 || minutes > 300) throw new Error("Please give a lesson length between 15 and 300 minutes.");
+        const row = { lesson_date: d.lesson_date, start_time: d.start_time || null, duration_min: minutes, topic: d.topic, objectives: d.objectives, plan: d.plan, materials: d.materials, status: d.status };
         if (l) { Object.assign(l, await S.api.update("lessons", l.id, row)); toast("Lesson saved"); }
         else {
           row.class_id = S.classId;
@@ -1474,6 +1624,383 @@
     });
   }
 
+  /* =========================================================
+     Fees (school admins only): course fees, payments, receipts
+     ========================================================= */
+  const METHODS = [["cash", "Cash"], ["kbzpay", "KBZPay"], ["wavepay", "WavePay"], ["ayapay", "AYA Pay"], ["cbpay", "CB Pay"], ["bank", "Bank transfer"], ["other", "Other"]];
+  const methodName = (m) => (METHODS.find(([v]) => v === m) || [m, m])[1];
+  const kyat = (n) => Math.round(Number(n) || 0);
+  const money = (n) => `${kyat(n).toLocaleString("en-US")} MMK`;
+  const receiptNo = (id) => `YE-${String(id).padStart(6, "0")}`;
+  const FEE_STATUS = { paid: ["Paid", "is-paid"], part: ["Part paid", "is-part"], unpaid: ["Unpaid", "is-unpaid"], nofee: ["No fee set", ""], left: ["Left", ""] };
+
+  async function openFees() {
+    if (S.view === "profile" && S.dirty && !confirm("Leave without saving your profile changes?")) return;
+    S.view = "fees"; S.dirty = false;
+    root.innerHTML = '<p class="tch-loading">Loading fees…</p>';
+    try { await loadFees(); } catch (err) {
+      S.view = "classes"; renderApp();
+      if (!err.auth && /payments|class_fees|student_fees/.test(String(err.message))) {
+        toast("The fee tables aren't in the database yet. Run the “Fees and payments” part of supabase/teacher-portal.sql first.", true);
+      } else fail(err);
+      return;
+    }
+    renderApp();
+    window.scrollTo(0, root.getBoundingClientRect().top + window.scrollY - 100);
+  }
+
+  async function loadFees() {
+    const ids = S.classes.map((c) => c.id);
+    const [students, classFees, studentFees, payments] = await Promise.all([
+      S.api.list("students", { in: { class_id: ids }, order: "full_name.asc" }),
+      S.api.list("class_fees", {}),
+      S.api.list("student_fees", {}),
+      S.api.list("payments", { order: "paid_on.desc,id.desc" }),
+    ]);
+    const keep = S.fees || {};
+    S.fees = { classId: keep.classId || "all", status: keep.status || "all", showAll: false, students, classFees, studentFees, payments };
+    if (S.fees.classId !== "all" && !S.classes.some((c) => c.id === S.fees.classId)) S.fees.classId = "all";
+  }
+
+  /* Every number on the Fees screen comes from here. */
+  function feeNumbers() {
+    const F = S.fees;
+    const byClass = Object.fromEntries(S.classes.map((c) => [c.id, c]));
+    const inFilter = (s) => byClass[s.class_id] && (F.classId === "all" ? !byClass[s.class_id].archived : s.class_id === F.classId);
+    const students = F.students.filter(inFilter);
+    const ids = new Set(students.map((s) => s.id));
+    const payments = F.payments.filter((p) => ids.has(p.student_id));
+    const live = payments.filter((p) => !p.void);
+    const feeOf = (classId) => kyat((F.classFees.find((f) => f.class_id === classId) || {}).fee_mmk);
+
+    const rows = students
+      .filter((s) => s.active || live.some((p) => p.student_id === s.id))
+      .map((s) => {
+        const d = F.studentFees.find((f) => f.student_id === s.id) || null;
+        const fee = feeOf(s.class_id), discount = d ? kyat(d.discount_mmk) : 0;
+        const due = Math.max(0, fee - discount);
+        const paid = live.filter((p) => p.student_id === s.id).reduce((sum, p) => sum + kyat(p.amount_mmk), 0);
+        const status = !s.active ? "left" : due === 0 && paid === 0 ? "nofee" : paid >= due ? "paid" : paid > 0 ? "part" : "unpaid";
+        return { s, cls: byClass[s.class_id], fee, discount, discountNote: d ? d.note : "", due, paid, balance: due - paid, status };
+      })
+      .sort((a, b) => a.cls.name.localeCompare(b.cls.name) || byName(a.s, b.s));
+
+    const month = today().slice(0, 7);
+    const active = rows.filter((r) => r.s.active);
+    const totals = {
+      expected: active.reduce((n, r) => n + r.due, 0),
+      collected: live.reduce((n, p) => n + kyat(p.amount_mmk), 0),
+      outstanding: active.reduce((n, r) => n + Math.max(0, r.balance), 0),
+      thisMonth: live.filter((p) => String(p.paid_on).startsWith(month)).reduce((n, p) => n + kyat(p.amount_mmk), 0),
+    };
+
+    const months = [];
+    const now = new Date();
+    for (let i = 5; i >= 0; i--) {
+      const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      const key = `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
+      months.push({ key, label: d.toLocaleDateString("en-GB", { month: "short" }), total: live.filter((p) => String(p.paid_on).startsWith(key)).reduce((n, p) => n + kyat(p.amount_mmk), 0) });
+    }
+    return { rows, payments, totals, months, feeOf };
+  }
+
+  function feesView() {
+    const F = S.fees;
+    const { rows, payments, totals, months, feeOf } = feeNumbers();
+    const one = F.classId === "all" ? null : S.classes.find((c) => c.id === F.classId);
+    const shownRows = F.status === "all" ? rows : rows.filter((r) => r.status === F.status);
+    const top = Math.max(1, ...months.map((m) => m.total));
+    const list = F.showAll ? payments : payments.slice(0, 15);
+    const studentName = (id) => (F.students.find((s) => s.id === id) || {}).full_name || "Unknown student";
+    const pill = (st) => `<span class="tch-pill ${FEE_STATUS[st][1]}">${FEE_STATUS[st][0]}</span>`;
+    const count = (st) => rows.filter((r) => r.status === st).length;
+    const noFee = S.classes.filter((c) => !c.archived && !feeOf(c.id));
+    const percent = totals.expected ? Math.min(100, Math.round(totals.collected / totals.expected * 100)) : 0;
+
+    return `
+      <div class="tch-fees">
+        <header class="tch-prof__head">
+          <button class="tch-link" type="button" data-back-classes>← Back to my classes</button>
+          <h2 class="tch-title">Fees and payments</h2>
+          <p>Set each class's course fee, record payments, and see who still needs to pay. Every payment gets a receipt number. Only school staff (admin and office) can see this page.</p>
+        </header>
+
+        <div class="tch-toolbar">
+          <div class="field tch-fee-pick">
+            <label for="tch-fee-class">Class</label>
+            <select id="tch-fee-class" data-fee-class>
+              <option value="all"${F.classId === "all" ? " selected" : ""}>All current classes</option>
+              ${S.classes.filter((c) => !c.archived || c.id === F.classId).map((c) => `<option value="${c.id}"${c.id === F.classId ? " selected" : ""}>${esc(c.name)}${c.archived ? " (archived)" : ""}</option>`).join("")}
+            </select>
+          </div>
+          <div class="tch-toolbar__btns">
+            <button class="btn btn--ghost" type="button" data-fee-csv${payments.length ? "" : " disabled"}>Download payments (CSV)</button>
+            <button class="btn" type="button" data-pay>+ Record payment</button>
+          </div>
+        </div>
+
+        <div class="tch-kpis">
+          <div class="tch-kpi"><span>Expected</span><strong>${money(totals.expected)}</strong><small>Course fees, after discounts</small></div>
+          <div class="tch-kpi tch-kpi--green"><span>Collected</span><strong>${money(totals.collected)}</strong><small>${totals.expected ? `${percent}% of expected` : "All payments so far"}</small></div>
+          <div class="tch-kpi tch-kpi--red"><span>Still to pay</span><strong>${money(totals.outstanding)}</strong><small>${count("unpaid") + count("part")} student${count("unpaid") + count("part") === 1 ? "" : "s"}</small></div>
+          <div class="tch-kpi"><span>This month</span><strong>${money(totals.thisMonth)}</strong><small>${esc(new Date().toLocaleDateString("en-GB", { month: "long", year: "numeric" }))}</small></div>
+        </div>
+
+        <div class="tch-fee-grid">
+          <section class="tch-box">
+            <h3 class="tch-h">Money in, last 6 months</h3>
+            <div class="tch-chart" role="img" aria-label="Payments by month: ${months.map((m) => `${m.label} ${money(m.total)}`).join(", ")}">
+              ${months.map((m) => `
+                <div class="tch-chart__col">
+                  <span class="tch-chart__val">${m.total ? `${Math.round(m.total / 1000).toLocaleString("en-US")}k` : "–"}</span>
+                  <span class="tch-chart__bar" style="height:${Math.round(m.total / top * 100)}%"></span>
+                  <span class="tch-chart__label">${esc(m.label)}</span>
+                </div>`).join("")}
+            </div>
+            <p class="tch-small">In thousands of kyat (k). Voided payments are left out.</p>
+          </section>
+
+          <section class="tch-box">
+            <h3 class="tch-h">Course fee</h3>
+            ${one ? `
+              <form class="tch-fee-set" data-class-fee>
+                <label for="tch-fee-amount">Fee for <strong>${esc(one.name)}</strong> (MMK)</label>
+                <div class="tch-fee-set__row">
+                  <input id="tch-fee-amount" name="fee" type="number" min="0" step="1000" inputmode="numeric" value="${feeOf(one.id) || ""}" placeholder="e.g. 150000">
+                  <button class="btn btn--navy" type="submit">Save fee</button>
+                </div>
+                <small class="tch-hint">The full fee for one student. Give a student a discount from their row below.</small>
+              </form>` : `
+              <ul class="tch-fee-list">
+                ${S.classes.filter((c) => !c.archived).map((c) => `<li><button class="tch-link" type="button" data-fee-go="${c.id}">${esc(c.name)}</button><span>${feeOf(c.id) ? money(feeOf(c.id)) : '<span class="tch-pill is-unpaid">Not set</span>'}</span></li>`).join("") || '<li class="tch-muted">No classes yet.</li>'}
+              </ul>
+              ${noFee.length ? `<p class="tch-small">Pick a class to set its fee. ${noFee.length} class${noFee.length === 1 ? " has" : "es have"} no fee yet.</p>` : ""}`}
+          </section>
+        </div>
+
+        <section>
+          <div class="tch-toolbar">
+            <h3 class="tch-h">Students</h3>
+            <div class="tch-filter" role="group" aria-label="Show students">
+              ${[["all", "All"], ["unpaid", "Unpaid"], ["part", "Part paid"], ["paid", "Paid"]].map(([v, l]) => `<button type="button" data-fee-status="${v}" aria-pressed="${F.status === v}">${l}${v === "all" ? "" : ` (${count(v)})`}</button>`).join("")}
+            </div>
+          </div>
+          ${shownRows.length ? `
+          <div class="tch-table-wrap">
+            <table class="tch-table tch-table--fees">
+              <thead><tr><th scope="col">Student</th><th scope="col">Fee</th><th scope="col">Paid</th><th scope="col">Still to pay</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+              <tbody>${shownRows.map((r) => `
+                <tr${r.s.active ? "" : ' class="is-left"'}>
+                  <th scope="row">${esc(r.s.full_name)}<small>${esc(r.cls.name)}${r.discount ? ` · ${money(r.discount)} off${r.discountNote ? ` (${esc(r.discountNote)})` : ""}` : ""}</small></th>
+                  <td class="tch-num">${r.due ? money(r.due) : '<span class="tch-muted">–</span>'}</td>
+                  <td class="tch-num">${r.paid ? money(r.paid) : '<span class="tch-muted">–</span>'}</td>
+                  <td class="tch-num">${r.balance > 0 ? `<strong>${money(r.balance)}</strong>` : r.balance < 0 ? `<span class="tch-muted">${money(-r.balance)} extra</span>` : '<span class="tch-muted">–</span>'}</td>
+                  <td>${pill(r.status)}</td>
+                  <td class="tch-actions">
+                    ${r.s.active ? `<button class="tch-btn-sm" type="button" data-pay="${r.s.id}">Payment<span class="sr-only"> from ${esc(r.s.full_name)}</span></button>` : ""}
+                    <button class="tch-btn-sm" type="button" data-discount="${r.s.id}">Discount<span class="sr-only"> for ${esc(r.s.full_name)}</span></button>
+                  </td>
+                </tr>`).join("")}
+              </tbody>
+            </table>
+          </div>` : `<div class="tch-empty tch-empty--sm"><p>${rows.length ? "No students with this status." : "No students here yet. Add students to a class first."}</p></div>`}
+        </section>
+
+        <section>
+          <div class="tch-toolbar"><h3 class="tch-h">Payments</h3><p>${payments.length} payment${payments.length === 1 ? "" : "s"}</p></div>
+          ${payments.length ? `
+          <div class="tch-table-wrap">
+            <table class="tch-table tch-table--fees">
+              <thead><tr><th scope="col">Receipt</th><th scope="col">Date</th><th scope="col">Student</th><th scope="col">Amount</th><th scope="col">Paid by</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+              <tbody>${list.map((p) => `
+                <tr${p.void ? ' class="is-void"' : ""}>
+                  <th scope="row">${receiptNo(p.id)}${p.void ? ` <span class="tch-pill is-unpaid">Void</span><small>${esc(p.void_reason)}</small>` : p.note ? `<small>${esc(p.note)}</small>` : ""}</th>
+                  <td>${esc(fmtDate(p.paid_on))}</td>
+                  <td>${esc(studentName(p.student_id))}</td>
+                  <td class="tch-num tch-amount">${money(p.amount_mmk)}</td>
+                  <td>${esc(methodName(p.method))}${p.reference ? `<small class="tch-ref">${esc(p.reference)}</small>` : ""}</td>
+                  <td class="tch-actions">
+                    <button class="tch-btn-sm" type="button" data-receipt="${p.id}">Receipt<span class="sr-only"> ${receiptNo(p.id)}</span></button>
+                    ${p.void ? "" : `<button class="tch-btn-sm tch-btn-danger" type="button" data-void="${p.id}">Void<span class="sr-only"> ${receiptNo(p.id)}</span></button>`}
+                  </td>
+                </tr>`).join("")}
+              </tbody>
+            </table>
+          </div>
+          ${payments.length > list.length ? `<p><button class="tch-link" type="button" data-fee-all>Show all ${payments.length} payments</button></p>` : ""}
+          <p class="tch-small">Payments are never deleted. If one is wrong, press “Void” and write why; it stays in the list, crossed out, and stops counting.</p>` : `
+          <div class="tch-empty tch-empty--sm"><p>No payments yet. Press “+ Record payment” when a student pays.</p></div>`}
+        </section>
+      </div>`;
+  }
+
+  function wireFees() {
+    const F = S.fees;
+    const on = (sel, fn) => root.querySelectorAll(sel).forEach((el) => el.addEventListener("click", () => fn(el)));
+    const redraw = () => { const y = window.scrollY; renderApp(); window.scrollTo(0, y); };
+    const pick = root.querySelector("[data-fee-class]");
+    pick.addEventListener("change", () => { F.classId = pick.value === "all" ? "all" : Number(pick.value); F.showAll = false; redraw(); root.querySelector("[data-fee-class]").focus(); });
+    on("[data-fee-go]", (el) => { F.classId = Number(el.dataset.feeGo); redraw(); const i = root.querySelector("#tch-fee-amount"); if (i) i.focus(); });
+    on("[data-fee-status]", (el) => { F.status = el.dataset.feeStatus; redraw(); });
+    on("[data-fee-all]", () => { F.showAll = true; redraw(); });
+    on("[data-pay]", (el) => paymentForm(el.dataset.pay ? Number(el.dataset.pay) : null));
+    on("[data-discount]", (el) => discountForm(Number(el.dataset.discount)));
+    on("[data-receipt]", (el) => printReceipt(F.payments.find((p) => p.id === Number(el.dataset.receipt))));
+    on("[data-void]", (el) => voidPayment(F.payments.find((p) => p.id === Number(el.dataset.void))));
+    on("[data-fee-csv]", exportPayments);
+
+    const feeForm = root.querySelector("[data-class-fee]");
+    if (feeForm) feeForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const raw = feeForm.elements.fee.value.trim();
+      const fee = raw === "" ? 0 : Number(raw);
+      if (!Number.isInteger(fee) || fee < 0 || fee > 100000000) { toast("Please write the fee as a whole number of kyat, for example 150000.", true); return; }
+      const btn = feeForm.querySelector("button"); btn.disabled = true;
+      try {
+        const saved = await S.api.upsert("class_fees", [{ class_id: F.classId, fee_mmk: fee }], "class_id");
+        F.classFees = F.classFees.filter((f) => f.class_id !== F.classId).concat(saved && saved[0] ? saved[0] : { class_id: F.classId, fee_mmk: fee });
+        redraw(); toast(`Course fee saved: ${money(fee)}`);
+      } catch (err) { btn.disabled = false; fail(err); }
+    });
+  }
+
+  function paymentForm(studentId) {
+    const F = S.fees;
+    const { rows } = feeNumbers();
+    const open = rows.filter((r) => r.s.active);
+    if (!open.length) { toast("There are no students here yet. Add students to a class first.", true); return; }
+    const chosen = open.find((r) => r.s.id === studentId);
+    openForm({
+      title: chosen ? `Payment from ${chosen.s.full_name}` : "Record a payment",
+      submit: "Save payment",
+      values: { student_id: chosen ? chosen.s.id : "", amount_mmk: chosen && chosen.balance > 0 ? chosen.balance : "", paid_on: today(), method: "cash" },
+      fields: [
+        { name: "student_id", label: "Student", type: "select", required: true, options: [["", "Choose a student…"]].concat(open.map((r) => [r.s.id, `${r.s.full_name} (${r.cls.name})${r.balance > 0 ? ` – owes ${money(r.balance)}` : ""}`])) },
+        { name: "amount_mmk", label: "Amount (MMK)", type: "number", min: 1, step: 1, required: true, half: true, hint: chosen && chosen.balance > 0 ? "Filled in with what they still owe. Change it for a part payment." : "" },
+        { name: "paid_on", label: "Date paid", type: "date", required: true, half: true },
+        { name: "method", label: "Paid by", type: "select", options: METHODS, half: true },
+        { name: "reference", label: "Transaction number (optional)", max: 60, half: true, placeholder: "e.g. from the KBZPay screenshot" },
+        { name: "note", label: "Note (optional)", max: 200, placeholder: "e.g. First half of the course fee" },
+      ],
+      onSubmit: async (d) => {
+        const amount = Number(d.amount_mmk);
+        if (!Number.isInteger(amount) || amount < 1 || amount > 100000000) throw new Error("Please write the amount as a whole number of kyat, for example 75000.");
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(d.paid_on)) throw new Error("Please choose the date it was paid.");
+        if (d.paid_on > today()) throw new Error("The date paid can't be in the future.");
+        const saved = await S.api.insert("payments", { student_id: Number(d.student_id), amount_mmk: amount, paid_on: d.paid_on, method: d.method, reference: d.reference, note: d.note });
+        F.payments = [saved].concat(F.payments).sort((a, b) => (a.paid_on < b.paid_on ? 1 : a.paid_on > b.paid_on ? -1 : b.id - a.id));
+        const y = window.scrollY; renderApp(); window.scrollTo(0, y);
+        toast(`Payment saved. Receipt ${receiptNo(saved.id)}`);
+      },
+    });
+  }
+
+  function discountForm(studentId) {
+    const F = S.fees;
+    const s = F.students.find((x) => x.id === studentId);
+    const d = F.studentFees.find((x) => x.student_id === studentId) || {};
+    openForm({
+      title: `Discount for ${s.full_name}`,
+      submit: "Save discount",
+      values: { discount_mmk: d.discount_mmk ? kyat(d.discount_mmk) : "", note: d.note || "" },
+      fields: [
+        { name: "discount_mmk", label: "Discount (MMK)", type: "number", min: 0, step: 1000, hint: "Taken off the course fee. Leave empty for no discount." },
+        { name: "note", label: "Reason (optional)", max: 200, placeholder: "e.g. Sibling discount" },
+      ],
+      onSubmit: async (v) => {
+        const amount = v.discount_mmk === "" ? 0 : Number(v.discount_mmk);
+        if (!Number.isInteger(amount) || amount < 0 || amount > 100000000) throw new Error("Please write the discount as a whole number of kyat.");
+        const saved = await S.api.upsert("student_fees", [{ student_id: studentId, discount_mmk: amount, note: v.note }], "student_id");
+        F.studentFees = F.studentFees.filter((x) => x.student_id !== studentId).concat(saved && saved[0] ? saved[0] : { student_id: studentId, discount_mmk: amount, note: v.note });
+        const y = window.scrollY; renderApp(); window.scrollTo(0, y);
+        toast(amount ? `Discount saved: ${money(amount)} off` : "Discount removed");
+      },
+    });
+  }
+
+  async function voidPayment(p) {
+    if (!p) return;
+    const reason = prompt(`Void receipt ${receiptNo(p.id)} (${money(p.amount_mmk)})?\n\nIt stays in the list, crossed out, and stops counting. This can't be undone.\n\nWhy is it wrong? (for example "Recorded twice")`);
+    if (reason === null) return;
+    if (!reason.trim()) { toast("Please write why the payment is wrong. Nothing was changed.", true); return; }
+    try {
+      const saved = await S.api.update("payments", p.id, { void: true, void_reason: reason.trim().slice(0, 200) });
+      Object.assign(p, saved);
+      const y = window.scrollY; renderApp(); window.scrollTo(0, y);
+      toast(`Receipt ${receiptNo(p.id)} is void`);
+    } catch (err) { fail(err); }
+  }
+
+  function printDoc(title, body, css) {
+    const w = window.open("", "_blank");
+    if (!w) { toast("Your browser blocked the new window. Please allow pop-ups for this site.", true); return; }
+    w.document.write(`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>${esc(title)}</title>
+      <style>body{font-family:Arial,Helvetica,sans-serif;color:#0B1F3A;margin:2rem auto;padding:0 1rem}
+      .print{font:inherit;padding:.6rem 1.2rem;border:0;border-radius:8px;background:#0B1F3A;color:#fff;cursor:pointer;margin-top:1rem}
+      @media print{.print{display:none}}${css || ""}</style></head><body>${body}
+      <button class="print" type="button" onclick="window.print()">Print or save as PDF</button></body></html>`);
+    w.document.close();
+  }
+
+  function printReceipt(p) {
+    if (!p) return;
+    const s = S.fees.students.find((x) => x.id === p.student_id) || {};
+    const c = S.classes.find((x) => x.id === s.class_id) || {};
+    const w = window.open("", "_blank");
+    if (!w) { toast("Your browser blocked the receipt window. Please allow pop-ups for this site.", true); return; }
+    const row = (k, v) => (v ? `<tr><th>${k}</th><td>${v}</td></tr>` : "");
+    w.document.write(`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Receipt ${receiptNo(p.id)}</title>
+      <style>
+        body{font-family:Arial,Helvetica,sans-serif;color:#0B1F3A;max-width:520px;margin:2rem auto;padding:0 1rem}
+        .top{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:4px solid #E50920;padding-bottom:.8rem}
+        .brand{font-weight:900;font-size:1.6rem;letter-spacing:.06em}.brand span{color:#E50920}
+        h1{font-size:1rem;margin:0;text-transform:uppercase;letter-spacing:.1em;color:#5A6780}
+        table{width:100%;border-collapse:collapse;margin:1.2rem 0}th,td{text-align:left;padding:.55rem 0;border-bottom:1px solid #E3E7EE;vertical-align:top}
+        th{width:40%;color:#5A6780;font-weight:600}.amount td{font-size:1.4rem;font-weight:800}
+        .void{color:#E50920;font-weight:900;font-size:2rem;border:4px solid #E50920;display:inline-block;padding:.2rem 1rem;transform:rotate(-6deg);margin:.5rem 0}
+        p{font-size:.85rem;color:#5A6780}button{font:inherit;padding:.6rem 1.2rem;border:0;border-radius:8px;background:#0B1F3A;color:#fff;cursor:pointer}
+        @media print{button{display:none}}
+      </style></head><body>
+      <div class="top"><div class="brand">YORK <span>ENGLISH</span></div><h1>Payment receipt</h1></div>
+      ${p.void ? `<div class="void">VOID</div><p>Reason: ${esc(p.void_reason)}</p>` : ""}
+      <table>
+        ${row("Receipt number", `<strong>${receiptNo(p.id)}</strong>`)}
+        ${row("Date paid", esc(fmtDate(p.paid_on, true)))}
+        ${row("Student", esc(s.full_name || ""))}
+        ${row("Class", esc(c.name || ""))}
+        <tr class="amount"><th>Amount</th><td>${money(p.amount_mmk)}</td></tr>
+        ${row("Paid by", esc(methodName(p.method)))}
+        ${row("Transaction number", esc(p.reference))}
+        ${row("Note", esc(p.note))}
+      </table>
+      <p>Thank you for your payment. York English · yorkedu.study · nest@yorkedu.study</p>
+      <button type="button" onclick="window.print()">Print or save as PDF</button>
+      </body></html>`);
+    w.document.close();
+  }
+
+  function exportPayments() {
+    const F = S.fees;
+    const { payments } = feeNumbers();
+    const cell = (v) => {
+      let t = String(v == null ? "" : v);
+      if (/^[=+\-@\t\r]/.test(t)) t = `'${t}`;
+      return `"${t.replace(/"/g, '""')}"`;
+    };
+    const head = ["Receipt", "Date paid", "Student", "Class", "Amount (MMK)", "Paid by", "Transaction number", "Note", "Void", "Void reason"];
+    const lines = payments.map((p) => {
+      const s = F.students.find((x) => x.id === p.student_id) || {};
+      const c = S.classes.find((x) => x.id === s.class_id) || {};
+      return [receiptNo(p.id), p.paid_on, s.full_name, c.name, kyat(p.amount_mmk), methodName(p.method), p.reference, p.note, p.void ? "Yes" : "No", p.void_reason];
+    });
+    const csv = "﻿" + [head].concat(lines).map((r) => r.map(cell).join(",")).join("\r\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    a.download = `york-english-payments-${today()}.csv`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+
   function accountForm() {
     openForm({
       title: "Your account",
@@ -1491,6 +2018,15 @@
       },
     });
   }
+
+  /* =========================================================
+     Whole-school screens (js/school.js, loaded before this file)
+     ========================================================= */
+  const EXT = (window.YORK_SCHOOL && window.YORK_SCHOOL({
+    root, S, esc, fmtDate, fmtTime, today, addDays, toDate, isoDay, pad, num, byName, round,
+    toast, fail, openForm, renderApp, openView, loadClasses, loadFees, feeNumbers, printDoc, printReceipt,
+    money, kyat, receiptNo, methodName, levelOptions, myRole, isStaff, roleOf, ROLE_NAMES, STUDENT_LEVELS, CLASS_LEVELS, MARKS,
+  })) || { views: {} };
 
   /* =========================================================
      Start

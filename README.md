@@ -119,6 +119,17 @@ The site installs on phones as an app from the browser, with no app store.
 - **Motion** (`js/motion.js`): a scroll progress bar and a gentle parallax on the watermarks. The custom cursor, magnetic buttons, 3D card tilt and mouse-follow pictures were removed in December 2026 because they overlapped; the drawings still float and twinkle.
   Cursor/tilt/magnet run only on mouse or trackpad devices; everything switches off for visitors who prefer reduced motion.
 
+## Security
+
+- **Content Security Policy:** each of the 19 main pages has a `<meta http-equiv="Content-Security-Policy">` near the top. It lets the browser run and connect to only this site, Supabase (`rtxpdgqqhhicylzfoisu.supabase.co`), Formspree (`formspree.io`) and Google Analytics. Anything else, and any code injected into a page, is blocked.
+  - **No inline code.** Put page scripts in `js/pages/<page>.js` (not `<script>…</script>` in the page) and use `data-print` / `data-reload` instead of `onclick="…"` (handled in `js/components.js`). The only inline script allowed is the one-line `document.documentElement.classList.add("js")`, by its hash; if you change it, update the `sha256-…` in every page.
+  - **Adding a new outside service** (a video host, a new form service, a font site): add its address to the right part of the policy in every page, or it won't load.
+  - The policy is not on the standalone pages in `lesson-videos/` and `logo-animation/`, which have their own inline code.
+- **Referrer policy:** `strict-origin-when-cross-origin` on every page, so other sites see only `www.yorkedu.study`, not which page a visitor came from.
+- **New-tab links:** `js/components.js` adds `rel="noopener noreferrer"` to any link that opens a new tab, including ones added later by scripts.
+- **security.txt:** `.well-known/security.txt` tells security researchers to report problems to nest@yorkedu.study. Update its `Expires` date before 11 December 2027.
+- **Not possible here:** GitHub Pages can't send security headers, so a few protections (such as stopping other sites showing this site in a frame) need a host like Cloudflare in front.
+
 ## Google Analytics & cookie banner
 Put the GA4 Measurement ID (e.g. `G-ABC123XYZ`) in `analyticsId` at the top of `js/components.js`.
 When it is set, a consent banner appears for new visitors; analytics cookies are only set after **Accept**

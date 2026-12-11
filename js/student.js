@@ -150,7 +150,7 @@
       render(d);
     } catch (err) {
       if (err.auth) showSignIn(err.message);
-      else root.innerHTML = `<p class="tch-loading">${esc(err.message)} <button class="tch-link" type="button" onclick="location.reload()">Try again</button></p>`;
+      else root.innerHTML = `<p class="tch-loading">${esc(err.message)} <button class="tch-link" type="button" data-reload>Try again</button></p>`;
     }
   }
 
@@ -235,8 +235,9 @@
   function printDoc(title, body, css) {
     const w = window.open("", "_blank");
     if (!w) { alert("Your browser blocked the new window. Please allow pop-ups for this site."); return; }
-    w.document.write(`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>${esc(title)}</title><style>${CSS}${css || ""}</style></head><body>${body}<button class="print" type="button" onclick="window.print()">Print or save as PDF</button></body></html>`);
+    w.document.write(`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>${esc(title)}</title><style>${CSS}${css || ""}</style></head><body>${body}<button class="print" type="button" data-print>Print or save as PDF</button></body></html>`);
     w.document.close();
+    w.document.querySelectorAll("[data-print]").forEach((b) => b.addEventListener("click", () => w.print()));
   }
   const row = (k, v) => (v ? `<tr><th>${k}</th><td>${v}</td></tr>` : "");
   function printReceipt(d, p) {

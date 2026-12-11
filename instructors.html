@@ -2,6 +2,9 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <!-- Security: only this site, Supabase, Formspree and Google Analytics may run or connect. Keep in step with the list in README ("Security"). -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-qOhFsq0QMV2REqNwk5hGH5bZE9SkX6gt6yeyKdYPv+U=' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://rtxpdgqqhhicylzfoisu.supabase.co https://*.google-analytics.com https://*.googletagmanager.com; font-src 'self'; connect-src 'self' https://rtxpdgqqhhicylzfoisu.supabase.co https://formspree.io https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; media-src 'self' data: blob:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Our Instructors — YORK ENGLISH</title>
   <meta name="description" content="YORK ENGLISH Instructor Selection and Quality Standards: the requirements, selection procedure and ongoing review for every instructor, plus our instructor profiles.">
@@ -147,7 +150,7 @@
           </div>
           <footer class="doc-foot">
             <p>Questions about this document? Contact us at <a href="mailto:nest@yorkedu.study">nest@yorkedu.study</a> or through our <a href="contact#enquire">enquiry form</a>.</p>
-            <button class="btn btn--ghost doc-print" type="button" onclick="window.print()">Print or save as PDF</button>
+            <button class="btn btn--ghost doc-print" type="button" data-print>Print or save as PDF</button>
           </footer>
         </article>
       </div>
@@ -249,7 +252,7 @@
   </main>
 
   <footer id="site-footer"></footer>
-  <script src="js/components.js?v=20261211-4"></script>
+  <script src="js/components.js?v=20261211-5"></script>
   <script src="js/main.js?v=20261211-1"></script>
   <script src="js/motion.js?v=20261210-2"></script>
   <script src="js/instructor-card.js?v=1"></script>

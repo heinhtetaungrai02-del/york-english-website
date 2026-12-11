@@ -364,7 +364,7 @@
       await loadClasses();
       if (isStaff() && EXT.views.dashboard) await openView("dashboard");
       else renderApp();
-    } catch (err) { fail(err); if (!err.auth) root.innerHTML = `<p class="tch-loading">Couldn't load the portal. <button class="tch-link" type="button" onclick="location.reload()">Try again</button></p>`; }
+    } catch (err) { fail(err); if (!err.auth) root.innerHTML = `<p class="tch-loading">Couldn't load the portal. <button class="tch-link" type="button" data-reload>Try again</button></p>`; }
   }
 
   async function signOut() {
@@ -1728,8 +1728,9 @@
       <style>body{font-family:Arial,Helvetica,sans-serif;color:#0B1F3A;margin:2rem auto;padding:0 1rem}
       .print{font:inherit;padding:.6rem 1.2rem;border:0;border-radius:8px;background:#0B1F3A;color:#fff;cursor:pointer;margin-top:1rem}
       @media print{.print{display:none}}${css || ""}</style></head><body>${body}
-      <button class="print" type="button" onclick="window.print()">Print or save as PDF</button></body></html>`);
+      <button class="print" type="button" data-print>Print or save as PDF</button></body></html>`);
     w.document.close();
+    w.document.querySelectorAll("[data-print]").forEach((b) => b.addEventListener("click", () => w.print()));
   }
 
   function printReceipt(p) {
@@ -1764,9 +1765,10 @@
         ${row("Note", esc(p.note))}
       </table>
       <p>Thank you for your payment. York English · yorkedu.study · nest@yorkedu.study</p>
-      <button type="button" onclick="window.print()">Print or save as PDF</button>
+      <button type="button" data-print>Print or save as PDF</button>
       </body></html>`);
     w.document.close();
+    w.document.querySelectorAll("[data-print]").forEach((b) => b.addEventListener("click", () => w.print()));
   }
 
   function exportPayments() {

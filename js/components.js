@@ -509,3 +509,28 @@
     window.yorkTrack && window.yorkTrack("lion_roar", { count: n });
   });
 })();
+
+
+/* ---------- Print / reload buttons and safe new-tab links ----------
+   The security policy (Content-Security-Policy in each page) blocks
+   inline onclick="..." code, so buttons use data-print / data-reload
+   instead. Any link that opens a new tab gets rel="noopener" (plus
+   "noreferrer" for other sites), so the other site can't control or
+   see this page. */
+(function () {
+  document.addEventListener("click", (e) => {
+    if (e.target.closest("[data-print]")) { window.print(); return; }
+    if (e.target.closest("[data-reload]")) location.reload();
+  });
+  const fix = (a) => {
+    const rel = new Set((a.rel || "").split(/\s+/).filter(Boolean));
+    rel.add("noopener"); if (a.host && a.host !== location.host) rel.add("noreferrer");
+    a.rel = [...rel].join(" ");
+  };
+  const safeLinks = (root) => {
+    if (root.matches && root.matches('a[target="_blank"]')) fix(root);
+    if (root.querySelectorAll) root.querySelectorAll('a[target="_blank"]').forEach(fix);
+  };
+  safeLinks(document);
+  new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => { if (n.nodeType === 1) safeLinks(n); }))).observe(document.body, { childList: true, subtree: true });
+})();

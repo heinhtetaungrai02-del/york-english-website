@@ -2,6 +2,9 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <!-- Security: only this site, Supabase, Formspree and Google Analytics may run or connect. Keep in step with the list in README ("Security"). -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-qOhFsq0QMV2REqNwk5hGH5bZE9SkX6gt6yeyKdYPv+U=' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://rtxpdgqqhhicylzfoisu.supabase.co https://*.google-analytics.com https://*.googletagmanager.com; font-src 'self'; connect-src 'self' https://rtxpdgqqhhicylzfoisu.supabase.co https://formspree.io https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; media-src 'self' data: blob:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Help Centre — YORK ENGLISH</title>
   <meta name="description" content="Step-by-step help for everything on the YORK ENGLISH website: searching, sending an enquiry, the free level test, courses, quizzes and games, resources, My Progress, the app and your privacy.">
@@ -437,26 +440,9 @@
   </main>
 
   <footer id="site-footer"></footer>
-  <script src="js/components.js?v=20261211-4"></script>
+  <script src="js/components.js?v=20261211-5"></script>
   <script src="js/main.js?v=20261211-1"></script>
   <script src="js/motion.js?v=20261210-2"></script>
-  <script>
-    /* Filter: show only topics that contain every typed word */
-    (function () {
-      const items = Array.from(document.querySelectorAll(".faq .acc-item"));
-      const groups = Array.from(document.querySelectorAll(".faq-group"));
-      const empty = document.querySelector(".faq-empty");
-      const input = document.getElementById("help-q");
-      const filter = () => {
-        const words = input.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
-        items.forEach((it) => { it.hidden = !words.every((w) => it.textContent.toLowerCase().includes(w)); });
-        groups.forEach((g) => { g.hidden = !g.querySelector(".acc-item:not([hidden])"); });
-        empty.classList.toggle("is-shown", groups.every((g) => g.hidden));
-      };
-      input.addEventListener("input", filter);
-      /* Arriving from search (help.html#topic): clear the filter so the topic is visible */
-      window.addEventListener("hashchange", () => { if (input.value) { input.value = ""; filter(); } });
-    })();
-  </script>
+  <script src="js/pages/help.js?v=1"></script>
 </body>
 </html>

@@ -50,7 +50,6 @@
 .tch-form-status.is-ok { color: #0B6B62; }
 
 /* ---------- top bar and layout ---------- */
-.tch-demo-note { background: #FFF6DC; border: 1px solid #F2D58A; color: #6B4A00; border-radius: 10px; padding: .7rem 1rem; font-size: .88rem; margin-bottom: 1rem; }
 .tch-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem 1rem; margin-bottom: 1.2rem; }
 .tch-bar p { margin: 0; color: var(--muted); }
 .tch-bar strong { color: var(--navy); }
@@ -236,7 +235,7 @@
 @media (prefers-reduced-motion: reduce) { .tch-toast { transition: none; } }
 
 @media print {
-  .tch-side, .tch-bar, .tch-tabs, .tch-toolbar, .tch-lesson__actions, .tch-seg, .tch-btn-sm, .tch-demo-note { display: none !important; }
+  .tch-side, .tch-bar, .tch-tabs, .tch-toolbar, .tch-lesson__actions, .tch-seg, .tch-btn-sm { display: none !important; }
   .tch-layout { display: block; }
   .tch-main { box-shadow: none; padding: 0; }
 }
@@ -354,8 +353,6 @@
 .tch-nav button { border: 0; background: none; padding: .55rem .85rem; border-radius: 9px; font-family: var(--f-sub); font-weight: 700; font-size: .8rem; color: var(--navy); cursor: pointer; min-height: 40px; }
 .tch-nav button:hover { background: var(--soft); }
 .tch-nav button.is-on { background: var(--navy); color: #fff; }
-.tch-demo-role { display: inline-flex; align-items: center; gap: .4rem; font-size: .82rem; color: var(--muted); }
-.tch-demo-role select { min-height: 36px; border: 1.5px solid var(--grey-2); border-radius: 8px; padding: 0 .5rem; font: inherit; color: var(--navy); background: #fff; }
 .tch-school { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.4rem; }
 .tch-school .tch-toolbar { margin-bottom: .7rem; }
 .tch-school .tch-toolbar .tch-h { margin: 0; }
@@ -403,4 +400,4 @@
 .tch-news li.is-pinned { border-color: var(--red); }
 .tch-news .tch-class-meta span:last-child { color: var(--muted); font-size: .82rem; }
 .tch-steps { margin: 0; padding-left: 1.2rem; color: #2B3A52; display: grid; gap: .4rem; }
-@media print { .tch-nav, .tch-demo-role { display: none !important; } }
+@media print { .tch-nav { display: none !important; } }

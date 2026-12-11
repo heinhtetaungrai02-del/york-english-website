@@ -12,6 +12,9 @@
 --   attendance   present / late / absent / excused, per lesson and student
 --   homework     homework set for a class (title, due date, top score)
 --   marks        each student's score, "handed in" and comment
+--   class_fees, student_fees, payments
+--                course fees and payments with receipt numbers (school admins only;
+--                see "Fees and payments" at the end)
 --
 -- Who can see what
 --   * Only signed-in teachers. Visitors to the website can't read anything.
@@ -315,3 +318,100 @@ drop policy if exists "instructor photos: teacher removes own" on storage.object
 create policy "instructor photos: teacher removes own" on storage.objects
   for delete to authenticated
   using (bucket_id = 'instructor-photos' and (storage.foldername(name))[1] = auth.uid()::text);
+
+-- =========================================================
+-- Fees and payments (teachers.html → "Fees"; school admins only)
+--   class_fees    the course fee of each class, in Myanmar kyat (MMK)
+--   student_fees  a discount for one student (for example a sibling discount)
+--   payments      every payment received; its receipt number is YE- and the id
+--                 (payment 123 → receipt YE-000123)
+--
+-- Money records are never deleted. A wrong payment is marked "void" with a
+-- reason, so the history stays complete. A student (or class) with payments
+-- can't be deleted either: mark the student as left, or archive the class.
+-- Only school admins (teachers.is_admin) can see or change any of this.
+-- This section can be run on its own.
+-- =========================================================
+create table if not exists public.class_fees (
+  class_id    bigint        primary key references public.classes (id) on delete cascade,
+  fee_mmk     numeric(12,0) not null default 0 check (fee_mmk >= 0 and fee_mmk <= 100000000),
+  updated_at  timestamptz   not null default now()
+);
+
+create table if not exists public.student_fees (
+  student_id   bigint        primary key references public.students (id) on delete cascade,
+  discount_mmk numeric(12,0) not null default 0 check (discount_mmk >= 0 and discount_mmk <= 100000000),
+  note         text          not null default '' check (char_length(note) <= 200),
+  updated_at   timestamptz   not null default now()
+);
+
+create table if not exists public.payments (
+  id           bigint        generated always as identity primary key,
+  -- "restrict": a student with payments can't be deleted by mistake.
+  student_id   bigint        not null references public.students (id) on delete restrict,
+  amount_mmk   numeric(12,0) not null check (amount_mmk > 0 and amount_mmk <= 100000000),
+  paid_on      date          not null default current_date,
+  method       text          not null check (method in ('cash', 'kbzpay', 'wavepay', 'ayapay', 'cbpay', 'bank', 'other')),
+  reference    text          not null default '' check (char_length(reference) <= 60),
+  note         text          not null default '' check (char_length(note) <= 200),
+  void         boolean       not null default false,
+  void_reason  text          not null default '' check (char_length(void_reason) <= 200),
+  recorded_by  uuid          default auth.uid() references public.teachers (id) on delete set null,
+  created_at   timestamptz   not null default now(),
+  constraint payments_void_needs_reason check (not void or char_length(btrim(void_reason)) > 0)
+);
+create index if not exists payments_student_idx on public.payments (student_id);
+create index if not exists payments_paid_on_idx on public.payments (paid_on);
+
+-- A voided payment stays void, with the same reason.
+create or replace function public.payments_keep_void()
+returns trigger language plpgsql set search_path = '' as $$
+begin
+  if old.void and (not new.void or new.void_reason is distinct from old.void_reason) then
+    raise exception 'A voided payment can''t be changed back. Record a new payment instead.';
+  end if;
+  return new;
+end $$;
+drop trigger if exists payments_keep_void on public.payments;
+create trigger payments_keep_void before update on public.payments
+  for each row execute function public.payments_keep_void();
+
+drop trigger if exists class_fees_touch on public.class_fees;
+create trigger class_fees_touch before update on public.class_fees
+  for each row execute function public.touch_updated_at();
+drop trigger if exists student_fees_touch on public.student_fees;
+create trigger student_fees_touch before update on public.student_fees
+  for each row execute function public.touch_updated_at();
+
+alter table public.class_fees   enable row level security;
+alter table public.student_fees enable row level security;
+alter table public.payments     enable row level security;
+
+drop policy if exists "class fees: admins" on public.class_fees;
+create policy "class fees: admins" on public.class_fees
+  for all to authenticated using (public.is_school_admin()) with check (public.is_school_admin());
+
+drop policy if exists "student fees: admins" on public.student_fees;
+create policy "student fees: admins" on public.student_fees
+  for all to authenticated using (public.is_school_admin()) with check (public.is_school_admin());
+
+drop policy if exists "payments: admins read" on public.payments;
+create policy "payments: admins read" on public.payments
+  for select to authenticated using (public.is_school_admin());
+
+-- The person recording a payment is always the signed-in admin.
+drop policy if exists "payments: admins record" on public.payments;
+create policy "payments: admins record" on public.payments
+  for insert to authenticated with check (public.is_school_admin() and recorded_by = auth.uid());
+
+drop policy if exists "payments: admins void" on public.payments;
+create policy "payments: admins void" on public.payments
+  for update to authenticated using (public.is_school_admin()) with check (public.is_school_admin());
+
+-- No delete rights on payments for anyone, and after saving only the note
+-- and the void mark can change (not the amount, date, method or student).
+revoke all on public.class_fees, public.student_fees, public.payments from anon, authenticated;
+grant select, insert, update, delete on public.class_fees, public.student_fees to authenticated;
+grant select on public.payments to authenticated;
+grant insert (student_id, amount_mmk, paid_on, method, reference, note, recorded_by) on public.payments to authenticated;
+grant update (note, void, void_reason) on public.payments to authenticated;

@@ -309,3 +309,42 @@
   .tch-prefix span { padding: .4rem .8rem; white-space: normal; word-break: break-all; }
   .tch-prof__save .btn { width: 100%; }
 }
+
+/* ---------- Fees (school admins) ---------- */
+.tch-fees { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.4rem; }
+.tch-fees .tch-toolbar { margin-bottom: .7rem; }
+.tch-fees .tch-toolbar .tch-h { margin: 0; }
+.tch-fee-pick { margin: 0; min-width: min(100%, 280px); }
+.tch-fee-pick select { min-height: 44px; width: 100%; border: 2px solid var(--grey); border-radius: 10px; padding: 0 .7rem; font: inherit; background: #fff; }
+.tch-kpis { display: grid; gap: .8rem; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+.tch-kpi { background: #fff; border: 1px solid var(--grey); border-top: 4px solid var(--navy); border-radius: 14px; padding: .9rem 1rem; display: grid; gap: .2rem; }
+.tch-kpi--green { border-top-color: #0E8F62; }
+.tch-kpi--red { border-top-color: var(--red); }
+.tch-kpi span { font-family: var(--f-sub); font-weight: 800; font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.tch-kpi strong { font-size: clamp(1.2rem, 2.4vw, 1.5rem); color: var(--navy); font-variant-numeric: tabular-nums; }
+.tch-kpi small { color: var(--muted); font-size: .8rem; }
+.tch-fee-grid { display: grid; gap: 1rem; }
+@media (min-width: 820px) { .tch-fee-grid { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } }
+.tch-chart { display: flex; align-items: stretch; gap: .6rem; height: 190px; padding-top: .4rem; }
+.tch-chart__col { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: .3rem; min-width: 0; }
+.tch-chart__bar { width: 100%; max-width: 46px; min-height: 2px; background: var(--red); border-radius: 6px 6px 0 0; }
+.tch-chart__col:last-child .tch-chart__bar { background: var(--navy); }
+.tch-chart__val { font-size: .75rem; font-weight: 700; color: var(--navy); font-variant-numeric: tabular-nums; }
+.tch-chart__label { font-size: .75rem; color: var(--muted); }
+.tch-fee-set label { display: block; margin-bottom: .4rem; }
+.tch-fee-set__row { display: flex; flex-wrap: wrap; gap: .5rem; }
+.tch-fee-set__row input { flex: 1 1 140px; min-height: 44px; border: 2px solid var(--grey); border-radius: 10px; padding: 0 .7rem; font: inherit; }
+.tch-fee-set .tch-hint { display: block; margin-top: .5rem; }
+.tch-fee-list { list-style: none; margin: 0; padding: 0; }
+.tch-fee-list li { display: flex; justify-content: space-between; gap: .8rem; align-items: center; padding: .45rem 0; border-top: 1px solid var(--line); }
+.tch-fee-list li:first-child { border-top: 0; }
+.tch-fee-list li > span { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tch-table--fees .tch-num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tch-table--fees td small.tch-ref { display: block; font-size: .78rem; color: var(--muted); }
+.tch-table--fees .tch-actions { white-space: nowrap; }
+.tch-table--fees .tch-actions .tch-btn-sm + .tch-btn-sm { margin-left: .3rem; }
+.tch-table tr.is-void .tch-amount { text-decoration: line-through; color: var(--muted); }
+.tch-pill { display: inline-block; padding: .2rem .6rem; border-radius: 999px; font-size: .74rem; font-weight: 700; white-space: nowrap; background: var(--soft); color: var(--muted); }
+.tch-pill.is-paid { background: rgba(14, 143, 98, .14); color: #0A6B49; }
+.tch-pill.is-part { background: #FFF1D6; color: #8A5A00; }
+.tch-pill.is-unpaid { background: rgba(229, 9, 32, .1); color: #B0061A; }

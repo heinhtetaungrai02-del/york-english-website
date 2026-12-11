@@ -54,7 +54,8 @@
     return;
   }
 
-  const cur =(id) => (id === page ? ' aria-current="page"' : "");
+  const SECTION = { whiteboard: "games", play: "games" }; /* sub-pages light up their menu item */
+  const cur = (id) => (id === (SECTION[page] || page) ? ' aria-current="page"' : "");
   const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
   window.YORK_ARROW = arrow;
 
@@ -284,7 +285,7 @@
   document.body.appendChild(veil);
 
   /* FAQ helper chat bubble (js/faq-helper.js) and site search (js/search.js), on every page */
-  ["js/faq-helper.js?v=20261210-2", "js/search.js?v=20261212-2"].forEach((src) => {
+  ["js/faq-helper.js?v=20261210-2", "js/search.js?v=20261212-4"].forEach((src) => {
     const s = document.createElement("script");
     s.src = src;
     s.defer = true;

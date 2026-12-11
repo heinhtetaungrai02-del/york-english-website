@@ -433,6 +433,43 @@
     clearTimeout(noteT); noteT = setTimeout(() => { noteEl.hidden = true; }, 3800);
   }
 
+  /* ---------- teachers: start a board right here ----------
+     Uses the teacher portal's sign-in in this browser (localStorage
+     "york-tch-session" and the device key "york-tch-device"). If the
+     sign-in is missing or about to run out, the portal signs in or
+     refreshes it and sends the teacher back to whiteboard?start=1. */
+  const SIGN_IN = "teachers?go=whiteboard";
+  function teacherSession() {
+    try { const s = JSON.parse(localStorage.getItem("york-tch-session") || "null"); return s && s.access_token && s.user && s.user.id ? s : null; }
+    catch (e) { return null; }
+  }
+  async function startBoard(cameBack) {
+    const s = teacherSession();
+    const fresh = s && Number(s.expires_at) - 60 > Date.now() / 1000;
+    if (!fresh) {
+      if (!cameBack) { location.href = SIGN_IN; return null; }
+      throw new Error("Please sign in to the Teacher portal again, then come back.");
+    }
+    let dev = "";
+    try { dev = (JSON.parse(localStorage.getItem("york-tch-device") || "{}") || {})[s.user.id] || ""; } catch (e) { /* none */ }
+    const headers = { apikey: CFG.key, Authorization: `Bearer ${s.access_token}`, "Content-Type": "application/json" };
+    if (dev) headers["x-york-device"] = dev;
+    let r;
+    try { r = await fetch(`${CFG.url.replace(/\/$/, "")}/rest/v1/rpc/wb_host_create`, { method: "POST", headers, body: "{}" }); }
+    catch (e) { throw new Error("No connection. Check your internet."); }
+    const d = await r.json().catch(() => null);
+    if (!r.ok) {
+      const msg = (d && (d.message || d.hint)) || "";
+      if ((r.status === 401 || /sign in again|JWT/i.test(msg)) && !cameBack) { location.href = SIGN_IN; return null; }
+      if (/wb_|schema cache|does not exist|PGRST20/i.test(msg)) throw new Error("Shared boards need a one-time database update. Please ask the school admin.");
+      throw new Error(msg || "Couldn't start a board. Please try again.");
+    }
+    keepRoom(d.pin, { token: d.token, host: true, at: Date.now() });
+    await enter(d.pin);
+    openPanel();
+    return d.pin;
+  }
+
   /* The board's own link: opening it joins straight away. */
   const linkFor = (pin) => `${location.origin}${location.pathname}?code=${pin}`;
   const linkBox = (pin) => `
@@ -468,7 +505,13 @@
           <button class="btn" type="submit">Join</button></div>
           <p class="wb-err" data-p-err role="alert"></p>
         </form>
-        <p class="wb-small">Teachers: start a shared board in the <a href="teachers">Teacher portal</a> → York Whiteboard. Your own board stays saved here.</p>`;
+        <div class="wb-teach">
+          ${teacherSession() ? `<button type="button" class="btn btn--navy" data-p="start">Start a shared board</button>
+          <p class="wb-small">You're signed in as a teacher. You'll get a code and a link to send your class.</p>`
+          : `<p class="wb-small"><strong>Teacher?</strong> <a href="teachers?go=whiteboard">Sign in to start a shared board</a>. You'll come straight back here.</p>`}
+          <p class="wb-err" data-p-terr role="alert"></p>
+        </div>
+        <p class="wb-small">Your own board stays saved here.</p>`;
     } else if (room.host) {
       panel.innerHTML = `${close}
         <h2 id="wb-panel-title">Your shared board</h2>
@@ -516,6 +559,13 @@
     const a = b.dataset.p;
     if (a === "close") return closePanel();
     if (a === "copy") return copyLink();
+    if (a === "start") {
+      const terr = panel.querySelector("[data-p-terr]");
+      b.disabled = true; b.textContent = "Starting…";
+      try { await startBoard(false); }
+      catch (ex) { if (terr) terr.textContent = ex.message; b.disabled = false; b.textContent = "Start a shared board"; }
+      return;
+    }
     if (a === "sharelink") { try { await navigator.share({ title: "York Whiteboard", text: `Join our class board. Code ${fmtPin(room.pin)}`, url: linkFor(room.pin) }); } catch (ex) { /* closed */ } return; }
     if (a === "leave") { closePanel(); return leave(); }
     if (a === "clearall") { closePanel(); return actions.clear(); }
@@ -619,9 +669,15 @@
   syncButtons();
   fit();
 
-  /* Opened with ?code=123456 (the teacher portal opens it like this). */
-  const code = new URLSearchParams(location.search).get("code");
-  if (code) enter(code).catch((e) => {
+  /* Opened with ?code=123456 (a board's link), or ?start=1 (a teacher
+     coming back from signing in: start a board straight away). */
+  const qs = new URLSearchParams(location.search);
+  const code = qs.get("code");
+  if (qs.get("start") === "1") {
+    try { history.replaceState(null, "", location.pathname); } catch (e) { /* file:// */ }
+    if (!teacherSession()) openPanel();
+    else startBoard(true).catch((e) => { openPanel(); const t = panel.querySelector("[data-p-terr]"); if (t) t.textContent = e.message; });
+  } else if (code) enter(code).catch((e) => {
     leave(); openPanel();
     const err = panel.querySelector("[data-p-err]"), i = panel.querySelector("input");
     if (err) err.textContent = e.message;

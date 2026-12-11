@@ -8,6 +8,7 @@
 .tch-loading { padding: 3rem 0; text-align: center; color: var(--muted); }
 .tch-muted { color: var(--muted); }
 .tch-small { font-size: .82rem; color: var(--muted); margin-top: .8rem; }
+.tch-go { margin: .2rem 0 1rem; padding: .7rem .9rem; border-radius: 12px; background: #EEF4FF; color: var(--navy); font-size: .92rem; }
 .tch-pre { white-space: pre-wrap; }
 .tch a { color: var(--navy); font-weight: 600; }
 

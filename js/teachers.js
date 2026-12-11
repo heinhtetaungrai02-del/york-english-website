@@ -100,6 +100,9 @@
       return d;
     }
     async function token() {
+      // Another tab (the portal or York Whiteboard) may have refreshed the sign-in already.
+      const stored = store.get(KEY, null);
+      if (stored && session && stored.refresh_token !== session.refresh_token && stored.expires_at >= session.expires_at) session = stored;
       if (!session) throw new AuthError();
       if (session.expires_at - 60 < Date.now() / 1000) {
         refreshing = refreshing || auth("token?grant_type=refresh_token", { refresh_token: session.refresh_token })
@@ -307,6 +310,7 @@
         ${lion}
         <h2>${reset ? "Reset your password" : "Teacher sign in"}</h2>
         <p class="tch-muted">${reset ? "Enter your email and we'll send you a link to choose a new password." : "For York English teachers. Use the email your invitation was sent to."}</p>
+        ${goTo && !reset ? `<p class="tch-go">After you sign in, we'll take you straight to <strong>${esc(GO[goTo])}</strong>.</p>` : ""}
         <form class="tch-form" novalidate>
           <div class="field">
             <label for="tch-email">Email</label>
@@ -438,6 +442,20 @@
   }
 
   /* =========================================================
+     "Go to" links: teachers?go=quiz | board | whiteboard
+     York Games and York Whiteboard link here so a teacher lands on
+     the right place after signing in (or straight away if signed in).
+     Only these fixed names are accepted.
+     ========================================================= */
+  const GO = { quiz: "York Quiz Live", board: "York Whiteboard", whiteboard: "York Whiteboard" };
+  const goTo = (() => { const g = new URLSearchParams(location.search).get("go"); return GO[g] ? g : ""; })();
+  function clearGo() {
+    const q = new URLSearchParams(location.search); q.delete("go");
+    const rest = q.toString();
+    try { history.replaceState(null, "", location.pathname + (rest ? `?${rest}` : "") + location.hash); } catch (e) { /* ignore */ }
+  }
+
+  /* =========================================================
      Signed in
      ========================================================= */
   async function enter() {
@@ -456,8 +474,10 @@
         root.querySelector("[data-out]").addEventListener("click", signOut);
         return;
       }
+      if (goTo === "whiteboard") { location.replace("whiteboard?start=1"); return; }
       await loadClasses();
-      if (isStaff() && EXT.views.dashboard) await openView("dashboard");
+      if (goTo && EXT.views[goTo] && navItems().some((n) => n.id === goTo)) { clearGo(); await openView(goTo); }
+      else if (isStaff() && EXT.views.dashboard) await openView("dashboard");
       else renderApp();
     } catch (err) { fail(err); if (!err.auth) root.innerHTML = `<p class="tch-loading">Couldn't load the portal. <button class="tch-link" type="button" data-reload>Try again</button></p>`; }
   }

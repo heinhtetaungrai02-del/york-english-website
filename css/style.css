@@ -928,6 +928,11 @@ table.simple th { font-family: var(--f-sub); font-size: .72rem; letter-spacing: 
 .consent a { color: var(--red); font-weight: 600; }
 .consent-actions { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; margin-top: .9rem; }
 .consent-actions .btn { min-height: 48px; padding: .6rem 1rem; font-size: .8rem; }
+.site-footer .foot-trust { flex-basis: 100%; list-style: none; margin: 0 0 .6rem; padding: 0; display: flex; flex-wrap: wrap; gap: .6rem; }
+.foot-trust li > span, .foot-trust a { display: flex; align-items: center; gap: .55rem; padding: .5rem .85rem; border: 1px solid rgba(255,255,255,.14); border-radius: 999px; background: rgba(255,255,255,.04); color: #C9D3E0; font-size: .78rem; text-decoration: none; }
+.foot-trust a:hover { color: #fff; background: rgba(255,255,255,.09); }
+.foot-trust svg { width: 16px; height: 16px; flex: none; color: #5FD3C6; }
+.foot-trust b { color: #fff; font-weight: 700; }
 .foot-credit { flex-basis: 100%; margin: 0; font-size: .78rem; color: inherit; }
 .foot-legal { display: inline-flex; gap: 1.2rem; align-items: center; }
 .foot-legal button { background: none; border: 0; padding: 0; color: inherit; font: inherit; text-decoration: none; cursor: pointer; }

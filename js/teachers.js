@@ -166,6 +166,31 @@
       remove: (table, id) => rest(`${table}?id=eq.${id}`, { method: "DELETE" }),
       upsert: (table, rows, onConflict) => rest(`${table}?on_conflict=${onConflict}`, { method: "POST", body: rows, prefer: "resolution=merge-duplicates,return=representation" }),
       saveName: (name) => rest(`teachers?id=eq.${session.user.id}`, { method: "PATCH", body: { full_name: name }, prefer: "return=representation" }).then((r) => r[0]),
+
+      /* ---------- my profile on the website ---------- */
+      myProfile: () => rest(`instructor_profiles?select=*&teacher_id=eq.${session.user.id}`).then((r) => (r && r[0]) || null),
+      saveProfile: (row) => rest("instructor_profiles?on_conflict=teacher_id", {
+        method: "POST", body: [Object.assign({}, row, { teacher_id: session.user.id })], prefer: "resolution=merge-duplicates,return=representation",
+      }).then((r) => r[0]),
+      photoUrl: (path) => (path ? `${base}/storage/v1/object/public/instructor-photos/${path.split("/").map(encodeURIComponent).join("/")}` : ""),
+      async uploadPhoto(blob) {
+        const path = `${session.user.id}/photo-${Date.now()}.jpg`;
+        const t = await token();
+        let r;
+        try {
+          r = await fetch(`${base}/storage/v1/object/instructor-photos/${path}`, {
+            method: "POST", headers: { apikey: cfg.key, Authorization: `Bearer ${t}`, "Content-Type": "image/jpeg", "x-upsert": "true" }, body: blob,
+          });
+        } catch (e) { throw new Error("No connection. Check your internet and try again."); }
+        if (r.status === 401) { keep(null); throw new AuthError("Your session has ended. Please sign in again."); }
+        if (!r.ok) { const d = await r.json().catch(() => ({})); throw new Error(d.message || d.error || "Couldn't upload the photo. Please try again."); }
+        return path;
+      },
+      async removePhoto(path) {
+        if (!path) return;
+        const t = await token();
+        await fetch(`${base}/storage/v1/object/instructor-photos/${path}`, { method: "DELETE", headers: { apikey: cfg.key, Authorization: `Bearer ${t}` } }).catch(() => {});
+      },
     };
   }
 
@@ -228,6 +253,11 @@
       teacher: () => wait(teacherRow),
       saveName: (name) => { teacherRow.full_name = name; return wait(teacherRow); },
       setPassword: async () => { throw new Error("Passwords can't be changed in the demo."); },
+      myProfile: () => wait(D.profile || null),
+      saveProfile: (row) => { D.profile = Object.assign({}, D.profile, row, { updated_at: new Date().toISOString() }); return wait(D.profile); },
+      photoUrl: (path) => path,
+      uploadPhoto: (blob) => new Promise((res) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.readAsDataURL(blob); }),
+      removePhoto: async () => {},
       list(table, q) {
         const qq = q || {};
         let rows = D[table].filter((r) => match(r, qq));
@@ -282,6 +312,8 @@
     lessonId: null,
     homeworkId: null,
     lessonFilter: "upcoming",
+    view: "classes",
+    profile: null,
   };
   const cls = () => S.classes.find((c) => c.id === S.classId);
   const activeStudents = () => S.students.filter((s) => s.active).sort(byName);
@@ -505,11 +537,12 @@
       <div class="tch-bar">
         <p>Signed in as <strong>${esc(name)}</strong>${S.teacher.is_admin ? ' <span class="tch-chip tch-chip--navy">School admin</span>' : ""}</p>
         <div class="tch-bar__actions">
+          <button class="tch-btn-sm${S.view === "profile" ? " is-on" : ""}" type="button" data-my-profile${S.view === "profile" ? ' aria-current="page"' : ""}>My website profile</button>
           <button class="tch-btn-sm" type="button" data-account>Account</button>
           <button class="tch-btn-sm" type="button" data-signout>${S.api.demo ? "Leave demo" : "Sign out"}</button>
         </div>
       </div>
-      <div class="tch-layout">
+      ${S.view === "profile" ? profileView() : `<div class="tch-layout">
         <aside class="tch-side" aria-label="Your classes">
           <h2 class="tch-h">Classes</h2>
           <ul class="tch-classes">
@@ -525,8 +558,9 @@
           ${hasArchived ? `<label class="tch-check"><input type="checkbox" data-archived${S.showArchived ? " checked" : ""}> Show archived classes</label>` : ""}
         </aside>
         <section class="tch-main" aria-live="polite">${S.classId ? classView() : emptyView()}</section>
-      </div>`;
+      </div>`}`;
     wireApp();
+    if (S.view === "profile") wireProfile();
   }
 
   function emptyView() {
@@ -775,6 +809,10 @@
     const on = (sel, fn) => root.querySelectorAll(sel).forEach((el) => el.addEventListener("click", (e) => fn(el, e)));
     on("[data-signout]", signOut);
     on("[data-account]", accountForm);
+    on("[data-my-profile]", openProfile);
+    on("[data-back-classes]", () => {
+      if (S.dirty && !confirm("Leave without saving your profile changes?")) return;
+      S.view = "classes"; S.dirty = false; renderApp(); window.scrollTo(0, root.getBoundingClientRect().top + window.scrollY - 100); });
     on("[data-new-class]", () => classForm());
     on("[data-edit-class]", () => classForm(cls()));
     on("[data-class]", async (el) => {
@@ -1136,6 +1174,303 @@
       } : null,
       deleteLabel: "Delete homework",
       confirmDelete: h ? `Delete “${h.title}” and all its marks? This can't be undone.` : "",
+    });
+  }
+
+  /* =========================================================
+     My website profile (the teacher's card on instructors.html)
+     ========================================================= */
+  const CARD = window.YORK_INSTRUCTOR_CARD;
+  const SLUG_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+  const slugify = (s) => String(s || "").normalize("NFKD").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40).replace(/-+$/, "");
+  const copyOf = (x) => JSON.parse(JSON.stringify(x));
+  const blankProfile = () => ({
+    slug: "", display_name: S.teacher.full_name || "", role: "", location: "", flag: "", colour: "#E50920", photo_path: "",
+    about: "", stats: [], qualifications: [], courses: [], published: false,
+  });
+
+  async function openProfile() {
+    if (!CARD) { toast("The profile editor didn't load. Please refresh the page.", true); return; }
+    S.view = "profile";
+    root.innerHTML = '<p class="tch-loading">Loading your profile…</p>';
+    try {
+      S.profile = await S.api.myProfile();
+      S.webCards = S.profile ? [] : await CARD.fromWebsite().catch(() => []);
+    } catch (err) { S.view = "classes"; renderApp(); fail(err); return; }
+    S.draft = S.profile ? copyOf(S.profile) : blankProfile();
+    S.dirty = false;
+    renderApp();
+    window.scrollTo(0, root.getBoundingClientRect().top + window.scrollY - 100);
+  }
+
+  let qualN = 0;
+  function qualRow(q) {
+    const v = q || {}, n = ++qualN;
+    return `
+      <div class="tch-qual" data-qual>
+        <div class="field"><label for="tch-q${n}-t">Qualification<span class="req" aria-hidden="true"> *</span></label><input id="tch-q${n}-t" name="q-title" maxlength="120" value="${esc(v.title)}" placeholder="e.g. Master of Arts (MA) in English" autocomplete="off"></div>
+        <div class="field"><label for="tch-q${n}-p">University or organisation</label><input id="tch-q${n}-p" name="q-place" maxlength="120" value="${esc(v.place)}" placeholder="e.g. University of Yangon, Myanmar" autocomplete="off"></div>
+        <div class="field tch-half"><label for="tch-q${n}-b">Highlight (dark tag)</label><input id="tch-q${n}-b" name="q-badge" maxlength="40" value="${esc(v.badge)}" placeholder="e.g. GPA 3.8 / 4.0" autocomplete="off"></div>
+        <div class="field tch-half"><label for="tch-q${n}-d">Date (red tag)</label><input id="tch-q${n}-d" name="q-date" maxlength="40" value="${esc(v.date)}" placeholder="e.g. Graduation: 2025" autocomplete="off"></div>
+        <button class="tch-btn-sm tch-btn-danger" type="button" data-qual-remove>Remove</button>
+      </div>`;
+  }
+
+  function profileView() {
+    const d = S.draft, p = S.profile;
+    const shown = p && p.published;
+    const stats = [0, 1].map((i) => d.stats[i] || {});
+    const photo = S.api.photoUrl(d.photo_path);
+    const linkName = (p && p.slug) || "";
+    return `
+      <div class="tch-prof">
+        <header class="tch-prof__head">
+          <button class="tch-link" type="button" data-back-classes>← Back to my classes</button>
+          <h2 class="tch-title">My website profile</h2>
+          <p>This is your instructor profile on the <a href="instructors.html" target="_blank" rel="noopener">Our instructors</a> page, like your own profile page. Fill it in, look at the preview, then save.</p>
+          <p class="tch-class-meta">
+            ${!p ? '<span class="tch-chip">Not saved yet</span>' : shown ? '<span class="tch-chip tch-chip--green">On the website</span>' : '<span class="tch-chip">Hidden from the website</span>'}
+            ${shown ? `<a href="instructors.html#${esc(linkName)}" target="_blank" rel="noopener">See it on the website ↗</a>` : ""}
+            ${p && p.updated_at ? `<span>Last saved ${esc(fmtDate(p.updated_at.slice(0, 10), true))}</span>` : ""}
+          </p>
+        </header>
+
+        ${!p && S.webCards && S.webCards.length ? `
+        <div class="tch-box tch-prof__start">
+          <h3 class="tch-h">Already on the website?</h3>
+          <p>If one of these profiles is yours, start from it instead of typing everything again.</p>
+          <div class="tch-prof__start-row">
+            <label class="sr-only" for="tch-start">Profile on the website</label>
+            <select id="tch-start" data-start-pick>${S.webCards.map((c, i) => `<option value="${i}">${esc(c.display_name)}${c.role ? ` (${esc(c.role)})` : ""}</option>`).join("")}</select>
+            <button class="btn btn--navy" type="button" data-start-use>Use this profile</button>
+          </div>
+        </div>` : ""}
+
+        <form class="tch-prof__form" data-profile-form novalidate>
+          <fieldset class="tch-box">
+            <legend class="tch-h">Photo</legend>
+            <div class="tch-photo">
+              <div class="tch-photo__img" style="--tp:${esc(d.colour)}" data-photo-show>${photo ? `<img src="${esc(photo)}" alt="Your photo">` : `<span>${esc((d.display_name || "?").charAt(0).toUpperCase())}</span>`}</div>
+              <div class="tch-photo__btns">
+                <label class="btn btn--navy tch-file">${photo ? "Change photo" : "Upload a photo"}<input type="file" accept="image/jpeg,image/png,image/webp,image/*" data-photo></label>
+                ${photo ? '<button class="tch-btn-sm" type="button" data-photo-remove>Remove photo</button>' : ""}
+                <small class="tch-hint">A clear, friendly photo of your face works best. We cut it to a square and make it smaller.</small>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset class="tch-box">
+            <legend class="tch-h">About you</legend>
+            <div class="tch-grid">
+              <div class="field tch-half"><label for="tch-p-name">Name shown on the website<span class="req" aria-hidden="true"> *</span></label><input id="tch-p-name" name="display_name" maxlength="60" required value="${esc(d.display_name)}" autocomplete="name"></div>
+              <div class="field tch-half"><label for="tch-p-role">Job title</label><input id="tch-p-role" name="role" maxlength="80" value="${esc(d.role)}" placeholder="e.g. English Language Instructor" autocomplete="off"></div>
+              <div class="field tch-half"><label for="tch-p-loc">City and country</label><input id="tch-p-loc" name="location" maxlength="80" value="${esc(d.location)}" placeholder="e.g. Yangon, Myanmar" autocomplete="off"></div>
+              <div class="field tch-half"><label for="tch-p-flag">Flag next to your name</label><select id="tch-p-flag" name="flag"><option value="">No flag</option><option value="mm"${d.flag === "mm" ? " selected" : ""}>Myanmar</option></select></div>
+            </div>
+            <div class="field">
+              <span class="tch-label" id="tch-p-colour">Your colour</span>
+              <div class="tch-swatches" role="radiogroup" aria-labelledby="tch-p-colour">
+                ${CARD.COLOURS.map((c) => `<label class="tch-swatch" style="--sw:${c.v}" title="${esc(c.label)}"><input type="radio" name="colour" value="${c.v}"${d.colour.toUpperCase() === c.v ? " checked" : ""}><span class="sr-only">${esc(c.label)}</span></label>`).join("")}
+              </div>
+            </div>
+            <div class="field"><label for="tch-p-about">About me</label><textarea id="tch-p-about" name="about" rows="7" maxlength="3000" placeholder="Who you are, what you studied, how you teach and what learners can expect in your classes.">${esc(d.about)}</textarea><small class="tch-hint">Leave an empty line between paragraphs.</small></div>
+          </fieldset>
+
+          <fieldset class="tch-box">
+            <legend class="tch-h">Two numbers about you</legend>
+            <p class="tch-hint">Shown in big boxes under your name. Leave empty if you don't want them.</p>
+            ${stats.map((st, i) => `
+            <div class="tch-grid">
+              <div class="field tch-half"><label for="tch-p-sv${i}">Number</label><input id="tch-p-sv${i}" name="stat-value-${i}" maxlength="8" value="${esc(st.value)}" placeholder="${i ? "e.g. 3.8" : "e.g. 5"}" autocomplete="off"></div>
+              <div class="field tch-half"><label for="tch-p-sl${i}">What it means</label><input id="tch-p-sl${i}" name="stat-label-${i}" maxlength="40" value="${esc(st.label)}" placeholder="${i ? "e.g. GPA (out of 4.0)" : "e.g. Years teaching English"}" autocomplete="off"></div>
+            </div>`).join("")}
+          </fieldset>
+
+          <fieldset class="tch-box">
+            <legend class="tch-h">Qualifications</legend>
+            <p class="tch-hint">Degrees, certificates and English level. Newest first.</p>
+            <div class="tch-quals" data-quals>${d.qualifications.map(qualRow).join("")}</div>
+            <button class="tch-btn-sm" type="button" data-qual-add>+ Add a qualification</button>
+          </fieldset>
+
+          <fieldset class="tch-box">
+            <legend class="tch-h">Courses I teach</legend>
+            <div class="tch-courses">
+              ${CARD.COURSES.map((c) => `<label class="tch-check"><input type="checkbox" name="courses" value="${c.id}"${d.courses.includes(c.id) ? " checked" : ""}> ${esc(c.name)}</label>`).join("")}
+            </div>
+          </fieldset>
+
+          <fieldset class="tch-box">
+            <legend class="tch-h">On the website</legend>
+            <div class="field">
+              <label for="tch-p-slug">Link name<span class="req" aria-hidden="true"> *</span></label>
+              <div class="tch-prefix"><span>yorkedu.study/instructors.html#</span><input id="tch-p-slug" name="slug" maxlength="40" value="${esc(d.slug)}" placeholder="your-name" autocomplete="off" spellcheck="false"></div>
+              <small class="tch-hint">Small letters, numbers and dashes only, for example “aye-chan”. It's the link to your profile.</small>
+            </div>
+            <label class="tch-check tch-check--field tch-publish"><input type="checkbox" name="published"${d.published ? " checked" : ""}> <span><strong>Show my profile on the website</strong><br><small>Untick to hide it. You can change this any time.</small></span></label>
+          </fieldset>
+
+          <div class="tch-prof__save">
+            <p class="tch-form-status" role="status" aria-live="polite" data-profile-status></p>
+            <button class="btn" type="submit">Save profile</button>
+          </div>
+        </form>
+
+        <section class="tch-prof__preview" aria-labelledby="tch-prev-h">
+          <h3 class="tch-h" id="tch-prev-h">Preview: how visitors will see it</h3>
+          <div data-preview></div>
+        </section>
+      </div>`;
+  }
+
+  function readProfile(form) {
+    const el = form.elements;
+    const val = (n) => (el[n] ? el[n].value.trim() : "");
+    const colour = form.querySelector('input[name="colour"]:checked');
+    return Object.assign({}, S.draft, {
+      display_name: val("display_name"),
+      role: val("role"),
+      location: val("location"),
+      flag: val("flag"),
+      colour: colour ? colour.value : S.draft.colour,
+      about: el.about.value.replace(/\r/g, "").trim(),
+      stats: [0, 1].map((i) => ({ value: val(`stat-value-${i}`), label: val(`stat-label-${i}`) })).filter((s) => s.value || s.label),
+      qualifications: [...form.querySelectorAll("[data-qual]")].map((r) => ({
+        title: r.querySelector('[name="q-title"]').value.trim(),
+        place: r.querySelector('[name="q-place"]').value.trim(),
+        badge: r.querySelector('[name="q-badge"]').value.trim(),
+        date: r.querySelector('[name="q-date"]').value.trim(),
+      })).filter((q) => q.title || q.place || q.badge || q.date),
+      courses: [...form.querySelectorAll('input[name="courses"]:checked')].map((c) => c.value),
+      slug: val("slug").toLowerCase(),
+      published: el.published.checked,
+    });
+  }
+
+  function drawPreview() {
+    const box = root.querySelector("[data-preview]");
+    if (!box) return;
+    box.innerHTML = CARD.render(S.draft, S.api.photoUrl(S.draft.photo_path));
+    const card = box.querySelector("article");
+    if (card) card.removeAttribute("id");
+    box.querySelectorAll("a").forEach((a) => { a.target = "_blank"; a.rel = "noopener"; });
+  }
+
+  /* Cut the photo to a square, at most 600 × 600, as a JPEG. */
+  function squarePhoto(file) {
+    return new Promise((res, rej) => {
+      if (!/^image\//.test(file.type)) { rej(new Error("Please choose a photo (JPG or PNG).")); return; }
+      if (file.size > 15e6) { rej(new Error("That photo is too big. Please choose one under 15 MB.")); return; }
+      const url = URL.createObjectURL(file), img = new Image();
+      img.onload = () => {
+        const side = Math.min(img.naturalWidth, img.naturalHeight), out = Math.min(600, side);
+        const c = document.createElement("canvas"); c.width = c.height = out;
+        const x = c.getContext("2d");
+        x.fillStyle = "#fff"; x.fillRect(0, 0, out, out);
+        x.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, out, out);
+        URL.revokeObjectURL(url);
+        c.toBlob((b) => (b ? res(b) : rej(new Error("Couldn't read that photo."))), "image/jpeg", 0.86);
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); rej(new Error("Couldn't read that photo. Please try a JPG or PNG.")); };
+      img.src = url;
+    });
+  }
+
+  function wireProfile() {
+    const form = root.querySelector("[data-profile-form]");
+    if (!form) return;
+    const status = form.querySelector("[data-profile-status]");
+    const say = (msg, bad) => { status.className = `tch-form-status${bad ? " is-bad" : ""}`; status.textContent = msg; };
+    const slugBox = form.elements.slug;
+    const autoSlug = !S.profile && !S.draft.slug;
+    const update = () => {
+      if (autoSlug && !slugBox.dataset.touched) slugBox.value = slugify(form.elements.display_name.value);
+      S.draft = readProfile(form);
+      S.dirty = true;
+      drawPreview();
+    };
+    if (autoSlug) slugBox.value = slugify(S.draft.display_name);
+    S.draft = readProfile(form);
+    drawPreview();
+
+    slugBox.addEventListener("input", () => { slugBox.dataset.touched = "1"; });
+    form.addEventListener("input", update);
+    form.addEventListener("change", update);
+
+    const quals = form.querySelector("[data-quals]");
+    form.querySelector("[data-qual-add]").addEventListener("click", () => {
+      if (quals.children.length >= 10) { say("You can add up to 10 qualifications.", true); return; }
+      quals.insertAdjacentHTML("beforeend", qualRow());
+      quals.lastElementChild.querySelector("input").focus();
+      update();
+    });
+    quals.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-qual-remove]");
+      if (!b) return;
+      b.closest("[data-qual]").remove();
+      update();
+    });
+
+    const usePick = root.querySelector("[data-start-use]");
+    if (usePick) usePick.addEventListener("click", () => {
+      const card = S.webCards[Number(root.querySelector("[data-start-pick]").value)];
+      if (!card) return;
+      S.draft = Object.assign(blankProfile(), copyOf(card), { published: true });
+      S.webCards = [];
+      S.dirty = true;
+      renderApp();
+      toast(`Copied “${card.display_name}”. Check it, add a photo, then save.`);
+    });
+
+    const pickPhoto = form.querySelector("[data-photo]");
+    pickPhoto.addEventListener("change", async () => {
+      const file = pickPhoto.files && pickPhoto.files[0];
+      if (!file) return;
+      say("Uploading your photo…");
+      try {
+        const path = await S.api.uploadPhoto(await squarePhoto(file));
+        S.draft = Object.assign(readProfile(form), { photo_path: path });
+        S.dirty = true;
+        const y = window.scrollY; renderApp(); window.scrollTo(0, y);
+        toast("Photo added. Press “Save profile” to keep it.");
+      } catch (err) { if (err.auth) { fail(err); return; } say(err.message, true); }
+      pickPhoto.value = "";
+    });
+    const removePhoto = form.querySelector("[data-photo-remove]");
+    if (removePhoto) removePhoto.addEventListener("click", () => {
+      S.draft = Object.assign(readProfile(form), { photo_path: "" });
+      S.dirty = true;
+      const y = window.scrollY; renderApp(); window.scrollTo(0, y);
+    });
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const d = readProfile(form);
+      if (!d.display_name) { say("Please fill in your name.", true); form.elements.display_name.focus(); return; }
+      if (!SLUG_RE.test(d.slug) || d.slug.length < 2) { say("Please write a link name with small letters, numbers and dashes, for example “aye-chan”.", true); slugBox.focus(); return; }
+      if (d.qualifications.some((q) => !q.title)) { say("Each qualification needs a name. Fill it in or remove the row.", true); return; }
+      const btn = form.querySelector('button[type="submit"]');
+      btn.disabled = true; say("Saving…");
+      const oldPhoto = S.profile && S.profile.photo_path;
+      const row = {
+        slug: d.slug, display_name: d.display_name, role: d.role, location: d.location, flag: d.flag, colour: d.colour,
+        photo_path: d.photo_path || "", about: d.about, stats: d.stats, qualifications: d.qualifications, courses: d.courses, published: d.published,
+      };
+      try {
+        S.profile = await S.api.saveProfile(row);
+        if (oldPhoto && oldPhoto !== S.profile.photo_path) S.api.removePhoto(oldPhoto);
+        S.draft = copyOf(S.profile);
+        S.dirty = false;
+        const y = window.scrollY; renderApp(); window.scrollTo(0, y);
+        toast(S.profile.published ? "Saved. Your profile is on the website now." : "Saved. Your profile is hidden from the website.");
+      } catch (err) {
+        btn.disabled = false;
+        if (err.auth) { fail(err); return; }
+        const m = String(err.message || "");
+        if (/slug/.test(m) && /duplicate|unique/i.test(m)) say("Another teacher already uses that link name. Please choose a different one.", true);
+        else if (/check constraint/i.test(m)) say("Something in the profile is too long or not allowed. Please shorten it and try again.", true);
+        else say(m || "Couldn't save. Please try again.", true);
+      }
     });
   }
 

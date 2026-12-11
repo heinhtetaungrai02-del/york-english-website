@@ -462,6 +462,9 @@ main { animation: page-in .6s var(--ease) both; }
   display: grid; place-items: center; width: 132px; height: 132px; margin: 0 auto 1.2rem; border-radius: 50%; background: var(--tp); color: #fff;
   font-family: var(--f-display); font-size: 4.2rem; line-height: 1; box-shadow: 0 0 0 6px var(--navy), 0 0 0 9px rgba(255,255,255,.85);
 }
+.tp-av--photo { display: block; object-fit: cover; background: var(--navy); }
+.tp-portal-note { margin: 1.4rem 0 0; font-size: .86rem; color: var(--muted); text-align: center; }
+.tp-portal-note a { color: var(--navy); font-weight: 700; }
 .tp-side h3 { font-family: var(--f-display); font-weight: 400; font-size: 2.6rem; line-height: 1; text-transform: uppercase; }
 .tp-side h3 .flag { margin-left: .3rem; position: relative; top: -4px; box-shadow: 0 0 0 1.5px rgba(255,255,255,.6); }
 .tp-role { margin: .45rem 0 0; font-family: var(--f-sub); font-weight: 700; font-size: .74rem; letter-spacing: .12em; text-transform: uppercase; color: rgba(255,255,255,.72); }

@@ -65,6 +65,7 @@
         </nav>
         <div class="header-actions">
           <button class="search-btn" type="button" data-search-open aria-label="Search the website" title="Search (/)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
+          <a class="search-btn teacher-btn" href="teachers.html" aria-label="Teacher login" title="Teacher login"${cur("teachers")}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></a>
           <a class="btn header-cta" href="contact.html#enquire">Enquire ${arrow}</a>
           <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open menu"><span></span></button>
         </div>
@@ -80,6 +81,7 @@
       <div class="mm-foot">
         <a class="mm-app" href="app.html"><img src="assets/img/icon-192.png" alt="" width="22" height="22"> Get the app</a>
         <a href="help.html"${cur("help")}>Help Centre</a>
+        <a href="teachers.html"${cur("teachers")}>Teacher login</a>
         <a href="mailto:${SITE.email}">${SITE.email}</a>
       </div>`;
     header.after(mm);

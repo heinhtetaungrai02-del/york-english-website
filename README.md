@@ -20,6 +20,7 @@ Static website for YORK ENGLISH. Plain HTML, CSS and JavaScript with no build st
 | `safety.html` | Student safety: commitments, class rules, online safety, reporting a concern (linked in the footer and FAQ) |
 | `app.html` | Get the app: install steps for iPhone and Android, with an "Install the app" button where the browser supports it. Linked from the footer and the phone menu |
 | `offline.html` | Shown by the app when there's no connection and the page hasn't been saved (not indexed) |
+| `teachers.html` | Teacher portal: sign-in for teachers, with class rosters, attendance, homework & marks and lesson plans (`js/teachers.js`, `css/teachers.css`). Linked as "Teacher login" at the bottom of the footer; not indexed and not in `sitemap.xml`. See "Teacher portal" below |
 
 ## Where to edit things
 - **Navigation, email, footer, enquiry band:** `js/components.js` (the `SITE` object at the top).
@@ -54,6 +55,40 @@ Static website for YORK ENGLISH. Plain HTML, CSS and JavaScript with no build st
 - **Review Proof IDs:** each review card shows a Proof ID, the first 12 characters of the SHA-256 fingerprint of the original screenshot. The originals and `proof-log.csv` live in `review-originals/`, which is in `.gitignore` so they are never published (they show real names). Keep those files exactly as they are: any change, even re-saving, changes the fingerprint. For a new review, save its screenshot as `review-originals/<review-id>.jpg`, run `shasum -a 256 review-originals/<review-id>.jpg`, add the line to `proof-log.csv` and put the first 12 characters on the card.
 - **Public proof record:** `review-proofs.json` lists every review's full SHA-256 fingerprint (no names, no screenshots) and is timestamped on the Bitcoin blockchain with OpenTimestamps (`review-proofs.json.ots`). Never edit `review-proofs.json` by hand: any change breaks the timestamp. To add reviews, make a new record (for example `review-proofs-2027-01.json`) and stamp it with `ots stamp <file>` (install with `pip install opentimestamps-client`). A few hours after stamping, `ots upgrade review-proofs.json.ots` adds the final Bitcoin confirmation to the file (opentimestamps.org can also complete it when checking). Visitors can check a screenshot against the record at `help.html#check-proof`; the fingerprint is made in their browser and nothing is uploaded.
 - **Logo and lion emblem:** `assets/img/` (`logo.svg`, `logo-white.svg`, `lion-*.svg`, `favicon.svg`). They were traced from the brand board. Replace them with the official vector files if you have them, keeping the same file names.
+
+## Teacher portal
+`teachers.html` is where teachers manage their classes. Each teacher signs in with email and password and sees only their own classes:
+- **Roster:** students in the class (name, level, email, phone, notes), with each student's attendance rate and homework average. Students who leave can be marked "not in this class" so their records stay.
+- **Attendance:** pick a lesson and tap P (present), L (late), A (absent) or E (excused) for each student, with an optional note. Each tap saves straight away. "Mark all present" fills in everyone not yet marked. Below it, a register shows the last 8 lessons.
+- **Homework & marks:** set homework (title, instructions, due date, "marked out of"), then record "handed in", a score and a comment for each student and press **Save marks**.
+- **Lesson plans:** one card per lesson (date, time, topic, objectives, plan, materials and links, planned / taught / cancelled), with Upcoming / Past / All filters. "Take attendance" on a card opens that lesson in the Attendance tab.
+- **Classes:** add, edit, archive (finished classes are hidden but kept) or delete. **Account** changes the teacher's name and password.
+- **Demo:** "Try the demo" on the sign-in screen (or `teachers.html?demo=1`) opens the portal with made-up classes kept only in memory. Nothing is saved; refreshing starts again. Use it to show teachers how it works.
+
+### Setting up (once)
+1. Use your Supabase project (the same one as review likes and comments is fine), or create a free one at supabase.com.
+2. **SQL Editor:** paste `supabase/teacher-portal.sql` and click **Run**.
+3. **Authentication → Sign In / Providers:** turn **off** "Allow new users to sign up", so only people you invite can get an account. Keep **Email** turned on.
+4. **Authentication → URL Configuration:** set **Site URL** to `https://www.yorkedu.study/teachers.html` and add `https://www.yorkedu.study/teachers.html` under **Redirect URLs** (for password-reset emails). For testing on your computer, also add `http://localhost:8000/teachers.html`.
+5. **Project Settings → API Keys:** copy the **Project URL** and the **publishable key** (`sb_publishable_…`, or the legacy **anon** key) into `teacherPortal` in `js/components.js`. If `teacherPortal` is empty the portal uses `reviewsDb`.
+
+**Live setup (December 2026):** Supabase project `york-english` (Free plan, organization "York English"). The script has been run, new sign-ups are off, the Site URL and redirect URL are `https://www.yorkedu.study/teachers.html`, and `teacherPortal` in `js/components.js` points at the project.
+
+### Adding a teacher
+**Authentication → Users → Add user → Send invitation**, and enter the teacher's email. They get an email, click the link, choose a password on `teachers.html`, and can start adding classes. (If an invitation or reset link opens another page of the site, it sends them on to `teachers.html` by itself.) The teacher can add their name under **Account**.
+
+### School admins
+An admin sees and can change every teacher's class. In **SQL Editor**, run (with the teacher's email):
+```sql
+update public.teachers set is_admin = true
+where id = (select id from auth.users where email = 'teacher@example.com');
+```
+
+### Good to know
+- **Who sees what:** the database rules in `supabase/teacher-portal.sql` stop anyone who isn't signed in from reading anything, and stop teachers from seeing other teachers' classes. The anon key in `js/components.js` is safe to publish because of these rules.
+- **When a teacher leaves:** move their classes first (Table Editor → `classes` → change `teacher_id` to another teacher's id from the `teachers` table), then delete the user in Authentication → Users. A teacher who still has classes can't be deleted, so records aren't lost by mistake.
+- **Privacy:** the "Class records kept by your teacher" section of `privacy.html` describes what the portal stores. Update it if you add new kinds of records.
+- **Backups:** the free Supabase plan has no backups you can download. Now and then, download the tables (Table Editor → each table → Export to CSV).
 
 ## App (installable web app)
 The site installs on phones as an app from the browser, with no app store.

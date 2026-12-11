@@ -20,6 +20,10 @@
        URL and "anon public" key here to switch them on; leave empty to hide them.
        Set up the database first with supabase/review-comments-and-likes.sql. */
     reviewsDb: { url: "", key: "" },
+    /* Teacher portal (teachers.html): Supabase project URL and "anon public" key.
+       Leave empty to use reviewsDb above (one project can hold both).
+       Set up the database first with supabase/teacher-portal.sql. */
+    teacherPortal: { url: "https://rtxpdgqqhhicylzfoisu.supabase.co", key: "sb_publishable_LhlB23rLkS6UaKdmiZZdqQ_qPk1mWZ8" },
     nav: [
       { id: "home", label: "Home", href: "index.html" },
       { id: "about", label: "About Us", href: "about.html" },
@@ -34,7 +38,15 @@
   window.YORK_SITE = SITE;
 
   const page = document.body.dataset.page || "";
-  const cur = (id) => (id === page ? ' aria-current="page"' : "");
+
+  /* Teacher invitation and password-reset emails may open any page with the
+     sign-in in the address (#access_token=…); send them on to the teacher portal. */
+  if (page !== "teachers" && /(^#|&)(access_token|error_code)=/.test(location.hash)) {
+    location.replace("teachers.html" + location.hash);
+    return;
+  }
+
+  const cur =(id) => (id === page ? ' aria-current="page"' : "");
   const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
   window.YORK_ARROW = arrow;
 
@@ -154,7 +166,7 @@
         </p>
         <div class="foot-bottom">
           <span>© ${year} YORK ENGLISH. All rights reserved.</span>
-          <span class="foot-legal"><a href="privacy.html">Privacy</a>${SITE.analyticsId ? '<button type="button" data-cookie-settings>Cookie settings</button>' : ""}</span>
+          <span class="foot-legal"><a href="privacy.html">Privacy</a><a href="teachers.html">Teacher login</a>${SITE.analyticsId ? '<button type="button" data-cookie-settings>Cookie settings</button>' : ""}</span>
         </div>
       </div>`;
   }

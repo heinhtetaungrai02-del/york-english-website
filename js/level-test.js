@@ -689,6 +689,11 @@
           </div>
         </section>
 
+        <section class="lt-card lt-path">
+          <div><h3>Want your speaking and writing checked too?</h3><p>Book an <b>Expert level check</b>: a 30-minute live call with a teacher, a marked writing task, and a written report with your level for all four skills.</p></div>
+          <div class="btn-row"><a class="btn btn--navy" href="expert-check">See the expert level check ${arrow}</a></div>
+        </section>
+
         <p class="lt-note"><b>Good to know:</b> this result is for placing you in a YORK ENGLISH programme. It's a quick estimate from ${r.answered} questions, not an official qualification for schools, jobs or visas. It checks grammar, vocabulary and reading. Speaking and writing need a real person, so a teacher will confirm your level before you start a class.${r.away ? ` You had ${r.away === 1 ? "1 warning" : r.away + " warnings"} during the test.` : ""}</p>
         <p class="lt-note lt-privacy-note" data-saved-note></p>
       </div>`;

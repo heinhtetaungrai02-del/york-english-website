@@ -24,6 +24,15 @@
        Leave empty to use reviewsDb above (one project can hold both).
        Set up the database first with supabase/teacher-portal.sql. */
     teacherPortal: { url: "https://rtxpdgqqhhicylzfoisu.supabase.co", key: "sb_publishable_LhlB23rLkS6UaKdmiZZdqQ_qPk1mWZ8" },
+    /* Paid services (expert-check.html).
+       price:   what buyers see, e.g. "S$45" or "60,000 MMK". Leave empty to show "Ask us for the price".
+       payLink: your Stripe Payment Link (starts with https://buy.stripe.com/). It takes cards,
+                Apple Pay and Google Pay. In Stripe, set "After payment" to redirect to
+                https://www.yorkedu.study/expert-check?paid=1
+                Leave empty and the button opens the order form instead. */
+    shop: {
+      expertCheck: { price: "", payLink: "" }
+    },
     nav: [
       { id: "home", label: "Home", href: "/" },
       { id: "about", label: "About Us", href: "about" },
@@ -291,7 +300,7 @@
   document.body.appendChild(veil);
 
   /* FAQ helper chat bubble (js/faq-helper.js) and site search (js/search.js), on every page */
-  ["js/faq-helper.js?v=20261210-2", "js/search.js?v=20261212-5"].forEach((src) => {
+  ["js/faq-helper.js?v=20261210-2", "js/search.js?v=20261212-6"].forEach((src) => {
     const s = document.createElement("script");
     s.src = src;
     s.defer = true;

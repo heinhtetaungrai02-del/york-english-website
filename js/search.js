@@ -49,6 +49,7 @@
     { t: "York Whiteboard", d: "A free online whiteboard for class. Draw together: type the code from your teacher to join the class board.", u: "whiteboard", k: "whiteboard white board draw drawing board class tool teacher pen write sketch together shared code join collaborate" },
     { t: "Join York Quiz Live", d: "In class? Type the game PIN from your teacher's screen and your name, and pick an animal avatar.", u: "play", k: "live quiz game pin join play class game kahoot quiz competition" },
     { t: "Free level test", d: "22 questions, 8 minutes, your level from A1 to C2.", u: "level-test", k: "level test placement test assessment exam check my level english test free cefr" },
+    { t: "Expert level check", d: "A 30-minute live check with a teacher: all four skills, a written report and a study plan.", u: "expert-check", k: "expert level check speaking writing assessment teacher report ielts test paid book pay apple pay card" },
     { t: "Our instructors", d: "Teacher profiles and our Instructor Selection and Quality Standards.", u: "instructors", k: "instructors teachers teacher tutors staff stella david chen standards quality" },
     { t: "FAQ", d: "Answers to common questions.", u: "faq", k: "faq questions answers frequently asked" },
     { t: "Help Centre", d: "Step-by-step help for everything on this website.", u: "help", k: "help support how guide instructions problem trouble" },

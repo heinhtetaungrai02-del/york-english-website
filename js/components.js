@@ -54,7 +54,7 @@
     return;
   }
 
-  const SECTION = { whiteboard: "games", play: "games" }; /* sub-pages light up their menu item */
+  const SECTION = { whiteboard: "games", play: "games", library: "learning" }; /* sub-pages light up their menu item */
   const cur = (id) => (id === (SECTION[page] || page) ? ' aria-current="page"' : "");
   const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
   window.YORK_ARROW = arrow;
@@ -160,7 +160,7 @@
           </div>
           ${[
             ["Explore", [["/", "Home"], ["about", "About Us"], ["programmes", "Programmes"], ["instructors", "Our instructors"], ["level-test", "Free level test"]]],
-            ["Learn", [["learning", "Learning"], ["games", "York Games"], ["resources", "Resources"], ["resources#podcast", "Podcast: The York Lounge"], ["progress", "My Progress"], ["app", "Get the app"]]],
+            ["Learn", [["learning", "Learning"], ["library", "York Library"], ["games", "York Games"], ["resources", "Resources"], ["resources#podcast", "Podcast: The York Lounge"], ["progress", "My Progress"], ["app", "Get the app"]]],
             ["Help", [["announcements", "Announcements"], ["faq", "FAQ"], ["help", "Help Centre"], ["safety", "Student safety"], ["esg", "Our ESG commitments"], ["contact", "Contact"]]]
           ].map(([title, links]) => `
           <div class="foot-col">
@@ -291,7 +291,7 @@
   document.body.appendChild(veil);
 
   /* FAQ helper chat bubble (js/faq-helper.js) and site search (js/search.js), on every page */
-  ["js/faq-helper.js?v=20261210-2", "js/search.js?v=20261212-5"].forEach((src) => {
+  ["js/faq-helper.js?v=20261210-2", "js/search.js?v=20261212-6"].forEach((src) => {
     const s = document.createElement("script");
     s.src = src;
     s.defer = true;

@@ -17,6 +17,7 @@ Static website for YORK ENGLISH. Plain HTML, CSS and JavaScript with no build st
 | `instructors.html` | Our instructors: the formal "Instructor Selection and Quality Standards" policy document (printable) and the instructor profiles. Course cards link to the profiles here. Linked from Programmes, About and the footer |
 | `level-test.html` | Free adaptive level test (A1–C2, 22 questions, 8-minute limit) with a results analysis, recommended programmes and an optional score report image (for YORK ENGLISH placement only). Linked from the footer, home, Programmes and FAQ |
 | `announcements.html` | Announcements: the featured January 2027 intake (key dates, how to register) and a dated "Latest updates" list. In the main menu as "News" ("Announcements" in the phone menu and footer) |
+| `library.html` | York Library: original graded texts A1–C2 with tap-a-word meanings, Listen (browser voice) and a quiz. Texts live in `STORIES` in `js/library.js`; scores stay on the device |
 | `esg.html` | Our ESG commitments: environmental, social, governance and UN SDG 4 (linked in the footer and About). Only list what York English already does |
 | `safety.html` | Student safety: commitments, class rules, online safety, reporting a concern (linked in the footer and FAQ) |
 | `app.html` | Get the app: install steps for iPhone and Android, with an "Install the app" button where the browser supports it. Linked from the footer and the phone menu |

@@ -421,7 +421,6 @@
       <i class="streak s1"></i><i class="streak s2"></i><i class="streak s3"></i>
       <div class="chevrons"><i></i><i></i><i></i></div>
       <i class="mane"></i>
-      <div class="claws"><i></i><i></i><i></i></div>
     </div>`;
   document.querySelectorAll(".hero, .page-hero, .cta").forEach((el) => el.insertAdjacentHTML("afterbegin", fx));
 })();

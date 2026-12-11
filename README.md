@@ -106,12 +106,12 @@ where id = (select id from auth.users where email = 'teacher@example.com');
 - **Privacy:** the "Class records kept by your teacher" and "Student records and the student portal" sections of `privacy.html` describe what the portal stores. Update it if you add new kinds of records.
 - **Backups:** the free Supabase plan has no backups you can download. Now and then, download the tables (Table Editor → each table → Export to CSV).
 
-### Two-step sign-in (teachers)
-- After the password, teachers who turned it on type a 6-digit code from an authenticator app (Google Authenticator, Microsoft Authenticator…).
-- Teachers turn it on or off with the **Security** button in the portal. Teachers who haven't set it up are offered it after signing in (again 7 days after "Not now").
-- `supabase/teacher-2fa.sql` makes the database agree: once it's on, a password-only sign-in can't read or change school data.
-- **Lost phone:** run the `delete from auth.mfa_factors …` line at the end of `supabase/teacher-2fa.sql` for that teacher's email. They can then sign in with the password and set it up again.
-- Code: "two-step sign-in" in `js/teachers.js`, styles at the end of `css/teachers.css`.
+### New-device email code (teachers)
+- The first time a teacher signs in on a new phone or computer, the portal emails a 6-digit code. After the code, that device needs only the password.
+- `supabase/teacher-device-check.sql` makes the database agree: a teacher's password-only sign-in can't open school data from a device that never passed the code. Students and the public website are not affected.
+- The email is Supabase's **Magic Link** email (Authentication → Emails → Magic Link). Its text is kept in `supabase/email-code.html`; it must show `{{ .Token }}` (the code).
+- **Lost device:** run the `delete from public.trusted_devices …` line at the end of `supabase/teacher-device-check.sql` for that teacher's email, and ask them to change their password.
+- Code: "new-device check" in `js/teachers.js`.
 
 ## App (installable web app)
 The site installs on phones as an app from the browser, with no app store.

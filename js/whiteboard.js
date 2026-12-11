@@ -433,6 +433,28 @@
     clearTimeout(noteT); noteT = setTimeout(() => { noteEl.hidden = true; }, 3800);
   }
 
+  /* The board's own link: opening it joins straight away. */
+  const linkFor = (pin) => `${location.origin}${location.pathname}?code=${pin}`;
+  const linkBox = (pin) => `
+        <div class="wb-link">
+          <input type="text" readonly value="${linkFor(pin)}" aria-label="Link to this board" data-p-link>
+          <button type="button" class="btn" data-p="copy">Copy link</button>
+        </div>
+        ${navigator.share ? '<button type="button" class="wb-btn-sm wb-link__share" data-p="sharelink">Share the link…</button>' : ""}`;
+  async function copyLink() {
+    const input = panel.querySelector("[data-p-link]");
+    if (!input) return;
+    let ok = false;
+    try { await navigator.clipboard.writeText(input.value); ok = true; }
+    catch (e) {
+      input.focus(); input.select();
+      try { ok = document.execCommand("copy"); } catch (err) { ok = false; }
+    }
+    note(ok ? "Link copied. Paste it in your class chat." : "Select the link and copy it.");
+    const b = panel.querySelector('[data-p="copy"]');
+    if (ok && b) { b.textContent = "Copied ✓"; setTimeout(() => { if (b.isConnected) b.textContent = "Copy link"; }, 2000); }
+  }
+
   function renderPanel() {
     const close = '<button type="button" class="wb-panel__x" data-p="close" aria-label="Close">×</button>';
     const ppl = room ? `${room.people} ${room.people === 1 ? "person" : "people"}` : "";
@@ -451,7 +473,8 @@
       panel.innerHTML = `${close}
         <h2 id="wb-panel-title">Your shared board</h2>
         <p class="wb-bigcode">${fmtPin(room.pin)}</p>
-        <p>Students open <strong>yorkedu.study/whiteboard</strong>, press <strong>Draw together</strong> and type this code. ${ppl} here now.</p>
+        <p>Send students this link. It opens the board straight away. Or they open <strong>yorkedu.study/whiteboard</strong>, press <strong>Draw together</strong> and type the code. ${ppl} here now.</p>
+        ${room.status === "live" ? linkBox(room.pin) : ""}
         ${room.status === "live" ? `
         <div class="wb-panel__btns">
           <button type="button" class="btn${room.locked ? "" : " btn--navy"}" data-p="${room.locked ? "unlock" : "lock"}">${room.locked ? "Let students draw" : "Lock: view only"}</button>
@@ -467,13 +490,14 @@
       panel.innerHTML = `${close}
         <h2 id="wb-panel-title">Shared board</h2>
         <p>Code <strong>${fmtPin(room.pin)}</strong> · ${ppl} here</p>
+        ${room.status === "live" && !room.locked ? `<p class="wb-small">Invite a classmate with this link:</p>${linkBox(room.pin)}` : ""}
         <p>${room.status !== "live" ? "This board has ended. You can still save it as a picture." : room.locked ? "The teacher has locked the board. You can watch." : "Everyone with the code can draw. Undo removes your own marks."}</p>
         <div class="wb-panel__btns"><button type="button" class="wb-btn-sm" data-p="leave">Back to my own board</button></div>`;
     }
   }
   function openPanel() {
     renderPanel(); panel.hidden = false;
-    const f = panel.querySelector("input") || panel.querySelector("button:not(.wb-panel__x)") || panel.querySelector("button");
+    const f = panel.querySelector("#wb-code") || panel.querySelector("button:not(.wb-panel__x)") || panel.querySelector("button");
     if (f) f.focus();
   }
   function closePanel() { if (!panel.hidden) panel.hidden = true; }
@@ -491,6 +515,8 @@
     if (!b) return;
     const a = b.dataset.p;
     if (a === "close") return closePanel();
+    if (a === "copy") return copyLink();
+    if (a === "sharelink") { try { await navigator.share({ title: "York Whiteboard", text: `Join our class board. Code ${fmtPin(room.pin)}`, url: linkFor(room.pin) }); } catch (ex) { /* closed */ } return; }
     if (a === "leave") { closePanel(); return leave(); }
     if (a === "clearall") { closePanel(); return actions.clear(); }
     if (!room || !room.host) return;

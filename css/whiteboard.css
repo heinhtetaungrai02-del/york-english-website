@@ -84,6 +84,11 @@ body[data-page="whiteboard"] .cursor-ring { display: none !important; }
 .wb-small a { color: #6246EA; font-weight: 700; }
 .wb-bigcode { margin: .2rem 0 .6rem !important; font: 400 3.2rem/1 var(--f-display) !important; letter-spacing: .1em; color: #6246EA; }
 .wb-panel__btns { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .7rem; }
+.wb-link { display: flex; gap: .4rem; margin: 0 0 .5rem; }
+.wb-link input { flex: 1; min-width: 0; padding: .55rem .7rem; border: 2px solid #C9D3E3; border-radius: 10px; background: #F1F4FA; color: #2A2540; font: 600 .82rem/1.2 var(--f-sub); }
+.wb-link input:focus { outline: none; border-color: #6246EA; }
+.wb-link .btn { white-space: nowrap; padding-inline: 1rem; }
+.wb-link__share { margin-bottom: .7rem; }
 .wb-btn-sm { padding: .55rem .9rem; border: 2px solid #C9D3E3; border-radius: 10px; background: #fff; color: #2A2540; font: 700 .85rem/1 var(--f-sub); cursor: pointer; }
 .wb-btn-sm:hover { background: #F1F4FA; }
 .wb-btn-sm--red { border-color: #FFB3BB; color: #D92E40; }

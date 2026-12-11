@@ -14,6 +14,7 @@
   const ROOMS = "york-wb-rooms";
   const rooms = () => { try { return JSON.parse(localStorage.getItem(ROOMS) || "{}") || {}; } catch (e) { return {}; } };
   const fmtPin = (p) => `${p.slice(0, 3)} ${p.slice(3)}`;
+  const linkFor = (pin) => `${location.origin}/whiteboard?code=${pin}`;
 
   window.YORK_WHITEBOARD = function (P) {
     const { S, esc, fail } = P;
@@ -38,7 +39,7 @@
             </header>
             <section class="tch-box">
               <h3 class="tch-h">Start a shared board</h3>
-              <p class="tch-muted">You can lock the board so students only watch, clear it for everyone, and end it when the lesson is over. Boards close by themselves after 12 hours.</p>
+              <p class="tch-muted">You get a code and a link to send your students. Opening the link joins the board straight away. You can lock the board so students only watch, clear it for everyone, and end it when the lesson is over. Boards close by themselves after 12 hours.</p>
               <button class="btn" type="button" data-wb-start>Start a shared board</button>
               <p class="tch-muted" data-wb-msg role="status"></p>
             </section>
@@ -47,7 +48,10 @@
               <ul class="lq-sets">${open.map(([pin, v]) => `
                 <li>
                   <div><strong>Code ${esc(fmtPin(pin))}</strong><span>Started ${esc(new Date(v.at).toLocaleTimeString("en-GB", { hour: "numeric", minute: "2-digit" }))}</span></div>
-                  <div class="lq-sets__btns"><a class="btn btn--navy" href="whiteboard?code=${esc(pin)}" target="_blank" rel="noopener">Open</a></div>
+                  <div class="lq-sets__btns">
+                    <a class="btn btn--navy" href="whiteboard?code=${esc(pin)}" target="_blank" rel="noopener">Open</a>
+                    <button class="tch-btn-sm" type="button" data-wb-copy="${esc(pin)}">Copy link</button>
+                  </div>
                 </li>`).join("")}</ul>
             </section>` : ""}
             <p class="tch-muted">Only want to draw on your own? Open <a href="whiteboard" target="_blank" rel="noopener">York Whiteboard</a> without a code.</p>
@@ -56,6 +60,12 @@
       wire() {
         const root = P.root;
         const btn = root.querySelector("[data-wb-start]"), msg = root.querySelector("[data-wb-msg]");
+        root.querySelectorAll("[data-wb-copy]").forEach((b) => b.addEventListener("click", async () => {
+          const url = linkFor(b.dataset.wbCopy);
+          try { await navigator.clipboard.writeText(url); b.textContent = "Copied ✓"; }
+          catch (e) { window.prompt("Copy this link:", url); }
+          setTimeout(() => { if (b.isConnected) b.textContent = "Copy link"; }, 2000);
+        }));
         if (!btn) return;
         btn.addEventListener("click", async () => {
           btn.disabled = true; msg.textContent = "Starting…";
@@ -68,7 +78,7 @@
             try { localStorage.setItem(ROOMS, JSON.stringify(all)); } catch (e) { /* private mode */ }
             const url = `whiteboard?code=${encodeURIComponent(r.pin)}`;
             if (tab) { tab.opener = null; tab.location.href = url; } else location.href = url;
-            msg.textContent = `Board ${fmtPin(r.pin)} is open in a new tab.`;
+            msg.textContent = `Board ${fmtPin(r.pin)} is open in a new tab. Link for students: ${linkFor(r.pin)}`;
             P.renderApp();
           } catch (e) {
             if (tab) tab.close();

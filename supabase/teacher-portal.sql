@@ -233,3 +233,85 @@ grant select on public.teachers to authenticated;
 grant update (full_name) on public.teachers to authenticated;   -- teachers can't make themselves admin
 grant select, insert, update, delete on public.classes, public.students, public.lessons,
                                         public.attendance, public.homework, public.marks to authenticated;
+
+-- =========================================================
+-- Instructor profiles on the website (instructors.html)
+-- Each teacher writes their own public profile in the portal
+-- ("My website profile"). Anyone can read a profile once its
+-- teacher turns on "Show on the website"; only that teacher
+-- (or a school admin) can change it.
+-- =========================================================
+create table if not exists public.instructor_profiles (
+  teacher_id     uuid        primary key default auth.uid() references public.teachers (id) on delete cascade,
+  -- The profile's address on the page: instructors.html#slug.
+  -- A profile whose slug matches a card already written into instructors.html replaces that card.
+  slug           text        not null unique check (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$' and char_length(slug) between 2 and 40),
+  display_name   text        not null check (char_length(btrim(display_name)) between 1 and 60),
+  role           text        not null default '' check (char_length(role) <= 80),
+  location       text        not null default '' check (char_length(location) <= 80),
+  flag           text        not null default '' check (flag in ('', 'mm')),
+  colour         text        not null default '#E50920' check (colour ~ '^#[0-9A-Fa-f]{6}$'),
+  -- Photo file in the instructor-photos storage bucket: "<teacher id>/<file>".
+  photo_path     text        not null default '' check (photo_path = '' or photo_path ~ '^[0-9a-f-]{36}/[A-Za-z0-9._-]{1,80}$'),
+  about          text        not null default '' check (char_length(about) <= 3000),
+  stats          jsonb       not null default '[]' check (jsonb_typeof(stats) = 'array' and jsonb_array_length(stats) <= 4 and char_length(stats::text) <= 1000),
+  qualifications jsonb       not null default '[]' check (jsonb_typeof(qualifications) = 'array' and jsonb_array_length(qualifications) <= 10 and char_length(qualifications::text) <= 6000),
+  courses        text[]      not null default '{}' check (cardinality(courses) <= 20),
+  published      boolean     not null default false,
+  sort_order     integer     not null default 100,
+  updated_at     timestamptz not null default now()
+);
+
+create or replace function public.touch_updated_at()
+returns trigger language plpgsql set search_path = public
+as $$ begin new.updated_at := now(); return new; end; $$;
+
+drop trigger if exists instructor_profiles_touch on public.instructor_profiles;
+create trigger instructor_profiles_touch
+  before update on public.instructor_profiles
+  for each row execute function public.touch_updated_at();
+
+alter table public.instructor_profiles enable row level security;
+
+drop policy if exists "profiles: public sees published" on public.instructor_profiles;
+create policy "profiles: public sees published" on public.instructor_profiles
+  for select to anon, authenticated using (published);
+
+drop policy if exists "profiles: own or admin" on public.instructor_profiles;
+create policy "profiles: own or admin" on public.instructor_profiles
+  for all to authenticated
+  using (teacher_id = auth.uid() or public.is_school_admin())
+  with check ((teacher_id = auth.uid() and public.is_teacher()) or public.is_school_admin());
+
+revoke all on public.instructor_profiles from anon, authenticated;
+-- Visitors read the public columns only (not which account wrote it).
+grant select (slug, display_name, role, location, flag, colour, photo_path, about, stats,
+              qualifications, courses, published, sort_order, updated_at) on public.instructor_profiles to anon;
+grant select, insert, update, delete on public.instructor_profiles to authenticated;
+
+-- ---------- profile photos ----------
+-- A public bucket: anyone can view a photo, only its teacher can add or change it.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('instructor-photos', 'instructor-photos', true, 2097152, array['image/jpeg', 'image/png', 'image/webp'])
+on conflict (id) do update set public = true, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
+
+drop policy if exists "instructor photos: teacher reads own" on storage.objects;
+create policy "instructor photos: teacher reads own" on storage.objects
+  for select to authenticated
+  using (bucket_id = 'instructor-photos' and (storage.foldername(name))[1] = auth.uid()::text);
+
+drop policy if exists "instructor photos: teacher adds own" on storage.objects;
+create policy "instructor photos: teacher adds own" on storage.objects
+  for insert to authenticated
+  with check (bucket_id = 'instructor-photos' and (storage.foldername(name))[1] = auth.uid()::text and public.is_teacher());
+
+drop policy if exists "instructor photos: teacher changes own" on storage.objects;
+create policy "instructor photos: teacher changes own" on storage.objects
+  for update to authenticated
+  using (bucket_id = 'instructor-photos' and (storage.foldername(name))[1] = auth.uid()::text)
+  with check (bucket_id = 'instructor-photos' and (storage.foldername(name))[1] = auth.uid()::text);
+
+drop policy if exists "instructor photos: teacher removes own" on storage.objects;
+create policy "instructor photos: teacher removes own" on storage.objects
+  for delete to authenticated
+  using (bucket_id = 'instructor-photos' and (storage.foldername(name))[1] = auth.uid()::text);

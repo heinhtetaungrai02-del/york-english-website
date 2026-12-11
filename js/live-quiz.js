@@ -227,8 +227,8 @@
     function Stage(gameId) {
       const el = document.createElement("div");
       el.className = "lq-stage";
-      /* Soft colour shapes drifting behind the game. */
-      const deco = '<div class="lq-deco" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>';
+      /* Flat colour shapes behind the game. */
+      const deco = '<div class="lq-deco" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>';
       el.setAttribute("role", "dialog");
       el.setAttribute("aria-modal", "true");
       el.setAttribute("aria-label", "Live quiz game");
@@ -237,12 +237,12 @@
       let st = null, key = "", pollT = 0, tickT = 0, closed = false, revealedAt = -1, busy = false;
 
       const left = () => (st && st.left != null ? Math.max(0, st.left - (performance.now() - st.at) / 1000) : 0);
-      /* Players' avatars (js/avatar.js), drawn once per player and size. */
+      /* Players' avatars (js/quiz-avatars.js), drawn once per player and size. */
       const avCache = {};
       const av = (p, size) => {
-        if (!window.YorkAvatar) return "";
+        if (!window.YorkPals) return "";
         const k = `${p.id || p.name}:${size}`;
-        return avCache[k] || (avCache[k] = window.YorkAvatar.draw(p.avatar || {}, { size, label: p.name }));
+        return avCache[k] || (avCache[k] = window.YorkPals.draw(p.avatar || {}, { size, label: p.name }));
       };
       const pinText = (p) => `${p.slice(0, 3)} ${p.slice(3)}`;
 

@@ -2,8 +2,8 @@
    YORK ENGLISH — Live quiz: the students' page (play.html)
 
    Students type the game PIN from the teacher's screen, their name,
-   and pick an avatar (js/avatar.js: animals and fantasy creatures;
-   the avatar saved on My Progress is offered first). Then they answer
+   and pick an avatar (js/quiz-avatars.js: real animals, a colour and
+   an extra). Then they answer
    each question on their phone. No account is needed: joining gives
    a secret player token (kept in this browser, so a reload keeps the
    player in the game). Every call goes to the quiz_join / quiz_play_*
@@ -18,9 +18,9 @@
   const SITE = window.YORK_SITE || {};
   const pick = (c) => (c && c.url && c.key ? c : null);
   const CFG = pick(SITE.teacherPortal) || pick(SITE.reviewsDb);
-  const AV = window.YorkAvatar;
+  const AV = window.YorkPals;
   const LETTERS = ["A", "B", "C", "D"];
-  const KEY = "york-play", AV_KEY = "york-play-avatar";
+  const KEY = "york-play", AV_KEY = "york-play-pal";
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const load = (k) => { try { return JSON.parse(localStorage.getItem(k)) || null; } catch (e) { return null; } };
   const keep = (k, v) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } };
@@ -30,7 +30,7 @@
 
   /* Confetti pieces (CSS animation) for right answers and the end. */
   const confetti = (n) => `<div class="play-confetti" aria-hidden="true">${Array.from({ length: n }, (_, i) =>
-    `<i style="--x:${Math.round(Math.random() * 100)}%;--d:${(Math.random() * 0.6).toFixed(2)}s;--r:${Math.round(Math.random() * 360)}deg;--c:${["#E50920", "#1F5BD6", "#0B8577", "#F2B01E", "#8E44D6"][i % 5]}"></i>`).join("")}</div>`;
+    `<i style="--x:${Math.round(Math.random() * 100)}%;--d:${(Math.random() * 0.6).toFixed(2)}s;--r:${Math.round(Math.random() * 360)}deg;--c:${["#FF4D5E", "#3A86FF", "#06D6A0", "#FFC233", "#9B5DE5", "#F15BB5"][i % 6]}"></i>`).join("")}</div>`;
 
   async function rpc(name, args) {
     let r;
@@ -50,29 +50,15 @@
   let st = null, key = "", pollT = 0, tickT = 0, sending = false;
 
   /* ---------- avatar choice ---------- */
-  const usable = (list) => list.filter((o) => !o.lock);
-  function mixed(type) {
-    const O = AV.OPTIONS;
-    return {
-      type: type || rand(O.type).id,
-      eyes: rand(O.eyes).id, mouth: rand(O.mouth).id,
-      hat: Math.random() < 0.55 ? rand(usable(O.hat)).id : "none",
-      glasses: Math.random() < 0.3 ? rand(usable(O.glasses)).id : "none",
-      bg: rand(usable(O.bg)).id,
-    };
-  }
-  function firstAvatar() {
-    const mine = AV && AV.read();
-    return load(AV_KEY) || (mine && mine.saved ? mine.a : AV ? mixed() : {});
-  }
+  const firstAvatar = () => { const a = load(AV_KEY); return a && a.animal ? a : AV ? AV.random() : {}; };
 
   /* ---------- join ---------- */
   function showJoin(message) {
     clearTimeout(pollT); clearInterval(tickT);
     root.className = "play-card";
     const pin = (new URLSearchParams(location.search).get("pin") || "").replace(/\D/g, "").slice(0, 6);
-    const mine = AV ? AV.read() : { saved: false, name: "" };
     let av = firstAvatar();
+    const lastName = (load(AV_KEY + "-name") || "").slice(0, 20);
     root.innerHTML = `
       <h1>Join the quiz</h1>
       <p>Type the game PIN from the class screen, your name, and pick your avatar.</p>
@@ -83,20 +69,26 @@
         </div>
         <div class="field">
           <label for="play-name">Your name</label>
-          <input id="play-name" name="name" type="text" autocomplete="given-name" maxlength="20" value="${esc(mine.name || "")}" required>
+          <input id="play-name" name="name" type="text" autocomplete="given-name" maxlength="20" value="${esc(lastName)}" required>
         </div>
         ${AV ? `
         <fieldset class="play-av">
           <legend>Your avatar</legend>
           <div class="play-av__top">
             <div class="play-av__preview" data-av-preview></div>
-            <div class="play-av__btns">
-              <button type="button" class="play-chip" data-av-mix>Mix it up</button>
-              ${mine.saved ? '<button type="button" class="play-chip" data-av-mine>Use my saved avatar</button>' : ""}
-            </div>
+            <button type="button" class="play-chip" data-av-mix>Mix it up</button>
           </div>
-          <div class="play-av__grid" role="group" aria-label="Characters">
-            ${AV.OPTIONS.type.map((c) => `<button type="button" data-av-type="${c.id}" title="${esc(c.label)}">${avatar({ type: c.id, bg: "sky" }, 52, c.label)}</button>`).join("")}
+          <p class="play-av__label">Animal</p>
+          <div class="play-av__grid" role="group" aria-label="Animal">
+            ${AV.ANIMALS.map((c) => `<button type="button" data-av-animal="${c.id}" aria-label="${esc(c.label)}" title="${esc(c.label)}">${avatar({ animal: c.id, bg: "sky" }, 52, c.label)}</button>`).join("")}
+          </div>
+          <p class="play-av__label">Colour</p>
+          <div class="play-av__colours" role="group" aria-label="Colour">
+            ${AV.COLOURS.map((c) => `<button type="button" data-av-bg="${c.id}" aria-label="${esc(c.label)}" title="${esc(c.label)}" style="--sw:${c.c}"></button>`).join("")}
+          </div>
+          <p class="play-av__label">Extra</p>
+          <div class="play-av__extras" role="group" aria-label="Extra">
+            ${AV.EXTRAS.map((c) => `<button type="button" data-av-extra="${c.id}">${esc(c.label)}</button>`).join("")}
           </div>
         </fieldset>` : ""}
         <p class="play-status${message ? " is-bad" : ""}" role="status">${esc(message || "")}</p>
@@ -108,12 +100,13 @@
     const showAv = () => {
       const p = root.querySelector("[data-av-preview]");
       if (p) p.innerHTML = avatar(av, 96, "Your avatar");
-      root.querySelectorAll("[data-av-type]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.avType === av.type)));
+      [["animal", "avAnimal"], ["bg", "avBg"], ["extra", "avExtra"]].forEach(([k, d]) =>
+        root.querySelectorAll(`[data-av-${k}]`).forEach((b) => b.setAttribute("aria-pressed", String(b.dataset[d] === (av[k] || "none")))));
     };
     showAv();
-    root.querySelectorAll("[data-av-type]").forEach((b) => b.addEventListener("click", () => { av = Object.assign({}, av, { type: b.dataset.avType }); showAv(); }));
-    const mix = root.querySelector("[data-av-mix]"); if (mix) mix.addEventListener("click", () => { av = mixed(av.type); showAv(); });
-    const mineBtn = root.querySelector("[data-av-mine]"); if (mineBtn) mineBtn.addEventListener("click", () => { av = Object.assign({}, mine.a); showAv(); });
+    [["animal", "avAnimal"], ["bg", "avBg"], ["extra", "avExtra"]].forEach(([k, d]) =>
+      root.querySelectorAll(`[data-av-${k}]`).forEach((b) => b.addEventListener("click", () => { av = Object.assign({}, av, { [k]: b.dataset[d] }); showAv(); })));
+    const mix = root.querySelector("[data-av-mix]"); if (mix) mix.addEventListener("click", () => { av = AV.random(); showAv(); });
     (pin.length === 6 ? f.name : f.pin).focus();
     if (!CFG) { say("The live quiz isn't set up yet.", true); btn.disabled = true; return; }
     f.addEventListener("submit", async (e) => {
@@ -125,7 +118,7 @@
       try {
         me = await rpc("quiz_join", { p_pin: p, p_name: n, p_avatar: av });
         if (!me.avatar) me.avatar = av;
-        keep(KEY, me); keep(AV_KEY, av);
+        keep(KEY, me); keep(AV_KEY, av); keep(AV_KEY + "-name", n);
         key = "";
         poll();
       } catch (err) { btn.disabled = false; say(err.message, true); }
@@ -226,6 +219,8 @@
     const again = root.querySelector("[data-again]");
     if (again) again.addEventListener("click", () => { key = ""; showJoin(""); });
     update();
+    // each new screen starts at the top of the card (the join form is long)
+    if (root.getBoundingClientRect().top < 0) root.scrollIntoView({ block: "start" });
   }
 
   function update() {

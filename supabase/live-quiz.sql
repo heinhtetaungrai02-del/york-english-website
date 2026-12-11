@@ -51,7 +51,7 @@ create table if not exists public.quiz_players (
   id bigint generated always as identity primary key,
   game_id bigint not null references public.quiz_games (id) on delete cascade,
   name text not null,
-  avatar jsonb not null default '{}'::jsonb,  -- { type, eyes, mouth, hat, glasses, bg } from js/avatar.js
+  avatar jsonb not null default '{}'::jsonb,  -- { animal, bg, extra } from js/quiz-avatars.js
   token uuid not null default gen_random_uuid() unique,
   score int not null default 0,
   removed boolean not null default false,
@@ -212,7 +212,7 @@ begin
   if jsonb_typeof(p_avatar) = 'object' then
     select coalesce(jsonb_object_agg(e.k, e.v), '{}'::jsonb) into v_avatar
     from jsonb_each_text(p_avatar) e(k, v)
-    where e.k in ('type', 'eyes', 'mouth', 'hat', 'glasses', 'bg') and e.v ~ '^[a-z0-9_-]{1,20}$';
+    where e.k in ('animal', 'bg', 'extra') and e.v ~ '^[a-z0-9_-]{1,20}$';
   end if;
   select * into g from public.quiz_games
    where pin = trim(coalesce(p_pin, '')) and status <> 'finished' and created_at > now() - interval '6 hours'

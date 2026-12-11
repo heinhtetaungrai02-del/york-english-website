@@ -2685,8 +2685,7 @@ body .section--navy :is(.principle, .mv-card, .tp-stats > div):nth-child(4n+2), 
   .ticker-track { animation: none; }
   .ticker-run { overflow-x: auto; }
   .ticker-track span:nth-child(n + 6) { display: none; }
-  .ticker-tag img, .mane, .claws i, .roar-btn img, .foot-roar::before { animation: none !important; }
-  .claws i { transform: skewX(-24deg) scaleY(1); }
+  .ticker-tag img, .mane, .roar-btn img, .foot-roar::before { animation: none !important; }
   .goal-fx { display: none; }
   .reveal.in h2.display::after, h2.display.reveal.in::after { animation: none; }
 }
@@ -2696,8 +2695,8 @@ body .section--navy :is(.principle, .mv-card, .tp-stats > div):nth-child(4n+2), 
 /* =========================================================
    Lion power (December 2026)
    More lion on top of the matchday look: a golden mane of rays turning
-   slowly behind the big lion in every page top and enquiry band, three
-   claw marks, a nodding lion in the ticker, lions in the goal confetti,
+   slowly behind the big lion in every page top and enquiry band, a
+   nodding lion in the ticker, lions in the goal confetti,
    a "Give a lion roar" cheer button (js/components.js) and a gold
    "Lion power" footer line. Uses the brand lion only (no mascot).
    ========================================================= */
@@ -2714,14 +2713,6 @@ body .section--navy :is(.principle, .mv-card, .tp-stats > div):nth-child(4n+2), 
 .cta .mane { right: -12%; bottom: -60%; width: min(760px, 110vw); }
 @keyframes mane-turn { to { rotate: 360deg; } }
 
-/* Claw marks */
-.claws { position: absolute; right: 30%; top: 12%; display: flex; gap: 14px; transform: rotate(18deg); }
-.claws i { display: block; width: 9px; height: clamp(90px, 14vw, 170px); border-radius: 50% / 8%; background: linear-gradient(rgba(255, 255, 255, 0), rgba(255, 255, 255, .55) 30%, rgba(255, 255, 255, .55) 70%, rgba(255, 255, 255, 0));
-  transform: skewX(-24deg) scaleY(0); transform-origin: top; animation: claw 7s cubic-bezier(.2, .8, .3, 1) infinite; }
-.claws i:nth-child(2) { margin-top: 14px; animation-delay: .08s; } .claws i:nth-child(3) { margin-top: 4px; animation-delay: .16s; }
-.page-hero .claws { right: 34%; top: 16%; }
-.cta .claws { right: 40%; top: auto; bottom: 12%; }
-@keyframes claw { 0% { transform: skewX(-24deg) scaleY(0); opacity: 1; } 6% { transform: skewX(-24deg) scaleY(1); opacity: 1; } 70% { opacity: 1; } 90%, 100% { transform: skewX(-24deg) scaleY(1); opacity: 0; } }
 
 /* Lion roar button in the enquiry band */
 .roar-btn { display: inline-flex; align-items: center; gap: .7rem; justify-self: start; min-height: 52px; padding: .5rem 1.6rem .5rem .9rem; border: 0; cursor: pointer;
@@ -2757,13 +2748,10 @@ body .section--navy :is(.principle, .mv-card, .tp-stats > div):nth-child(4n+2), 
 .foot-roar::before { flex: none; content: ""; width: 26px; height: 26px; background: url("../assets/img/lion-navy.svg") center / contain no-repeat; animation: lion-nod 2.4s ease-in-out infinite; }
 
 @media (max-width: 639px) {
-  .claws { right: 8%; top: 8%; gap: 9px; }
-  .claws i { width: 6px; }
-  .cta .claws { right: 10%; bottom: 6%; }
   .roar-btn { min-height: 48px; font-size: .78rem; }
 }
 @media (prefers-reduced-motion: reduce) { .cta.is-roaring .cta-inner { animation: none; } .chant span, .chant b { animation: none; } .chant span { color: #fff; } }
-@media print { .mane, .claws, .roar-btn, .roar-count, .chant { display: none !important; } }
+@media print { .mane, .roar-btn, .roar-count, .chant { display: none !important; } }
 
 /* =========================================================
    Dark blue finish (December 2026)

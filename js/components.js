@@ -151,28 +151,27 @@
         <div class="foot-grid">
           <div class="foot-brand">
             <img src="assets/img/logo-white.svg" alt="York English" width="128" height="64">
-            <p class="foot-slogan">Connect with the world.<br><span>Grow beyond borders.</span></p>
-            <p class="foot-roar">Lion power. Every learner, every day.</p>
+            <div>
+              <p class="foot-slogan">Connect with the world.<br><span>Grow beyond borders.</span></p>
+              <p class="foot-roar">Lion power. Every learner, every day.</p>
+            </div>
           </div>
-          <div>
-            <h3>Explore</h3>
-            <ul>${SITE.nav.slice(0, 4).map((n) => `<li><a href="${n.href}">${n.label}</a></li>`).join("")}</ul>
-          </div>
-          <div>
-            <h3>Learn</h3>
-            <ul>${SITE.nav.slice(4).map((n) => `<li><a href="${n.href}">${n.label}</a></li>`).join("")}<li><a href="instructors">Our instructors</a></li><li><a href="level-test">Free level test</a></li><li><a href="resources#podcast">Podcast: The York Lounge</a></li><li><a href="app">Get the app</a></li><li><a href="faq">FAQ</a></li><li><a href="help">Help Centre</a></li><li><a href="safety">Student safety</a></li></ul>
-          </div>
-          <div>
+          ${[
+            ["Explore", [["/", "Home"], ["about", "About Us"], ["programmes", "Programmes"], ["instructors", "Our instructors"], ["level-test", "Free level test"]]],
+            ["Learn", [["learning", "Learning"], ["resources", "Resources"], ["resources#podcast", "Podcast: The York Lounge"], ["progress", "My Progress"], ["app", "Get the app"]]],
+            ["Help", [["announcements", "Announcements"], ["faq", "FAQ"], ["help", "Help Centre"], ["safety", "Student safety"], ["contact", "Contact"]]]
+          ].map(([title, links]) => `
+          <div class="foot-col">
+            <h3>${title}</h3>
+            <ul>${links.map(([href, label]) => `<li><a href="${href}">${label}</a></li>`).join("")}</ul>
+          </div>`).join("")}
+          <div class="foot-contact">
             <h3>Contact</h3>
-            <ul>
-              <li><a href="mailto:${SITE.email}">${SITE.email}</a></li>
-            </ul>
+            <a class="foot-mail" href="mailto:${SITE.email}">${SITE.email}</a>
+            <p>Live online English classes, with a maximum of 10 students.</p>
+            <a class="btn" href="contact#enquire">Send an enquiry</a>
           </div>
         </div>
-        <p class="foot-official">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>
-          <span><strong>Official website: www.yorkedu.study</strong> · Registered domain, secured with HTTPS. We only email you from <strong>@${SITE.email.split("@")[1]}</strong> addresses.</span>
-        </p>
         <div class="foot-bottom">
           <span>© ${year} YORK ENGLISH. All rights reserved.</span>
           <span class="foot-legal"><a href="privacy">Privacy</a><a href="teachers">Teacher login</a>${SITE.analyticsId ? '<button type="button" data-cookie-settings>Cookie settings</button>' : ""}</span>
@@ -417,55 +416,9 @@
       <div class="sport-word"><span>${words}</span><span>${words}</span></div>
       <i class="streak s1"></i><i class="streak s2"></i><i class="streak s3"></i>
       <div class="chevrons"><i></i><i></i><i></i></div>
-      <i class="mane"></i>
     </div>`;
   document.querySelectorAll(".hero, .page-hero, .cta").forEach((el) => el.insertAdjacentHTML("afterbegin", fx));
 })();
-
-
-/* ---------- Matchday ticker ----------
-   The ticker sits under the header on every public page, like the
-   scores bar on a sports broadcast. Edit TICKER below. Before the
-   intake starts it counts down to the first class; afterwards it shows the
-   "term under way" lines.
-   Styles: "Matchday look" in css/style.css. */
-(function () {
-  const page = document.body.dataset.page || "";
-  const KICKOFF = Date.UTC(2027, 0, 4, 11, 30); /* Mon 4 Jan 2027, 6:00 PM Myanmar time */
-  const TERM_END = Date.UTC(2027, 2, 15);
-  const days = Math.ceil((KICKOFF - Date.now()) / 864e5);
-  const TICKER = Date.now() < KICKOFF ? [
-    `<b>${days <= 1 ? "Classes start today" : days + " days"}</b>${days <= 1 ? "" : " until classes start"}`,
-    "<b>Jan 2027 intake</b> Five live online classes",
-    "<b>Mon · Tue · Wed</b> Elementary 8:00 PM",
-    "<b>Fri · Sat · Sun</b> Pre-intermediate 5:30 PM · Intermediate 7:30 PM",
-    "<b>Mon · Tue</b> Grammar &amp; Vocabulary 6:00 PM",
-    "<b>Wed · Thu</b> Speak with Ease 6:00 PM",
-    "<b>Max 10</b> students in every class",
-    '<a href="level-test">Free level test</a>',
-    '<a href="programmes#timetable">Join the pride: book your place</a>'
-  ] : Date.now() < TERM_END ? [
-    "<b>Term under way</b> January 2027 classes are live",
-    "<b>Max 10</b> students in every class",
-    '<a href="level-test">Free level test</a>',
-    '<a href="contact#enquire">Ask about the next intake</a>'
-  ] : [
-    "<b>Live online</b> English classes",
-    "<b>Max 10</b> students in every class",
-    '<a href="level-test">Free level test</a>',
-    '<a href="contact#enquire">Ask about the next intake</a>'
-  ];
-  const header = document.getElementById("site-header");
-  if (header && !["teachers", "student", "offline"].includes(page)) {
-    const run = TICKER.map((t) => `<span>${t}</span>`).join("");
-    header.insertAdjacentHTML("afterend", `
-      <div class="ticker" role="region" aria-label="Class news">
-        <a class="ticker-tag" href="programmes#timetable"><img src="assets/img/lion-white.svg" alt="" width="22" height="22"><span>Latest</span></a>
-        <div class="ticker-run"><div class="ticker-track">${run}${run.replace(/<a /g, '<a tabindex="-1" aria-hidden="true" ')}</div></div>
-      </div>`);
-  }
-})();
-
 
 /* ---------- Print / reload buttons and safe new-tab links ----------
    The security policy (Content-Security-Policy in each page) blocks

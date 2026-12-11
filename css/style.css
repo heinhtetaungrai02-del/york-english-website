@@ -1962,7 +1962,7 @@ table.simple th { font-family: var(--f-sub); font-size: .72rem; letter-spacing: 
   .foot-grid { gap: 1.6rem 1.2rem; }
   .foot-slogan { font-size: 1.35rem; }
   .site-footer ul { gap: .35rem; font-size: .92rem; }
-  .foot-bottom { margin-top: 1.8rem; }
+  .foot-bottom { margin-top: 1.8rem; padding: 1.4rem 4.4rem 4.5rem 0; } /* keep clear of the round chat and back-to-top buttons */
 }
 
 /* =========================================================

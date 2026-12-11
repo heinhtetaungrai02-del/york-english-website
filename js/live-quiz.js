@@ -227,6 +227,8 @@
     function Stage(gameId) {
       const el = document.createElement("div");
       el.className = "lq-stage";
+      /* Soft colour shapes drifting behind the game. */
+      const deco = '<div class="lq-deco" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>';
       el.setAttribute("role", "dialog");
       el.setAttribute("aria-modal", "true");
       el.setAttribute("aria-label", "Live quiz game");
@@ -235,6 +237,13 @@
       let st = null, key = "", pollT = 0, tickT = 0, closed = false, revealedAt = -1, busy = false;
 
       const left = () => (st && st.left != null ? Math.max(0, st.left - (performance.now() - st.at) / 1000) : 0);
+      /* Players' avatars (js/avatar.js), drawn once per player and size. */
+      const avCache = {};
+      const av = (p, size) => {
+        if (!window.YorkAvatar) return "";
+        const k = `${p.id || p.name}:${size}`;
+        return avCache[k] || (avCache[k] = window.YorkAvatar.draw(p.avatar || {}, { size, label: p.name }));
+      };
       const pinText = (p) => `${p.slice(0, 3)} ${p.slice(3)}`;
 
       async function poll() {
@@ -297,7 +306,7 @@
 
       const board = (n) => `
         <ol class="lq-board">
-          ${st.players.slice(0, n).map((p, i) => `<li><span class="lq-rank">${i + 1}</span><span class="lq-name">${esc(p.name)}</span><strong>${p.score}</strong></li>`).join("") || "<li class=\"lq-board__empty\">No players</li>"}
+          ${st.players.slice(0, n).map((p, i) => `<li><span class="lq-rank">${i + 1}</span><span class="lq-av">${av(p, 36)}</span><span class="lq-name">${esc(p.name)}</span><strong>${p.score}</strong></li>`).join("") || "<li class=\"lq-board__empty\">No players</li>"}
         </ol>`;
 
       function draw() {
@@ -343,7 +352,7 @@
             </div>`;
         } else {
           const p = s.players;
-          const step3 = (i, cls) => (p[i] ? `<li class="lq-pod ${cls}"><span class="lq-pod__name">${esc(p[i].name)}</span><span class="lq-pod__score">${p[i].score} points</span><span class="lq-pod__block">${i + 1}</span></li>` : "");
+          const step3 = (i, cls) => (p[i] ? `<li class="lq-pod ${cls}"><span class="lq-pod__av">${av(p[i], i === 0 ? 132 : 104)}</span><span class="lq-pod__name">${esc(p[i].name)}</span><span class="lq-pod__score">${p[i].score} points</span><span class="lq-pod__block">${i + 1}</span></li>` : "");
           body = `
             <div class="lq-end">
               <h2 class="lq-title">${esc(s.title)}: results</h2>
@@ -352,7 +361,8 @@
               <div class="lq-foot"><button class="btn btn--white" type="button" data-close>Close</button></div>
             </div>`;
         }
-        el.innerHTML = top() + `<div class="lq-main">${body}</div>`;
+        el.innerHTML = deco + top() + `<div class="lq-main">${body}</div>`;
+        el.dataset.screen = s.status;
         el.querySelectorAll("[data-close]").forEach((b) => b.addEventListener("click", () => close(false)));
         el.querySelector("[data-fs]").addEventListener("click", () => {
           if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
@@ -379,8 +389,12 @@
         if (count) count.textContent = s.players.length ? `${plural(s.players.length, "player")} joined` : "Waiting for players…";
         const list = el.querySelector("[data-players]");
         if (list) {
-          const html = s.players.map((p) => `<li><button type="button" data-kick="${p.id}" data-name="${esc(p.name)}" title="Remove ${esc(p.name)}">${esc(p.name)}</button></li>`).join("");
-          if (list.innerHTML !== html) list.innerHTML = html;
+          const ids = s.players.map((p) => p.id).sort((a, b) => a - b).join(",");
+          if (list.dataset.ids !== ids) {
+            list.dataset.ids = ids;
+            const order = s.players.slice().sort((a, b) => a.id - b.id);
+            list.innerHTML = order.map((p, i) => `<li style="--i:${i % 8}"><button type="button" data-kick="${p.id}" data-name="${esc(p.name)}" title="Remove ${esc(p.name)}">${av(p, 64)}<span>${esc(p.name)}</span></button></li>`).join("");
+          }
           const go = el.querySelector("[data-next]"); if (go && !busy) go.disabled = !s.players.length;
         }
         const ans = el.querySelector("[data-answered]");

@@ -51,11 +51,13 @@ create table if not exists public.quiz_players (
   id bigint generated always as identity primary key,
   game_id bigint not null references public.quiz_games (id) on delete cascade,
   name text not null,
+  avatar jsonb not null default '{}'::jsonb,  -- { type, eyes, mouth, hat, glasses, bg } from js/avatar.js
   token uuid not null default gen_random_uuid() unique,
   score int not null default 0,
   removed boolean not null default false,
   joined_at timestamptz not null default now()
 );
+alter table public.quiz_players add column if not exists avatar jsonb not null default '{}'::jsonb;
 create unique index if not exists quiz_players_name on public.quiz_players (game_id, lower(name)) where not removed;
 
 create table if not exists public.quiz_answers (
@@ -176,7 +178,7 @@ begin
                  then greatest(0, extract(epoch from (g.q_started_at + make_interval(secs => g.seconds) - now()))) end,
     'question', case when g.q_index >= 0 then g.questions -> g.q_index end,
     'players', coalesce((
-      select json_agg(json_build_object('id', p.id, 'name', p.name, 'score', p.score) order by p.score desc, p.joined_at)
+      select json_agg(json_build_object('id', p.id, 'name', p.name, 'score', p.score, 'avatar', p.avatar) order by p.score desc, p.joined_at)
       from public.quiz_players p where p.game_id = g.id and not p.removed), '[]'::json),
     'counts', (
       select json_agg(coalesce(c.n, 0) order by i.i)
@@ -195,7 +197,8 @@ end $$;
 
 -- ---------- students (players, no account) ----------
 
-create or replace function public.quiz_join(p_pin text, p_name text)
+drop function if exists public.quiz_join(text, text);
+create or replace function public.quiz_join(p_pin text, p_name text, p_avatar jsonb default '{}'::jsonb)
 returns json
 language plpgsql
 security definer
@@ -203,7 +206,14 @@ set search_path = ''
 as $$
 declare g public.quiz_games; pl public.quiz_players;
         v_name text := regexp_replace(trim(coalesce(p_name, '')), '\s+', ' ', 'g');
+        v_avatar jsonb := '{}'::jsonb;
 begin
+  -- keep only the known avatar parts, each a short plain word
+  if jsonb_typeof(p_avatar) = 'object' then
+    select coalesce(jsonb_object_agg(e.k, e.v), '{}'::jsonb) into v_avatar
+    from jsonb_each_text(p_avatar) e(k, v)
+    where e.k in ('type', 'eyes', 'mouth', 'hat', 'glasses', 'bg') and e.v ~ '^[a-z0-9_-]{1,20}$';
+  end if;
   select * into g from public.quiz_games
    where pin = trim(coalesce(p_pin, '')) and status <> 'finished' and created_at > now() - interval '6 hours'
    order by id desc limit 1;
@@ -213,8 +223,8 @@ begin
   if exists (select 1 from public.quiz_players where game_id = g.id and not removed and lower(name) = lower(v_name)) then
     raise exception 'Someone in this game already has that name. Please add a letter or number.';
   end if;
-  insert into public.quiz_players (game_id, name) values (g.id, v_name) returning * into pl;
-  return json_build_object('token', pl.token, 'name', pl.name, 'title', g.title);
+  insert into public.quiz_players (game_id, name, avatar) values (g.id, v_name, v_avatar) returning * into pl;
+  return json_build_object('token', pl.token, 'name', pl.name, 'title', g.title, 'avatar', pl.avatar);
 end $$;
 
 create or replace function public.quiz_play_state(p_token uuid)
@@ -225,6 +235,7 @@ security definer
 set search_path = ''
 as $$
 declare pl public.quiz_players; g public.quiz_games; q jsonb; my public.quiz_answers; v_rank int;
+        v_hide boolean; v_score int;
 begin
   select * into pl from public.quiz_players where token = p_token;
   if not found then raise exception 'Game not found.'; end if;
@@ -232,20 +243,25 @@ begin
   select * into g from public.quiz_games where id = pl.game_id;
   q := case when g.q_index >= 0 and g.status in ('question', 'reveal') then g.questions -> g.q_index end;
   select * into my from public.quiz_answers where player_id = pl.id and q_index = g.q_index;
+  -- while a question is open, keep this question's result secret (shown at the reveal)
+  v_hide := g.status = 'question';
+  v_score := pl.score - case when v_hide then coalesce(my.points, 0) else 0 end;
   select count(*) + 1 into v_rank from public.quiz_players where game_id = g.id and not removed and score > pl.score;
   return json_build_object(
-    'status', g.status, 'title', g.title, 'name', pl.name, 'index', g.q_index,
+    'status', g.status, 'title', g.title, 'name', pl.name, 'avatar', pl.avatar, 'index', g.q_index,
     'total', jsonb_array_length(g.questions), 'seconds', g.seconds,
     'left', case when g.status = 'question'
                  then greatest(0, extract(epoch from (g.q_started_at + make_interval(secs => g.seconds) - now()))) end,
     'question', case when q is not null then jsonb_build_object('q', q -> 'q', 'a', q -> 'a') end,
     'correct', case when g.status = 'reveal' then (q ->> 'c')::int end,
-    'answered', my.player_id is not null, 'choice', my.choice, 'right', my.correct, 'points', my.points,
-    'score', pl.score, 'rank', v_rank,
+    'answered', my.player_id is not null, 'choice', my.choice,
+    'right', case when v_hide then null else my.correct end,
+    'points', case when v_hide then null else my.points end,
+    'score', v_score, 'rank', case when v_hide then null else v_rank end,
     'players', (select count(*) from public.quiz_players where game_id = g.id and not removed),
     'top', case when g.status = 'finished' then (
-      select json_agg(json_build_object('name', t.name, 'score', t.score) order by t.score desc, t.joined_at)
-      from (select name, score, joined_at from public.quiz_players
+      select json_agg(json_build_object('name', t.name, 'score', t.score, 'avatar', t.avatar) order by t.score desc, t.joined_at)
+      from (select name, score, avatar, joined_at from public.quiz_players
             where game_id = g.id and not removed order by score desc, joined_at limit 3) t) end
   );
 end $$;
@@ -279,9 +295,9 @@ end $$;
 
 revoke all on function public.quiz_my_game(bigint), public.quiz_host_create(text, jsonb, int),
   public.quiz_host_step(bigint, text, int), public.quiz_host_kick(bigint, bigint), public.quiz_host_state(bigint),
-  public.quiz_join(text, text), public.quiz_play_state(uuid), public.quiz_play_answer(uuid, int, int) from public, anon;
+  public.quiz_join(text, text, jsonb), public.quiz_play_state(uuid), public.quiz_play_answer(uuid, int, int) from public, anon;
 grant execute on function public.quiz_my_game(bigint), public.quiz_host_create(text, jsonb, int),
   public.quiz_host_step(bigint, text, int), public.quiz_host_kick(bigint, bigint), public.quiz_host_state(bigint)
   to authenticated;
-grant execute on function public.quiz_join(text, text), public.quiz_play_state(uuid), public.quiz_play_answer(uuid, int, int)
+grant execute on function public.quiz_join(text, text, jsonb), public.quiz_play_state(uuid), public.quiz_play_answer(uuid, int, int)
   to anon, authenticated;

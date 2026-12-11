@@ -115,7 +115,8 @@ where id = (select id from auth.users where email = 'teacher@example.com');
 
 ### Live quiz (class game)
 - Teachers: **Live quiz** in the teacher portal. Start a game from the ready-made questions (the `BANK` in `js/quiz.js`) or from their own saved quizzes, then show the game on the class screen (there's a **Full screen** button).
-- Students: **yorkedu.study/play**. They type the 6-digit game PIN and their name and answer on their phone. No account needed. Link on the Learning page and in search.
+- Students: **yorkedu.study/play**. They type the 6-digit game PIN and their name, pick an avatar (the animals and fantasy creatures from `js/avatar.js`; their saved My Progress avatar is offered too) and answer on their phone. No account needed.
+- Avatars show in the waiting room, on the leaderboard and on the podium. A question's points stay hidden on the phone until the answer is shown. Link on the Learning page and in search.
 - Points: 500 for a right answer, plus up to 500 more for answering quickly. The answer shows when time is up or when everyone has answered.
 - The teacher can remove a player by clicking their name in the waiting room.
 - Database: `supabase/live-quiz.sql` (tables `quiz_sets`, `quiz_games`, `quiz_players`, `quiz_answers`, and the `quiz_*` functions). Players can only act through the functions, using a secret token they get when they join. Games end after 6 hours and are deleted after 30 days.

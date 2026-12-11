@@ -96,7 +96,7 @@
 
   /* Knitted supporters' scarf, shown just above every enquiry band */
   const scarf = () => {
-    const unit = '<span>YORK</span><img src="assets/img/lion-white.svg" alt=""><span class="r">ENGLISH</span><i></i><span>LION POWER</span><i></i><span class="r">COME ON YORK!</span><i></i><span>ROAR!</span><i></i>';
+    const unit = '<span>YORK</span><img src="assets/img/lion-white.svg" alt=""><span class="r">ENGLISH</span><i></i><span>LION POWER</span><i></i><span class="r">COME ON YORK!</span><i></i><span>ROAR!</span><i></i><span class="r">YORK! YORK! YORK!</span><i></i><span>WE ARE YORK!</span><i></i>';
     return `<div class="scarf" aria-hidden="true"><div class="scarf-knit">${unit.repeat(6)}</div></div>`;
   };
 
@@ -118,7 +118,8 @@
           </div>
         </div>
         <div class="cta-contacts reveal" style="--d:.15s">
-          <button class="roar-btn" type="button" data-roar><img src="assets/img/lion-white.svg" alt="" width="40" height="40"><span>Give a lion roar</span></button>
+          <button class="roar-btn" type="button" data-roar><img src="assets/img/lion-white.svg" alt="" width="40" height="40"><span>Roar for York</span></button>
+          <p class="chant" aria-hidden="true"><span>York!</span><span>York!</span><span>York!</span><b>Lion power!</b></p>
           <p class="roar-count" data-roar-count aria-live="polite"></p>
           <a href="mailto:${SITE.email}"><small>Email</small>${SITE.email}</a>
         </div>
@@ -446,17 +447,19 @@
     "<b>Mon · Tue</b> Grammar &amp; Vocabulary 6:00 PM",
     "<b>Wed · Thu</b> Speak with Ease 6:00 PM",
     "<b>Max 10</b> students in every class",
-    "<b>Lion power</b> Every learner, every day",
+    "<b>York! York! York!</b> Lion power, every learner, every day",
     '<a href="level-test">Free level test</a>',
+    "<b>Come on York!</b> We are York",
     '<a href="programmes#timetable">Join the pride: book your place</a>'
   ] : Date.now() < TERM_END ? [
     "<b>Term under way</b> January 2027 classes are live",
-    "<b>Lion power</b> Every learner, every day",
+    "<b>York! York! York!</b> Lion power, every learner, every day",
     "<b>Max 10</b> students in every class",
     '<a href="level-test">Free level test</a>',
     '<a href="contact#enquire">Ask about the next intake</a>'
   ] : [
     "<b>Live online</b> English classes",
+    "<b>York! York! York!</b> Lion power, every learner, every day",
     "<b>Max 10</b> students in every class",
     '<a href="level-test">Free level test</a>',
     '<a href="contact#enquire">Ask about the next intake</a>'
@@ -476,7 +479,7 @@
     const fx = document.createElement("div");
     fx.className = "goal-fx"; fx.setAttribute("aria-hidden", "true");
     const cols = ["#E50920", "#FFC845", "#071B3A", "#2A2C86", "#fff", "#12B5A6"];
-    let html = word ? `<div class="goal-word"><img src="assets/img/lion-white.svg" alt="">${word}</div>` : "";
+    let html = word ? `<div class="goal-word${word.length > 9 ? " is-long" : ""}"><img src="assets/img/lion-white.svg" alt="">${word}</div>` : "";
     const fall = () => `left:${Math.random() * 100}%;--x:${(Math.random() - .5) * 240}px;--r:${(Math.random() - .5) * 1080}deg;--t:${1.6 + Math.random() * 1.6}s;animation-delay:${Math.random() * .4}s`;
     for (let i = 0; i < 70; i++) html += `<i style="${fall()};--c:${cols[i % cols.length]}"></i>`;
     for (let i = 0; i < 10; i++) html += `<img class="goal-lion" src="assets/img/lion-${i % 2 ? "navy" : "red"}.svg" alt="" style="${fall().replace(/--r:[^;]+/, "--r:" + (Math.random() - .5) * 90 + "deg")}">`;
@@ -488,13 +491,15 @@
   /* "Give a lion roar" in every enquiry band: confetti, a shake and a
      running count kept on this device only. */
   const ROARS = "york-roars";
-  const said = (n) => n === 1 ? "You roared once. Lion power!" : `You've roared ${n} times. Lion power!`;
+  /* The chants, in order: each press shows the next one. */
+  const CHANTS = ["Roar!", "York! York! York!", "Lion power!", "Come on York!", "We are York!", "Roar, York, roar!"];
+  const said = (n) => n === 1 ? "You roared once for York. Lion power!" : `You've roared ${n} times for York. Lion power!`;
   document.addEventListener("click", (e) => {
     const b = e.target.closest("[data-roar]");
     if (!b) return;
     let n = 0;
     try { n = (+localStorage.getItem(ROARS) || 0) + 1; localStorage.setItem(ROARS, n); } catch (err) { n = 1; }
-    window.yorkGoal("Roar!");
+    window.yorkGoal(CHANTS[(n - 1) % CHANTS.length]);
     const band = b.closest(".cta");
     if (band && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       band.classList.remove("is-roaring"); void band.offsetWidth; band.classList.add("is-roaring");

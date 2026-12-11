@@ -2736,8 +2736,17 @@ body .section--navy :is(.principle, .mv-card, .tp-stats > div):nth-child(4n+2), 
 .cta.is-roaring .cta-inner { animation: roar-shake .6s cubic-bezier(.36, .07, .19, .97); }
 @keyframes roar-shake { 10%, 90% { translate: -2px 0; } 20%, 80% { translate: 4px 0; } 30%, 50%, 70% { translate: -7px 0; } 40%, 60% { translate: 7px 0; } }
 
+/* YORK chant under the roar button: the three YORKs light up one by one, like a crowd clapping */
+.chant { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .5rem; margin: .7rem 0 .2rem; font: 400 1.5rem/1 var(--f-display); letter-spacing: .06em; text-transform: uppercase; }
+.chant span, .chant b { padding: .22rem .5rem .12rem; transform: skewX(-12deg); color: rgba(255, 255, 255, .45); background: rgba(4, 13, 34, .35); animation: chant-beat 2.4s steps(1) infinite; }
+.chant b { font-weight: 400; color: var(--navy); background: rgba(255, 200, 69, .45); }
+.chant span:nth-child(2) { animation-delay: .4s; } .chant span:nth-child(3) { animation-delay: .8s; } .chant b { animation-name: chant-cheer; animation-delay: 1.2s; }
+@keyframes chant-beat { 0% { color: #fff; background: var(--red); scale: 1.12; } 16%, 100% { color: rgba(255, 255, 255, .45); background: rgba(4, 13, 34, .35); scale: 1; } }
+@keyframes chant-cheer { 0%, 40% { background: var(--gold); scale: 1.08; } 50%, 100% { background: rgba(255, 200, 69, .45); scale: 1; } }
+
 /* Lions in the goal confetti, and in the big word */
 .goal-fx .goal-lion { position: absolute; top: -60px; width: 46px; height: 46px; animation: goal-fall var(--t) cubic-bezier(.2, .6, .4, 1) forwards; }
+.goal-word.is-long { font-size: clamp(2rem, 9vw, 7rem); white-space: nowrap; }
 .goal-word img { height: .78em; width: auto; vertical-align: -.06em; margin-right: .18em; }
 
 /* Gold "Lion power" footer line */
@@ -2753,8 +2762,8 @@ body .section--navy :is(.principle, .mv-card, .tp-stats > div):nth-child(4n+2), 
   .cta .claws { right: 10%; bottom: 6%; }
   .roar-btn { min-height: 48px; font-size: .78rem; }
 }
-@media (prefers-reduced-motion: reduce) { .cta.is-roaring .cta-inner { animation: none; } }
-@media print { .mane, .claws, .roar-btn, .roar-count { display: none !important; } }
+@media (prefers-reduced-motion: reduce) { .cta.is-roaring .cta-inner { animation: none; } .chant span, .chant b { animation: none; } .chant span { color: #fff; } }
+@media print { .mane, .claws, .roar-btn, .roar-count, .chant { display: none !important; } }
 
 /* =========================================================
    Dark blue finish (December 2026)

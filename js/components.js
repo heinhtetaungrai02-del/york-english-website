@@ -29,6 +29,7 @@
       { id: "about", label: "About Us", href: "about" },
       { id: "programmes", label: "Programmes", href: "programmes" },
       { id: "learning", label: "Learning", href: "learning" },
+      { id: "games", label: "Games", href: "games" },
       { id: "resources", label: "Resources", href: "resources" },
       { id: "announcements", label: "Announcements", short: "News", href: "announcements" },
       { id: "progress", label: "My Progress", href: "progress" },
@@ -158,7 +159,7 @@
           </div>
           ${[
             ["Explore", [["/", "Home"], ["about", "About Us"], ["programmes", "Programmes"], ["instructors", "Our instructors"], ["level-test", "Free level test"]]],
-            ["Learn", [["learning", "Learning"], ["resources", "Resources"], ["resources#podcast", "Podcast: The York Lounge"], ["progress", "My Progress"], ["app", "Get the app"]]],
+            ["Learn", [["learning", "Learning"], ["games", "York Games"], ["resources", "Resources"], ["resources#podcast", "Podcast: The York Lounge"], ["progress", "My Progress"], ["app", "Get the app"]]],
             ["Help", [["announcements", "Announcements"], ["faq", "FAQ"], ["help", "Help Centre"], ["safety", "Student safety"], ["contact", "Contact"]]]
           ].map(([title, links]) => `
           <div class="foot-col">
@@ -283,7 +284,7 @@
   document.body.appendChild(veil);
 
   /* FAQ helper chat bubble (js/faq-helper.js) and site search (js/search.js), on every page */
-  ["js/faq-helper.js?v=20261210-2", "js/search.js?v=20261212-1"].forEach((src) => {
+  ["js/faq-helper.js?v=20261210-2", "js/search.js?v=20261212-2"].forEach((src) => {
     const s = document.createElement("script");
     s.src = src;
     s.defer = true;

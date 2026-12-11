@@ -1,0 +1,51 @@
+/* =========================================================
+   YORK ENGLISH — York Games page (games.html)
+   The York Quiz Live picture uses the game's own flat colours
+   (see css/live-quiz.css); the rest follows the site style.
+   ========================================================= */
+
+/* ---------- York Quiz Live ---------- */
+.gm-live { display: grid; gap: clamp(2rem, 5vw, 3.5rem); align-items: center; }
+@media (min-width: 960px) { .gm-live { grid-template-columns: 1fr 1fr; } }
+.gm-live__text .lead { margin-bottom: 1.4rem; }
+.gm-steps { list-style: none; margin: 0 0 1.8rem; padding: 0; display: grid; gap: .7rem; }
+.gm-steps li { display: flex; align-items: center; gap: .9rem; color: #2B3A52; }
+.gm-steps b { flex: none; display: grid; place-items: center; width: 2.2rem; height: 2.2rem; border-radius: 50%; background: var(--navy); color: #fff; font-family: var(--f-sub); font-weight: 800; }
+.gm-steps li:nth-child(2) b { background: var(--red); }
+.gm-steps li:nth-child(3) b { background: #12B76A; }
+
+.gm-live__art { position: relative; overflow: hidden; isolation: isolate; border-radius: 22px; background: #6246EA; padding: clamp(1.4rem, 4vw, 2.2rem); display: grid; gap: 1.2rem; justify-items: center; box-shadow: 0 12px 0 #3F27B5; }
+.gm-shapes { position: absolute; inset: 0; z-index: -1; }
+.gm-shapes i { position: absolute; display: block; border-radius: 50%; }
+.gm-shapes i:nth-child(1) { width: 200px; height: 200px; left: -80px; top: -90px; background: #FF6B6B; }
+.gm-shapes i:nth-child(2) { width: 150px; height: 150px; right: -60px; top: 40px; background: #FFD166; }
+.gm-shapes i:nth-child(3) { width: 180px; height: 180px; left: 40%; bottom: -120px; background: #06D6A0; }
+.gm-shapes i:nth-child(4) { width: 46px; height: 46px; left: 8%; bottom: 30%; border: 12px solid #F15BB5; }
+.gm-pin { background: #fff; border-radius: 16px; padding: .5rem 1.4rem .6rem; text-align: center; box-shadow: 0 7px 0 #3F27B5; }
+.gm-pin small { display: block; font: 800 .68rem/1 var(--f-sub); letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
+.gm-pin strong { display: block; font: 400 clamp(2.4rem, 6vw, 3.4rem)/1 var(--f-display); letter-spacing: .06em; color: var(--navy); }
+.gm-pals { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; }
+.gm-pals li { animation: gm-float 3s ease-in-out infinite; animation-delay: calc(var(--i, 0) * -.5s); }
+.gm-pals svg { display: block; width: clamp(48px, 9vw, 64px); height: auto; border-radius: 50%; border: 3px solid #fff; }
+@media (max-width: 640px) { .gm-pals { gap: .4rem; flex-wrap: nowrap; } .gm-pals svg { width: 40px; border-width: 2px; } }
+@keyframes gm-float { 50% { transform: translateY(-6px); } }
+.gm-tiles { list-style: none; margin: 0; padding: 0; width: 100%; max-width: 420px; display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+.gm-tiles li { display: flex; align-items: center; gap: .6rem; padding: .7rem .8rem; border-radius: 12px; font: 700 .95rem/1.2 var(--f-sub); color: #fff; }
+.gm-tiles b { display: grid; place-items: center; width: 1.9em; height: 1.9em; border-radius: 8px; background: rgba(255,255,255,.25); }
+.gm-t0 { background: #FF4D5E; box-shadow: 0 5px 0 #D92E40; }
+.gm-t1 { background: #3A86FF; box-shadow: 0 5px 0 #2364D2; }
+.gm-t2 { background: #12B76A; box-shadow: 0 5px 0 #0A8C50; }
+.gm-t3 { background: #FFC233; box-shadow: 0 5px 0 #E09B00; color: #2A2540 !important; }
+.gm-t3 b { background: rgba(42,37,64,.12); }
+
+/* ---------- play on your own ---------- */
+.gm-grid { display: grid; gap: 1.2rem; }
+@media (min-width: 640px) { .gm-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1100px) { .gm-grid { grid-template-columns: repeat(4, 1fr); } }
+.gm-card { text-decoration: none; color: inherit; }
+.gm-card:focus-visible { outline: 3px solid var(--red); outline-offset: 3px; }
+.gm-thumb { aspect-ratio: 16 / 9; overflow: hidden; }
+.gm-thumb svg { display: block; width: 100%; height: 100%; }
+.gm-card .link-arrow { margin-top: auto; }
+
+@media (prefers-reduced-motion: reduce) { .gm-pals li { animation: none; } }

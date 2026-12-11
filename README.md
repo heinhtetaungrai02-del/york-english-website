@@ -113,7 +113,10 @@ where id = (select id from auth.users where email = 'teacher@example.com');
 - **Lost device:** run the `delete from public.trusted_devices …` line at the end of `supabase/teacher-device-check.sql` for that teacher's email, and ask them to change their password.
 - Code: "new-device check" in `js/teachers.js`.
 
-### Live quiz (class game)
+### York Games page and York Quiz Live (class game)
+- **York Games** (`games.html`, styles `css/games.css`, script `js/pages/games.js`): all the games in one place, under **Games** in the main menu and the footer. It shows York Quiz Live first, then cards linking to the Learning page games (Quiz arena, Smart word trainer, Sentence scramble, Word match).
+- **York Quiz Live** is the name of the live class quiz below.
+
 - Teachers: **Live quiz** in the teacher portal. Start a game from the ready-made questions (the `BANK` in `js/quiz.js`) or from their own saved quizzes, then show the game on the class screen (there's a **Full screen** button).
 - Students: **yorkedu.study/play**. They type the 6-digit game PIN and their name, pick an avatar (18 real animals drawn flat in `js/quiz-avatars.js`, with a background colour and an extra like glasses or a party hat) and answer on their phone. No account needed.
 - Avatars show in the waiting room, on the leaderboard and on the podium. A question's points stay hidden on the phone until the answer is shown. Link on the Learning page and in search.

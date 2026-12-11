@@ -1,5 +1,5 @@
 /* =========================================================
-   YORK ENGLISH — Live quiz (teacher portal: host screens)
+   YORK ENGLISH — York Quiz Live, the live class quiz (teacher portal: host screens)
 
    Loaded before js/teachers.js, which calls window.YORK_LIVEQUIZ(P)
    and shows the "Live quiz" section returned here:
@@ -26,7 +26,7 @@
     const plural = (n, one, many) => `${n} ${n === 1 ? one : many || one + "s"}`;
     const bank = () => window.YORK_BANK || {};
     const notReady = (e) => /quiz_|schema cache|does not exist|PGRST20/i.test(String(e && e.message));
-    const NOT_READY = "The live quiz needs a one-time database update (supabase/live-quiz.sql). Please ask the school admin.";
+    const NOT_READY = "York Quiz Live needs a one-time database update (supabase/live-quiz.sql). Please ask the school admin.";
 
     /* ---------- questions ---------- */
     function readyQuestions(cats, count) {
@@ -60,7 +60,7 @@
       return `
         <div class="tch-school lq">
           <header class="tch-prof__head">
-            <h2 class="tch-title">Live quiz</h2>
+            <h2 class="tch-title">York Quiz Live</h2>
             <p>Play a quiz together in class. Show the game on the class screen. Students join on their phones at <strong>${JOIN_URL}</strong> with the game PIN and their name. They don't need an account.</p>
           </header>
           ${X.notReady ? `<p class="lq-warn">${esc(NOT_READY)}</p>` : ""}
@@ -231,7 +231,7 @@
       const deco = '<div class="lq-deco" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>';
       el.setAttribute("role", "dialog");
       el.setAttribute("aria-modal", "true");
-      el.setAttribute("aria-label", "Live quiz game");
+      el.setAttribute("aria-label", "York Quiz Live game");
       document.body.appendChild(el);
       document.body.classList.add("lq-open");
       let st = null, key = "", pollT = 0, tickT = 0, closed = false, revealedAt = -1, busy = false;
@@ -283,7 +283,7 @@
 
       const top = () => `
         <div class="lq-top">
-          <span class="lq-brand"><img src="assets/img/lion-white.svg" alt="" width="28" height="28"> York English live quiz</span>
+          <span class="lq-brand"><img src="assets/img/lion-white.svg" alt="" width="28" height="28"> York Quiz Live</span>
           ${st.status === "question" || st.status === "reveal" ? `<span class="lq-progress">Question ${st.index + 1} of ${st.total}</span>` : ""}
           <span class="lq-top__btns">
             ${st.status !== "lobby" && st.status !== "finished" ? `<span class="lq-pin-sm">PIN ${esc(pinText(st.pin))}</span>` : ""}

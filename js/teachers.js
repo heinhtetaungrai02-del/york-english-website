@@ -566,7 +566,7 @@
       ...x("dashboard", "Dashboard"),
       { id: "classes", label: r === "teacher" ? "My classes" : "Classes" },
       ...x("timetable", "Timetable"),
-      ...x("quiz", "Live quiz"),
+      ...x("quiz", "York Quiz Live"),
       ...x("students", "Students"),
       ...x("admissions", "Admissions"),
       ...(r !== "teacher" ? [{ id: "fees", label: "Fees" }] : []),

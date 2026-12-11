@@ -1,5 +1,5 @@
 /* =========================================================
-   YORK ENGLISH — Live quiz: the students' page (play.html)
+   YORK ENGLISH — York Quiz Live (the live class quiz): the students' page (play.html)
 
    Students type the game PIN from the teacher's screen, their name,
    and pick an avatar (js/quiz-avatars.js: real animals, a colour and
@@ -60,7 +60,7 @@
     let av = firstAvatar();
     const lastName = (load(AV_KEY + "-name") || "").slice(0, 20);
     root.innerHTML = `
-      <h1>Join the quiz</h1>
+      <h1>Join York Quiz Live</h1>
       <p>Type the game PIN from the class screen, your name, and pick your avatar.</p>
       <form novalidate>
         <div class="field">
@@ -108,7 +108,7 @@
       root.querySelectorAll(`[data-av-${k}]`).forEach((b) => b.addEventListener("click", () => { av = Object.assign({}, av, { [k]: b.dataset[d] }); showAv(); })));
     const mix = root.querySelector("[data-av-mix]"); if (mix) mix.addEventListener("click", () => { av = AV.random(); showAv(); });
     (pin.length === 6 ? f.name : f.pin).focus();
-    if (!CFG) { say("The live quiz isn't set up yet.", true); btn.disabled = true; return; }
+    if (!CFG) { say("York Quiz Live isn't set up yet.", true); btn.disabled = true; return; }
     f.addEventListener("submit", async (e) => {
       e.preventDefault();
       const p = f.pin.value.replace(/\D/g, ""), n = f.name.value.trim();

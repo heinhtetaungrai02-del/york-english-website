@@ -53,6 +53,7 @@
     { t: "FAQ", d: "Answers to common questions.", u: "faq", k: "faq questions answers frequently asked" },
     { t: "Help Centre", d: "Step-by-step help for everything on this website.", u: "help", k: "help support how guide instructions problem trouble" },
     { t: "Student safety", d: "Our commitments, class rules, online safety and reporting a concern.", u: "safety", k: "safety safe rules bullying protection child safeguarding" },
+    { t: "Our ESG commitments", d: "How we line up with environmental, social and governance (ESG) goals and UN SDG 4, Quality Education.", u: "esg", k: "esg environment environmental social governance sustainability sustainable sdg un goals green responsible csr" },
     { t: "Report a concern", d: "How to tell us if something feels wrong.", u: "safety#report", k: "report concern complaint bullying harassment emergency" },
     { t: "Get the app", d: "Install YORK ENGLISH on your phone. Free, no app store needed.", u: "app", k: "app install download phone iphone android mobile home screen offline" },
     { t: "Privacy policy", d: "How we use enquiries, cookies and your learning data.", u: "privacy", k: "privacy policy data cookies personal information gdpr" }

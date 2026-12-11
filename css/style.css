@@ -2755,3 +2755,31 @@ body .section--navy :is(.principle, .mv-card, .tp-stats > div):nth-child(4n+2), 
 }
 @media (prefers-reduced-motion: reduce) { .cta.is-roaring .cta-inner { animation: none; } }
 @media print { .mane, .claws, .roar-btn, .roar-count { display: none !important; } }
+
+/* =========================================================
+   Dark blue finish (December 2026)
+   The bottom of every page goes deep navy, like a night match under
+   floodlights: the red enquiry band fades into dark blue, and the
+   footer is a deep navy gradient with two soft floodlight glows,
+   faint pitch lines and a kit stripe along its top.
+   ========================================================= */
+:root { --navy-deep: #040D22; }
+.cta::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 55%; z-index: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(4, 13, 34, 0), rgba(4, 13, 34, .55) 70%, rgba(4, 13, 34, .8)); }
+.site-footer {
+  background-color: var(--navy-deep);
+  background-image:
+    radial-gradient(ellipse 45% 38% at 8% 0%, rgba(255, 255, 255, .09), transparent 70%),
+    radial-gradient(ellipse 45% 38% at 92% 0%, rgba(255, 255, 255, .09), transparent 70%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 600'%3E%3Cg fill='none' stroke='%23fff' stroke-width='2' opacity='.05'%3E%3Crect x='24' y='24' width='1152' height='552'/%3E%3Cpath d='M600 24v552'/%3E%3Ccircle cx='600' cy='300' r='90'/%3E%3Crect x='24' y='160' width='150' height='280'/%3E%3Crect x='1026' y='160' width='150' height='280'/%3E%3C/g%3E%3C/svg%3E"),
+    linear-gradient(180deg, #0B2250 0%, #071B3A 30%, var(--navy-deep) 100%);
+  background-repeat: no-repeat;
+  background-position: 0 0, 0 0, center 60%, 0 0;
+  background-size: 100% 100%, 100% 100%, min(1400px, 140%) auto, 100% 100%;
+}
+.site-footer::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 5px; background: var(--kit); z-index: 2; }
+.site-footer .lion-mark { opacity: .06; }
+.foot-news { background: rgba(255, 255, 255, .05); border-color: rgba(255, 255, 255, .1); border-top-color: var(--red); }
+.foot-official { background: rgba(255, 255, 255, .04); }
+@media (max-width: 639px) { .site-footer { background-size: 100% 100%, 100% 100%, 220% auto, 100% 100%; } }
+@media print { .cta::after, .site-footer::before { display: none; } }

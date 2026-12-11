@@ -177,6 +177,7 @@
         <div class="foot-bottom">
           <span>© ${year} YORK ENGLISH. All rights reserved.</span>
           <span class="foot-legal"><a href="privacy">Privacy</a><a href="teachers">Teacher login</a>${SITE.analyticsId ? '<button type="button" data-cookie-settings>Cookie settings</button>' : ""}</span>
+          <p class="foot-credit">Website system developed by David Chen, Coventry University Singapore</p>
         </div>
       </div>`;
   }

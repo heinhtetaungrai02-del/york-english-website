@@ -928,6 +928,7 @@ table.simple th { font-family: var(--f-sub); font-size: .72rem; letter-spacing: 
 .consent a { color: var(--red); font-weight: 600; }
 .consent-actions { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; margin-top: .9rem; }
 .consent-actions .btn { min-height: 48px; padding: .6rem 1rem; font-size: .8rem; }
+.foot-credit { flex-basis: 100%; margin: 0; font-size: .78rem; color: inherit; }
 .foot-legal { display: inline-flex; gap: 1.2rem; align-items: center; }
 .foot-legal button { background: none; border: 0; padding: 0; color: inherit; font: inherit; text-decoration: none; cursor: pointer; }
 .foot-legal a:hover, .foot-legal button:hover { color: #fff; }

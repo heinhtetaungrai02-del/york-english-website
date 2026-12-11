@@ -367,7 +367,7 @@
           <div class="wt-levels" role="group" aria-label="Your English level">
             ${LEVELS.map((c, i) => `<button type="button" class="wt-level" data-level="${i}"><b>${c}</b><span>${LEVEL_NAMES[i]}</span></button>`).join("")}
           </div>
-          <p class="wt-small">Not sure? <a href="level-test.html">Take the free level test</a> and tick "save my result": the trainer will use your level and the topics you need most.</p>
+          <p class="wt-small">Not sure? <a href="level-test">Take the free level test</a> and tick "save my result": the trainer will use your level and the topics you need most.</p>
         </div>`;
       root.querySelectorAll("[data-level]").forEach((b) => b.addEventListener("click", () => {
         const x = read(); x.level = +b.dataset.level; save(x);
@@ -576,7 +576,7 @@
         <p class="wt-p">${st.due ? `${st.due} more word${st.due === 1 ? " is" : "s are"} ready to review.` : st.nextDue ? `Your next review is <b>${when(st.nextDue, Date.now())}</b>. The trainer will have your words ready.` : ""}</p>
         <div class="btn-row wt-actions">
           ${st.due || st.newLeft ? `<button type="button" class="btn" data-more>Keep going ${arrow}</button>` : ""}
-          <a class="btn btn--ghost-light" href="progress.html#path">See my learning path</a>
+          <a class="btn btn--ghost-light" href="progress#path">See my learning path</a>
         </div>
       </div>`;
     const more = root.querySelector("[data-more]");

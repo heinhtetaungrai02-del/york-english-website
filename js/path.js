@@ -95,23 +95,23 @@
 
     const items = [];
     if (ws.level === null) {
-      items.push({ t: "Set up your word trainer", d: "Pick your level to get a few new words each day.", href: "learning.html#words", cta: "Set up", done: false });
+      items.push({ t: "Set up your word trainer", d: "Pick your level to get a few new words each day.", href: "learning#words", cta: "Set up", done: false });
     } else {
-      if (ws.due > 0) items.push({ t: `Review ${ws.due} word${ws.due === 1 ? "" : "s"}`, d: `They're due now. About ${Math.max(1, Math.round(ws.due / 6))} min.`, href: "learning.html#words", cta: "Review", done: false });
+      if (ws.due > 0) items.push({ t: `Review ${ws.due} word${ws.due === 1 ? "" : "s"}`, d: `They're due now. About ${Math.max(1, Math.round(ws.due / 6))} min.`, href: "learning#words", cta: "Review", done: false });
       else if (ws.reviewedToday > 0 || ws.started) items.push({ t: "Review your words", d: ws.reviewedToday ? "All reviews done for now." : "Nothing due right now.", done: true });
       const unseen = ws.total - ws.seen;
-      if (ws.newLeft > 0 && unseen > 0) items.push({ t: `Learn ${Math.min(ws.newLeft, unseen)} new word${Math.min(ws.newLeft, unseen) === 1 ? "" : "s"}`, d: `${ws.newToday} of ${ws.perDay} done today${ws.focus.length ? ` · starting with ${ws.focus[0]}` : ""}.`, href: "learning.html#words", cta: "Learn", done: false });
+      if (ws.newLeft > 0 && unseen > 0) items.push({ t: `Learn ${Math.min(ws.newLeft, unseen)} new word${Math.min(ws.newLeft, unseen) === 1 ? "" : "s"}`, d: `${ws.newToday} of ${ws.perDay} done today${ws.focus.length ? ` · starting with ${ws.focus[0]}` : ""}.`, href: "learning#words", cta: "Learn", done: false });
       else items.push({ t: "Learn new words", d: unseen ? `${ws.newToday} new word${ws.newToday === 1 ? "" : "s"} today. Well done!` : "You've seen every word in the trainer!", done: true });
     }
     if (weakest === "r") {
-      items.push({ t: "Read one article", d: "Reading is your skill to grow. Then say its main idea in one sentence.", href: "resources.html#articles", cta: "Read", done: st.read === today(), mark: "read" });
+      items.push({ t: "Read one article", d: "Reading is your skill to grow. Then say its main idea in one sentence.", href: "resources#articles", cta: "Read", done: st.read === today(), mark: "read" });
     } else if (weakest === "g" || weakest === "v") {
       const cat = weakest === "g" ? "grammar" : "vocab";
       const n = roundsToday(prog, [cat]);
-      items.push({ t: weakest === "g" ? "Play one grammar challenge" : "Play one vocabulary quiz", d: n ? `${n} round${n === 1 ? "" : "s"} today.` : `${SKILLS[weakest]} is your skill to grow.`, href: `learning.html?quiz=${cat}#arena`, cta: "Play", done: n > 0 });
+      items.push({ t: weakest === "g" ? "Play one grammar challenge" : "Play one vocabulary quiz", d: n ? `${n} round${n === 1 ? "" : "s"} today.` : `${SKILLS[weakest]} is your skill to grow.`, href: `learning?quiz=${cat}#arena`, cta: "Play", done: n > 0 });
     } else {
       const n = roundsToday(prog, ["vocab", "grammar", "gk", "geo", "mixed"]);
-      items.push({ t: "Play one quiz round", d: n ? `${n} round${n === 1 ? "" : "s"} today.` : "Any topic. Five questions is enough.", href: "learning.html#arena", cta: "Play", done: n > 0 });
+      items.push({ t: "Play one quiz round", d: n ? `${n} round${n === 1 ? "" : "s"} today.` : "Any topic. Five questions is enough.", href: "learning#arena", cta: "Play", done: n > 0 });
     }
 
     /* Work on next: the weak topics from the test */
@@ -124,16 +124,16 @@
         out.learned = words.filter((x) => cards[x.id] && cards[x.id].s === -1).length;
         out.total = words.length;
         out.how = `${out.learned} of ${out.total} words learned in the word trainer.`;
-        out.href = "learning.html#words"; out.cta = "Practise words";
+        out.href = "learning#words"; out.cta = "Practise words";
       } else if (s === "r") {
         out.how = "Read an article slowly, then answer: what is the writer's main point, and how do they feel about it?";
-        out.href = "resources.html#articles"; out.cta = "Read an article";
+        out.href = "resources#articles"; out.cta = "Read an article";
       } else if (GUIDES[name]) {
         out.how = `Read the guide "${GUIDES[name]}", then test yourself with a grammar challenge.`;
-        out.href = "resources.html#grammar"; out.cta = "Read the guide";
+        out.href = "resources#grammar"; out.cta = "Read the guide";
       } else {
         out.how = "Play a grammar challenge and read each explanation carefully. Ask your teacher for extra practice on this one.";
-        out.href = "learning.html?quiz=grammar#arena"; out.cta = "Grammar challenge";
+        out.href = "learning?quiz=grammar#arena"; out.cta = "Grammar challenge";
       }
       return out;
     });
@@ -180,7 +180,7 @@
             <p class="lp-kicker">Your learning path</p>
             <h2 class="lp-title">Get a plan made for you.</h2>
             <p class="lp-p">Take the free 8-minute level test and tick <b>"save my result"</b>. Your path will show your level, the topics to work on next and a short plan for every day, all saved on this device only.</p>
-            <div class="btn-row"><a class="btn" href="level-test.html">Take the level test ${arrow}</a><a class="btn btn--ghost-light" href="learning.html#words">Try the word trainer</a></div>
+            <div class="btn-row"><a class="btn" href="level-test">Take the level test ${arrow}</a><a class="btn btn--ghost-light" href="learning#words">Try the word trainer</a></div>
           </div>
         </div>`;
       return;
@@ -214,7 +214,7 @@
               <p class="lp-small lp-words">${LEVELS[lvl]} words: <b>${words.learned} of ${words.total}</b> learned · ${words.mastered} mastered</p>
               <div class="lp-track" aria-hidden="true"><i style="width:${Math.round((words.learned / words.total) * 100)}%"></i></div>` : ""}
             ${next && t ? `<p class="lp-small">Next goal: <b>${next}</b>.${retake ? "" : " Retake the test about 4 weeks after the last one to see how far you've come."}</p>` : ""}
-            ${!t ? `<a class="lp-cta" href="level-test.html">Take the level test for a full plan ${arrow}</a>` : ""}
+            ${!t ? `<a class="lp-cta" href="level-test">Take the level test for a full plan ${arrow}</a>` : ""}
           </div>
           ${todayList(p)}
         </div>
@@ -238,7 +238,7 @@
         ${retake ? `
           <div class="lp-retake">
             <p><b>It's been ${Math.round(p.testAge / 7)} weeks since your level test.</b> Take it again to see your progress and get new topics to work on.</p>
-            <a class="btn btn--white" href="level-test.html">Retake the level test ${arrow}</a>
+            <a class="btn btn--white" href="level-test">Retake the level test ${arrow}</a>
           </div>` : ""}
         <p class="lp-note">Your path is made on this device from your saved level test result, word trainer and quiz scores. Nothing is sent to us. A teacher will always confirm your level before you start a class.</p>
       </div>`;
@@ -263,7 +263,7 @@
         </div>
         <div class="lp-mini-actions">
           ${nextItem ? `<a class="btn" href="${nextItem.href}"${nextItem.mark ? ` data-mark="${nextItem.mark}"` : ""}>${esc(nextItem.cta)} ${arrow}</a>` : ""}
-          <a class="btn btn--ghost" href="progress.html#path">My learning path</a>
+          <a class="btn btn--ghost" href="progress#path">My learning path</a>
         </div>
       </div>`;
     wire(el);

@@ -1227,10 +1227,10 @@
         <header class="tch-prof__head">
           <button class="tch-link" type="button" data-back-classes>← Back to my classes</button>
           <h2 class="tch-title">My website profile</h2>
-          <p>This is your instructor profile on the <a href="instructors.html" target="_blank" rel="noopener">Our instructors</a> page, like your own profile page. Fill it in, look at the preview, then save.</p>
+          <p>This is your instructor profile on the <a href="instructors" target="_blank" rel="noopener">Our instructors</a> page, like your own profile page. Fill it in, look at the preview, then save.</p>
           <p class="tch-class-meta">
             ${!p ? '<span class="tch-chip">Not saved yet</span>' : shown ? '<span class="tch-chip tch-chip--green">On the website</span>' : '<span class="tch-chip">Hidden from the website</span>'}
-            ${shown ? `<a href="instructors.html#${esc(linkName)}" target="_blank" rel="noopener">See it on the website ↗</a>` : ""}
+            ${shown ? `<a href="instructors#${esc(linkName)}" target="_blank" rel="noopener">See it on the website ↗</a>` : ""}
             ${p && p.updated_at ? `<span>Last saved ${esc(fmtDate(p.updated_at.slice(0, 10), true))}</span>` : ""}
           </p>
         </header>
@@ -1304,7 +1304,7 @@
             <legend class="tch-h">On the website</legend>
             <div class="field">
               <label for="tch-p-slug">Link name<span class="req" aria-hidden="true"> *</span></label>
-              <div class="tch-prefix"><span>yorkedu.study/instructors.html#</span><input id="tch-p-slug" name="slug" maxlength="40" value="${esc(d.slug)}" placeholder="your-name" autocomplete="off" spellcheck="false"></div>
+              <div class="tch-prefix"><span>yorkedu.study/instructors#</span><input id="tch-p-slug" name="slug" maxlength="40" value="${esc(d.slug)}" placeholder="your-name" autocomplete="off" spellcheck="false"></div>
               <small class="tch-hint">Small letters, numbers and dashes only, for example “aye-chan”. It's the link to your profile.</small>
             </div>
             <label class="tch-check tch-check--field tch-publish"><input type="checkbox" name="published"${d.published ? " checked" : ""}> <span><strong>Show my profile on the website</strong><br><small>Untick to hide it. You can change this any time.</small></span></label>

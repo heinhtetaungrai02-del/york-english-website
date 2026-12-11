@@ -81,8 +81,8 @@
      Every class has a maximum of MAX_CLASS students. */
   const MAX_CLASS = 10;
   const INSTRUCTORS = {
-    stellar: { name: "Stella", title: "Senior English Language Instructor", href: "instructors.html#stellar", place: "Yangon, Myanmar" },
-    david: { name: "David Chen", title: "English Language Instructor", href: "instructors.html#david-chen", place: "Singapore, Singapore" }
+    stellar: { name: "Stella", title: "Senior English Language Instructor", href: "instructors#stellar", place: "Yangon, Myanmar" },
+    david: { name: "David Chen", title: "English Language Instructor", href: "instructors#david-chen", place: "Singapore, Singapore" }
   };
   const CATS = {
     dev: { name: "English Language Development", accent: "#3D8BFF" },
@@ -160,7 +160,7 @@
       <h3>${team.length > 1 ? "Instructors" : "Instructor"}</h3>
       <p>${team.map((t) => `<a href="${t.href}">${t.name}</a>, ${t.title} (${t.place})`).join("<br>")}</p>
       <p class="cm-notice">${NOTICE}</p>
-      <div class="btn-row"><a class="btn" href="contact.html?programme=${encodeURIComponent(c.name)}#enquire">Enquire about this course ${window.YORK_ARROW || ""}</a></div>`;
+      <div class="btn-row"><a class="btn" href="contact?programme=${encodeURIComponent(c.name)}#enquire">Enquire about this course ${window.YORK_ARROW || ""}</a></div>`;
   }
 
   /* A simple pop-up shared by course and programme cards */
@@ -217,7 +217,7 @@
           <p class="course-by">${team.length > 1 ? "Instructors" : "Instructor"}: ${team.map((t) => `<a href="${t.href}">${t.name}</a>`).join(" &amp; ")}</p>
           <div class="course-actions">
             <button class="btn btn--navy" type="button" data-course-open="${c.id}" aria-haspopup="dialog">Course details</button>
-            <a class="btn btn--ghost" href="contact.html?programme=${encodeURIComponent(c.name)}#enquire">Enquire</a>
+            <a class="btn btn--ghost" href="contact?programme=${encodeURIComponent(c.name)}#enquire">Enquire</a>
           </div>
         </div>
       </article>`;
@@ -259,7 +259,7 @@
       <ul>${p.objectives.map((o) => `<li>${o}</li>`).join("")}</ul>
       <dl class="cm-facts cm-facts--wide">${details}</dl>
       <p class="cm-notice">${NOTICE}</p>
-      <div class="btn-row"><a class="btn" href="contact.html?programme=${encodeURIComponent(p.name)}#enquire">Enquire about this programme ${window.YORK_ARROW || ""}</a></div>`;
+      <div class="btn-row"><a class="btn" href="contact?programme=${encodeURIComponent(p.name)}#enquire">Enquire about this programme ${window.YORK_ARROW || ""}</a></div>`;
   }
 
   function card(p, i, opts) {
@@ -275,9 +275,9 @@
           <h3>${p.name}</h3>
           <p>${p.desc}</p>
           <div class="prog-actions">
-            ${opts.compact ? `<a class="btn btn--navy" href="programmes.html#${p.id}">Programme details ${window.YORK_ARROW}</a>` : `
+            ${opts.compact ? `<a class="btn btn--navy" href="programmes#${p.id}">Programme details ${window.YORK_ARROW}</a>` : `
             <button class="btn btn--navy" type="button" data-prog-open="${p.id}" aria-haspopup="dialog">Programme details</button>
-            <a class="btn btn--ghost" href="contact.html?programme=${encodeURIComponent(p.name)}#enquire">Enquire</a>`}
+            <a class="btn btn--ghost" href="contact?programme=${encodeURIComponent(p.name)}#enquire">Enquire</a>`}
           </div>
         </div>
       </article>`;

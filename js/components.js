@@ -96,7 +96,7 @@
 
   /* Knitted supporters' scarf, shown just above every enquiry band */
   const scarf = () => {
-    const unit = '<span>YORK</span><img src="assets/img/lion-white.svg" alt=""><span class="r">ENGLISH</span><i></i><span>LION POWER</span><i></i><span class="r">COME ON YORK!</span><i></i>';
+    const unit = '<span>YORK</span><img src="assets/img/lion-white.svg" alt=""><span class="r">ENGLISH</span><i></i><span>LION POWER</span><i></i><span class="r">COME ON YORK!</span><i></i><span>ROAR!</span><i></i><span class="r">YORK! YORK! YORK!</span><i></i><span>WE ARE YORK!</span><i></i>';
     return `<div class="scarf" aria-hidden="true"><div class="scarf-knit">${unit.repeat(6)}</div></div>`;
   };
 
@@ -118,6 +118,9 @@
           </div>
         </div>
         <div class="cta-contacts reveal" style="--d:.15s">
+          <button class="roar-btn" type="button" data-roar><img src="assets/img/lion-white.svg" alt="" width="40" height="40"><span>Roar for York</span></button>
+          <p class="chant" aria-hidden="true"><span>York!</span><span>York!</span><span>York!</span><b>Lion power!</b></p>
+          <p class="roar-count" data-roar-count aria-live="polite"></p>
           <a href="mailto:${SITE.email}"><small>Email</small>${SITE.email}</a>
         </div>
       </div>`;
@@ -417,6 +420,93 @@
       <div class="sport-word"><span>${words}</span><span>${words}</span></div>
       <i class="streak s1"></i><i class="streak s2"></i><i class="streak s3"></i>
       <div class="chevrons"><i></i><i></i><i></i></div>
+      <i class="mane"></i>
+      <div class="claws"><i></i><i></i><i></i></div>
     </div>`;
   document.querySelectorAll(".hero, .page-hero, .cta").forEach((el) => el.insertAdjacentHTML("afterbegin", fx));
+})();
+
+
+/* ---------- Matchday ticker and goal confetti ----------
+   The ticker sits under the header on every public page, like the
+   scores bar on a sports broadcast. Edit TICKER below. Before the
+   intake starts it counts down to kick-off; afterwards it shows the
+   "term under way" lines. window.yorkGoal() throws gold, red and
+   navy confetti (used when an enquiry is sent and a level test ends).
+   Styles: "Matchday look" in css/style.css. */
+(function () {
+  const page = document.body.dataset.page || "";
+  const KICKOFF = Date.UTC(2027, 0, 4, 11, 30); /* Mon 4 Jan 2027, 6:00 PM Myanmar time */
+  const TERM_END = Date.UTC(2027, 2, 15);
+  const days = Math.ceil((KICKOFF - Date.now()) / 864e5);
+  const TICKER = Date.now() < KICKOFF ? [
+    `<b>${days <= 1 ? "Kick-off today" : days + " days"}</b>${days <= 1 ? "" : " to kick-off"}`,
+    "<b>Jan 2027 intake</b> Five live online classes",
+    "<b>Mon · Tue · Wed</b> Elementary 8:00 PM",
+    "<b>Fri · Sat · Sun</b> Pre-intermediate 5:30 PM · Intermediate 7:30 PM",
+    "<b>Mon · Tue</b> Grammar &amp; Vocabulary 6:00 PM",
+    "<b>Wed · Thu</b> Speak with Ease 6:00 PM",
+    "<b>Max 10</b> students in every class",
+    "<b>York! York! York!</b> Lion power, every learner, every day",
+    '<a href="level-test">Free level test</a>',
+    "<b>Come on York!</b> We are York",
+    '<a href="programmes#timetable">Join the pride: book your place</a>'
+  ] : Date.now() < TERM_END ? [
+    "<b>Term under way</b> January 2027 classes are live",
+    "<b>York! York! York!</b> Lion power, every learner, every day",
+    "<b>Max 10</b> students in every class",
+    '<a href="level-test">Free level test</a>',
+    '<a href="contact#enquire">Ask about the next intake</a>'
+  ] : [
+    "<b>Live online</b> English classes",
+    "<b>York! York! York!</b> Lion power, every learner, every day",
+    "<b>Max 10</b> students in every class",
+    '<a href="level-test">Free level test</a>',
+    '<a href="contact#enquire">Ask about the next intake</a>'
+  ];
+  const header = document.getElementById("site-header");
+  if (header && !["teachers", "student", "offline"].includes(page)) {
+    const run = TICKER.map((t) => `<span>${t}</span>`).join("");
+    header.insertAdjacentHTML("afterend", `
+      <div class="ticker" role="region" aria-label="Class news">
+        <a class="ticker-tag" href="programmes#timetable"><img src="assets/img/lion-white.svg" alt="" width="22" height="22"><span>Lion power</span></a>
+        <div class="ticker-run"><div class="ticker-track">${run}${run.replace(/<a /g, '<a tabindex="-1" aria-hidden="true" ')}</div></div>
+      </div>`);
+  }
+
+  window.yorkGoal = function (word) {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const fx = document.createElement("div");
+    fx.className = "goal-fx"; fx.setAttribute("aria-hidden", "true");
+    const cols = ["#E50920", "#FFC845", "#071B3A", "#2A2C86", "#fff", "#12B5A6"];
+    let html = word ? `<div class="goal-word${word.length > 9 ? " is-long" : ""}"><img src="assets/img/lion-white.svg" alt="">${word}</div>` : "";
+    const fall = () => `left:${Math.random() * 100}%;--x:${(Math.random() - .5) * 240}px;--r:${(Math.random() - .5) * 1080}deg;--t:${1.6 + Math.random() * 1.6}s;animation-delay:${Math.random() * .4}s`;
+    for (let i = 0; i < 70; i++) html += `<i style="${fall()};--c:${cols[i % cols.length]}"></i>`;
+    for (let i = 0; i < 10; i++) html += `<img class="goal-lion" src="assets/img/lion-${i % 2 ? "navy" : "red"}.svg" alt="" style="${fall().replace(/--r:[^;]+/, "--r:" + (Math.random() - .5) * 90 + "deg")}">`;
+    fx.innerHTML = html;
+    document.body.appendChild(fx);
+    setTimeout(() => fx.remove(), 3800);
+  };
+
+  /* "Give a lion roar" in every enquiry band: confetti, a shake and a
+     running count kept on this device only. */
+  const ROARS = "york-roars";
+  /* The chants, in order: each press shows the next one. */
+  const CHANTS = ["Roar!", "York! York! York!", "Lion power!", "Come on York!", "We are York!", "Roar, York, roar!"];
+  const said = (n) => n === 1 ? "You roared once for York. Lion power!" : `You've roared ${n} times for York. Lion power!`;
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-roar]");
+    if (!b) return;
+    let n = 0;
+    try { n = (+localStorage.getItem(ROARS) || 0) + 1; localStorage.setItem(ROARS, n); } catch (err) { n = 1; }
+    window.yorkGoal(CHANTS[(n - 1) % CHANTS.length]);
+    const band = b.closest(".cta");
+    if (band && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      band.classList.remove("is-roaring"); void band.offsetWidth; band.classList.add("is-roaring");
+      setTimeout(() => band.classList.remove("is-roaring"), 700);
+    }
+    const out = band && band.querySelector("[data-roar-count]");
+    if (out) out.textContent = said(n);
+    window.yorkTrack && window.yorkTrack("lion_roar", { count: n });
+  });
 })();

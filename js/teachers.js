@@ -70,7 +70,10 @@
     const p = ["select=*"];
     Object.entries(q.eq || {}).forEach(([k, v]) => p.push(`${k}=eq.${encodeURIComponent(v)}`));
     Object.entries(q.in || {}).forEach(([k, v]) => p.push(`${k}=in.(${v.map(encodeURIComponent).join(",")})`));
+    Object.entries(q.gte || {}).forEach(([k, v]) => p.push(`${k}=gte.${encodeURIComponent(v)}`));
+    Object.entries(q.lte || {}).forEach(([k, v]) => p.push(`${k}=lte.${encodeURIComponent(v)}`));
     if (q.order) p.push(`order=${q.order}`);
+    if (q.limit) p.push(`limit=${Number(q.limit)}`);
     return p.join("&");
   }
 
@@ -167,6 +170,8 @@
         return rest(`${table}?${querystring(qq)}`);
       },
       insert: (table, row) => rest(table, { method: "POST", body: row, prefer: "return=representation" }).then((r) => r[0]),
+      insertMany: (table, rows) => (rows.length ? rest(table, { method: "POST", body: rows, prefer: "return=representation" }) : Promise.resolve([])),
+      rpc: (name, args) => rest(`rpc/${name}`, { method: "POST", body: args || {} }),
       update: (table, id, patch) => rest(`${table}?id=eq.${id}`, { method: "PATCH", body: patch, prefer: "return=representation" }).then((r) => r[0]),
       remove: (table, id) => rest(`${table}?id=eq.${id}`, { method: "DELETE" }),
       upsert: (table, rows, onConflict) => rest(`${table}?on_conflict=${onConflict}`, { method: "POST", body: rows, prefer: "resolution=merge-duplicates,return=representation" }),
@@ -201,18 +206,19 @@
 
   function demoApi() {
     let nextId = 100;
-    const D = { classes: [], students: [], lessons: [], attendance: [], homework: [], marks: [], class_fees: [], student_fees: [], payments: [] };
+    const D = { classes: [], students: [], lessons: [], attendance: [], homework: [], marks: [], class_fees: [], student_fees: [], payments: [],
+      teachers: [], school_students: [], reports: [], announcements: [], audit_log: [] };
     const add = (t, row) => { const r = Object.assign({ id: nextId++ }, row); D[t].push(r); return r; };
 
-    const c1 = add("classes", { name: "B1 Evening Conversation", level: "B1", schedule: "Mon & Wed, 7:00–8:30 PM (Myanmar time)", room: "", notes: "Focus on speaking confidence and everyday topics.", archived: false });
-    const c2 = add("classes", { name: "IELTS Preparation", level: "B2", schedule: "Tue & Thu, 6:30–8:00 PM (Myanmar time)", room: "", notes: "Target band 6.5. Writing Task 2 every week.", archived: false });
+    const c1 = add("classes", { teacher_id: "demo", name: "B1 Evening Conversation", level: "B1", schedule: "Mon & Wed, 7:00–8:30 PM (Myanmar time)", room: "", notes: "Focus on speaking confidence and everyday topics.", archived: false });
+    const c2 = add("classes", { teacher_id: "demo-2", name: "IELTS Preparation", level: "B2", schedule: "Tue & Thu, 6:30–8:00 PM (Myanmar time)", room: "", notes: "Target band 6.5. Writing Task 2 every week.", archived: false });
     const names1 = [["Aye Chan Mon", "B1"], ["Htet Myat Aung", "B1"], ["Khin Thiri Zaw", "A2"], ["Min Khant Kyaw", "B1"], ["Phyo Thandar Win", "B2"], ["Zin Mar Oo", "B1"]];
     const names2 = [["Ei Shwe Sin", "B2"], ["Kaung Htet Naing", "B2"], ["May Thu Kyaw", "C1"], ["Nay Lin Htun", "B1"], ["Su Myat Noe", "B2"]];
     const s1 = names1.map(([n, l]) => add("students", { class_id: c1.id, full_name: n, level: l, email: "", phone: "", notes: "", active: true }));
     const s2 = names2.map(([n, l]) => add("students", { class_id: c2.id, full_name: n, level: l, email: "", phone: "", notes: "", active: true }));
 
     const lessonsFor = (cls, list) => list.map(([off, time, topic, obj, plan, status]) =>
-      add("lessons", { class_id: cls.id, lesson_date: addDays(off), start_time: time, topic, objectives: obj, plan, materials: "", status }));
+      add("lessons", { class_id: cls.id, lesson_date: addDays(off), start_time: time, duration_min: 90, topic, objectives: obj, plan, materials: "", status }));
     const l1 = lessonsFor(c1, [
       [-14, "19:00:00", "Talking about your weekend", "Use past simple to describe events; ask follow-up questions.", "10 min warm-up: photo chat\n20 min: past simple review\n30 min: pair interviews\n15 min: share and feedback", "taught"],
       [-7, "19:00:00", "Food and ordering at a restaurant", "Polite requests (Could I…? I'd like…); food vocabulary.", "Warm-up: favourite dish\nRole play: waiter and customer\nVocabulary game", "taught"],
@@ -258,7 +264,41 @@
     };
     const copy = (x) => JSON.parse(JSON.stringify(x));
     const wait = (v) => new Promise((res) => setTimeout(() => res(copy(v)), 120));
-    const teacherRow = { id: "demo", full_name: "Demo Teacher", is_admin: true };
+    const teacherRow = { id: "demo", full_name: "Demo Teacher", is_admin: true, is_office: false };
+    D.teachers.push(teacherRow,
+      { id: "demo-2", full_name: "Sample Teacher Two", is_admin: false, is_office: false },
+      { id: "demo-3", full_name: "Sample Office", is_admin: false, is_office: true });
+    if (EXT.seed) EXT.seed({ D, add, addDays, c1, c2, s1, s2, l1, l2 });
+    nextId = Math.max(nextId, 1000);
+
+    /* The demo copies the database rules, so switching "View as" shows what each role can see. */
+    const role = () => (teacherRow.is_admin ? "admin" : teacherRow.is_office ? "office" : "teacher");
+    const staff = () => role() !== "teacher";
+    const STAFF_ONLY = ["school_students", "class_fees", "student_fees", "payments"];
+    const myClass = (id) => staff() || (D.classes.find((c) => c.id === id) || {}).teacher_id === "demo";
+    const studentClass = (id) => (D.students.find((s) => s.id === id) || {}).class_id;
+    const visible = (table, r) => {
+      if (STAFF_ONLY.includes(table)) return staff();
+      if (table === "audit_log") return role() === "admin";
+      if (table === "teachers") return staff() || r.id === "demo";
+      if (table === "classes") return staff() || r.teacher_id === "demo";
+      if (["students", "lessons", "homework"].includes(table)) return myClass(r.class_id);
+      if (table === "attendance" || table === "marks" || table === "reports") return myClass(studentClass(r.student_id));
+      if (table === "announcements") return r.audience !== "class" || myClass(r.class_id);
+      return true;
+    };
+    const AUDITED = ["teachers", "classes", "students", "school_students", "reports", "announcements", "class_fees", "student_fees", "payments"];
+    const audit = (table, action, row, before) => {
+      if (!AUDITED.includes(table)) return;
+      let changes = row;
+      if (action === "update") {
+        changes = {};
+        Object.keys(row).forEach((k) => { if (k !== "updated_at" && JSON.stringify(row[k]) !== JSON.stringify(before[k])) changes[k] = [before[k], row[k]]; });
+        if (!Object.keys(changes).length) return;
+      }
+      D.audit_log.unshift({ id: nextId++, at: new Date().toISOString(), actor: "demo", table_name: table,
+        row_id: String(row.id != null ? row.id : row.class_id != null ? row.class_id : row.student_id != null ? row.student_id : ""), action, changes: copy(changes) });
+    };
 
     return {
       demo: true,
@@ -266,6 +306,19 @@
       signedIn: () => true,
       signOut: async () => {},
       teacher: () => wait(teacherRow),
+      setRole(r) { teacherRow.is_admin = r === "admin"; teacherRow.is_office = r === "office"; },
+      rpc(name, args) {
+        if (name === "set_staff_role") {
+          if (role() !== "admin") return Promise.reject(new Error("Only school admins can change staff roles."));
+          if (args.p_teacher === "demo" && args.p_role !== "admin") return Promise.reject(new Error("You can't remove your own admin role. Ask another admin to do it."));
+          const t = D.teachers.find((x) => x.id === args.p_teacher);
+          const before = copy(t);
+          Object.assign(t, { is_admin: args.p_role === "admin", is_office: args.p_role === "office" });
+          audit("teachers", "update", t, before);
+          return wait(null);
+        }
+        return Promise.reject(new Error("Not available in the demo."));
+      },
       saveName: (name) => { teacherRow.full_name = name; return wait(teacherRow); },
       setPassword: async () => { throw new Error("Passwords can't be changed in the demo."); },
       myProfile: () => wait(D.profile || null),
@@ -275,29 +328,46 @@
       removePhoto: async () => {},
       list(table, q) {
         const qq = q || {};
-        let rows = D[table].filter((r) => match(r, qq));
+        let rows = D[table].filter((r) => visible(table, r) && match(r, qq)
+          && Object.entries(qq.gte || {}).every(([k, v]) => String(r[k]) >= String(v))
+          && Object.entries(qq.lte || {}).every(([k, v]) => String(r[k]) <= String(v)));
         if (qq.order) rows = rows.slice().sort(sorter(qq.order));
+        if (qq.limit) rows = rows.slice(0, qq.limit);
         return wait(rows);
       },
       insert(table, row) {
-        const r = add(table, Object.assign(table === "classes" ? { teacher_id: "demo" } : table === "payments" ? payDefaults() : {}, row));
+        const defaults = table === "classes" ? { teacher_id: "demo" } : table === "payments" ? payDefaults()
+          : table === "school_students" ? { email: "", phone: "", is_minor: false, guardian_name: "", guardian_phone: "", status: "enquiry", source: "", interest: "", level: null, next_step: "", next_step_on: null, notes: "", portal_access: false, user_id: null, created_at: new Date().toISOString() }
+          : table === "reports" ? { written_by: "demo", completed: false, published: false, comment: "" }
+          : table === "announcements" ? { created_by: "demo", pinned: false, body: "", class_id: null, created_at: new Date().toISOString() }
+          : table === "lessons" ? { duration_min: 90 }
+          : table === "students" ? { active: true, email: "", phone: "", notes: "", level: null, school_student_id: null, created_at: new Date().toISOString() } : {};
+        if (STAFF_ONLY.includes(table) && !staff()) return Promise.reject(new Error("Only school staff can do this."));
+        const r = add(table, Object.assign(defaults, row, { updated_at: new Date().toISOString() }));
+        audit(table, "insert", r);
         return wait(r);
       },
+      insertMany(table, rows) { return Promise.all(rows.map((row) => this.insert(table, row))); },
       update(table, id, patch) {
         const r = D[table].find((x) => x.id === id);
-        Object.assign(r, patch);
+        const before = copy(r);
+        Object.assign(r, patch, { updated_at: new Date().toISOString() });
+        audit(table, "update", r, before);
         return wait(r);
       },
       remove(table, id) {
         const kill = (t, f) => { D[t] = D[t].filter((x) => !f(x)); };
+        const gone = D[table].find((x) => x.id === id);
+        if (gone) audit(table, "delete", gone);
         kill(table, (x) => x.id === id);
         if (table === "classes") {
           const st = D.students.filter((s) => s.class_id === id).map((s) => s.id);
-          ["students", "lessons", "homework"].forEach((t) => kill(t, (x) => x.class_id === id));
+          ["students", "lessons", "homework", "announcements"].forEach((t) => kill(t, (x) => x.class_id === id));
           kill("attendance", (a) => st.includes(a.student_id));
           kill("marks", (m) => st.includes(m.student_id));
         }
-        if (table === "students") { kill("attendance", (a) => a.student_id === id); kill("marks", (m) => m.student_id === id); }
+        if (table === "students") { kill("attendance", (a) => a.student_id === id); kill("marks", (m) => m.student_id === id); kill("reports", (m) => m.student_id === id); }
+        if (table === "school_students") D.students.forEach((x) => { if (x.school_student_id === id) x.school_student_id = null; });
         if (table === "lessons") kill("attendance", (a) => a.lesson_id === id);
         if (table === "homework") kill("marks", (m) => m.homework_id === id);
         return wait(null);
@@ -306,7 +376,8 @@
         const keys = onConflict.split(",");
         rows.forEach((row) => {
           const found = D[table].find((x) => keys.every((k) => String(x[k]) === String(row[k])));
-          if (found) Object.assign(found, row); else D[table].push(Object.assign({}, row));
+          if (found) { const before = copy(found); Object.assign(found, row); audit(table, "update", found, before); }
+          else { const r = Object.assign({}, row); D[table].push(r); audit(table, "insert", r); }
         });
         return wait(rows);
       },
@@ -332,6 +403,10 @@
     fees: null,
   };
   const cls = () => S.classes.find((c) => c.id === S.classId);
+  const roleOf = (t) => (t && t.is_admin ? "admin" : t && t.is_office ? "office" : "teacher");
+  const myRole = () => roleOf(S.teacher);
+  const isStaff = () => myRole() !== "teacher";
+  const ROLE_NAMES = { admin: "School admin", office: "Office staff", teacher: "Teacher" };
   const activeStudents = () => S.students.filter((s) => s.active).sort(byName);
 
   /* ---------- status line ---------- */
@@ -471,6 +546,10 @@
     try {
       S.teacher = await S.api.teacher();
       if (!S.teacher) {
+        if (!S.api.demo) {
+          const me = await S.api.rpc("student_portal").catch(() => null);
+          if (me) { location.replace("student"); return; }
+        }
         root.innerHTML = `
           <div class="tch-auth">${lion}<h2>Not a teacher account</h2>
           <p>You're signed in, but this account isn't set up as a York English teacher. Please ask the school office to invite you.</p>
@@ -479,7 +558,8 @@
         return;
       }
       await loadClasses();
-      renderApp();
+      if (isStaff() && EXT.views.dashboard) await openView("dashboard");
+      else renderApp();
     } catch (err) { fail(err); if (!err.auth) root.innerHTML = `<p class="tch-loading">Couldn't load the portal. <button class="tch-link" type="button" onclick="location.reload()">Try again</button></p>`; }
   }
 
@@ -551,15 +631,17 @@
     root.innerHTML = `
       ${S.api.demo ? '<p class="tch-demo-note"><strong>Demo:</strong> sample classes only. Nothing you change is saved, and refreshing the page starts again.</p>' : ""}
       <div class="tch-bar">
-        <p>Signed in as <strong>${esc(name)}</strong>${S.teacher.is_admin ? ' <span class="tch-chip tch-chip--navy">School admin</span>' : ""}</p>
+        <p>Signed in as <strong>${esc(name)}</strong> <span class="tch-chip${isStaff() ? " tch-chip--navy" : ""}">${ROLE_NAMES[myRole()]}</span></p>
         <div class="tch-bar__actions">
-          ${S.teacher.is_admin ? `<button class="tch-btn-sm${S.view === "fees" ? " is-on" : ""}" type="button" data-fees${S.view === "fees" ? ' aria-current="page"' : ""}>Fees</button>` : ""}
-          <button class="tch-btn-sm${S.view === "profile" ? " is-on" : ""}" type="button" data-my-profile${S.view === "profile" ? ' aria-current="page"' : ""}>My website profile</button>
+          ${S.api.demo ? `<label class="tch-demo-role">View as <select data-demo-role>${["admin", "office", "teacher"].map((r) => `<option value="${r}"${myRole() === r ? " selected" : ""}>${ROLE_NAMES[r]}</option>`).join("")}</select></label>` : ""}
           <button class="tch-btn-sm" type="button" data-account>Account</button>
           <button class="tch-btn-sm" type="button" data-signout>${S.api.demo ? "Leave demo" : "Sign out"}</button>
         </div>
       </div>
-      ${S.view === "profile" ? profileView() : S.view === "fees" ? feesView() : `<div class="tch-layout">
+      <nav class="tch-nav" aria-label="Portal sections">
+        ${navItems().map((n) => `<button type="button" data-view="${n.id}"${S.view === n.id ? ' class="is-on" aria-current="page"' : ""}>${esc(n.label)}</button>`).join("")}
+      </nav>
+      ${S.view === "profile" ? profileView() : S.view === "fees" ? feesView() : EXT.views[S.view] ? `<div class="tch-xview">${EXT.views[S.view].render()}</div>` : `<div class="tch-layout">
         <aside class="tch-side" aria-label="Your classes">
           <h2 class="tch-h">Classes</h2>
           <ul class="tch-classes">
@@ -579,6 +661,44 @@
     wireApp();
     if (S.view === "profile") wireProfile();
     if (S.view === "fees") wireFees();
+    if (EXT.views[S.view] && EXT.views[S.view].wire) EXT.views[S.view].wire();
+  }
+
+  /* The menu: each person sees only the sections their role may use. */
+  function navItems() {
+    const r = myRole();
+    const x = (id, label) => (EXT.views[id] && EXT.views[id].roles.includes(r) ? [{ id, label }] : []);
+    return [
+      ...x("dashboard", "Dashboard"),
+      { id: "classes", label: r === "teacher" ? "My classes" : "Classes" },
+      ...x("timetable", "Timetable"),
+      ...x("students", "Students"),
+      ...x("admissions", "Admissions"),
+      ...(r !== "teacher" ? [{ id: "fees", label: "Fees" }] : []),
+      ...x("reports", "Reports"),
+      ...x("announcements", "Announcements"),
+      ...x("staff", "Staff"),
+      ...x("log", "Change log"),
+      { id: "profile", label: "My website profile" },
+    ];
+  }
+
+  async function openView(id) {
+    if (S.view === "profile" && S.dirty && !confirm("Leave without saving your profile changes?")) return;
+    S.dirty = false;
+    if (id === "profile") return openProfile();
+    if (id === "fees") return openFees();
+    const v = EXT.views[id];
+    if (id === "classes" || !v) { S.view = "classes"; renderApp(); scrollToPortal(); return; }
+    S.view = id;
+    root.innerHTML = '<p class="tch-loading">Loading…</p>';
+    try { if (v.load) await v.load(); }
+    catch (err) { S.view = "classes"; renderApp(); fail(err); return; }
+    renderApp(); scrollToPortal();
+  }
+  function scrollToPortal() {
+    const y = root.getBoundingClientRect().top + window.scrollY - 100;
+    if (window.scrollY > y) window.scrollTo(0, y);
   }
 
   function emptyView() {
@@ -592,7 +712,7 @@
 
   function classView() {
     const c = cls(), n = activeStudents().length;
-    const teacherNote = S.teacher.is_admin && c.teacher_id && c.teacher_id !== S.teacher.id ? '<span class="tch-chip">Another teacher\'s class</span>' : "";
+    const teacherNote = isStaff() && c.teacher_id && c.teacher_id !== S.teacher.id ? '<span class="tch-chip">Another teacher\'s class</span>' : "";
     return `
       <header class="tch-class-head">
         <div>
@@ -827,8 +947,16 @@
     const on = (sel, fn) => root.querySelectorAll(sel).forEach((el) => el.addEventListener("click", (e) => fn(el, e)));
     on("[data-signout]", signOut);
     on("[data-account]", accountForm);
-    on("[data-my-profile]", openProfile);
-    on("[data-fees]", openFees);
+    on("[data-view]", (el) => openView(el.dataset.view));
+    const demoRole = root.querySelector("[data-demo-role]");
+    if (demoRole) demoRole.addEventListener("change", async () => {
+      S.api.setRole(demoRole.value);
+      S.teacher = await S.api.teacher();
+      S.classId = null;
+      await loadClasses();
+      await openView(isStaff() ? "dashboard" : "classes");
+      toast(`Now viewing as: ${ROLE_NAMES[myRole()]}`);
+    });
     on("[data-back-classes]", () => {
       if (S.dirty && !confirm("Leave without saving your profile changes?")) return;
       S.view = "classes"; S.dirty = false; renderApp(); window.scrollTo(0, root.getBoundingClientRect().top + window.scrollY - 100); });
@@ -1128,14 +1256,17 @@
       fields: [
         { name: "lesson_date", label: "Date", type: "date", required: true, half: true, value: today() },
         { name: "start_time", label: "Start time", type: "time", half: true },
-        { name: "topic", label: "Topic", required: true, max: 120, placeholder: "e.g. Travel plans" },
+        { name: "duration_min", label: "Length (minutes)", type: "number", min: 15, step: 5, half: true, value: 90 },
+        { name: "topic", label: "Topic", required: true, max: 120, placeholder: "e.g. Travel plans", half: true },
         { name: "objectives", label: "Objectives", type: "textarea", max: 2000, rows: 2, placeholder: "By the end of the lesson, students can…" },
         { name: "plan", label: "Lesson plan", type: "textarea", max: 5000, rows: 6, placeholder: "Warm-up, main activities and timing, wrap-up…" },
         { name: "materials", label: "Materials and links", type: "textarea", max: 1000, rows: 2, placeholder: "Slides, videos, worksheets (paste links)" },
         { name: "status", label: "Status", type: "select", options: [["planned", "Planned"], ["taught", "Taught"], ["cancelled", "Cancelled"]], value: "planned" },
       ],
       onSubmit: async (d) => {
-        const row = { lesson_date: d.lesson_date, start_time: d.start_time || null, topic: d.topic, objectives: d.objectives, plan: d.plan, materials: d.materials, status: d.status };
+        const minutes = Number(d.duration_min) || 90;
+        if (minutes < 15 || minutes > 300) throw new Error("Please give a lesson length between 15 and 300 minutes.");
+        const row = { lesson_date: d.lesson_date, start_time: d.start_time || null, duration_min: minutes, topic: d.topic, objectives: d.objectives, plan: d.plan, materials: d.materials, status: d.status };
         if (l) { Object.assign(l, await S.api.update("lessons", l.id, row)); toast("Lesson saved"); }
         else {
           row.class_id = S.classId;
@@ -1591,7 +1722,7 @@
         <header class="tch-prof__head">
           <button class="tch-link" type="button" data-back-classes>← Back to my classes</button>
           <h2 class="tch-title">Fees and payments</h2>
-          <p>Set each class's course fee, record payments, and see who still needs to pay. Every payment gets a receipt number. Only school admins can see this page.</p>
+          <p>Set each class's course fee, record payments, and see who still needs to pay. Every payment gets a receipt number. Only school staff (admin and office) can see this page.</p>
         </header>
 
         <div class="tch-toolbar">
@@ -1800,6 +1931,17 @@
     } catch (err) { fail(err); }
   }
 
+  function printDoc(title, body, css) {
+    const w = window.open("", "_blank");
+    if (!w) { toast("Your browser blocked the new window. Please allow pop-ups for this site.", true); return; }
+    w.document.write(`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>${esc(title)}</title>
+      <style>body{font-family:Arial,Helvetica,sans-serif;color:#0B1F3A;margin:2rem auto;padding:0 1rem}
+      .print{font:inherit;padding:.6rem 1.2rem;border:0;border-radius:8px;background:#0B1F3A;color:#fff;cursor:pointer;margin-top:1rem}
+      @media print{.print{display:none}}${css || ""}</style></head><body>${body}
+      <button class="print" type="button" onclick="window.print()">Print or save as PDF</button></body></html>`);
+    w.document.close();
+  }
+
   function printReceipt(p) {
     if (!p) return;
     const s = S.fees.students.find((x) => x.id === p.student_id) || {};
@@ -1876,6 +2018,15 @@
       },
     });
   }
+
+  /* =========================================================
+     Whole-school screens (js/school.js, loaded before this file)
+     ========================================================= */
+  const EXT = (window.YORK_SCHOOL && window.YORK_SCHOOL({
+    root, S, esc, fmtDate, fmtTime, today, addDays, toDate, isoDay, pad, num, byName, round,
+    toast, fail, openForm, renderApp, openView, loadClasses, loadFees, feeNumbers, printDoc, printReceipt,
+    money, kyat, receiptNo, methodName, levelOptions, myRole, isStaff, roleOf, ROLE_NAMES, STUDENT_LEVELS, CLASS_LEVELS, MARKS,
+  })) || { views: {} };
 
   /* =========================================================
      Start

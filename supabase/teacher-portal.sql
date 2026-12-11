@@ -529,6 +529,7 @@ begin
   end if;
   return new;
 end $$;
+revoke all on function public.students_link_guard() from public, anon, authenticated;
 drop trigger if exists students_link_guard on public.students;
 create trigger students_link_guard before insert or update on public.students
   for each row execute function public.students_link_guard();

@@ -25,24 +25,31 @@
        Set up the database first with supabase/teacher-portal.sql. */
     teacherPortal: { url: "https://rtxpdgqqhhicylzfoisu.supabase.co", key: "sb_publishable_LhlB23rLkS6UaKdmiZZdqQ_qPk1mWZ8" },
     nav: [
-      { id: "home", label: "Home", href: "index.html" },
-      { id: "about", label: "About Us", href: "about.html" },
-      { id: "programmes", label: "Programmes", href: "programmes.html" },
-      { id: "learning", label: "Learning", href: "learning.html" },
-      { id: "resources", label: "Resources", href: "resources.html" },
-      { id: "announcements", label: "Announcements", short: "News", href: "announcements.html" },
-      { id: "progress", label: "My Progress", href: "progress.html" },
-      { id: "contact", label: "Contact", href: "contact.html" }
+      { id: "home", label: "Home", href: "/" },
+      { id: "about", label: "About Us", href: "about" },
+      { id: "programmes", label: "Programmes", href: "programmes" },
+      { id: "learning", label: "Learning", href: "learning" },
+      { id: "resources", label: "Resources", href: "resources" },
+      { id: "announcements", label: "Announcements", short: "News", href: "announcements" },
+      { id: "progress", label: "My Progress", href: "progress" },
+      { id: "contact", label: "Contact", href: "contact" }
     ]
   };
   window.YORK_SITE = SITE;
 
   const page = document.body.dataset.page || "";
 
+  /* Clean addresses: show yorkedu.study/about, not /about.html, even when someone
+     opens an old link. Only the address bar changes; the page doesn't reload. */
+  const tidyPath = location.pathname.replace(/\/index\.html$/, "/").replace(/\.html$/, "");
+  if (tidyPath !== location.pathname && /^https?:$/.test(location.protocol)) {
+    history.replaceState(history.state, "", tidyPath + location.search + location.hash);
+  }
+
   /* Teacher invitation and password-reset emails may open any page with the
      sign-in in the address (#access_token=…); send them on to the teacher portal. */
   if (page !== "teachers" && /(^#|&)(access_token|error_code)=/.test(location.hash)) {
-    location.replace("teachers.html" + location.hash);
+    location.replace("teachers" + location.hash);
     return;
   }
 
@@ -57,7 +64,7 @@
     header.className = "site-header";
     header.innerHTML = `
       <div class="wrap">
-        <a class="brand" href="index.html" aria-label="York English — home">
+        <a class="brand" href="/" aria-label="York English — home">
           <img src="assets/img/logo.svg" alt="York English" width="184" height="92">
         </a>
         <nav class="nav" aria-label="Main">
@@ -65,8 +72,8 @@
         </nav>
         <div class="header-actions">
           <button class="search-btn" type="button" data-search-open aria-label="Search the website" title="Search (/)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
-          <a class="search-btn teacher-btn" href="teachers.html" aria-label="Teacher login" title="Teacher login"${cur("teachers")}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></a>
-          <a class="btn header-cta" href="contact.html#enquire">Enquire ${arrow}</a>
+          <a class="search-btn teacher-btn" href="teachers" aria-label="Teacher login" title="Teacher login"${cur("teachers")}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></a>
+          <a class="btn header-cta" href="contact#enquire">Enquire ${arrow}</a>
           <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open menu"><span></span></button>
         </div>
       </div>`;
@@ -79,9 +86,9 @@
       <img class="mm-lion" src="assets/img/lion-white.svg" alt="">
       ${SITE.nav.map((n, i) => `<a class="mm-link" href="${n.href}"${cur(n.id)} style="transition-delay:${0.05 + i * 0.04}s">${n.label}</a>`).join("")}
       <div class="mm-foot">
-        <a class="mm-app" href="app.html"><img src="assets/img/icon-192.png" alt="" width="22" height="22"> Get the app</a>
-        <a href="help.html"${cur("help")}>Help Centre</a>
-        <a href="teachers.html"${cur("teachers")}>Teacher login</a>
+        <a class="mm-app" href="app"><img src="assets/img/icon-192.png" alt="" width="22" height="22"> Get the app</a>
+        <a href="help"${cur("help")}>Help Centre</a>
+        <a href="teachers"${cur("teachers")}>Teacher login</a>
         <a href="mailto:${SITE.email}">${SITE.email}</a>
       </div>`;
     header.after(mm);
@@ -106,8 +113,8 @@
           <h2 class="display display--md">${title}</h2>
           <p class="mt-2">Tell us about your goals and current level. Our team will recommend the right programme and next steps.</p>
           <div class="btn-row mt-2">
-            <a class="btn btn--white" href="contact.html#enquire">Send an enquiry ${arrow}</a>
-            <a class="btn btn--ghost-light" href="programmes.html">View programmes</a>
+            <a class="btn btn--white" href="contact#enquire">Send an enquiry ${arrow}</a>
+            <a class="btn btn--ghost-light" href="programmes">View programmes</a>
           </div>
         </div>
         <div class="cta-contacts reveal" style="--d:.15s">
@@ -138,7 +145,7 @@
             <input class="hp" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">
             <button class="btn" type="submit">Subscribe</button>
           </div>
-          <p class="foot-news__note" id="news-note">By subscribing you agree to receive emails from YORK ENGLISH. See our <a href="privacy.html#newsletter">privacy policy</a>.</p>
+          <p class="foot-news__note" id="news-note">By subscribing you agree to receive emails from YORK ENGLISH. See our <a href="privacy#newsletter">privacy policy</a>.</p>
           <p class="foot-news__status" id="news-status" role="status" aria-live="polite"></p>
         </form>` : ""}
         <div class="foot-grid">
@@ -153,7 +160,7 @@
           </div>
           <div>
             <h3>Learn</h3>
-            <ul>${SITE.nav.slice(4).map((n) => `<li><a href="${n.href}">${n.label}</a></li>`).join("")}<li><a href="instructors.html">Our instructors</a></li><li><a href="level-test.html">Free level test</a></li><li><a href="resources.html#podcast">Podcast: The York Lounge</a></li><li><a href="app.html">Get the app</a></li><li><a href="faq.html">FAQ</a></li><li><a href="help.html">Help Centre</a></li><li><a href="safety.html">Student safety</a></li></ul>
+            <ul>${SITE.nav.slice(4).map((n) => `<li><a href="${n.href}">${n.label}</a></li>`).join("")}<li><a href="instructors">Our instructors</a></li><li><a href="level-test">Free level test</a></li><li><a href="resources#podcast">Podcast: The York Lounge</a></li><li><a href="app">Get the app</a></li><li><a href="faq">FAQ</a></li><li><a href="help">Help Centre</a></li><li><a href="safety">Student safety</a></li></ul>
           </div>
           <div>
             <h3>Contact</h3>
@@ -168,7 +175,7 @@
         </p>
         <div class="foot-bottom">
           <span>© ${year} YORK ENGLISH. All rights reserved.</span>
-          <span class="foot-legal"><a href="privacy.html">Privacy</a><a href="teachers.html">Teacher login</a>${SITE.analyticsId ? '<button type="button" data-cookie-settings>Cookie settings</button>' : ""}</span>
+          <span class="foot-legal"><a href="privacy">Privacy</a><a href="teachers">Teacher login</a>${SITE.analyticsId ? '<button type="button" data-cookie-settings>Cookie settings</button>' : ""}</span>
         </div>
       </div>`;
   }
@@ -324,7 +331,7 @@
     banner.setAttribute("aria-describedby", "consent-text");
     banner.innerHTML = `
       <p class="consent-title" id="consent-title">Cookies &amp; privacy</p>
-      <p id="consent-text">We'd like to use Google Analytics cookies to understand how visitors use our website, so we can improve it. We don't use advertising cookies. <a href="privacy.html">Read our privacy policy</a>.</p>
+      <p id="consent-text">We'd like to use Google Analytics cookies to understand how visitors use our website, so we can improve it. We don't use advertising cookies. <a href="privacy">Read our privacy policy</a>.</p>
       <div class="consent-actions">
         <button class="btn btn--navy" type="button" data-consent="reject">Reject</button>
         <button class="btn" type="button" data-consent="accept">Accept</button>

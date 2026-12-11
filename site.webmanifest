@@ -17,9 +17,9 @@
     { "src": "assets/img/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "shortcuts": [
-    { "name": "Free level test", "short_name": "Level test", "url": "/level-test.html", "icons": [{ "src": "assets/img/icon-192.png", "sizes": "192x192" }] },
-    { "name": "Courses and fees", "short_name": "Courses", "url": "/programmes.html#courses", "icons": [{ "src": "assets/img/icon-192.png", "sizes": "192x192" }] },
-    { "name": "My Progress", "short_name": "Progress", "url": "/progress.html", "icons": [{ "src": "assets/img/icon-192.png", "sizes": "192x192" }] },
-    { "name": "Learning resources", "short_name": "Resources", "url": "/resources.html", "icons": [{ "src": "assets/img/icon-192.png", "sizes": "192x192" }] }
+    { "name": "Free level test", "short_name": "Level test", "url": "/level-test", "icons": [{ "src": "assets/img/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Courses and fees", "short_name": "Courses", "url": "/programmes#courses", "icons": [{ "src": "assets/img/icon-192.png", "sizes": "192x192" }] },
+    { "name": "My Progress", "short_name": "Progress", "url": "/progress", "icons": [{ "src": "assets/img/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Learning resources", "short_name": "Resources", "url": "/resources", "icons": [{ "src": "assets/img/icon-192.png", "sizes": "192x192" }] }
   ]
 }

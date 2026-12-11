@@ -207,7 +207,7 @@
           <p>${msg}</p>
           <div class="btn-row">
             <button class="btn" type="button" data-a-again>Play again</button>
-            <a class="btn btn--ghost-light" href="progress.html">View my progress</a>
+            <a class="btn btn--ghost-light" href="progress">View my progress</a>
           </div>
         </div>`;
       body.querySelector("[data-a-again]").addEventListener("click", () => start());

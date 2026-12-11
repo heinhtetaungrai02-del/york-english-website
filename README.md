@@ -70,10 +70,10 @@ Static website for YORK ENGLISH. Plain HTML, CSS and JavaScript with no build st
 1. Use your Supabase project (the same one as review likes and comments is fine), or create a free one at supabase.com.
 2. **SQL Editor:** paste `supabase/teacher-portal.sql` and click **Run**.
 3. **Authentication → Sign In / Providers:** turn **off** "Allow new users to sign up", so only people you invite can get an account. Keep **Email** turned on.
-4. **Authentication → URL Configuration:** set **Site URL** to `https://www.yorkedu.study/teachers.html` and add `https://www.yorkedu.study/teachers.html` under **Redirect URLs** (for password-reset emails). For testing on your computer, also add `http://localhost:8000/teachers.html`.
+4. **Authentication → URL Configuration:** set **Site URL** to `https://www.yorkedu.study/teachers` and add `https://www.yorkedu.study/teachers` (and the old `https://www.yorkedu.study/teachers.html`) under **Redirect URLs** (for password-reset emails). For testing on your computer, also add `http://localhost:8000/teachers`.
 5. **Project Settings → API Keys:** copy the **Project URL** and the **publishable key** (`sb_publishable_…`, or the legacy **anon** key) into `teacherPortal` in `js/components.js`. If `teacherPortal` is empty the portal uses `reviewsDb`.
 
-**Live setup (December 2026):** Supabase project `york-english` (Free plan, organization "York English"). The script has been run, new sign-ups are off, the Site URL and redirect URL are `https://www.yorkedu.study/teachers.html`, and `teacherPortal` in `js/components.js` points at the project.
+**Live setup (December 2026):** Supabase project `york-english` (Free plan, organization "York English"). The script has been run, new sign-ups are off, the Site URL is `https://www.yorkedu.study/teachers`. The teacher invitation email (Authentication → Emails → Invite user) is kept in `supabase/email-invite.html`, with step-by-step instructions for new teachers; paste it there again if you change it, and `teacherPortal` in `js/components.js` points at the project.
 
 ### Adding a teacher
 **Authentication → Users → Add user → Send invitation**, and enter the teacher's email. They get an email, click the link, choose a password on `teachers.html`, and can start adding classes. (If an invitation or reset link opens another page of the site, it sends them on to `teachers.html` by itself.) The teacher can add their name under **Account**.
@@ -133,9 +133,12 @@ The Videos tab in `resources.html` (link straight to it with `resources.html#vid
 
 ## Preview locally
 ```bash
-python3 -m http.server 8000
+python3 serve.py
 ```
-Then open http://localhost:8000.
+Then open http://localhost:8000. `serve.py` serves clean addresses (`/about` opens `about.html`), like GitHub Pages does.
+
+## Clean addresses
+Links use clean addresses: `yorkedu.study/about`, not `about.html` (the files keep their `.html` names). GitHub Pages serves `/about` from `about.html`. Old links ending in `.html` still work, and `js/components.js` tidies the address bar to the clean version. When you add a page or a link, write it without `.html` (and `/` for the home page). `review-proofs.json` keeps its original addresses because it is timestamped.
 
 ## Red and lion look and short cards (December 2026)
 

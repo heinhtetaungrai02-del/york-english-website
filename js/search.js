@@ -18,45 +18,45 @@
 
   /* Pages and sections. t: title, d: short description, u: link, k: extra words people might type */
   const PAGES = [
-    { t: "Home", d: "Start here: our programmes, the logo film and a quick English challenge.", u: "index.html", k: "home start main welcome" },
-    { t: "Student reviews", d: "Read 17 reviews from Teacher Stella's students, or write your own.", u: "index.html#reviews", k: "reviews review testimonials feedback rating stars rate opinion stella teacher students say" },
-    { t: "About us", d: "Our story, mission, vision, values and the YORK promise.", u: "about.html", k: "about story mission vision who company school history" },
-    { t: "Our teaching philosophy", d: "How we encourage learners to think freely, globally and responsibly.", u: "about.html#philosophy", k: "philosophy values beliefs approach" },
-    { t: "Our values", d: "What YORK ENGLISH stands for.", u: "about.html#values", k: "values principles" },
-    { t: "The YORK promise", d: "What every student can expect from us.", u: "about.html#promise", k: "promise guarantee quality" },
-    { t: "Programmes", d: "All our programmes, with filters by level and goal.", u: "programmes.html", k: "programmes programs courses classes lessons study" },
-    { t: "Courses & fees", d: "Courses now open with their length, fee, class size and teacher.", u: "programmes.html#courses", k: "courses fees fee price prices cost costs mmk tuition pay payment weeks duration class size open now" },
-    { t: "CEFR level guide", d: "What the levels A1, A2, B1, B2, C1 and C2 mean.", u: "programmes.html#cefr-title", k: "cefr levels level a1 a2 b1 b2 c1 c2 beginner intermediate advanced" },
-    { t: "Learning: quizzes and games", d: "Free vocabulary, grammar, general knowledge and geography quizzes.", u: "learning.html", k: "learning learn practise practice quiz quizzes games play free" },
-    { t: "Quiz arena", d: "Choose a topic and 5, 8 or 10 questions, then play.", u: "learning.html#arena", k: "quiz quizzes vocabulary grammar general knowledge geography mixed points streak test yourself" },
-    { t: "Learning games", d: "Sentence scramble and Word match.", u: "learning.html#games", k: "games sentence scramble word match matching pairs" },
-    { t: "Smart word trainer", d: "Learn new words a few minutes a day. Each word comes back just before you'd forget it.", u: "learning.html#words", k: "word trainer words vocabulary flashcards flash cards memorise memorize remember review spaced repetition daily new words anki" },
-    { t: "My learning path", d: "Your level, the topics to work on next and a short plan for every day.", u: "progress.html#path", k: "learning path plan my plan study plan daily plan today personal weak topics what next next steps recommend" },
-    { t: "Resources", d: "Free learning materials, grammar guides, vocabulary cards, articles, videos and the podcast.", u: "resources.html", k: "resources materials free download worksheets" },
-    { t: "Learning materials", d: "Phrase packs, email templates, planners and more.", u: "resources.html#materials", k: "materials worksheets templates planner phrases" },
-    { t: "Grammar guides", d: "Short explanations with examples.", u: "resources.html#grammar", k: "grammar guides tenses rules explanations" },
-    { t: "Vocabulary cards", d: "Tap a card to see its meaning and an example.", u: "resources.html#vocabulary", k: "vocabulary words flashcards cards meanings" },
-    { t: "Articles", d: "Articles on learning, thinking and the world.", u: "resources.html#articles", k: "articles reading blog read" },
-    { t: "Lesson videos", d: "Free English lesson videos.", u: "resources.html#videos", k: "videos video watch lessons youtube" },
-    { t: "Podcast: The York Lounge", d: "Our podcast, coming soon.", u: "resources.html#podcast", k: "podcast audio listen episodes york lounge" },
-    { t: "Announcements", d: "News, the January 2027 intake and the latest website updates.", u: "announcements.html", k: "announcements news updates new latest what's whats" },
-    { t: "January 2027 intake", d: "Registration opens 16 December 2026. Classes start in the first week of January.", u: "announcements.html#january-2027", k: "january 2027 intake register registration enrol enroll dates start new classes" },
-    { t: "My Progress", d: "Your XP, level, accuracy, badges and weekly goals, saved in this browser.", u: "progress.html", k: "progress my score scores xp level badges goals stats results" },
-    { t: "York Salon: create your avatar", d: "Style your own avatar and download it.", u: "progress.html#avatar", k: "avatar salon profile picture character animal create" },
-    { t: "Contact us", d: "Email us or send an enquiry. Our team replies by email or WhatsApp.", u: "contact.html", k: "contact email phone call telephone number whatsapp address location myanmar singapore reach" },
-    { t: "Send an enquiry", d: "Tell us about your goals and we'll recommend a programme.", u: "contact.html#enquire", k: "enquire enquiry inquiry form message apply join sign up signup register booking book" },
-    { t: "Free level test", d: "22 questions, 8 minutes, your level from A1 to C2.", u: "level-test.html", k: "level test placement test assessment exam check my level english test free cefr" },
-    { t: "Our instructors", d: "Teacher profiles and our Instructor Selection and Quality Standards.", u: "instructors.html", k: "instructors teachers teacher tutors staff stella david chen standards quality" },
-    { t: "FAQ", d: "Answers to common questions.", u: "faq.html", k: "faq questions answers frequently asked" },
-    { t: "Help Centre", d: "Step-by-step help for everything on this website.", u: "help.html", k: "help support how guide instructions problem trouble" },
-    { t: "Student safety", d: "Our commitments, class rules, online safety and reporting a concern.", u: "safety.html", k: "safety safe rules bullying protection child safeguarding" },
-    { t: "Report a concern", d: "How to tell us if something feels wrong.", u: "safety.html#report", k: "report concern complaint bullying harassment emergency" },
-    { t: "Get the app", d: "Install YORK ENGLISH on your phone. Free, no app store needed.", u: "app.html", k: "app install download phone iphone android mobile home screen offline" },
-    { t: "Privacy policy", d: "How we use enquiries, cookies and your learning data.", u: "privacy.html", k: "privacy policy data cookies personal information gdpr" }
+    { t: "Home", d: "Start here: our programmes, the logo film and a quick English challenge.", u: "/", k: "home start main welcome" },
+    { t: "Student reviews", d: "Read 17 reviews from Teacher Stella's students, or write your own.", u: "/#reviews", k: "reviews review testimonials feedback rating stars rate opinion stella teacher students say" },
+    { t: "About us", d: "Our story, mission, vision, values and the YORK promise.", u: "about", k: "about story mission vision who company school history" },
+    { t: "Our teaching philosophy", d: "How we encourage learners to think freely, globally and responsibly.", u: "about#philosophy", k: "philosophy values beliefs approach" },
+    { t: "Our values", d: "What YORK ENGLISH stands for.", u: "about#values", k: "values principles" },
+    { t: "The YORK promise", d: "What every student can expect from us.", u: "about#promise", k: "promise guarantee quality" },
+    { t: "Programmes", d: "All our programmes, with filters by level and goal.", u: "programmes", k: "programmes programs courses classes lessons study" },
+    { t: "Courses & fees", d: "Courses now open with their length, fee, class size and teacher.", u: "programmes#courses", k: "courses fees fee price prices cost costs mmk tuition pay payment weeks duration class size open now" },
+    { t: "CEFR level guide", d: "What the levels A1, A2, B1, B2, C1 and C2 mean.", u: "programmes#cefr-title", k: "cefr levels level a1 a2 b1 b2 c1 c2 beginner intermediate advanced" },
+    { t: "Learning: quizzes and games", d: "Free vocabulary, grammar, general knowledge and geography quizzes.", u: "learning", k: "learning learn practise practice quiz quizzes games play free" },
+    { t: "Quiz arena", d: "Choose a topic and 5, 8 or 10 questions, then play.", u: "learning#arena", k: "quiz quizzes vocabulary grammar general knowledge geography mixed points streak test yourself" },
+    { t: "Learning games", d: "Sentence scramble and Word match.", u: "learning#games", k: "games sentence scramble word match matching pairs" },
+    { t: "Smart word trainer", d: "Learn new words a few minutes a day. Each word comes back just before you'd forget it.", u: "learning#words", k: "word trainer words vocabulary flashcards flash cards memorise memorize remember review spaced repetition daily new words anki" },
+    { t: "My learning path", d: "Your level, the topics to work on next and a short plan for every day.", u: "progress#path", k: "learning path plan my plan study plan daily plan today personal weak topics what next next steps recommend" },
+    { t: "Resources", d: "Free learning materials, grammar guides, vocabulary cards, articles, videos and the podcast.", u: "resources", k: "resources materials free download worksheets" },
+    { t: "Learning materials", d: "Phrase packs, email templates, planners and more.", u: "resources#materials", k: "materials worksheets templates planner phrases" },
+    { t: "Grammar guides", d: "Short explanations with examples.", u: "resources#grammar", k: "grammar guides tenses rules explanations" },
+    { t: "Vocabulary cards", d: "Tap a card to see its meaning and an example.", u: "resources#vocabulary", k: "vocabulary words flashcards cards meanings" },
+    { t: "Articles", d: "Articles on learning, thinking and the world.", u: "resources#articles", k: "articles reading blog read" },
+    { t: "Lesson videos", d: "Free English lesson videos.", u: "resources#videos", k: "videos video watch lessons youtube" },
+    { t: "Podcast: The York Lounge", d: "Our podcast, coming soon.", u: "resources#podcast", k: "podcast audio listen episodes york lounge" },
+    { t: "Announcements", d: "News, the January 2027 intake and the latest website updates.", u: "announcements", k: "announcements news updates new latest what's whats" },
+    { t: "January 2027 intake", d: "Registration opens 16 December 2026. Classes start in the first week of January.", u: "announcements#january-2027", k: "january 2027 intake register registration enrol enroll dates start new classes" },
+    { t: "My Progress", d: "Your XP, level, accuracy, badges and weekly goals, saved in this browser.", u: "progress", k: "progress my score scores xp level badges goals stats results" },
+    { t: "York Salon: create your avatar", d: "Style your own avatar and download it.", u: "progress#avatar", k: "avatar salon profile picture character animal create" },
+    { t: "Contact us", d: "Email us or send an enquiry. Our team replies by email or WhatsApp.", u: "contact", k: "contact email phone call telephone number whatsapp address location myanmar singapore reach" },
+    { t: "Send an enquiry", d: "Tell us about your goals and we'll recommend a programme.", u: "contact#enquire", k: "enquire enquiry inquiry form message apply join sign up signup register booking book" },
+    { t: "Free level test", d: "22 questions, 8 minutes, your level from A1 to C2.", u: "level-test", k: "level test placement test assessment exam check my level english test free cefr" },
+    { t: "Our instructors", d: "Teacher profiles and our Instructor Selection and Quality Standards.", u: "instructors", k: "instructors teachers teacher tutors staff stella david chen standards quality" },
+    { t: "FAQ", d: "Answers to common questions.", u: "faq", k: "faq questions answers frequently asked" },
+    { t: "Help Centre", d: "Step-by-step help for everything on this website.", u: "help", k: "help support how guide instructions problem trouble" },
+    { t: "Student safety", d: "Our commitments, class rules, online safety and reporting a concern.", u: "safety", k: "safety safe rules bullying protection child safeguarding" },
+    { t: "Report a concern", d: "How to tell us if something feels wrong.", u: "safety#report", k: "report concern complaint bullying harassment emergency" },
+    { t: "Get the app", d: "Install YORK ENGLISH on your phone. Free, no app store needed.", u: "app", k: "app install download phone iphone android mobile home screen offline" },
+    { t: "Privacy policy", d: "How we use enquiries, cookies and your learning data.", u: "privacy", k: "privacy policy data cookies personal information gdpr" }
   ];
 
   /* Shown before anything is typed */
-  const POPULAR = ["level-test.html", "programmes.html#courses", "contact.html#enquire", "announcements.html#january-2027", "help.html", "app.html"];
+  const POPULAR = ["level-test", "programmes#courses", "contact#enquire", "announcements#january-2027", "help", "app"];
 
   /* Words people might use -> words the site uses */
   const SYNONYMS = {
@@ -113,21 +113,21 @@
   function loadMore() {
     if (loading) return loading;
     const jobs = [
-      getDoc("help.html").then((doc) => {
+      getDoc("help").then((doc) => {
         doc.querySelectorAll(".faq .acc-item[id]").forEach((it) => {
           const inner = it.querySelector(".inner");
           const group = it.closest(".faq-group");
           const g = group && group.querySelector("h2");
-          add("Help", it.querySelector(".t").textContent, firstSentence(inner.textContent), "help.html#" + it.id, g ? g.textContent : "", inner.textContent);
+          add("Help", it.querySelector(".t").textContent, firstSentence(inner.textContent), "help#" + it.id, g ? g.textContent : "", inner.textContent);
         });
       }),
-      getDoc("faq.html").then((doc) => {
+      getDoc("faq").then((doc) => {
         doc.querySelectorAll(".faq .acc-item[id]").forEach((it) => {
           const inner = it.querySelector(".inner");
-          add("FAQ", it.querySelector(".t").textContent, firstSentence(inner.textContent), "faq.html#" + it.id, "", inner.textContent);
+          add("FAQ", it.querySelector(".t").textContent, firstSentence(inner.textContent), "faq#" + it.id, "", inner.textContent);
         });
       }),
-      getDoc("resources.html").then((doc) => {
+      getDoc("resources").then((doc) => {
         doc.querySelectorAll('.res-panel[role="tabpanel"]').forEach((panel) => {
           const tab = panel.id.replace(/^p-/, "");
           const label = clean((doc.getElementById("tab-" + tab) || {}).textContent || "Resources");
@@ -138,17 +138,17 @@
             const soon = card && /coming soon/i.test(card.textContent) && !/coming soon/i.test(t) ? " (coming soon)" : "";
             const body = card ? card.querySelector(".res-body, .video-feature__body, .inner") || card : null;
             const p = body && body.querySelector("p:not(.res-type)");
-            add("Resource", t + soon, label + (p ? " · " + firstSentence(p.textContent) : ""), "resources.html#" + tab, label, body ? body.textContent : t);
+            add("Resource", t + soon, label + (p ? " · " + firstSentence(p.textContent) : ""), "resources#" + tab, label, body ? body.textContent : t);
           });
         });
       }),
       (window.YORK_COURSES ? Promise.resolve() : loadScript("js/programmes.js")).then(() => {
         const mmk = (n) => "MMK " + Number(n).toLocaleString("en-US");
         (window.YORK_COURSES || []).forEach((c) => {
-          add("Course", c.name, `${c.weeks} weeks · ${c.fee ? mmk(c.fee) : c.feeNote || "fee to be announced"} · ${c.desc}`, "programmes.html#" + c.id, "course courses fee fees price class", [c.desc].concat(c.points || []).join(" "));
+          add("Course", c.name, `${c.weeks} weeks · ${c.fee ? mmk(c.fee) : c.feeNote || "fee to be announced"} · ${c.desc}`, "programmes#" + c.id, "course courses fee fees price class", [c.desc].concat(c.points || []).join(" "));
         });
         (window.YORK_PROGRAMMES || []).forEach((p) => {
-          add("Programme", p.name, `${p.level} · ${p.desc}`, "programmes.html#" + p.id, "programme programmes " + (p.levels || ""), [p.desc].concat(p.objectives || [], Object.values(p.details || {})).join(" "));
+          add("Programme", p.name, `${p.level} · ${p.desc}`, "programmes#" + p.id, "programme programmes " + (p.levels || ""), [p.desc].concat(p.objectives || [], Object.values(p.details || {})).join(" "));
         });
       })
     ].map((j) => j.catch(() => {}));
@@ -240,7 +240,7 @@
         <ul class="search-results" id="search-results" role="listbox" aria-label="Search results"></ul>
         <p class="search-status sr-only" role="status" aria-live="polite"></p>
         <div class="search-foot">
-          <span>Can't find it? <a href="help.html">Help Centre</a> · <a href="faq.html">FAQ</a> · <a href="contact.html#enquire">Ask our team</a></span>
+          <span>Can't find it? <a href="help">Help Centre</a> · <a href="faq">FAQ</a> · <a href="contact#enquire">Ask our team</a></span>
           <span class="search-keys" aria-hidden="true"><kbd>↑</kbd><kbd>↓</kbd> to move · <kbd>Enter</kbd> to open · <kbd>Esc</kbd> to close</span>
         </div>
       </div>`;
@@ -312,7 +312,7 @@
     active = q.trim() && results.length ? 0 : -1;
     input.setAttribute("aria-expanded", String(results.length > 0));
     if (!results.length) {
-      list.innerHTML = `<li class="search-empty"><strong>No results for “${esc(q.trim())}”.</strong> Try another word, such as <em>fees</em>, <em>level test</em> or <em>app</em>, or look in the <a href="help.html">Help Centre</a>.</li>`;
+      list.innerHTML = `<li class="search-empty"><strong>No results for “${esc(q.trim())}”.</strong> Try another word, such as <em>fees</em>, <em>level test</em> or <em>app</em>, or look in the <a href="help">Help Centre</a>.</li>`;
       status.textContent = "No results";
       paintActive();
       return;

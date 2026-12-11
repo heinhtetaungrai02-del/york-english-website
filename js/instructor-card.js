@@ -69,9 +69,9 @@
               ${q.badge || q.date ? `<div class="tp-tags">${q.badge ? `<span class="tp-tag tp-tag--gpa">${esc(q.badge)}</span>` : ""}${q.date ? `<span class="tp-tag tp-tag--date">${esc(q.date)}</span>` : ""}</div>` : ""}</li>`).join("")}
           </ol>` : ""}
           ${courses.length ? `<h4>Teaches</h4>
-          <div class="tp-courses">${courses.map((c) => `<a href="programmes.html#${c.id}">${esc(c.name)}</a>`).join("")}</div>` : ""}
+          <div class="tp-courses">${courses.map((c) => `<a href="programmes#${c.id}">${esc(c.name)}</a>`).join("")}</div>` : ""}
           <div class="tp-foot">
-            <a class="btn" href="contact.html?programme=General%20question#enquire">Ask about a class ${ARROW}</a>
+            <a class="btn" href="contact?programme=General%20question#enquire">Ask about a class ${ARROW}</a>
             <p>Profile last updated: <time datetime="${date.iso}">${date.text}</time></p>
           </div>
         </div>
@@ -81,7 +81,7 @@
   /* Read the profile cards already written into instructors.html, so a teacher
      can start from theirs instead of typing it all again. */
   async function fromWebsite() {
-    const r = await fetch("instructors.html", { cache: "no-cache" });
+    const r = await fetch("instructors", { cache: "no-cache" });
     if (!r.ok) return [];
     const doc = new DOMParser().parseFromString(await r.text(), "text/html");
     const text = (el) => (el ? el.textContent.replace(/\s+/g, " ").trim() : "");

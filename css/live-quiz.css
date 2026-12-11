@@ -163,7 +163,7 @@ body.lq-open { overflow: hidden; }
 }
 
 /* ---------- students' play page ---------- */
-.play-wrap { position: relative; isolation: isolate; overflow: hidden; min-height: calc(100vh - 80px); min-height: calc(100dvh - 80px); display: flex; align-items: flex-start; justify-content: center; padding: clamp(1.2rem, 4vw, 3rem) 1rem 3rem; background: #6246EA; }
+.play-wrap { position: relative; isolation: isolate; overflow: hidden; min-height: calc(100vh - 80px); min-height: calc(100dvh - 80px); display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: clamp(1.2rem, 4vw, 3rem) 1rem 3rem; background: #6246EA; }
 .play-card { position: relative; overflow: hidden; width: min(100%, 520px); background: #fff; border-radius: 22px; padding: calc(clamp(1.3rem, 4vw, 2rem) + 6px) clamp(1.3rem, 4vw, 2rem) clamp(1.3rem, 4vw, 2rem); box-shadow: 0 10px 0 #3F27B5; transition: background-color .3s; }
 .play-card::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 7px; background: linear-gradient(90deg, #FF4D5E 0 25%, #3A86FF 0 50%, #12B76A 0 75%, #FFC233 0); }
 .play-card.is-right { background: #E9FBF4; }
@@ -269,3 +269,8 @@ body.lq-open { overflow: hidden; }
   .lq-stage *, .play-wrap *, .lq-deco i, .play-deco i { animation: none !important; transition: none !important; }
   .play-confetti { display: none; }
 }
+
+/* credit line */
+.lq-credit, .play-credit { margin: 0; text-align: center; font: 700 .78rem/1.2 var(--f-sub); letter-spacing: .06em; color: #fff; }
+.lq-credit { align-self: center; margin: 0 0 .9rem; padding: .4rem .9rem; border-radius: 99px; background: #4F33D1; }
+.play-credit { margin-top: 1.6rem; padding: .4rem .9rem; border-radius: 99px; background: #4F33D1; }

@@ -361,7 +361,7 @@
               <div class="lq-foot"><button class="btn btn--white" type="button" data-close>Close</button></div>
             </div>`;
         }
-        el.innerHTML = deco + top() + `<div class="lq-main">${body}</div>`;
+        el.innerHTML = deco + top() + `<div class="lq-main">${body}</div><p class="lq-credit">Developed by York English Team</p>`;
         el.dataset.screen = s.status;
         el.querySelectorAll("[data-close]").forEach((b) => b.addEventListener("click", () => close(false)));
         el.querySelector("[data-fs]").addEventListener("click", () => {

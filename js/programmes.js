@@ -92,12 +92,12 @@
   };
   const COURSES = [
     {
-      id: "grammar-vocabulary-mastery", name: "Grammar & Vocabulary Mastery", weeks: 10, fee: 100000, cat: "grammar", teacher: "stellar",
+      id: "grammar-vocabulary-mastery", name: "Grammar & Vocabulary Mastery", weeks: 8, fee: 100000, start: "Starts 4 Jan 2027", cat: "grammar", teacher: "stellar",
       desc: "A structured course that strengthens the grammar and vocabulary learners need for accurate, natural English. Each lesson pairs a clear grammar focus with practical, topic-based vocabulary, followed by guided practice and review.",
       points: ["Use key tenses and sentence structures accurately", "Build and remember useful everyday vocabulary", "Correct common mistakes in speaking and writing"]
     },
     {
-      id: "elementary-english", name: "Elementary English", weeks: 12, fee: 120000, cat: "dev", teacher: "stellar",
+      id: "elementary-english", name: "Elementary English", weeks: 10, fee: 120000, start: "Starts 4 Jan 2027", cat: "dev", teacher: "stellar",
       desc: "A foundation course for learners with basic English who want to communicate in everyday situations. Learners build core grammar, essential vocabulary and simple speaking, listening, reading and writing skills, step by step.",
       points: ["Introduce yourself and talk about daily life", "Understand simple conversations and texts", "Write short messages and descriptions"]
     },
@@ -107,17 +107,17 @@
       points: ["Speak more fluently, with less hesitation", "Share opinions and take part in discussions", "Improve clarity and pronunciation"]
     },
     {
-      id: "pre-intermediate-english", name: "Pre-Intermediate English", weeks: 12, fee: 140000, cat: "dev", teacher: "stellar",
+      id: "pre-intermediate-english", name: "Pre-Intermediate English", weeks: 10, fee: 140000, start: "Starts 8 Jan 2027", cat: "dev", teacher: "stellar",
       desc: "Builds on elementary English to help learners communicate with greater range and accuracy. The course develops all four skills, expands grammar and vocabulary, and prepares learners for intermediate study.",
       points: ["Talk about past experiences and future plans", "Follow longer conversations and texts", "Write clear paragraphs and emails"]
     },
     {
-      id: "intermediate-english", name: "Intermediate English", weeks: 12, fee: 160000, cat: "dev", teacher: "stellar",
+      id: "intermediate-english", name: "Intermediate English", weeks: 10, fee: 160000, start: "Starts 8 Jan 2027", cat: "dev", teacher: "stellar",
       desc: "For learners who manage everyday English and want to express themselves more fully and accurately. The course focuses on more complex grammar, a wider vocabulary and the confidence to discuss ideas, opinions and real-world topics.",
       points: ["Discuss a wide range of topics with confidence", "Understand the main ideas of authentic texts", "Write structured, well-organised texts"]
     },
     {
-      id: "speak-with-ease", name: "Speak with Ease", weeks: 8, fee: 90000, cat: "speaking", teacher: "stellar",
+      id: "speak-with-ease", name: "Speak with Ease", weeks: 8, fee: 90000, start: "Starts 6 Jan 2027", cat: "speaking", teacher: "stellar",
       desc: "A supportive speaking course for learners who want to feel comfortable using English in daily life. Short, practical speaking tasks help learners respond naturally in common situations such as shopping, travel and small talk.",
       points: ["Handle everyday conversations comfortably", "Ask and answer questions naturally", "Build confidence speaking in a small group"]
     },
@@ -247,6 +247,118 @@
     }));
   }
 
+
+  /* =========================================================
+     Class timetable (programmes#timetable)
+     Edit the classes here. days: 0 = Mon … 6 = Sun. Times are
+     Myanmar time (24-hour). course: the id of a course in COURSES
+     (its fee, weeks and details are used). first: the first class.
+     ========================================================= */
+  const TIMETABLE = [
+    { course: "elementary-english", title: "Elementary (Beginner) Four Skills English", short: "Elementary", level: "Beginner", days: [0, 1, 2], start: "20:00", end: "21:30", weeks: 10, first: "2027-01-04", colour: "#E50920" },
+    { course: "pre-intermediate-english", title: "Pre-intermediate Four Skills English", short: "Pre-intermediate", level: "Pre-intermediate", days: [4, 5, 6], start: "17:30", end: "19:00", weeks: 10, first: "2027-01-08", colour: "#2A2C86" },
+    { course: "intermediate-english", title: "Intermediate Four Skills English", short: "Intermediate", level: "Intermediate", days: [4, 5, 6], start: "19:30", end: "21:00", weeks: 10, first: "2027-01-08", colour: "#6E1B5F" },
+    { course: "grammar-vocabulary-mastery", title: "Grammar and Vocabulary Mastery", short: "Grammar & Vocabulary", level: "Basic to Intermediate", days: [0, 1], start: "18:00", end: "19:30", weeks: 8, first: "2027-01-04", colour: "#2F6FEB" },
+    { course: "speak-with-ease", title: "Speak with Ease", short: "Speak with Ease", level: "Basic to Intermediate", days: [2, 3], start: "18:00", end: "19:30", first: "2027-01-06", colour: "#0FA394" }
+  ];
+  const ttRoot = document.querySelector("[data-timetable]");
+  if (ttRoot) {
+    const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+    const ZONES = { mm: { name: "Myanmar time", shift: 0 }, sg: { name: "Singapore time", shift: 90 } };
+    const MM_OFFSET = 390; // Myanmar is UTC+6:30
+    const DAY_MS = 864e5;
+    let zone = "mm";
+    const toMin = (t) => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
+    const clock = (min) => { const h = Math.floor(min / 60) % 24, m = min % 60; return { t: `${((h + 11) % 12) + 1}:${String(m).padStart(2, "0")}`, ap: h < 12 ? "AM" : "PM" }; };
+    const range = (c) => {
+      const a = clock(toMin(c.start) + ZONES[zone].shift), b = clock(toMin(c.end) + ZONES[zone].shift);
+      return a.ap === b.ap ? `${a.t}–${b.t} ${b.ap}` : `${a.t} ${a.ap}–${b.t} ${b.ap}`;
+    };
+    const utcDay = (iso) => { const [y, m, d] = iso.split("-").map(Number); return Date.UTC(y, m - 1, d); };
+    const dayName = (ms, opts) => new Date(ms).toLocaleDateString("en-GB", Object.assign({ timeZone: "UTC" }, opts || { weekday: "short", day: "numeric", month: "short" }));
+    const weekday = (ms) => (new Date(ms).getUTCDay() + 6) % 7;
+    const classes = TIMETABLE.map((c) => {
+      const course = COURSES.find((x) => x.id === c.course) || {};
+      const weeks = c.weeks || course.weeks;
+      const firstDay = utcDay(c.first);
+      let last = firstDay, left = weeks * c.days.length;
+      for (let d = firstDay; left > 0; d += DAY_MS) if (c.days.includes(weekday(d))) { last = d; left--; }
+      const kick = firstDay + (toMin(c.start) - MM_OFFSET) * 6e4;
+      const whistle = last + (toMin(c.end) - MM_OFFSET) * 6e4;
+      return Object.assign({}, c, { course: course, weeks: weeks, firstDay: firstDay, lastDay: last, kick: kick, whistle: whistle });
+    });
+    const status = (c) => {
+      const now = Date.now();
+      if (now < c.kick) { const n = Math.ceil((c.kick - now) / DAY_MS); return { cls: "is-soon", text: n <= 1 ? "Kicks off today" : `Kicks off in ${n} days` }; }
+      if (now <= c.whistle) return { cls: "is-live", text: `Week ${Math.min(c.weeks, Math.floor((now - c.firstDay) / (7 * DAY_MS)) + 1)} of ${c.weeks}` };
+      return { cls: "is-done", text: "Finished" };
+    };
+    const enquire = (c) => `contact?programme=${encodeURIComponent(c.course.name || c.title)}#enquire`;
+
+    function kickoff() {
+      const next = classes.filter((c) => c.kick > Date.now()).sort((a, b) => a.kick - b.kick)[0];
+      const el = ttRoot.querySelector("[data-tt-kickoff]");
+      if (!next) { el.innerHTML = '<p class="tt-ko__label">Term under way</p><p class="tt-ko__next">Classes are running. Ask us about joining or the next intake.</p>'; return; }
+      const left = next.kick - Date.now();
+      const tile = (n, label) => `<span class="tt-tile"><b>${String(n).padStart(2, "0")}</b><small>${label}</small></span>`;
+      el.innerHTML = `
+        <p class="tt-ko__label">Kick-off</p>
+        <div class="tt-ko__tiles" role="timer" aria-label="Time until the first class">${tile(Math.floor(left / DAY_MS), "Days")}${tile(Math.floor(left / 36e5) % 24, "Hours")}${tile(Math.floor(left / 6e4) % 60, "Mins")}</div>
+        <p class="tt-ko__next">First class: <b>${next.title}</b><br>${dayName(next.firstDay, { weekday: "long", day: "numeric", month: "long" })} · ${range(next)} ${ZONES[zone].name}</p>`;
+    }
+
+    function board() {
+      const today = weekday(Date.now() + MM_OFFSET * 6e4);
+      return DAYS.map((d, i) => {
+        const on = classes.filter((c) => c.days.includes(i)).sort((a, b) => toMin(a.start) - toMin(b.start));
+        return `<li class="tt-row${on.length ? "" : " is-rest"}${i === today ? " is-today" : ""}">
+          <span class="tt-day"><b>${d.slice(0, 3)}</b>${i === today ? "<small>Today</small>" : ""}</span>
+          <span class="tt-fixtures">${on.length ? on.map((c) => `<a class="tt-fix" href="#tt-${c.course.id}" style="--c:${c.colour}"><b>${range(c)}</b><span>${c.short}</span></a>`).join("") : '<span class="tt-rest">Rest day</span>'}</span>
+        </li>`;
+      }).join("");
+    }
+
+    function cards() {
+      return classes.map((c, i) => {
+        const st = status(c);
+        return `<article class="tt-card" id="tt-${c.course.id}" style="--c:${c.colour}">
+          <header class="tt-card__top">
+            <span class="tt-num">${String(i + 1).padStart(2, "0")}</span>
+            <span class="tt-level">${c.level}</span>
+            <span class="tt-status ${st.cls}"><i aria-hidden="true"></i>${st.text}</span>
+          </header>
+          <h3>${c.title}</h3>
+          <ol class="tt-days" aria-label="Class days: ${c.days.map((d) => DAYS[d]).join(", ")}">${DAYS.map((d, k) => `<li${c.days.includes(k) ? ' class="is-on"' : ""} aria-hidden="true">${d.slice(0, 2)}</li>`).join("")}</ol>
+          <dl class="tt-score">
+            <div><dt>Time</dt><dd>${range(c)}</dd></div>
+            <div><dt>Length</dt><dd>${c.weeks} weeks</dd></div>
+            <div><dt>Kick-off</dt><dd>${dayName(c.firstDay)}</dd></div>
+          </dl>
+          <p class="tt-meta">${c.days.length * c.weeks} classes of 90 minutes · last class ${dayName(c.lastDay, { weekday: "short", day: "numeric", month: "short", year: "numeric" })} (planned)${c.course.fee ? ` · <b>${mmk(c.course.fee)}</b>` : ""}</p>
+          <div class="tt-actions">
+            ${c.course.id ? `<button class="btn btn--navy" type="button" data-tt-open="${c.course.id}" aria-haspopup="dialog">Course details</button>` : ""}
+            <a class="btn" href="${enquire(c)}">Book a place</a>
+          </div>
+        </article>`;
+      }).join("");
+    }
+
+    function draw() {
+      kickoff();
+      ttRoot.querySelector("[data-tt-board]").innerHTML = board();
+      ttRoot.querySelector("[data-tt-cards]").innerHTML = cards();
+      ttRoot.querySelectorAll("[data-tz]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.tz === zone)));
+      ttRoot.querySelectorAll("[data-tt-zone-name]").forEach((el) => { el.textContent = ZONES[zone].name; });
+    }
+    ttRoot.addEventListener("click", (e) => {
+      const z = e.target.closest("[data-tz]");
+      if (z) { zone = z.dataset.tz; draw(); return; }
+      const b = e.target.closest("[data-tt-open]");
+      if (b) { const c = COURSES.find((x) => x.id === b.dataset.ttOpen); openPop(courseDetails(c), b, c.name); }
+    });
+    draw();
+    setInterval(kickoff, 30000);
+  }
 
   /* Full programme details, shown in the pop-up */
   function progDetails(p) {

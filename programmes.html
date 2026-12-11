@@ -31,6 +31,7 @@
   <link rel="preload" href="assets/fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/style.css?v=20261210-43">
+  <link rel="stylesheet" href="css/timetable.css?v=1">
   <script>document.documentElement.classList.add("js")</script>
   <style>
     .cefr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
@@ -72,6 +73,29 @@
         <span class="dash reveal" style="--d:.2s;margin-top:1.6rem"></span>
         <p class="lead reveal" style="--d:.25s">Structured programmes for every age, level and goal. Each one has clear objectives, practical outcomes and a clear next step.</p>
         </div>
+      </div>
+    </section>
+
+    <!-- Class timetable. Edit the classes in js/programmes.js (TIMETABLE). -->
+    <section class="section section--navy tt" id="timetable" aria-labelledby="tt-title" data-timetable>
+      <div class="wrap">
+        <div class="tt-head">
+          <div>
+            <p class="eyebrow reveal">January 2027 intake</p>
+            <h2 id="tt-title" class="display display--sm reveal">Class timetable</h2>
+            <p class="tt-intro reveal">Five live online classes, 90 minutes each, with a maximum of 10 students. Pick your days and book your place.</p>
+          </div>
+          <div class="tt-zone" role="group" aria-label="Show class times in">
+            <button type="button" data-tz="mm" aria-pressed="true">Myanmar time</button>
+            <button type="button" data-tz="sg" aria-pressed="false">Singapore time</button>
+          </div>
+        </div>
+        <div class="tt-ko" data-tt-kickoff aria-live="off"></div>
+        <h3 class="tt-sub">The week at a glance <small>(<span data-tt-zone-name>Myanmar time</span>)</small></h3>
+        <ol class="tt-board" data-tt-board></ol>
+        <h3 class="tt-sub">Choose your class</h3>
+        <div class="tt-cards" data-tt-cards></div>
+        <p class="tt-note">Last-class dates are planned and may change. Not sure which level fits? <a href="level-test">Take the free level test</a> or <a href="contact#enquire">ask us</a>.</p>
       </div>
     </section>
 
@@ -164,7 +188,7 @@
 
   <footer id="site-footer"></footer>
   <script src="js/components.js?v=20261210-23"></script>
-  <script src="js/programmes.js?v=20261210-17"></script>
+  <script src="js/programmes.js?v=20261211-1"></script>
   <script src="js/main.js?v=20261210-15"></script>
   <script src="js/motion.js?v=20261210-2"></script>
   <script>

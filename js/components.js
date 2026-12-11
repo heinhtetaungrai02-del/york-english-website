@@ -151,28 +151,27 @@
         <div class="foot-grid">
           <div class="foot-brand">
             <img src="assets/img/logo-white.svg" alt="York English" width="128" height="64">
-            <p class="foot-slogan">Connect with the world.<br><span>Grow beyond borders.</span></p>
-            <p class="foot-roar">Lion power. Every learner, every day.</p>
+            <div>
+              <p class="foot-slogan">Connect with the world.<br><span>Grow beyond borders.</span></p>
+              <p class="foot-roar">Lion power. Every learner, every day.</p>
+            </div>
           </div>
-          <div>
-            <h3>Explore</h3>
-            <ul>${SITE.nav.slice(0, 4).map((n) => `<li><a href="${n.href}">${n.label}</a></li>`).join("")}</ul>
-          </div>
-          <div>
-            <h3>Learn</h3>
-            <ul>${SITE.nav.slice(4).map((n) => `<li><a href="${n.href}">${n.label}</a></li>`).join("")}<li><a href="instructors">Our instructors</a></li><li><a href="level-test">Free level test</a></li><li><a href="resources#podcast">Podcast: The York Lounge</a></li><li><a href="app">Get the app</a></li><li><a href="faq">FAQ</a></li><li><a href="help">Help Centre</a></li><li><a href="safety">Student safety</a></li></ul>
-          </div>
-          <div>
+          ${[
+            ["Explore", [["/", "Home"], ["about", "About Us"], ["programmes", "Programmes"], ["instructors", "Our instructors"], ["level-test", "Free level test"]]],
+            ["Learn", [["learning", "Learning"], ["resources", "Resources"], ["resources#podcast", "Podcast: The York Lounge"], ["progress", "My Progress"], ["app", "Get the app"]]],
+            ["Help", [["announcements", "Announcements"], ["faq", "FAQ"], ["help", "Help Centre"], ["safety", "Student safety"], ["contact", "Contact"]]]
+          ].map(([title, links]) => `
+          <div class="foot-col">
+            <h3>${title}</h3>
+            <ul>${links.map(([href, label]) => `<li><a href="${href}">${label}</a></li>`).join("")}</ul>
+          </div>`).join("")}
+          <div class="foot-contact">
             <h3>Contact</h3>
-            <ul>
-              <li><a href="mailto:${SITE.email}">${SITE.email}</a></li>
-            </ul>
+            <a class="foot-mail" href="mailto:${SITE.email}">${SITE.email}</a>
+            <p>Live online English classes, with a maximum of 10 students.</p>
+            <a class="btn" href="contact#enquire">Send an enquiry</a>
           </div>
         </div>
-        <p class="foot-official">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>
-          <span><strong>Official website: www.yorkedu.study</strong> · Registered domain, secured with HTTPS. We only email you from <strong>@${SITE.email.split("@")[1]}</strong> addresses.</span>
-        </p>
         <div class="foot-bottom">
           <span>© ${year} YORK ENGLISH. All rights reserved.</span>
           <span class="foot-legal"><a href="privacy">Privacy</a><a href="teachers">Teacher login</a>${SITE.analyticsId ? '<button type="button" data-cookie-settings>Cookie settings</button>' : ""}</span>

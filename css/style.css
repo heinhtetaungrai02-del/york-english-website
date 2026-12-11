@@ -889,7 +889,6 @@ table.simple th { font-family: var(--f-sub); font-size: .72rem; letter-spacing: 
 .site-footer { background: var(--navy); color: #C9D3E0; position: relative; overflow: hidden; padding: clamp(3.5rem, 7vw, 5.5rem) 0 2rem; }
 .site-footer .lion-mark { right: -80px; bottom: -60px; width: 420px; opacity: .05; }
 .foot-grid { position: relative; z-index: 2; display: grid; gap: 2.4rem; }
-@media (min-width: 900px) { .foot-grid { grid-template-columns: 1.4fr 1fr 1fr 1.2fr; } }
 .foot-brand img { height: 84px; width: auto; margin-bottom: 1.4rem; }
 .foot-slogan { font-family: var(--f-display); font-size: 2rem; line-height: .95; color: #fff; }
 .foot-slogan span { color: var(--red); }
@@ -1959,10 +1958,7 @@ table.simple th { font-family: var(--f-sub); font-size: .72rem; letter-spacing: 
   /* Compact footer */
   .site-footer { padding-top: 2.5rem; }
   .foot-news { margin-bottom: 2rem; }
-  .foot-grid { grid-template-columns: 1fr 1fr; gap: 1.6rem 1.2rem; }
-  .foot-grid > .foot-brand, .foot-grid > :last-child { grid-column: 1 / -1; }
-  .foot-brand { display: flex; align-items: center; gap: 1rem; }
-  .foot-brand img { height: 52px; margin: 0; }
+  .foot-grid { gap: 1.6rem 1.2rem; }
   .foot-slogan { font-size: 1.35rem; }
   .site-footer ul { gap: .35rem; font-size: .92rem; }
   .foot-bottom { margin-top: 1.8rem; }
@@ -2589,14 +2585,20 @@ body .section--navy :is(.principle, .mv-card, .tp-stats > div):nth-child(4n+2), 
 }
 @media print { .sport-fx { display: none; } }
 
-/* Official-website note in the footer (js/components.js): helps visitors
-   recognise the real site and real emails. */
-.foot-official {
-  position: relative; z-index: 2; margin: 2.4rem 0 0; display: flex; gap: .7rem; align-items: flex-start;
-  padding: .85rem 1.1rem; background: rgba(255, 255, 255, .06); border-left: 4px solid var(--red);
-  font-size: .82rem; line-height: 1.5; color: #B8C4D8;
-  clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+/* Footer layout (December 2026): brand on top, then three link
+   columns and a contact box, all in the site's usual navy style. */
+.foot-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 1.6rem; }
+.foot-brand { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 1.2rem 2rem; padding-bottom: 2rem; border-bottom: 1px solid rgba(255,255,255,.12); }
+.foot-brand img { margin: 0; }
+.foot-brand .foot-slogan { margin: 0; }
+.foot-contact p { font-size: .9rem; margin: .5rem 0 1rem; max-width: 32ch; }
+.foot-mail { color: #fff; font-weight: 600; word-break: break-word; }
+.foot-mail:hover { text-decoration: underline; }
+.site-footer .foot-contact .btn { color: #fff; }
+@media (min-width: 640px) and (max-width: 899px) { .foot-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .foot-contact { grid-column: 1 / -1; } }
+@media (min-width: 900px) { .foot-grid { grid-template-columns: 1fr 1fr 1fr 1.3fr; } }
+@media (max-width: 639px) {
+  .foot-brand { gap: 1rem; padding-bottom: 1.4rem; }
+  .foot-brand img { height: 52px; }
+  .foot-contact .btn { padding-inline: 1rem; }
 }
-.foot-official svg { width: 20px; height: 20px; flex-shrink: 0; color: #fff; margin-top: .05rem; }
-.foot-official strong { color: #fff; font-weight: 600; }
-.foot-official + .foot-bottom { margin-top: 1.2rem; }

@@ -48,4 +48,13 @@
 .gm-thumb svg { display: block; width: 100%; height: 100%; }
 .gm-card .link-arrow { margin-top: auto; }
 
+/* ---------- York Whiteboard ---------- */
+.gm-tool { display: grid; gap: 1.4rem; align-items: center; padding: clamp(1rem, 3vw, 1.6rem); border-radius: 22px; background: #fff; border: 2px solid var(--grey); text-decoration: none; color: inherit; transition: transform .3s var(--ease), box-shadow .3s; }
+.gm-tool:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
+.gm-tool:focus-visible { outline: 3px solid var(--red); outline-offset: 3px; }
+@media (min-width: 860px) { .gm-tool { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 2.4rem; } }
+.gm-tool__art { border-radius: 16px; overflow: hidden; aspect-ratio: 16 / 9; }
+.gm-tool__art svg { display: block; width: 100%; height: 100%; }
+.gm-tool__text p:not(.eyebrow) { color: #2B3A52; margin: .4rem 0 1.2rem; }
+
 @media (prefers-reduced-motion: reduce) { .gm-pals li { animation: none; } }

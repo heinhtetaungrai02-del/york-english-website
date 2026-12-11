@@ -116,6 +116,7 @@ where id = (select id from auth.users where email = 'teacher@example.com');
 ### York Games page and York Quiz Live (class game)
 - **York Games** (`games.html`, styles `css/games.css`, script `js/pages/games.js`): all the games in one place, under **Games** in the main menu and the footer. It shows York Quiz Live first, then cards linking to the Learning page games (Quiz arena, Smart word trainer, Sentence scramble, Word match).
 - **York Quiz Live** is the name of the live class quiz below.
+- **York Whiteboard** (`whiteboard.html`, `js/whiteboard.js`, `css/whiteboard.css`): a class whiteboard with pen, highlighter, eraser, line, rectangle, circle and text, seven colours, three sizes, undo/redo, plain/lined/grid paper, save as PNG and full screen. Nothing is uploaded; the board is kept only in the browser (localStorage `york-whiteboard`). Keys: P, H, E, L, R, O, T for tools; Ctrl/Cmd+Z undo; Ctrl/Cmd+Y redo; Shift keeps rectangles and circles square/round.
 
 - Teachers: **Live quiz** in the teacher portal. Start a game from the ready-made questions (the `BANK` in `js/quiz.js`) or from their own saved quizzes, then show the game on the class screen (there's a **Full screen** button).
 - Students: **yorkedu.study/play**. They type the 6-digit game PIN and their name, pick an avatar (18 real animals drawn flat in `js/quiz-avatars.js`, with a background colour and an extra like glasses or a party hat) and answer on their phone. No account needed.

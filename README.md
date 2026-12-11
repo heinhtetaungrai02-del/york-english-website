@@ -70,7 +70,9 @@ Static website for YORK ENGLISH. Plain HTML, CSS and JavaScript with no build st
 2. **SQL Editor:** paste `supabase/teacher-portal.sql` and click **Run**.
 3. **Authentication → Sign In / Providers:** turn **off** "Allow new users to sign up", so only people you invite can get an account. Keep **Email** turned on.
 4. **Authentication → URL Configuration:** set **Site URL** to `https://www.yorkedu.study/teachers.html` and add `https://www.yorkedu.study/teachers.html` under **Redirect URLs** (for password-reset emails). For testing on your computer, also add `http://localhost:8000/teachers.html`.
-5. **Project Settings → API:** if you haven't already for reviews, copy the **Project URL** and **anon public** key into `reviewsDb` in `js/components.js`, or into `teacherPortal` to use a separate project for teachers.
+5. **Project Settings → API Keys:** copy the **Project URL** and the **publishable key** (`sb_publishable_…`, or the legacy **anon** key) into `teacherPortal` in `js/components.js`. If `teacherPortal` is empty the portal uses `reviewsDb`.
+
+**Live setup (December 2026):** Supabase project `york-english` (Free plan, organization "York English"). The script has been run, new sign-ups are off, the Site URL and redirect URL are `https://www.yorkedu.study/teachers.html`, and `teacherPortal` in `js/components.js` points at the project.
 
 ### Adding a teacher
 **Authentication → Users → Add user → Send invitation**, and enter the teacher's email. They get an email, click the link, choose a password on `teachers.html`, and can start adding classes. (If an invitation or reset link opens another page of the site, it sends them on to `teachers.html` by itself.) The teacher can add their name under **Account**.

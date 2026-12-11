@@ -23,7 +23,7 @@
     /* Teacher portal (teachers.html): Supabase project URL and "anon public" key.
        Leave empty to use reviewsDb above (one project can hold both).
        Set up the database first with supabase/teacher-portal.sql. */
-    teacherPortal: { url: "", key: "" },
+    teacherPortal: { url: "https://rtxpdgqqhhicylzfoisu.supabase.co", key: "sb_publishable_LhlB23rLkS6UaKdmiZZdqQ_qPk1mWZ8" },
     nav: [
       { id: "home", label: "Home", href: "index.html" },
       { id: "about", label: "About Us", href: "about.html" },

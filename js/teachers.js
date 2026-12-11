@@ -566,6 +566,7 @@
       ...x("dashboard", "Dashboard"),
       { id: "classes", label: r === "teacher" ? "My classes" : "Classes" },
       ...x("timetable", "Timetable"),
+      ...x("quiz", "Live quiz"),
       ...x("students", "Students"),
       ...x("admissions", "Admissions"),
       ...(r !== "teacher" ? [{ id: "fees", label: "Fees" }] : []),
@@ -1909,11 +1910,14 @@
   /* =========================================================
      Whole-school screens (js/school.js, loaded before this file)
      ========================================================= */
-  const EXT = (window.YORK_SCHOOL && window.YORK_SCHOOL({
+  const P = {
     root, S, esc, fmtDate, fmtTime, today, addDays, toDate, isoDay, pad, num, byName, round,
     toast, fail, openForm, renderApp, openView, loadClasses, loadFees, feeNumbers, printDoc, printReceipt,
     money, kyat, receiptNo, methodName, levelOptions, myRole, isStaff, roleOf, ROLE_NAMES, STUDENT_LEVELS, CLASS_LEVELS, MARKS,
-  })) || { views: {} };
+  };
+  const EXT = (window.YORK_SCHOOL && window.YORK_SCHOOL(P)) || { views: {} };
+  /* Live quiz (js/live-quiz.js, loaded before this file) */
+  if (window.YORK_LIVEQUIZ) Object.assign(EXT.views, window.YORK_LIVEQUIZ(P).views);
 
   /* =========================================================
      Start

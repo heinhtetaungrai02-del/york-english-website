@@ -466,6 +466,7 @@
     result.saved = !!state.who.save;
     if (result.saved) { try { localStorage.setItem(STORE, JSON.stringify(result)); } catch (e) { result.saved = false; } }
     track("level_test_complete", { level: result.level, answered: result.answered, time_up: timeUp });
+    window.yorkGoal && window.yorkGoal(result.level);
     results(result);
   }
 

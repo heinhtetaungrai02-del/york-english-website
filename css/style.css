@@ -2600,3 +2600,93 @@ body .section--navy :is(.principle, .mv-card, .tp-stats > div):nth-child(4n+2), 
 .foot-official svg { width: 20px; height: 20px; flex-shrink: 0; color: #fff; margin-top: .05rem; }
 .foot-official strong { color: #fff; font-weight: 600; }
 .foot-official + .foot-bottom { margin-top: 1.2rem; }
+
+/* =========================================================
+   Matchday look (December 2026)
+   A brighter, more cheerful sports feel on every page, in YORK's own
+   red / navy with a gold highlight (no other league's name, logo or
+   colours): a match ticker under the header, a kit stripe on the
+   header, slanted sporty buttons, kit stripes under section titles,
+   pitch lines on grey sections, a lift on cards, and goal confetti
+   (window.yorkGoal in js/components.js). Off when motion is reduced
+   and when printed.
+   ========================================================= */
+:root { --gold: #FFC845; --kit: linear-gradient(90deg, var(--red) 0 46%, var(--gold) 46% 64%, var(--navy) 64% 100%); }
+
+/* Kit stripe along the bottom of the header */
+.site-header::after { content: ""; position: absolute; left: 0; right: 0; bottom: -4px; height: 4px; background: var(--kit); pointer-events: none; }
+
+/* Match ticker */
+.ticker { position: relative; z-index: 2; display: flex; align-items: stretch; margin-top: 4px; background: var(--navy); color: #fff; overflow: hidden; font: 700 .74rem/1 var(--f-sub); letter-spacing: .1em; text-transform: uppercase; }
+.ticker-tag { flex: none; display: flex; align-items: center; gap: .5rem; padding: .7rem 1.6rem .7rem 1rem; background: var(--red); color: #fff; text-decoration: none; clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%); }
+.ticker-tag i { width: 8px; height: 8px; border-radius: 50%; background: var(--gold); animation: tt-dot 1.4s ease-in-out infinite; }
+.ticker-tag:hover { background: #C4071B; }
+.ticker-run { flex: 1; min-width: 0; overflow: hidden; display: flex; -webkit-mask-image: linear-gradient(90deg, transparent, #000 3%, #000 95%, transparent); mask-image: linear-gradient(90deg, transparent, #000 3%, #000 95%, transparent); }
+.ticker-track { display: flex; flex: none; width: max-content; animation: ticker 48s linear infinite; }
+.ticker:hover .ticker-track, .ticker:focus-within .ticker-track { animation-play-state: paused; }
+.ticker-track span { display: flex; align-items: center; padding: .7rem 0; white-space: nowrap; }
+.ticker-track span::after { content: ""; width: 7px; height: 7px; margin: 0 1.3rem; background: var(--gold); transform: skewX(-20deg); }
+.ticker-track b { color: var(--gold); font-weight: 800; margin-right: .4rem; }
+.ticker-track a { color: #fff; text-decoration: underline; text-decoration-color: var(--gold); text-underline-offset: 3px; }
+@keyframes ticker { to { transform: translateX(-50%); } }
+@keyframes tt-dot { 50% { opacity: .3; } }
+
+/* Sporty buttons: slanted ends; outline buttons keep a border by using an inset shadow */
+.btn { border-radius: 0; clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); padding-inline: 1.9rem; }
+.btn:hover { box-shadow: none; filter: brightness(1.06); }
+.btn--ghost, .btn--ghost-light { border-color: transparent; box-shadow: inset 0 0 0 2px currentColor; }
+.btn--ghost { background: rgba(7, 27, 58, .07); }
+.btn--ghost-light { background: rgba(255, 255, 255, .14); }
+.btn--ghost:hover, .btn--ghost-light:hover { box-shadow: inset 0 0 0 2px transparent; }
+.btn::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--gold); transform: scaleX(0); transform-origin: left; transition: transform .35s var(--ease); pointer-events: none; }
+.btn:hover::before, .btn:focus-visible::before { transform: scaleX(1); }
+.btn--white::before, .cta .btn::before { background: var(--red); }
+
+/* Kit stripes under section titles */
+.section h2.display::after, .section .display--sm::after {
+  content: ""; display: block; width: 86px; height: 6px; margin-top: .55rem;
+  background: var(--kit); transform: skewX(-20deg); transform-origin: left;
+}
+.section--navy h2.display::after, .section--red h2.display::after, .section--navy .display--sm::after, .section--red .display--sm::after {
+  background: linear-gradient(90deg, #fff 0 46%, var(--gold) 46% 64%, transparent 64% 70%, #fff 70% 100%);
+}
+.center h2.display::after, .center .display--sm::after, [style*="text-align:center"] h2.display::after, [style*="text-align: center"] h2.display::after { margin-inline: auto; transform-origin: center; }
+.reveal.in h2.display::after, h2.display.reveal.in::after, .display--sm.reveal.in::after { animation: kit-in .7s .2s var(--ease) both; }
+@keyframes kit-in { from { width: 0; } }
+
+/* Pitch lines on grey sections: halfway line, centre circle, penalty boxes */
+.section--grey {
+  background-color: var(--grey);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 600'%3E%3Cg fill='none' stroke='%23fff' stroke-width='3' opacity='.75'%3E%3Crect x='24' y='24' width='1152' height='552'/%3E%3Cpath d='M600 24v552'/%3E%3Ccircle cx='600' cy='300' r='90'/%3E%3Crect x='24' y='160' width='150' height='280'/%3E%3Crect x='1026' y='160' width='150' height='280'/%3E%3Crect x='24' y='235' width='55' height='130'/%3E%3Crect x='1121' y='235' width='55' height='130'/%3E%3C/g%3E%3Ccircle cx='600' cy='300' r='6' fill='%23fff' opacity='.75'/%3E%3C/svg%3E");
+  background-size: min(1400px, 100%) auto; background-position: center; background-repeat: no-repeat;
+}
+
+/* Cards: a quick lift, like a player stepping up */
+:is(.prog-card, .course-card, .res-card, .game-card, .c-card, .policy-card, .app-card, .update, .principle, .trust-grid > li) { transition: transform .3s var(--ease); }
+:is(.prog-card, .course-card, .res-card, .game-card, .c-card, .policy-card, .app-card, .update, .principle, .trust-grid > li):hover { transform: translateY(-5px); }
+
+/* Gold highlight on the brand slab's corner, for a little extra cheer */
+.slab::after { content: ""; position: absolute; right: -.12em; top: -.08em; width: .22em; height: .22em; background: var(--gold); transform: skewX(-14deg); z-index: -1; }
+
+/* Goal confetti */
+.goal-fx { position: fixed; inset: 0; z-index: 9999; pointer-events: none; overflow: hidden; }
+.goal-fx i { position: absolute; top: -20px; width: 10px; height: 16px; background: var(--c); transform: skewX(-20deg); animation: goal-fall var(--t) cubic-bezier(.2, .6, .4, 1) forwards; }
+.goal-word { position: absolute; left: 50%; top: 38%; translate: -50% -50%; font: 400 clamp(4rem, 16vw, 11rem)/1 var(--f-display); letter-spacing: .04em; color: #fff; padding: .05em .35em 0; background: var(--red); transform: skewX(-12deg); box-shadow: 10px 10px 0 var(--gold); animation: goal-pop 1.6s var(--ease) forwards; }
+@keyframes goal-fall { to { transform: translate(var(--x), 110vh) rotate(var(--r)) skewX(-20deg); opacity: .9; } }
+@keyframes goal-pop { 0% { scale: .3; opacity: 0; } 18% { scale: 1.08; opacity: 1; } 30%, 75% { scale: 1; opacity: 1; } 100% { scale: 1.1; opacity: 0; } }
+
+@media (max-width: 639px) {
+  .ticker { font-size: .68rem; }
+  .ticker-tag { padding: .65rem 1.2rem .65rem .75rem; }
+  .ticker-tag span { display: none; }
+  .btn { padding-inline: 1.5rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ticker-track { animation: none; }
+  .ticker-run { overflow-x: auto; }
+  .ticker-track span:nth-child(n + 6) { display: none; }
+  .ticker-tag i { animation: none; }
+  .goal-fx { display: none; }
+  .reveal.in h2.display::after, h2.display.reveal.in::after { animation: none; }
+}
+@media print { .ticker, .goal-fx, .site-header::after { display: none; } .section--grey { background-image: none; } }

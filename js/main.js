@@ -348,6 +348,7 @@
           if (!r.ok) throw new Error(r.status);
           window.yorkTrack && window.yorkTrack("generate_lead", { method: "form", programme: data.programme });
           form.reset();
+          window.yorkGoal && window.yorkGoal("Sent!");
           show("ok", "<strong>Thank you.</strong> Your enquiry has been sent. Our team will reply within two working days.");
         } catch (err) {
           show("bad", `Sorry, we couldn't send your enquiry just now. Please email us at <a href="mailto:${window.YORK_SITE.email}">${window.YORK_SITE.email}</a>.`);

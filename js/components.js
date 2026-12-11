@@ -420,3 +420,62 @@
     </div>`;
   document.querySelectorAll(".hero, .page-hero, .cta").forEach((el) => el.insertAdjacentHTML("afterbegin", fx));
 })();
+
+
+/* ---------- Matchday ticker and goal confetti ----------
+   The ticker sits under the header on every public page, like the
+   scores bar on a sports broadcast. Edit TICKER below. Before the
+   intake starts it counts down to kick-off; afterwards it shows the
+   "term under way" lines. window.yorkGoal() throws gold, red and
+   navy confetti (used when an enquiry is sent and a level test ends).
+   Styles: "Matchday look" in css/style.css. */
+(function () {
+  const page = document.body.dataset.page || "";
+  const KICKOFF = Date.UTC(2027, 0, 4, 11, 30); /* Mon 4 Jan 2027, 6:00 PM Myanmar time */
+  const TERM_END = Date.UTC(2027, 2, 15);
+  const days = Math.ceil((KICKOFF - Date.now()) / 864e5);
+  const TICKER = Date.now() < KICKOFF ? [
+    `<b>${days <= 1 ? "Kick-off today" : days + " days"}</b>${days <= 1 ? "" : " to kick-off"}`,
+    "<b>Jan 2027 intake</b> Five live online classes",
+    "<b>Mon · Tue · Wed</b> Elementary 8:00 PM",
+    "<b>Fri · Sat · Sun</b> Pre-intermediate 5:30 PM · Intermediate 7:30 PM",
+    "<b>Mon · Tue</b> Grammar &amp; Vocabulary 6:00 PM",
+    "<b>Wed · Thu</b> Speak with Ease 6:00 PM",
+    "<b>Max 10</b> students in every class",
+    '<a href="level-test">Free level test</a>',
+    '<a href="programmes#timetable">Book your place</a>'
+  ] : Date.now() < TERM_END ? [
+    "<b>Term under way</b> January 2027 classes are live",
+    "<b>Max 10</b> students in every class",
+    '<a href="level-test">Free level test</a>',
+    '<a href="contact#enquire">Ask about the next intake</a>'
+  ] : [
+    "<b>Live online</b> English classes",
+    "<b>Max 10</b> students in every class",
+    '<a href="level-test">Free level test</a>',
+    '<a href="contact#enquire">Ask about the next intake</a>'
+  ];
+  const header = document.getElementById("site-header");
+  if (header && !["teachers", "student", "offline"].includes(page)) {
+    const run = TICKER.map((t) => `<span>${t}</span>`).join("");
+    header.insertAdjacentHTML("afterend", `
+      <div class="ticker" role="region" aria-label="Class news">
+        <a class="ticker-tag" href="programmes#timetable"><i aria-hidden="true"></i><span>Matchday</span> news</a>
+        <div class="ticker-run"><div class="ticker-track">${run}${run.replace(/<a /g, '<a tabindex="-1" aria-hidden="true" ')}</div></div>
+      </div>`);
+  }
+
+  window.yorkGoal = function (word) {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const fx = document.createElement("div");
+    fx.className = "goal-fx"; fx.setAttribute("aria-hidden", "true");
+    const cols = ["#E50920", "#FFC845", "#071B3A", "#2A2C86", "#fff", "#12B5A6"];
+    let html = word ? `<div class="goal-word">${word}</div>` : "";
+    for (let i = 0; i < 70; i++) {
+      html += `<i style="left:${Math.random() * 100}%;--c:${cols[i % cols.length]};--x:${(Math.random() - .5) * 240}px;--r:${(Math.random() - .5) * 1080}deg;--t:${1.6 + Math.random() * 1.6}s;animation-delay:${Math.random() * .4}s"></i>`;
+    }
+    fx.innerHTML = html;
+    document.body.appendChild(fx);
+    setTimeout(() => fx.remove(), 3800);
+  };
+})();

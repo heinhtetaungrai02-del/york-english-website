@@ -401,3 +401,6 @@
 .tch-news .tch-class-meta span:last-child { color: var(--muted); font-size: .82rem; }
 .tch-steps { margin: 0; padding-left: 1.2rem; color: #2B3A52; display: grid; gap: .4rem; }
 @media print { .tch-nav { display: none !important; } }
+
+/* ---------- new-device email code ---------- */
+.tch-code { font-size: 1.5rem !important; letter-spacing: .35em; text-align: center; font-variant-numeric: tabular-nums; }

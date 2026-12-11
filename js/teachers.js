@@ -109,10 +109,24 @@
       }
       return session.access_token;
     }
+    /* New-device check: after the emailed code, this browser keeps a random
+       device key. It goes with every database call (x-york-device), and the
+       database (supabase/teacher-device-check.sql) only lets a password
+       sign-in in from a device it knows. */
+    const DEV_KEY = "york-tch-device";
+    const deviceKey = () => { const u = session && session.user; return (u && store.get(DEV_KEY, {})[u.id]) || ""; };
+    const deviceLabel = () => {
+      const ua = navigator.userAgent;
+      const os = (/iPhone|iPad|Android|Windows|Macintosh|Linux/.exec(ua) || ["Device"])[0].replace("Macintosh", "Mac");
+      const br = /Edg\//.test(ua) ? "Edge" : /Chrome\//.test(ua) ? "Chrome" : /Firefox\//.test(ua) ? "Firefox" : /Safari\//.test(ua) ? "Safari" : "browser";
+      return `${os} · ${br}`;
+    };
+
     async function rest(path, opts) {
       const o = opts || {};
       const t = await token();
       const headers = { apikey: cfg.key, Authorization: `Bearer ${t}`, "Content-Type": "application/json" };
+      if (deviceKey()) headers["x-york-device"] = deviceKey();
       if (o.prefer) headers.Prefer = o.prefer;
       let r;
       try {
@@ -135,6 +149,32 @@
       signedIn: () => !!session,
       async signIn(email, password) {
         keep(fromAuth(await auth("token?grant_type=password", { email, password })));
+      },
+      /* Fresh account details (email and id). */
+      async me() {
+        const user = await auth("user", null, "GET", await token()).catch((e) => { if (e.auth) throw e; return null; });
+        if (user) keep(Object.assign({}, session, { user }));
+        return session && session.user;
+      },
+
+      /* ---------- new-device check (6-digit code by email) ---------- */
+      async deviceOk() {
+        try { return (await rest("rpc/device_ok", { method: "POST", body: {} })) === true; }
+        catch (e) {
+          if (e.auth) throw e;
+          if (/device_ok|could not find|PGRST202/i.test(e.message)) return true; // database check not installed yet
+          throw e;
+        }
+      },
+      sendCode: () => auth("otp", { email: session.user.email, create_user: false }),
+      async checkCode(code) {
+        keep(fromAuth(await auth("verify", { type: "email", email: session.user.email, token: code })));
+        await this.trustDevice();
+      },
+      async trustDevice() {
+        const key = Array.from(crypto.getRandomValues(new Uint8Array(32)), (b) => b.toString(16).padStart(2, "0")).join("");
+        await rest("rpc/trust_device", { method: "POST", body: { p_secret: key, p_label: deviceLabel() } });
+        const all = store.get(DEV_KEY, {}); all[session.user.id] = key; store.set(DEV_KEY, all);
       },
       async signOut() {
         const t = session && session.access_token;
@@ -312,6 +352,59 @@
     });
   }
 
+  /* New device: a 6-digit code sent to the teacher's email, once per device. */
+  function showEmailCode() {
+    const email = (S.api.user && S.api.user.email) || "your email";
+    root.innerHTML = `
+      <div class="tch-auth">
+        ${lion}
+        <h2>Check your email</h2>
+        <p class="tch-muted">This is your first sign-in on this device. We've sent a 6-digit code to <strong>${esc(email)}</strong>. Type it below. You only do this once on each device.</p>
+        <form class="tch-form" novalidate>
+          <div class="field">
+            <label for="tch-code">6-digit code</label>
+            <input class="tch-code" id="tch-code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10" required>
+          </div>
+          <p class="tch-form-status" role="status" aria-live="polite">Sending the code…</p>
+          <button class="btn" type="submit">Continue</button>
+        </form>
+        <div class="tch-auth__links">
+          <button class="tch-link" type="button" data-resend>Send a new code</button>
+          <button class="tch-link" type="button" data-out>Sign out</button>
+        </div>
+        <p class="tch-small">Not in your inbox? Check the spam folder, or send a new code.</p>
+      </div>`;
+    const f = root.querySelector("form"), st = f.querySelector(".tch-form-status");
+    const say = (cls, msg) => { st.className = "tch-form-status" + (cls ? " " + cls : ""); st.textContent = msg; };
+    const send = async () => {
+      try { await S.api.sendCode(); say("is-ok", "Code sent. It can take a minute to arrive."); }
+      catch (err) {
+        if (err.auth) return showSignIn(err.message);
+        say("is-bad", /after \d+ seconds|rate|too many/i.test(err.message) ? "Please wait a minute, then tap Send a new code." : err.message);
+      }
+    };
+    root.querySelector("[data-out]").addEventListener("click", signOut);
+    root.querySelector("[data-resend]").addEventListener("click", () => { say("", "Sending a new code…"); send(); });
+    let busy = false;
+    const go = async () => {
+      const code = f.code.value.replace(/\D/g, "");
+      if (code.length < 6) { say("is-bad", "Please type the 6-digit code from the email."); f.code.focus(); return; }
+      if (busy) return;
+      busy = true; say("", "Checking…");
+      try { await S.api.checkCode(code); toast("Device remembered."); await enter(); }
+      catch (err) {
+        busy = false;
+        if (err.auth) return showSignIn(err.message);
+        say("is-bad", /expired|invalid|token/i.test(err.message) ? "That code didn't work or has expired. Check the newest email, or send a new code." : err.message);
+        f.code.value = ""; f.code.focus();
+      }
+    };
+    f.addEventListener("submit", (e) => { e.preventDefault(); go(); });
+    f.code.addEventListener("input", () => { if (f.code.value.replace(/\D/g, "").length === 6) go(); });
+    f.code.focus();
+    send();
+  }
+
   function showSetPassword(kind) {
     root.innerHTML = `
       <div class="tch-auth">
@@ -339,7 +432,7 @@
       if (f.pw.value.length < 8) { st.className = "tch-form-status is-bad"; st.textContent = "Please use at least 8 characters."; return; }
       if (f.pw.value !== f.pw2.value) { st.className = "tch-form-status is-bad"; st.textContent = "The two passwords don't match."; return; }
       st.className = "tch-form-status"; st.textContent = "Saving…";
-      try { await S.api.setPassword(f.pw.value); toast("Password saved."); await enter(); }
+      try { await S.api.setPassword(f.pw.value); await S.api.trustDevice().catch(() => {}); toast("Password saved."); await enter(); }
       catch (err) { if (err.auth) return showSignIn(err.message); st.className = "tch-form-status is-bad"; st.textContent = err.message; }
     });
   }
@@ -350,6 +443,8 @@
   async function enter() {
     root.innerHTML = '<p class="tch-loading">Loading your classes…</p>';
     try {
+      await S.api.me();
+      if (!(await S.api.deviceOk())) return showEmailCode();
       S.teacher = await S.api.teacher();
       if (!S.teacher) {
         const me = await S.api.rpc("student_portal").catch(() => null);

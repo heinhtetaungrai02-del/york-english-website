@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <!-- Security: only this site, Supabase, Formspree and Google Analytics may run or connect. Keep in step with the list in README ("Security"). -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-qOhFsq0QMV2REqNwk5hGH5bZE9SkX6gt6yeyKdYPv+U=' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://rtxpdgqqhhicylzfoisu.supabase.co https://*.google-analytics.com https://*.googletagmanager.com; font-src 'self'; connect-src 'self' https://rtxpdgqqhhicylzfoisu.supabase.co https://formspree.io https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; media-src 'self' data: blob:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Expert Level Check — YORK ENGLISH</title>
+  <meta name="description" content="A 30-minute live English level check with a YORK ENGLISH teacher: speaking, listening, reading and writing, with a written report and study plan.">
+  <meta name="theme-color" content="#071B3A">
+  <link rel="canonical" href="https://www.yorkedu.study/expert-check">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="YORK ENGLISH">
+  <meta property="og:title" content="Expert Level Check — YORK ENGLISH">
+  <meta property="og:description" content="A 30-minute live English level check with a YORK ENGLISH teacher: speaking, listening, reading and writing, with a written report and study plan.">
+  <meta property="og:url" content="https://www.yorkedu.study/expert-check">
+  <meta property="og:image" content="https://www.yorkedu.study/assets/img/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="YORK ENGLISH logo with the words Connect with the world. Grow beyond borders.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/img/favicon-48.png" type="image/png" sizes="48x48">
+  <link rel="icon" href="assets/img/favicon-96.png" type="image/png" sizes="96x96">
+  <link rel="icon" href="assets/img/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="icon" href="assets/img/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="YORK">
+  <link rel="preload" href="assets/fonts/bebas-neue-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css?v=20261212-3">
+  <script>document.documentElement.classList.add("js")</script>
+
+  <style>
+    .ec-paid { background: #E7F7F4; border-left: 6px solid #0FA394; border-radius: var(--radius); padding: 1.2rem 1.4rem; margin-bottom: 2rem; }
+    .ec-paid b { display: block; font-family: var(--f-sub); font-weight: 800; color: var(--navy); font-size: 1.1rem; margin-bottom: .3rem; }
+    .ec-paid p { margin: 0; color: #2B3A52; }
+    .ec-buy { display: grid; gap: 2.5rem; align-items: start; }
+    @media (min-width: 960px) { .ec-buy { grid-template-columns: 1fr 1fr; gap: 4rem; } }
+    .ec-price { background: #fff; border: 2px solid var(--navy); border-radius: var(--radius-lg); padding: 1.8rem; box-shadow: 0 24px 50px -30px rgba(7,27,58,.45); }
+    .ec-price h3 { font-family: var(--f-sub); font-weight: 800; font-size: .8rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-bottom: .6rem; }
+    .ec-amount { font-family: var(--f-display); font-size: 3.4rem; line-height: 1; color: var(--navy); margin: 0 0 .4rem; }
+    .ec-amount.is-ask { font-size: 2.2rem; }
+    .ec-inc { list-style: none; padding: 0; margin: 1rem 0 1.4rem; display: grid; gap: .5rem; }
+    .ec-inc li { padding-left: 1.7rem; position: relative; color: #2B3A52; }
+    .ec-inc li::before { content: ""; position: absolute; left: .15rem; top: .3em; width: .45rem; height: .8rem; border: solid #0FA394; border-width: 0 3px 3px 0; transform: rotate(45deg); }
+    .ec-price .btn { width: 100%; justify-content: center; }
+    .ec-paynote { margin: .8rem 0 0; font-size: .88rem; color: var(--muted); text-align: center; }
+    .ec-steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 1.1rem; }
+    .ec-steps li { display: grid; grid-template-columns: 44px 1fr; gap: 1rem; align-items: start; }
+    .ec-steps .n { width: 44px; height: 44px; border-radius: 50%; background: var(--red); color: #fff; display: grid; place-items: center; font-family: var(--f-display); font-size: 1.5rem; }
+    .ec-steps b { display: block; font-family: var(--f-sub); font-weight: 800; color: var(--navy); margin-bottom: .15rem; }
+    .ec-steps p { margin: 0; color: #2B3A52; }
+    .tips { display: grid; gap: .8rem; }
+    @media (min-width: 860px) { .tips { grid-template-columns: repeat(3, 1fr); } }
+    .tip { background: #fff; border-radius: var(--radius); padding: 1.2rem 1.3rem; border-left: 5px solid var(--c, var(--navy)); }
+    .tip b { display: block; font-family: var(--f-sub); font-weight: 800; color: var(--navy); margin-bottom: .25rem; }
+    .tip small { display: block; font-family: var(--f-sub); font-weight: 800; font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; color: var(--c, var(--muted)); margin-bottom: .35rem; }
+    .tip p { margin: 0 0 .6rem; color: #2B3A52; font-size: .95rem; }
+    .tip a { color: var(--red); font-weight: 600; }
+    .ec-note { max-width: 46rem; color: #2B3A52; }
+    .ec-note a { color: var(--red); font-weight: 600; }
+  </style>
+</head>
+<body data-page="expert-check">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header id="site-header"></header>
+
+  <main id="main">
+    <section class="page-hero" aria-labelledby="page-title">
+      <div class="ghost" aria-hidden="true">LEVEL</div>
+      <img class="lion-mark" src="assets/img/lion-white.svg" alt="" aria-hidden="true">
+      <div class="wrap page-hero-grid">
+        <div>
+          <p class="crumb reveal"><a href="/">Home</a> / Expert level check</p>
+          <h1 id="page-title" class="display">
+            <span class="reveal-line"><span>Know your real level.</span></span>
+            <span class="reveal-line" style="--d:.08s"><span class="text-red">All four skills.</span></span>
+          </h1>
+          <span class="dash reveal" style="--d:.2s;margin-top:1.6rem"></span>
+          <p class="lead reveal" style="--d:.25s">A 30-minute live check with a YORK ENGLISH teacher. We check your speaking and writing too, then email you a written report and a study plan.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         EDITING THIS PAGE
+         The price and the payment button come from js/components.js
+         (SITE.shop.expertCheck). Change them there, not here.
+         Only promise what your teachers can really deliver.
+         ================================================================ -->
+
+    <!-- ============ WHAT YOU GET ============ -->
+    <section class="section section--navy" aria-labelledby="get-title" data-wm="lion:right">
+      <div class="wrap">
+        <div class="sec-head">
+          <div>
+            <p class="eyebrow reveal">What you get</p>
+            <h2 id="get-title" class="display display--md reveal-line"><span>A full check, by a real teacher.</span></h2>
+          </div>
+          <p class="lead reveal" style="color:#C9D3E0">Our free online test checks grammar, vocabulary and reading. This adds the skills only a person can judge.</p>
+        </div>
+        <div class="principles">
+          <div class="principle reveal"><svg class="p-ico" viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="21" fill="#E50920"/><rect x="18" y="11" width="10" height="16" rx="5" fill="#fff"/><path d="M14 23a9 9 0 0 0 18 0M23 32v4" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg><h3>Live speaking check</h3><p>A 30-minute video call. Your teacher listens to your fluency, pronunciation, grammar and vocabulary as you speak.</p></div>
+          <div class="principle reveal" style="--d:.05s"><svg class="p-ico" viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="21" fill="#2F6FEB"/><path d="M14 32l2-7 12-12 5 5-12 12z" fill="#fff"/><path d="M14 35h18" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg><h3>Writing, marked</h3><p>A short writing task before the call. Your teacher marks it and shows you how to make it better.</p></div>
+          <div class="principle reveal" style="--d:.1s"><svg class="p-ico" viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="21" fill="#0FA394"/><path d="M14 33V25M20 33V19M26 33V22M32 33V14" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/></svg><h3>All four skills</h3><p>A CEFR level (A1 to C2) for each skill: speaking, listening, reading and writing.</p></div>
+          <div class="principle reveal" style="--d:.15s"><svg class="p-ico" viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="21" fill="#E59A00"/><path d="M16 11h10l5 5v19H16z" fill="#fff"/><path d="M19 22h9M19 27h9" stroke="#E59A00" stroke-width="2.4" stroke-linecap="round"/></svg><h3>Report and plan</h3><p>By email: what you do well, what to work on next, and the class that fits you.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ BUY ============ -->
+    <section class="section" id="book" aria-labelledby="book-title" data-wm="york:bottom-left">
+      <div class="wrap">
+        <div class="ec-paid" data-ec-paid hidden role="status">
+          <b>Thank you! Your payment went through.</b>
+          <p>We'll email you soon to choose a time for your call, with your writing task. Please check your inbox, and your spam folder too.</p>
+        </div>
+        <div class="ec-buy">
+          <div>
+            <p class="eyebrow reveal">How it works</p>
+            <h2 id="book-title" class="display display--md" style="color:var(--navy)">
+              <span class="reveal-line"><span>Four simple</span></span>
+              <span class="reveal-line" style="--d:.06s"><span class="text-red">steps.</span></span>
+            </h2>
+            <ol class="ec-steps mt-2">
+              <li class="reveal"><span class="n">1</span><div><b>Book</b><p data-ec-step1>Book online in a minute.</p></div></li>
+              <li class="reveal"><span class="n">2</span><div><b>Choose a time</b><p>We email you to pick a time for your call, and send your short writing task.</p></div></li>
+              <li class="reveal"><span class="n">3</span><div><b>Meet your teacher</b><p>A relaxed 30-minute video call. Just talk. There's nothing to prepare.</p></div></li>
+              <li class="reveal"><span class="n">4</span><div><b>Get your report</b><p>Your levels, feedback and study plan arrive by email.</p></div></li>
+            </ol>
+          </div>
+          <div class="ec-price reveal">
+            <h3>Expert level check</h3>
+            <p class="ec-amount" data-ec-price>Ask us for the price</p>
+            <ul class="ec-inc">
+              <li>30-minute live call with a teacher</li>
+              <li>Writing task, marked</li>
+              <li>CEFR level for all four skills</li>
+              <li>Written report and study plan</li>
+            </ul>
+            <a class="btn" data-ec-buy href="contact?programme=Expert%20level%20check#enquire">Order now <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+            <p class="ec-paynote" data-ec-paynote>Send the order form and we'll email you how to pay.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ FREE OR PAID ============ -->
+    <section class="section section--grey" aria-labelledby="which-title" data-wm="lion:bottom-right">
+      <div class="wrap">
+        <div class="sec-head">
+          <div>
+            <p class="eyebrow reveal">Which one do I need?</p>
+            <h2 id="which-title" class="display display--md reveal-line" style="color:var(--navy)"><span>Free or expert?</span></h2>
+          </div>
+          <p class="lead reveal">Joining one of our classes? You don't need to pay for a level check.</p>
+        </div>
+        <div class="tips">
+          <div class="tip reveal" style="--c:#0FA394"><small>Free</small><b>Online level test</b><p>Grammar, vocabulary and reading. 8 minutes, with your result straight away.</p><a href="level-test">Take the free test</a></div>
+          <div class="tip reveal" style="--c:#0FA394"><small>Free</small><b>Placement check</b><p>Joining a YORK ENGLISH class? A teacher confirms your level before you start, for free.</p><a href="contact?programme=Level%20assessment#enquire">Ask for a placement check</a></div>
+          <div class="tip reveal" style="--c:var(--red)"><small>Paid</small><b>Expert level check</b><p>All four skills, a written report and a study plan. For anyone: before IELTS, a new job, studying abroad, or just to know.</p><a href="#book">Book it</a></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-label="Good to know">
+      <div class="wrap">
+        <p class="ec-note reveal"><b>Good to know:</b> your report comes from YORK ENGLISH. It is not an official qualification like IELTS, so it can't be used for visas or university entry. Questions about booking, paying or refunds? Email <a href="mailto:nest@yorkedu.study">nest@yorkedu.study</a>.</p>
+      </div>
+    </section>
+
+    <section data-cta data-title="Questions about the<br>expert level check?"></section>
+  </main>
+
+  <footer id="site-footer"></footer>
+  <script src="js/components.js?v=20261212-11"></script>
+  <script src="js/main.js?v=20261211-2"></script>
+  <script src="js/motion.js?v=20261210-2"></script>
+  <script src="js/expert-check.js?v=1"></script>
+</body>
+</html>

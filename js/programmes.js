@@ -412,7 +412,7 @@
   if (sel) {
     const opts = (list) => list.map((p) => `<option value="${p.name}">${p.name}</option>`).join("");
     sel.insertAdjacentHTML("beforeend", `<optgroup label="Courses now open">${opts(COURSES)}</optgroup><optgroup label="Programmes">${opts(PROGRAMMES)}</optgroup>`);
-    sel.insertAdjacentHTML("beforeend", '<optgroup label="Other"><option value="Level assessment">Level assessment</option><option value="General question">General question</option></optgroup>');
+    sel.insertAdjacentHTML("beforeend", '<optgroup label="Other"><option value="Level assessment">Level assessment</option><option value="Expert level check">Expert level check (paid)</option><option value="General question">General question</option></optgroup>');
   }
 
   // A link to a course or programme (programmes.html#ielts) scrolls to its card and opens its details

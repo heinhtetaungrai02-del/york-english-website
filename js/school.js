@@ -886,45 +886,6 @@
       },
     };
 
-    /* =========================================================
-       Demo data (teachers.html?demo=1): made-up people only
-       ========================================================= */
-    function seed({ D, add, addDays, c1, c2, s1, s2 }) {
-      const stamp = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return d.toISOString(); };
-      const person = (row) => add("school_students", Object.assign({
-        email: "", phone: "", is_minor: false, guardian_name: "", guardian_phone: "", status: "active", source: "", interest: "",
-        level: null, next_step: "", next_step_on: null, notes: "", portal_access: false, user_id: null, created_at: stamp(-90), updated_at: stamp(-90),
-      }, row));
-      const sources = ["Facebook", "A friend", "Website", "TikTok"];
-      s1.concat(s2).forEach((st, i) => {
-        const p = person({ full_name: st.full_name, level: st.level, email: `student${i + 1}@example.com`, phone: `09 000 000 ${String(100 + i)}`,
-          source: sources[i % 4], interest: i < s1.length ? c1.name : c2.name, portal_access: i % 3 === 0, user_id: i % 6 === 0 ? `demo-user-${i}` : null });
-        st.school_student_id = p.id; st.email = p.email; st.phone = p.phone; st.created_at = stamp(-80);
-      });
-      D.students.find((x) => x.id === s1[2].id).notes = "Prefers written feedback.";
-      person({ full_name: "Hnin Ei Phyu", status: "enquiry", interest: "IELTS Preparation", source: "Facebook", phone: "09 000 000 201", next_step: "Call back about the timetable", next_step_on: addDays(1), created_at: stamp(-3) });
-      person({ full_name: "Moe Pwint", status: "enquiry", interest: "Kids' English", source: "A friend", is_minor: true, guardian_name: "U Aung (father)", guardian_phone: "09 000 000 202", next_step: "Send the level test link", next_step_on: addDays(3), created_at: stamp(-1) });
-      person({ full_name: "Thura Zaw", status: "applicant", level: "B1", interest: "B1 Evening Conversation", source: "Website", email: "thura@example.com", next_step: "Send the class link and fee details", next_step_on: addDays(-1), created_at: stamp(-9) });
-      person({ full_name: "Kyaw Zin Htet", status: "applicant", level: "B2", interest: "IELTS Preparation", source: "TikTok", phone: "09 000 000 204", next_step: "Waiting for the first payment", next_step_on: addDays(5), created_at: stamp(-6) });
-      person({ full_name: "Lin Lat", status: "finished", level: "B2", email: "linlat@example.com", source: "A friend", notes: "Finished B1 in 2026. Interested in IELTS later.", created_at: stamp(-300) });
-
-      const term = termNow();
-      const r1 = add("reports", { student_id: s1[0].id, term, attendance_pct: 86, homework_pct: 70, level_reached: "B1", comment: "Speaks with more confidence every week and asks great follow-up questions. Next: practise past tenses in longer stories.", completed: true, published: true, written_by: "demo", updated_at: stamp(-2) });
-      add("reports", { student_id: s1[1].id, term, attendance_pct: 71, homework_pct: 85, level_reached: "B1", comment: "Strong homework. Try to speak more in pair work.", completed: false, published: false, written_by: "demo", updated_at: stamp(-1) });
-      add("reports", { student_id: s2[2].id, term, attendance_pct: 90, homework_pct: 83, level_reached: "C1", comment: "Ready for the IELTS exam: band 7 in mock tests.", completed: true, published: true, written_by: "demo-2", updated_at: stamp(-4) });
-
-      add("announcements", { audience: "school", class_id: null, title: "New term timetable is ready", body: "Check your classes for next term in the student portal. Classes start in January.", pinned: true, created_by: "demo-3", created_at: stamp(-5) });
-      add("announcements", { audience: "staff", class_id: null, title: "Staff meeting on Friday", body: "Friday 6 PM online. Please bring one idea to make our lessons more speaking-focused.", pinned: false, created_by: "demo", created_at: stamp(-2) });
-      add("announcements", { audience: "class", class_id: c1.id, title: "Bring a travel photo on Wednesday", body: "We'll describe our favourite trips. Any photo from your phone is fine.", pinned: false, created_by: "demo", created_at: stamp(-1) });
-
-      const logRow = (actor, table, row, action, changes, n) => D.audit_log.push({ id: 900 + D.audit_log.length, at: stamp(n), actor, table_name: table, row_id: String(row), action, changes });
-      logRow("demo", "reports", r1.id, "update", { published: [false, true] }, -2);
-      logRow("demo-3", "school_students", "", "insert", { full_name: "Moe Pwint", status: "enquiry" }, -1);
-      logRow("demo-3", "payments", "", "update", { void: [false, true], void_reason: ["", "Recorded twice by mistake"] }, -9);
-      logRow("demo", "teachers", "demo-3", "update", { is_office: [false, true] }, -30);
-      D.audit_log.sort((a, b) => b.at.localeCompare(a.at));
-    }
-
-    return { views: { dashboard, students, admissions, timetable, reports, announcements, staff, log }, seed };
+    return { views: { dashboard, students, admissions, timetable, reports, announcements, staff, log } };
   };
 })();

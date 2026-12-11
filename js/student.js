@@ -9,7 +9,6 @@
    Everything comes from one database function, student_portal(), which
    returns only these fields: never teacher notes, office notes,
    attendance notes, staff messages or other students.
-   student.html?demo=1 shows a made-up student.
    ========================================================= */
 (function () {
   "use strict";
@@ -75,7 +74,6 @@
 
   /* ---------- screens ---------- */
   const lion = '<img class="tch-auth__lion" src="assets/img/lion-red.svg" alt="" aria-hidden="true">';
-  const demoBtn = '<button class="tch-link" type="button" data-demo>See the student portal with a sample student (demo)</button>';
 
   function showSignIn(message, mode) {
     const reset = mode === "reset";
@@ -90,13 +88,11 @@
         <button class="btn" type="submit">${reset ? "Send reset link" : "Sign in"}</button>
         <p class="tch-auth__links">
           <button class="tch-link" type="button" data-switch>${reset ? "Back to sign-in" : "Forgot your password?"}</button>
-          ${demoBtn}
         </p>
         <p class="tch-small">No account yet? Ask the York English office to give you student portal access.</p>
       </form>`;
     const form = root.querySelector("form"), st = form.querySelector(".tch-form-status");
     form.querySelector("[data-switch]").addEventListener("click", () => showSignIn("", reset ? "" : "reset"));
-    form.querySelector("[data-demo]").addEventListener("click", () => { location.search = "?demo=1"; });
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
       const email = form.elements.email.value.trim();
@@ -140,10 +136,10 @@
     showSignIn("");
   }
 
-  async function load(demo) {
+  async function load() {
     root.innerHTML = '<p class="tch-loading">Loading your page…</p>';
     try {
-      const d = demo || await portalData();
+      const d = await portalData();
       if (!d) {
         root.innerHTML = `<div class="tch-auth">${lion}<h2>No student portal yet</h2>
           <p>You're signed in, but this account doesn't have student portal access. Teachers use the <a href="teachers">teacher portal</a>. Students: please ask the York English office.</p>
@@ -151,14 +147,14 @@
         root.querySelector("[data-out]").addEventListener("click", signOut);
         return;
       }
-      render(d, !!demo);
+      render(d);
     } catch (err) {
       if (err.auth) showSignIn(err.message);
       else root.innerHTML = `<p class="tch-loading">${esc(err.message)} <button class="tch-link" type="button" onclick="location.reload()">Try again</button></p>`;
     }
   }
 
-  function render(d, demo) {
+  function render(d) {
     const cls = Object.fromEntries(d.classes.map((c) => [c.id, c]));
     const cname = (id) => (cls[id] || {}).name || "";
     const upcoming = d.lessons.filter((l) => l.date >= today() && l.status !== "cancelled").slice(0, 8);
@@ -166,10 +162,9 @@
     const attRate = (id) => { const rows = d.attendance.filter((a) => a.class_id === id && a.status !== "excused"); return rows.length ? Math.round(rows.filter((a) => a.status !== "absent").length / rows.length * 100) : null; };
     const hwState = (h) => (h.score !== null && h.score !== undefined ? pill(`${Number(h.score)} / ${Number(h.max)}`, "is-paid") : h.submitted ? pill("Handed in", "is-part") : h.due && h.due < today() ? pill("Not handed in", "is-unpaid") : pill(h.due ? `Due ${fmtDate(h.due)}` : "To do", ""));
     root.innerHTML = `
-      ${demo ? '<p class="tch-demo-note"><strong>Demo:</strong> a made-up student. <a href="student">Leave the demo</a>.</p>' : ""}
       <div class="tch-bar">
         <p>Hello, <strong>${esc(d.student.full_name)}</strong>${d.student.level ? ` <span class="tch-chip tch-chip--navy">Level ${esc(d.student.level)}</span>` : ""}</p>
-        <div class="tch-bar__actions">${demo ? "" : '<button class="tch-btn-sm" type="button" data-out>Sign out</button>'}</div>
+        <div class="tch-bar__actions"><button class="tch-btn-sm" type="button" data-out>Sign out</button></div>
       </div>
       <div class="tch-school">
         ${d.announcements.length ? `<section><h2 class="tch-h">News from school</h2><ul class="tch-news">${d.announcements.slice(0, 5).map((a) => `
@@ -273,34 +268,9 @@
       .sign span{display:block;border-top:2px solid #0B1F3A;margin-bottom:.4rem}.no{font-size:.8rem!important;color:#5A6780!important;margin-top:2rem}`);
   }
 
-  /* ---------- a made-up student for the demo ---------- */
-  function demoData() {
-    const day = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return isoDay(d); };
-    return {
-      student: { full_name: "Aye Chan Mon", level: "B1", status: "active" },
-      classes: [{ id: 1, name: "B1 Evening Conversation", level: "B1", schedule: "Mon & Wed, 7:00–8:30 PM (Myanmar time)", teacher: "Demo Teacher" }],
-      lessons: [[-2, "Giving opinions", "taught"], [0, "Travel plans", "planned"], [5, "Phrasal verbs for daily life", "planned"], [7, "Review and speaking test", "planned"]]
-        .map(([n, topic, status]) => ({ class_id: 1, date: day(n), start: "19:00:00", minutes: 90, topic, status })),
-      attendance: [[-2, "Giving opinions", "present"], [-7, "Food and ordering at a restaurant", "late"], [-14, "Talking about your weekend", "present"]]
-        .map(([n, topic, status]) => ({ class_id: 1, date: day(n), topic, status })),
-      homework: [
-        { class_id: 1, title: "Learn 10 phrasal verbs", details: "From the word trainer.", due: day(6), max: 10, score: null, submitted: false, comment: "" },
-        { class_id: 1, title: "Write about your last holiday (120 words)", details: "Use at least 5 past simple verbs.", due: day(-5), max: 20, score: 14, submitted: true, comment: "" },
-      ],
-      reports: [{ id: 1012, class: "B1 Evening Conversation", term: "2026 Term 3", attendance_pct: 86, homework_pct: 70, level: "B1", completed: true, teacher: "Demo Teacher", date: day(-2),
-        comment: "Speaks with more confidence every week and asks great follow-up questions. Next: practise past tenses in longer stories." }],
-      announcements: [
-        { title: "New term timetable is ready", body: "Check your classes for next term here. Classes start in January.", pinned: true, date: day(-5), class: "" },
-        { title: "Bring a travel photo on Wednesday", body: "We'll describe our favourite trips. Any photo from your phone is fine.", pinned: false, date: day(-1), class: "B1 Evening Conversation" },
-      ],
-      payments: [{ id: 128, date: day(-40), amount: 150000, method: "cash", class: "B1 Evening Conversation", void: false }],
-    };
-  }
-
   /* ---------- start ---------- */
   (async function start() {
-    if (new URLSearchParams(location.search).get("demo") === "1") return load(demoData());
-    if (!CFG) { root.innerHTML = `<div class="tch-auth">${lion}<h2>Not set up yet</h2><p>The student portal isn't switched on yet.</p>${demoBtn}</div>`; root.querySelector("[data-demo]").addEventListener("click", () => { location.search = "?demo=1"; }); return; }
+    if (!CFG) { root.innerHTML = `<div class="tch-auth">${lion}<h2>Not set up yet</h2><p>The student portal isn't switched on yet.</p></div>`; return; }
     const h = new URLSearchParams(location.hash.replace(/^#/, ""));
     if (h.has("access_token") || h.has("error_description")) {
       history.replaceState(null, "", location.pathname + location.search);

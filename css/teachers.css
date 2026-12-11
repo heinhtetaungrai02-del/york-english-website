@@ -401,3 +401,14 @@
 .tch-news .tch-class-meta span:last-child { color: var(--muted); font-size: .82rem; }
 .tch-steps { margin: 0; padding-left: 1.2rem; color: #2B3A52; display: grid; gap: .4rem; }
 @media print { .tch-nav { display: none !important; } }
+
+/* ---------- two-step sign-in ---------- */
+.tch-code { font-size: 1.5rem !important; letter-spacing: .35em; text-align: center; font-variant-numeric: tabular-nums; }
+.tch-2fa__steps { margin: 1rem 0 1.2rem; padding-left: 1.2rem; display: grid; gap: .45rem; color: var(--navy); font-size: .95rem; }
+.tch-2fa__qr { display: block; width: 200px; height: 200px; margin: 1rem auto; padding: 8px; background: #fff; border: 1px solid #D5DDE8; border-radius: 10px; }
+.tch-2fa__key { margin: 0 0 1rem; font-size: .88rem; }
+.tch-2fa__key summary { cursor: pointer; color: var(--navy); font-weight: 600; }
+.tch-2fa__key code { display: block; margin-top: .5rem; padding: .55rem .7rem; background: var(--grey); border-radius: 6px; font-size: .9rem; letter-spacing: .06em; word-break: break-all; }
+.tch-2fa__on { display: inline-flex; align-items: center; gap: .45rem; margin: 0 0 .7rem; padding: .3rem .7rem; border-radius: 999px; background: #E3F6F1; color: #0B6B5E; font-weight: 700; font-size: .85rem; }
+.tch-2fa__on::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #12B5A6; }
+.tch-dot { display: inline-block; width: 8px; height: 8px; margin-left: .3rem; border-radius: 50%; background: var(--red); vertical-align: middle; }

@@ -130,11 +130,46 @@
       return d;
     }
 
+    /* What the sign-in token says: aal1 = password only, aal2 = password + code. */
+    const claims = () => {
+      try { return JSON.parse(atob(session.access_token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))); } catch (e) { return {}; }
+    };
+    const totp = () => ((session && session.user && session.user.factors) || []).filter((f) => f.factor_type === "totp");
+
     return {
       get user() { return session && session.user; },
       signedIn: () => !!session,
       async signIn(email, password) {
         keep(fromAuth(await auth("token?grant_type=password", { email, password })));
+        await this.me();
+      },
+      /* Fresh account details, including the two-step sign-in apps. */
+      async me() {
+        const user = await auth("user", null, "GET", await token()).catch((e) => { if (e.auth) throw e; return null; });
+        if (user) keep(Object.assign({}, session, { user }));
+        return session && session.user;
+      },
+
+      /* ---------- two-step sign-in (a 6-digit code from an authenticator app) ---------- */
+      hasTwoStep: () => totp().some((f) => f.status === "verified"),
+      needsCode: () => !!session && claims().aal !== "aal2" && totp().some((f) => f.status === "verified"),
+      async startTwoStep() {
+        const t = await token();
+        for (const f of totp().filter((x) => x.status !== "verified")) await auth(`factors/${f.id}`, null, "DELETE", t).catch(() => {});
+        return auth("factors", { factor_type: "totp", issuer: "York English", friendly_name: `Authenticator app ${new Date().toISOString().slice(0, 16)}` }, "POST", t);
+      },
+      async checkCode(code, factorId) {
+        const id = factorId || (totp().find((f) => f.status === "verified") || {}).id;
+        if (!id) throw new Error("Two-step sign-in isn't set up for this account.");
+        const t = await token();
+        const ch = await auth(`factors/${id}/challenge`, {}, "POST", t);
+        keep(fromAuth(await auth(`factors/${id}/verify`, { challenge_id: ch.id, code }, "POST", t)));
+        await this.me();
+      },
+      async stopTwoStep() {
+        const t = await token();
+        for (const f of totp()) await auth(`factors/${f.id}`, null, "DELETE", t);
+        await this.me();
       },
       async signOut() {
         const t = session && session.access_token;
@@ -301,6 +336,9 @@
           st.textContent = "If that email has a teacher account, a reset link is on its way. Check your inbox (and spam).";
         } else {
           await S.api.signIn(email, f.password.value);
+          if (S.api.needsCode()) return showCode();
+          const later = Number(store.get("york-tch-2fa-later", 0));
+          if (!S.api.hasTwoStep() && Date.now() - later > 7 * 864e5) return showTwoStep({ offer: true, done: enter });
           await enter();
           return;
         }
@@ -309,6 +347,129 @@
         st.textContent = /invalid/i.test(err.message) ? "That email and password don't match. Please try again." : err.message;
       }
       btn.disabled = false;
+    });
+  }
+
+  /* Two-step sign-in: the code screen after the password. */
+  const codeField = (id) => `
+          <div class="field">
+            <label for="${id}">6-digit code</label>
+            <input class="tch-code" id="${id}" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required>
+          </div>`;
+  const codeError = (err) => (/invalid|expired|code/i.test(err.message) && !/connection/i.test(err.message)
+    ? "That code didn't work. Type the newest code from your app (it changes every 30 seconds)."
+    : err.message);
+  function wireCode(f, st, check) {
+    let busy = false;
+    const go = async () => {
+      const code = f.code.value.replace(/\D/g, "");
+      if (code.length !== 6) { st.className = "tch-form-status is-bad"; st.textContent = "Please type the 6-digit code."; f.code.focus(); return; }
+      if (busy) return;
+      busy = true; st.className = "tch-form-status"; st.textContent = "Checking…";
+      try { await check(code); }
+      catch (err) {
+        busy = false;
+        if (err.auth) return showSignIn(err.message);
+        st.className = "tch-form-status is-bad"; st.textContent = codeError(err);
+        f.code.value = ""; f.code.focus();
+      }
+    };
+    f.addEventListener("submit", (e) => { e.preventDefault(); go(); });
+    f.code.addEventListener("input", () => { if (f.code.value.replace(/\D/g, "").length === 6) go(); });
+    f.code.focus();
+  }
+
+  function showCode(next) {
+    root.innerHTML = `
+      <div class="tch-auth">
+        ${lion}
+        <h2>Enter your code</h2>
+        <p class="tch-muted">Open the authenticator app on your phone and type the 6-digit code for York English.</p>
+        <form class="tch-form" novalidate>
+          ${codeField("tch-code")}
+          <p class="tch-form-status" role="status" aria-live="polite"></p>
+          <button class="btn" type="submit">Continue</button>
+        </form>
+        <div class="tch-auth__links">
+          <button class="tch-link" type="button" data-out>Sign out</button>
+        </div>
+        <p class="tch-small">Lost your phone? Ask the school admin to turn off two-step sign-in for your account, then sign in and set it up again.</p>
+      </div>`;
+    root.querySelector("[data-out]").addEventListener("click", signOut);
+    const f = root.querySelector("form");
+    wireCode(f, f.querySelector(".tch-form-status"), async (code) => {
+      await S.api.checkCode(code);
+      await (next || enter)();
+    });
+  }
+
+  /* Two-step sign-in: turn it on (offer after sign-in, or from the Security button) or off. */
+  function showTwoStep(o) {
+    const done = o.done || enter;
+    const on = S.api.hasTwoStep();
+    root.innerHTML = `
+      <div class="tch-auth tch-2fa">
+        ${lion}
+        <h2>Two-step sign-in</h2>
+        ${on ? `
+        <p class="tch-2fa__on">On for your account</p>
+        <p class="tch-muted">Each time you sign in, you type your password and then a 6-digit code from the authenticator app on your phone.</p>
+        <button class="btn btn--navy" type="button" data-back>Back to the portal</button>
+        <div class="tch-auth__links"><button class="tch-link" type="button" data-off>Turn off two-step sign-in</button></div>
+        <p class="tch-form-status" role="status" aria-live="polite"></p>` : `
+        <p class="tch-muted">Keep student information safe. After your password, you also type a 6-digit code from an app on your phone. Someone who learns your password still can't sign in without your phone.</p>
+        <ol class="tch-2fa__steps">
+          <li>Install a free authenticator app, such as <strong>Google Authenticator</strong> or <strong>Microsoft Authenticator</strong>.</li>
+          <li>Scan a QR code with the app.</li>
+          <li>Type the 6-digit code the app shows.</li>
+        </ol>
+        <p class="tch-form-status" role="status" aria-live="polite"></p>
+        <button class="btn" type="button" data-start>Set it up now</button>
+        <div class="tch-auth__links"><button class="tch-link" type="button" data-back>${o.offer ? "Not now" : "Back to the portal"}</button></div>`}
+      </div>`;
+    const st = root.querySelector(".tch-form-status");
+    root.querySelector("[data-back]").addEventListener("click", () => {
+      if (o.offer) store.set("york-tch-2fa-later", Date.now());
+      done();
+    });
+    const off = root.querySelector("[data-off]");
+    if (off) off.addEventListener("click", async () => {
+      if (!confirm("Turn off two-step sign-in? You'll sign in with only your password.")) return;
+      off.disabled = true; st.className = "tch-form-status"; st.textContent = "Turning off…";
+      try { await S.api.stopTwoStep(); toast("Two-step sign-in is off."); showTwoStep(o); }
+      catch (err) { if (err.auth) return showSignIn(err.message); off.disabled = false; st.className = "tch-form-status is-bad"; st.textContent = err.message; }
+    });
+    const start = root.querySelector("[data-start]");
+    if (start) start.addEventListener("click", async () => {
+      start.disabled = true; st.className = "tch-form-status"; st.textContent = "Getting your QR code…";
+      let f;
+      try { f = await S.api.startTwoStep(); }
+      catch (err) { if (err.auth) return showSignIn(err.message); start.disabled = false; st.className = "tch-form-status is-bad"; st.textContent = err.message; return; }
+      const qr = String((f.totp && f.totp.qr_code) || "");
+      const src = /^data:/.test(qr) ? qr : `data:image/svg+xml;charset=utf-8,${encodeURIComponent(qr)}`;
+      const key = String((f.totp && f.totp.secret) || "").replace(/(.{4})/g, "$1 ").trim();
+      root.innerHTML = `
+        <div class="tch-auth tch-2fa">
+          ${lion}
+          <h2>Scan this code</h2>
+          <p class="tch-muted">In your authenticator app, tap <strong>+</strong> and scan the QR code.</p>
+          <img class="tch-2fa__qr" src="${esc(src)}" alt="QR code for your authenticator app" width="200" height="200">
+          <details class="tch-2fa__key"><summary>Can't scan it? Type this key instead</summary><code>${esc(key)}</code></details>
+          <form class="tch-form" novalidate>
+            ${codeField("tch-code-new")}
+            <p class="tch-form-status" role="status" aria-live="polite"></p>
+            <button class="btn" type="submit">Turn on</button>
+          </form>
+          <div class="tch-auth__links"><button class="tch-link" type="button" data-cancel>Cancel</button></div>
+        </div>`;
+      root.querySelector("[data-cancel]").addEventListener("click", () => showTwoStep(o));
+      const form = root.querySelector("form");
+      wireCode(form, form.querySelector(".tch-form-status"), async (code) => {
+        await S.api.checkCode(code, f.id);
+        store.del("york-tch-2fa-later");
+        toast("Two-step sign-in is on.");
+        await done();
+      });
     });
   }
 
@@ -350,6 +511,8 @@
   async function enter() {
     root.innerHTML = '<p class="tch-loading">Loading your classes…</p>';
     try {
+      await S.api.me();
+      if (S.api.needsCode()) return showCode();
       S.teacher = await S.api.teacher();
       if (!S.teacher) {
         const me = await S.api.rpc("student_portal").catch(() => null);
@@ -434,6 +597,7 @@
         <p>Signed in as <strong>${esc(name)}</strong> <span class="tch-chip${isStaff() ? " tch-chip--navy" : ""}">${ROLE_NAMES[myRole()]}</span></p>
         <div class="tch-bar__actions">
           <button class="tch-btn-sm" type="button" data-account>Account</button>
+          <button class="tch-btn-sm" type="button" data-twostep>Security${S.api.hasTwoStep() ? "" : ' <span class="tch-dot" title="Two-step sign-in is off"></span>'}</button>
           <button class="tch-btn-sm" type="button" data-signout>Sign out</button>
         </div>
       </div>
@@ -746,6 +910,7 @@
     const on = (sel, fn) => root.querySelectorAll(sel).forEach((el) => el.addEventListener("click", (e) => fn(el, e)));
     on("[data-signout]", signOut);
     on("[data-account]", accountForm);
+    on("[data-twostep]", () => showTwoStep({ done: () => renderApp() }));
     on("[data-view]", (el) => openView(el.dataset.view));
     on("[data-back-classes]", () => {
       if (S.dirty && !confirm("Leave without saving your profile changes?")) return;
@@ -1828,7 +1993,10 @@
     S.api = supabaseApi(CFG);
     try {
       const kind = await S.api.fromLink();
-      if (kind === "invite" || kind === "recovery") return showSetPassword(kind);
+      if (kind === "invite" || kind === "recovery") {
+        await S.api.me();
+        return S.api.needsCode() ? showCode(() => showSetPassword(kind)) : showSetPassword(kind);
+      }
     } catch (err) { return showSignIn(err.message); }
     if (S.api.signedIn()) return enter();
     showSignIn("");

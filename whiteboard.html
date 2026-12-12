@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <!-- Security: only this site, Supabase, Formspree and Google Analytics may run or connect. Keep in step with the list in README ("Security"). -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-qOhFsq0QMV2REqNwk5hGH5bZE9SkX6gt6yeyKdYPv+U=' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://rtxpdgqqhhicylzfoisu.supabase.co https://*.google-analytics.com https://*.googletagmanager.com; font-src 'self'; connect-src 'self' https://rtxpdgqqhhicylzfoisu.supabase.co https://formspree.io https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; media-src 'self' data: blob:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>York Whiteboard — YORK ENGLISH</title>
+  <meta name="description" content="York Whiteboard from YORK ENGLISH: a free online whiteboard for class. Draw, highlight, write and save your board as a picture.">
+  <meta name="theme-color" content="#071B3A">
+  <link rel="canonical" href="https://www.yorkedu.study/whiteboard">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="YORK ENGLISH">
+  <meta property="og:title" content="York Whiteboard — YORK ENGLISH">
+  <meta property="og:description" content="York Whiteboard from YORK ENGLISH: a free online whiteboard for class. Draw, highlight, write and save your board as a picture.">
+  <meta property="og:url" content="https://www.yorkedu.study/whiteboard">
+  <meta property="og:image" content="https://www.yorkedu.study/assets/img/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="YORK ENGLISH logo with the words Connect with the world. Grow beyond borders.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/img/favicon-48.png" type="image/png" sizes="48x48">
+  <link rel="icon" href="assets/img/favicon-96.png" type="image/png" sizes="96x96">
+  <link rel="icon" href="assets/img/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="icon" href="assets/img/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="YORK">
+  <link rel="preload" href="assets/fonts/bebas-neue-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css?v=20261212-4">
+  <link rel="stylesheet" href="css/whiteboard.css?v=4">
+  <script>document.documentElement.classList.add("js")</script>
+</head>
+<body data-page="whiteboard">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header id="site-header"></header>
+
+  <main id="main" class="wb-page">
+    <h1 class="sr-only">York Whiteboard</h1>
+    <div class="wb" data-whiteboard>
+      <div class="wb-bar" role="toolbar" aria-label="Whiteboard tools">
+        <div class="wb-group" role="group" aria-label="Tool">
+          <button type="button" data-tool="pen" aria-label="Pen (P)" title="Pen (P)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4.5-1L19 8.5 15.5 5 5 15.5z"/><path d="M13.5 7l3.5 3.5"/></svg></button>
+          <button type="button" data-tool="hl" aria-label="Highlighter (H)" title="Highlighter (H)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 15l7-7 3 3-7 7H9z"/><path d="M4 21h8"/></svg></button>
+          <button type="button" data-tool="eraser" aria-label="Eraser (E)" title="Eraser (E)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 20h12"/><path d="M4.5 14.5l8-8 6 6-5.5 5.5H8z"/></svg></button>
+          <button type="button" data-tool="line" aria-label="Line (L)" title="Line (L)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19L19 5"/></svg></button>
+          <button type="button" data-tool="rect" aria-label="Rectangle (R)" title="Rectangle (R)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="6" width="16" height="12" rx="2"/></svg></button>
+          <button type="button" data-tool="ellipse" aria-label="Circle (O)" title="Circle (O)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/></svg></button>
+          <button type="button" data-tool="text" aria-label="Text (T)" title="Text (T)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M12 6v13"/></svg></button>
+        </div>
+        <div class="wb-group wb-colours" role="group" aria-label="Colour">
+          <button type="button" data-colour="#1B1F2A" aria-label="Black" title="Black"></button>
+          <button type="button" data-colour="#FF4D5E" aria-label="Red" title="Red"></button>
+          <button type="button" data-colour="#3A86FF" aria-label="Blue" title="Blue"></button>
+          <button type="button" data-colour="#12B76A" aria-label="Green" title="Green"></button>
+          <button type="button" data-colour="#FF9F1C" aria-label="Orange" title="Orange"></button>
+          <button type="button" data-colour="#9B5DE5" aria-label="Purple" title="Purple"></button>
+          <button type="button" data-colour="#FFC233" aria-label="Yellow" title="Yellow"></button>
+        </div>
+        <div class="wb-group" role="group" aria-label="Size">
+          <button type="button" data-size="0" aria-label="Thin" title="Thin"><i style="--d:5px"></i></button>
+          <button type="button" data-size="1" aria-label="Medium" title="Medium"><i style="--d:9px"></i></button>
+          <button type="button" data-size="2" aria-label="Thick" title="Thick"><i style="--d:15px"></i></button>
+        </div>
+        <button type="button" class="wb-share" data-act="share" aria-haspopup="dialog" title="Draw together with a code"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.6"/><path d="M15.8 14.2c2.6-.4 4.4 1.2 4.9 4.3"/></svg><span>Draw together</span></button>
+        <div class="wb-group wb-actions" role="group" aria-label="Board">
+          <button type="button" data-act="undo" aria-label="Undo (Ctrl+Z)" title="Undo (Ctrl+Z)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 010 11H11"/></svg></button>
+          <button type="button" data-act="redo" aria-label="Redo (Ctrl+Y)" title="Redo (Ctrl+Y)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 000 11H13"/></svg></button>
+          <button type="button" data-act="bg" aria-label="Background: plain" title="Background: plain, lines or grid"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M4 15h16M10 4v16M15 4v16"/></svg></button>
+          <button type="button" data-act="save" aria-label="Save as a picture" title="Save as a picture"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5"/><path d="M5 20h14"/></svg></button>
+          <button type="button" data-act="clear" aria-label="Clear the board" title="Clear the board"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13"/></svg></button>
+          <button type="button" data-act="full" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+        </div>
+      </div>
+      <div class="wb-board">
+        <canvas class="wb-bg" data-bg aria-hidden="true"></canvas>
+        <canvas class="wb-ink" data-ink aria-hidden="true"></canvas>
+        <canvas class="wb-live" data-live role="img" aria-label="Whiteboard. Draw with a mouse, finger or pen."></canvas>
+        <p class="wb-hint" data-hint>Draw with your mouse, finger or pen. Your board is kept in this browser.</p>
+        <button type="button" class="wb-room" data-room hidden></button>
+        <p class="wb-turn" aria-hidden="true">Turn your phone sideways for a bigger board.</p>
+        <p class="wb-note" data-note role="status" aria-live="polite" hidden></p>
+        <div class="wb-panel" data-panel role="dialog" aria-modal="false" aria-labelledby="wb-panel-title" hidden></div>
+        <p class="wb-credit">York Whiteboard · Developed by York English Team</p>
+      </div>
+      <noscript><p class="wb-noscript">York Whiteboard needs JavaScript. Please turn it on and reload the page.</p></noscript>
+    </div>
+  </main>
+
+  <script src="js/components.js?v=20261212-12"></script>
+  <script src="js/main.js?v=20261212-3"></script>
+  <script src="js/whiteboard.js?v=4"></script>
+</body>
+</html>

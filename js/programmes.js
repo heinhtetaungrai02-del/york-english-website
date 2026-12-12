@@ -81,8 +81,8 @@
      Every class has a maximum of MAX_CLASS students. */
   const MAX_CLASS = 10;
   const INSTRUCTORS = {
-    stellar: { name: "Stella", title: "Senior English Language Instructor", href: "instructors.html#stellar", place: "Yangon, Myanmar" },
-    david: { name: "David Chen", title: "English Language Instructor", href: "instructors.html#david-chen", place: "Singapore, Singapore" }
+    stellar: { name: "Stella", title: "Senior English Language Instructor", href: "instructors#stellar", place: "Yangon, Myanmar" },
+    david: { name: "David Chen", title: "English Language Instructor", href: "instructors#david-chen", place: "Singapore, Singapore" }
   };
   const CATS = {
     dev: { name: "English Language Development", accent: "#3D8BFF" },
@@ -92,12 +92,12 @@
   };
   const COURSES = [
     {
-      id: "grammar-vocabulary-mastery", name: "Grammar & Vocabulary Mastery", weeks: 10, fee: 100000, cat: "grammar", teacher: "stellar",
+      id: "grammar-vocabulary-mastery", name: "Grammar & Vocabulary Mastery", weeks: 8, fee: 100000, start: "Starts 4 Jan 2027", cat: "grammar", teacher: "stellar",
       desc: "A structured course that strengthens the grammar and vocabulary learners need for accurate, natural English. Each lesson pairs a clear grammar focus with practical, topic-based vocabulary, followed by guided practice and review.",
       points: ["Use key tenses and sentence structures accurately", "Build and remember useful everyday vocabulary", "Correct common mistakes in speaking and writing"]
     },
     {
-      id: "elementary-english", name: "Elementary English", weeks: 12, fee: 120000, cat: "dev", teacher: "stellar",
+      id: "elementary-english", name: "Elementary English", weeks: 10, fee: 120000, start: "Starts 4 Jan 2027", cat: "dev", teacher: "stellar",
       desc: "A foundation course for learners with basic English who want to communicate in everyday situations. Learners build core grammar, essential vocabulary and simple speaking, listening, reading and writing skills, step by step.",
       points: ["Introduce yourself and talk about daily life", "Understand simple conversations and texts", "Write short messages and descriptions"]
     },
@@ -107,17 +107,17 @@
       points: ["Speak more fluently, with less hesitation", "Share opinions and take part in discussions", "Improve clarity and pronunciation"]
     },
     {
-      id: "pre-intermediate-english", name: "Pre-Intermediate English", weeks: 12, fee: 140000, cat: "dev", teacher: "stellar",
+      id: "pre-intermediate-english", name: "Pre-Intermediate English", weeks: 10, fee: 140000, start: "Starts 8 Jan 2027", cat: "dev", teacher: "stellar",
       desc: "Builds on elementary English to help learners communicate with greater range and accuracy. The course develops all four skills, expands grammar and vocabulary, and prepares learners for intermediate study.",
       points: ["Talk about past experiences and future plans", "Follow longer conversations and texts", "Write clear paragraphs and emails"]
     },
     {
-      id: "intermediate-english", name: "Intermediate English", weeks: 12, fee: 160000, cat: "dev", teacher: "stellar",
+      id: "intermediate-english", name: "Intermediate English", weeks: 10, fee: 160000, start: "Starts 8 Jan 2027", cat: "dev", teacher: "stellar",
       desc: "For learners who manage everyday English and want to express themselves more fully and accurately. The course focuses on more complex grammar, a wider vocabulary and the confidence to discuss ideas, opinions and real-world topics.",
       points: ["Discuss a wide range of topics with confidence", "Understand the main ideas of authentic texts", "Write structured, well-organised texts"]
     },
     {
-      id: "speak-with-ease", name: "Speak with Ease", weeks: 8, fee: 90000, cat: "speaking", teacher: "stellar",
+      id: "speak-with-ease", name: "Speak with Ease", weeks: 8, fee: 90000, start: "Starts 6 Jan 2027", cat: "speaking", teacher: "stellar",
       desc: "A supportive speaking course for learners who want to feel comfortable using English in daily life. Short, practical speaking tasks help learners respond naturally in common situations such as shopping, travel and small talk.",
       points: ["Handle everyday conversations comfortably", "Ask and answer questions naturally", "Build confidence speaking in a small group"]
     },
@@ -134,8 +134,66 @@
   ];
   window.YORK_COURSES = COURSES;
 
-  const USERS_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>';
   const mmk = (n) => "MMK " + n.toLocaleString("en-US");
+  /* Small laptop on each course card: classes are live and online */
+  const LAPTOP = '<svg class="course-laptop" viewBox="0 0 80 56" aria-hidden="true"><rect x="10" y="2" width="60" height="40" rx="4" fill="#fff"/><rect x="14" y="6" width="52" height="32" rx="2" style="fill:var(--accent)"/><circle cx="31" cy="18" r="5" fill="#fff"/><path d="M23 34c0-6 4-9 8-9s8 3 8 9z" fill="#fff"/><rect x="43" y="12" width="18" height="4" rx="2" fill="#fff" opacity=".8"/><rect x="43" y="20" width="12" height="4" rx="2" fill="#fff" opacity=".55"/><path d="M2 44h76l-4 8a3 3 0 0 1-3 2H9a3 3 0 0 1-3-2z" fill="#C9D3E0"/><g class="xmas-only" transform="translate(2 -10) rotate(-16) scale(.3)"><path d="M4 46C8 18 34-2 70 4c12 2 22 12 26 24-12-6-22-2-26 18z" fill="#E50920"/><rect x="-2" y="40" width="80" height="18" rx="9" fill="#fff"/><circle cx="97" cy="30" r="10" fill="#fff"/></g></svg>';
+
+  const firstSentence = (t) => (t.match(/^.*?[.!?](\s|$)/) || [t])[0].trim();
+  const NOTICE = 'Fees are in Myanmar kyat (MMK) and may change for future courses. Class times are in Myanmar time.';
+
+  /* Full course details, shown in the pop-up */
+  function courseDetails(c) {
+    const cat = CATS[c.cat];
+    const team = [].concat(c.teacher).map((k) => INSTRUCTORS[k]);
+    return `
+      <p class="cm-cat" style="color:${cat.accent}">${cat.name}</p>
+      <h2 id="cm-title">${c.name}</h2>
+      <dl class="cm-facts">
+        <div><dt>Duration</dt><dd>${c.weeks} weeks</dd></div>
+        <div><dt>Course fee</dt><dd>${c.fee ? mmk(c.fee) : c.feeNote}</dd></div>
+        <div><dt>Class size</dt><dd>Maximum ${MAX_CLASS} students</dd></div>
+        <div><dt>Format</dt><dd>${c.start ? c.start + ", live online" : "Live online"}</dd></div>
+      </dl>
+      <p>${c.desc}</p>
+      <h3>You will learn to</h3>
+      <ul>${c.points.map((p) => `<li>${p}</li>`).join("")}</ul>
+      <h3>${team.length > 1 ? "Instructors" : "Instructor"}</h3>
+      <p>${team.map((t) => `<a href="${t.href}">${t.name}</a>, ${t.title} (${t.place})`).join("<br>")}</p>
+      <p class="cm-notice">${NOTICE}</p>
+      <div class="btn-row"><a class="btn" href="contact?programme=${encodeURIComponent(c.name)}#enquire">Enquire about this course ${window.YORK_ARROW || ""}</a></div>`;
+  }
+
+  /* A simple pop-up shared by course and programme cards */
+  const pop = document.createElement("div");
+  pop.className = "modal course-modal";
+  pop.hidden = true;
+  pop.setAttribute("role", "dialog");
+  pop.setAttribute("aria-modal", "true");
+  pop.setAttribute("aria-labelledby", "cm-title");
+  pop.innerHTML = '<div class="modal-box"><button class="modal-close" type="button" aria-label="Close">&times;</button><div data-pop-body></div></div>';
+  let popFrom = null;
+  const closePop = () => { pop.hidden = true; document.body.style.overflow = ""; popFrom && popFrom.focus(); };
+  const openPop = (html, from, name) => {
+    pop.querySelector("[data-pop-body]").innerHTML = html;
+    popFrom = from;
+    pop.hidden = false;
+    document.body.style.overflow = "hidden";
+    pop.querySelector(".modal-box").scrollTop = 0;
+    pop.querySelector(".modal-close").focus();
+    window.yorkTrack && window.yorkTrack("view_course_details", { course: name });
+  };
+  pop.querySelector(".modal-close").addEventListener("click", closePop);
+  pop.addEventListener("click", (e) => { if (!pop.querySelector(".modal-box").contains(e.target)) closePop(); });
+  document.addEventListener("keydown", (e) => {
+    if (pop.hidden) return;
+    if (e.key === "Escape") closePop();
+    if (e.key === "Tab") {   // keep the keyboard inside the pop-up
+      const f = [...pop.querySelectorAll("a[href], button")];
+      if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+      else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+    }
+  });
+  document.body.appendChild(pop);
 
   function courseCard(c, i) {
     const cat = CATS[c.cat];
@@ -144,26 +202,23 @@
       <article class="course-card reveal" style="--accent:${cat.accent};--d:${(i % 3) * 0.08}s" data-cat="${c.cat}" id="${c.id}">
         <div class="course-top">
           <img class="course-lion" src="assets/img/lion-white.svg" alt="" aria-hidden="true">
-          <div class="course-tags"><span class="course-num">Course ${String(i + 1).padStart(2, "0")}</span><span class="course-live${c.start ? " is-soon" : ""}"><i aria-hidden="true"></i>${c.start || "Live class"}</span></div>
+          ${LAPTOP}
+          <div class="course-tags"><span class="course-num">Course ${String(i + 1).padStart(2, "0")}</span><span class="course-live${c.start ? " is-soon" : ""}"><i aria-hidden="true"></i>${c.start || "Live online"}</span></div>
           <p class="course-cat">${cat.name}</p>
           <h3>${c.name}</h3>
         </div>
         <div class="course-body">
-          <p class="course-desc">${c.desc}</p>
-          <p class="course-sub">You will learn to</p>
-          <ul class="course-points">${c.points.map((p) => `<li>${p}</li>`).join("")}</ul>
-          <dl class="course-facts">
-            <div><dt>Duration</dt><dd>${c.weeks} weeks</dd></div>
-            <div><dt>Course fee</dt><dd>${c.fee ? mmk(c.fee) : `<span class="course-tba">${c.feeNote}</span>`}</dd></div>
-            <div><dt>Class size</dt><dd class="course-size">${USERS_ICON}Maximum ${MAX_CLASS} students</dd></div>
-          </dl>
-          <div class="course-teachers">${team.map((t) => `
-            <a class="course-teacher" href="${t.href}">
-              <span class="course-teacher__av" aria-hidden="true"><img src="assets/img/lion-white.svg" alt=""></span>
-              <span><small>${team.length > 1 ? "Instructors" : "Instructor"}</small><b>${t.name} <img class="flag" src="assets/img/flag-mm.svg" alt="Myanmar flag" width="21" height="14"></b><em>${t.title}</em><em>${t.place}</em></span>
-            </a>`).join("")}
+          <p class="course-desc">${firstSentence(c.desc)}</p>
+          <ul class="course-chips">
+            <li><b>${c.weeks}</b> weeks</li>
+            <li>${c.fee ? `<b>${mmk(c.fee)}</b>` : `<span class="course-tba">${c.feeNote}</span>`}</li>
+            <li>Max <b>${MAX_CLASS}</b> students</li>
+          </ul>
+          <p class="course-by">${team.length > 1 ? "Instructors" : "Instructor"}: ${team.map((t) => `<a href="${t.href}">${t.name}</a>`).join(" &amp; ")}</p>
+          <div class="course-actions">
+            <button class="btn btn--navy" type="button" data-course-open="${c.id}" aria-haspopup="dialog">Course details</button>
+            <a class="btn btn--ghost" href="contact?programme=${encodeURIComponent(c.name)}#enquire">Enquire</a>
           </div>
-          <a class="btn btn--navy" href="contact.html?programme=${encodeURIComponent(c.name)}#enquire">Enquire now ${window.YORK_ARROW || ""}</a>
         </div>
       </article>`;
   }
@@ -171,6 +226,12 @@
   const courseGrid = document.querySelector("[data-courses]");
   if (courseGrid) {
     courseGrid.innerHTML = COURSES.map(courseCard).join("");
+    courseGrid.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-course-open]");
+      if (!b) return;
+      const c = COURSES.find((x) => x.id === b.dataset.courseOpen);
+      openPop(courseDetails(c), b, c.name);
+    });
     const chips = document.querySelectorAll("[data-course-filters] .chip");
     const count = document.querySelector("[data-course-count]");
     if (count) count.textContent = `${COURSES.length} courses`;
@@ -186,11 +247,135 @@
     }));
   }
 
-  const chev = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+
+  /* =========================================================
+     Class timetable (programmes#timetable)
+     Edit the classes here. days: 0 = Mon … 6 = Sun. Times are
+     Myanmar time (24-hour). course: the id of a course in COURSES
+     (its fee, weeks and details are used). first: the first class.
+     ========================================================= */
+  const TIMETABLE = [
+    { course: "elementary-english", title: "Elementary (Beginner) Four Skills English", short: "Elementary", level: "Beginner", days: [0, 1, 2], start: "20:00", end: "21:30", weeks: 10, first: "2027-01-04", colour: "#E50920" },
+    { course: "pre-intermediate-english", title: "Pre-intermediate Four Skills English", short: "Pre-intermediate", level: "Pre-intermediate", days: [4, 5, 6], start: "17:30", end: "19:00", weeks: 10, first: "2027-01-08", colour: "#2A2C86" },
+    { course: "intermediate-english", title: "Intermediate Four Skills English", short: "Intermediate", level: "Intermediate", days: [4, 5, 6], start: "19:30", end: "21:00", weeks: 10, first: "2027-01-08", colour: "#6E1B5F" },
+    { course: "grammar-vocabulary-mastery", title: "Grammar and Vocabulary Mastery", short: "Grammar & Vocabulary", level: "Basic to Intermediate", days: [0, 1], start: "18:00", end: "19:30", weeks: 8, first: "2027-01-04", colour: "#2F6FEB" },
+    { course: "speak-with-ease", title: "Speak with Ease", short: "Speak with Ease", level: "Basic to Intermediate", days: [2, 3], start: "18:00", end: "19:30", first: "2027-01-06", colour: "#0FA394" }
+  ];
+  const ttRoot = document.querySelector("[data-timetable]");
+  if (ttRoot) {
+    const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+    const ZONES = { mm: { name: "Myanmar time", shift: 0 }, sg: { name: "Singapore time", shift: 90 } };
+    const MM_OFFSET = 390; // Myanmar is UTC+6:30
+    const DAY_MS = 864e5;
+    let zone = "mm";
+    const toMin = (t) => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
+    const clock = (min) => { const h = Math.floor(min / 60) % 24, m = min % 60; return { t: `${((h + 11) % 12) + 1}:${String(m).padStart(2, "0")}`, ap: h < 12 ? "AM" : "PM" }; };
+    const range = (c) => {
+      const a = clock(toMin(c.start) + ZONES[zone].shift), b = clock(toMin(c.end) + ZONES[zone].shift);
+      return a.ap === b.ap ? `${a.t}–${b.t} ${b.ap}` : `${a.t} ${a.ap}–${b.t} ${b.ap}`;
+    };
+    const utcDay = (iso) => { const [y, m, d] = iso.split("-").map(Number); return Date.UTC(y, m - 1, d); };
+    const dayName = (ms, opts) => new Date(ms).toLocaleDateString("en-GB", Object.assign({ timeZone: "UTC" }, opts || { weekday: "short", day: "numeric", month: "short" }));
+    const weekday = (ms) => (new Date(ms).getUTCDay() + 6) % 7;
+    const classes = TIMETABLE.map((c) => {
+      const course = COURSES.find((x) => x.id === c.course) || {};
+      const weeks = c.weeks || course.weeks;
+      const firstDay = utcDay(c.first);
+      let last = firstDay, left = weeks * c.days.length;
+      for (let d = firstDay; left > 0; d += DAY_MS) if (c.days.includes(weekday(d))) { last = d; left--; }
+      const kick = firstDay + (toMin(c.start) - MM_OFFSET) * 6e4;
+      const whistle = last + (toMin(c.end) - MM_OFFSET) * 6e4;
+      return Object.assign({}, c, { course: course, weeks: weeks, firstDay: firstDay, lastDay: last, kick: kick, whistle: whistle });
+    });
+    const status = (c) => {
+      const now = Date.now();
+      if (now < c.kick) { const n = Math.ceil((c.kick - now) / DAY_MS); return { cls: "is-soon", text: n <= 1 ? "Starts today" : `Starts in ${n} days` }; }
+      if (now <= c.whistle) return { cls: "is-live", text: `Week ${Math.min(c.weeks, Math.floor((now - c.firstDay) / (7 * DAY_MS)) + 1)} of ${c.weeks}` };
+      return { cls: "is-done", text: "Finished" };
+    };
+    const enquire = (c) => `contact?programme=${encodeURIComponent(c.course.name || c.title)}#enquire`;
+
+    function kickoff() {
+      const next = classes.filter((c) => c.kick > Date.now()).sort((a, b) => a.kick - b.kick)[0];
+      const el = ttRoot.querySelector("[data-tt-kickoff]");
+      if (!next) { el.innerHTML = '<p class="tt-ko__label">Classes are running</p><p class="tt-ko__next">Ask us about joining a class or about the next intake.</p>'; return; }
+      const left = next.kick - Date.now();
+      const tile = (n, label) => `<span class="tt-tile"><b>${String(n).padStart(2, "0")}</b><small>${label}</small></span>`;
+      el.innerHTML = `
+        <p class="tt-ko__label">Classes start in</p>
+        <div class="tt-ko__tiles" role="timer" aria-label="Time until the first class">${tile(Math.floor(left / DAY_MS), "Days")}${tile(Math.floor(left / 36e5) % 24, "Hours")}${tile(Math.floor(left / 6e4) % 60, "Mins")}</div>
+        <p class="tt-ko__next">First class: <b>${next.title}</b><br>${dayName(next.firstDay, { weekday: "long", day: "numeric", month: "long" })} · ${range(next)} ${ZONES[zone].name}</p>`;
+    }
+
+    function board() {
+      const today = weekday(Date.now() + MM_OFFSET * 6e4);
+      return DAYS.map((d, i) => {
+        const on = classes.filter((c) => c.days.includes(i)).sort((a, b) => toMin(a.start) - toMin(b.start));
+        return `<li class="tt-row${on.length ? "" : " is-rest"}${i === today ? " is-today" : ""}">
+          <span class="tt-day"><b>${d.slice(0, 3)}</b>${i === today ? "<small>Today</small>" : ""}</span>
+          <span class="tt-fixtures">${on.length ? on.map((c) => `<a class="tt-fix" href="#tt-${c.course.id}" style="--c:${c.colour}"><b>${range(c)}</b><span>${c.short}</span></a>`).join("") : '<span class="tt-rest">No classes</span>'}</span>
+        </li>`;
+      }).join("");
+    }
+
+    function cards() {
+      return classes.map((c, i) => {
+        const st = status(c);
+        return `<article class="tt-card" id="tt-${c.course.id}" style="--c:${c.colour}">
+          <header class="tt-card__top">
+            <span class="tt-num">${String(i + 1).padStart(2, "0")}</span>
+            <span class="tt-level">${c.level}</span>
+            <span class="tt-status ${st.cls}"><i aria-hidden="true"></i>${st.text}</span>
+          </header>
+          <h3>${c.title}</h3>
+          <ol class="tt-days" aria-label="Class days: ${c.days.map((d) => DAYS[d]).join(", ")}">${DAYS.map((d, k) => `<li${c.days.includes(k) ? ' class="is-on"' : ""} aria-hidden="true">${d.slice(0, 2)}</li>`).join("")}</ol>
+          <dl class="tt-score">
+            <div><dt>Time</dt><dd>${range(c)}</dd></div>
+            <div><dt>Length</dt><dd>${c.weeks} weeks</dd></div>
+            <div><dt>Starts</dt><dd>${dayName(c.firstDay)}</dd></div>
+          </dl>
+          <p class="tt-meta">${c.days.length * c.weeks} classes of 90 minutes · last class ${dayName(c.lastDay, { weekday: "short", day: "numeric", month: "short", year: "numeric" })} (planned)${c.course.fee ? ` · <b>${mmk(c.course.fee)}</b>` : ""}</p>
+          <div class="tt-actions">
+            ${c.course.id ? `<button class="btn btn--navy" type="button" data-tt-open="${c.course.id}" aria-haspopup="dialog">Course details</button>` : ""}
+            <a class="btn" href="${enquire(c)}">Book a place</a>
+          </div>
+        </article>`;
+      }).join("");
+    }
+
+    function draw() {
+      kickoff();
+      ttRoot.querySelector("[data-tt-board]").innerHTML = board();
+      ttRoot.querySelector("[data-tt-cards]").innerHTML = cards();
+      ttRoot.querySelectorAll("[data-tz]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.tz === zone)));
+      ttRoot.querySelectorAll("[data-tt-zone-name]").forEach((el) => { el.textContent = ZONES[zone].name; });
+    }
+    ttRoot.addEventListener("click", (e) => {
+      const z = e.target.closest("[data-tz]");
+      if (z) { zone = z.dataset.tz; draw(); return; }
+      const b = e.target.closest("[data-tt-open]");
+      if (b) { const c = COURSES.find((x) => x.id === b.dataset.ttOpen); openPop(courseDetails(c), b, c.name); }
+    });
+    draw();
+    setInterval(kickoff, 30000);
+  }
+
+  /* Full programme details, shown in the pop-up */
+  function progDetails(p) {
+    const details = Object.entries(p.details).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
+    return `
+      <p class="cm-cat" style="color:${p.accent}">Programme · ${p.level}</p>
+      <h2 id="cm-title">${p.name}</h2>
+      <p>${p.desc}</p>
+      <h3>Learning objectives</h3>
+      <ul>${p.objectives.map((o) => `<li>${o}</li>`).join("")}</ul>
+      <dl class="cm-facts cm-facts--wide">${details}</dl>
+      <p class="cm-notice">${NOTICE}</p>
+      <div class="btn-row"><a class="btn" href="contact?programme=${encodeURIComponent(p.name)}#enquire">Enquire about this programme ${window.YORK_ARROW || ""}</a></div>`;
+  }
 
   function card(p, i, opts) {
     const n = String(i + 1).padStart(2, "0");
-    const details = Object.entries(p.details).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("");
     return `
       <article class="prog-card reveal" style="--accent:${p.accent};--d:${(i % 3) * 0.08}s" data-levels="${p.levels}" id="${p.id}">
         <div class="prog-art">
@@ -201,14 +386,11 @@
         <div class="prog-body">
           <h3>${p.name}</h3>
           <p>${p.desc}</p>
-          <p class="obj-title">Learning objectives</p>
-          <ul class="objectives">${p.objectives.map((o) => `<li>${o}</li>`).join("")}</ul>
-          ${opts.compact ? `<a class="btn btn--navy" href="programmes.html#${p.id}">Course details ${window.YORK_ARROW}</a>` : `
-          <div class="prog-details" id="details-${p.id}"><div><dl>${details}</dl></div></div>
           <div class="prog-actions">
-            <button class="btn btn--navy" type="button" data-prog-toggle aria-expanded="false" aria-controls="details-${p.id}"><span class="btn-label">Course details</span> ${chev}</button>
-            <a class="btn btn--ghost" href="contact.html?programme=${encodeURIComponent(p.name)}#enquire">Enquire</a>
-          </div>`}
+            ${opts.compact ? `<a class="btn btn--navy" href="programmes#${p.id}">Programme details ${window.YORK_ARROW}</a>` : `
+            <button class="btn btn--navy" type="button" data-prog-open="${p.id}" aria-haspopup="dialog">Programme details</button>
+            <a class="btn btn--ghost" href="contact?programme=${encodeURIComponent(p.name)}#enquire">Enquire</a>`}
+          </div>
         </div>
       </article>`;
   }
@@ -217,6 +399,12 @@
     const mode = el.dataset.programmes;
     const list = mode === "featured" ? PROGRAMMES.filter((p) => p.featured) : PROGRAMMES;
     el.innerHTML = list.map((p, i) => card(p, i, { compact: mode === "featured" })).join("");
+    el.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-prog-open]");
+      if (!b) return;
+      const p = PROGRAMMES.find((x) => x.id === b.dataset.progOpen);
+      openPop(progDetails(p), b, p.name);
+    });
   });
 
   // Fill programme <select> on contact form
@@ -227,15 +415,10 @@
     sel.insertAdjacentHTML("beforeend", '<optgroup label="Other"><option value="Level assessment">Level assessment</option><option value="General question">General question</option></optgroup>');
   }
 
-  // Open the card a visitor arrived for (programmes.html#ielts)
-  if (location.hash && document.querySelector("[data-programmes='all']")) {
+  // A link to a course or programme (programmes.html#ielts) scrolls to its card and opens its details
+  if (location.hash) {
     const target = document.getElementById(location.hash.slice(1));
-    if (target && target.classList.contains("prog-card")) {
-      requestAnimationFrame(() => {
-        const btn = target.querySelector("[data-prog-toggle]");
-        btn && btn.click();
-        target.scrollIntoView({ block: "center" });
-      });
-    }
+    const btn = target && target.querySelector("[data-course-open], [data-prog-open]");
+    if (btn) requestAnimationFrame(() => { target.scrollIntoView({ block: "center" }); btn.click(); });
   }
 })();

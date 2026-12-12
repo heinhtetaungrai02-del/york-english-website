@@ -2,6 +2,9 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <!-- Security: only this site, Supabase, Formspree and Google Analytics may run or connect. Keep in step with the list in README ("Security"). -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-qOhFsq0QMV2REqNwk5hGH5bZE9SkX6gt6yeyKdYPv+U=' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://rtxpdgqqhhicylzfoisu.supabase.co https://*.google-analytics.com https://*.googletagmanager.com; font-src 'self'; connect-src 'self' https://rtxpdgqqhhicylzfoisu.supabase.co https://formspree.io https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; media-src 'self' data: blob:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <!-- Shown by the app (sw.js) when there's no connection and the page wasn't saved.
        It can appear at any address, so links are resolved from the site root. -->
@@ -23,7 +26,7 @@
   <link rel="preload" href="assets/fonts/bebas-neue-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=20261212-1">
+  <link rel="stylesheet" href="css/style.css?v=20261212-4">
   <script>document.documentElement.classList.add("js")</script>
   <style>
     .nf-links { display: grid; gap: 1rem; grid-template-columns: 1fr; max-width: 900px; margin-top: 2rem; }
@@ -41,30 +44,32 @@
   <main id="main">
     <section class="page-hero" aria-labelledby="page-title">
       <img class="lion-mark" src="assets/img/lion-white.svg" alt="" aria-hidden="true">
-      <div class="wrap">
-        <p class="crumb"><a href="index.html">Home</a> / Offline</p>
-        <h1 id="page-title" class="display">You're <span class="text-red">offline</span></h1>
-        <span class="dash" style="margin-top:1.6rem"></span>
-        <p class="lead">This page isn't saved on your phone yet. Check your connection and try again, or open one of the pages below, which work without the internet.</p>
+      <div class="wrap page-hero-grid">
+        <div>
+          <p class="crumb"><a href="/">Home</a> / Offline</p>
+          <h1 id="page-title" class="display">You're <span class="text-red">offline</span></h1>
+          <span class="dash" style="margin-top:1.6rem"></span>
+          <p class="lead">This page isn't saved on your phone yet. Check your connection and try again, or open one of the pages below, which work without the internet.</p>
+        </div>
       </div>
     </section>
 
     <section class="section" aria-label="Pages available offline" data-wm="lion:right">
       <div class="wrap">
-        <div class="btn-row"><button class="btn" type="button" onclick="location.reload()">Try again</button><a class="btn btn--ghost" href="index.html">Go to the home page</a></div>
+        <div class="btn-row"><button class="btn" type="button" data-reload>Try again</button><a class="btn btn--ghost" href="/">Go to the home page</a></div>
         <div class="nf-links">
-          <a class="nf-link" href="level-test.html"><strong>Free level test</strong><span>Find your English level (A1–C2) in a few minutes.</span></a>
-          <a class="nf-link" href="progress.html"><strong>My Progress</strong><span>Your saved scores and learning record.</span></a>
-          <a class="nf-link" href="programmes.html"><strong>Courses and fees</strong><span>All our courses, durations and fees.</span></a>
-          <a class="nf-link" href="resources.html"><strong>Resources</strong><span>Grammar guides and word lists. Videos need a connection.</span></a>
+          <a class="nf-link" href="level-test"><strong>Free level test</strong><span>Find your English level (A1–C2) in a few minutes.</span></a>
+          <a class="nf-link" href="progress"><strong>My Progress</strong><span>Your saved scores and learning record.</span></a>
+          <a class="nf-link" href="programmes"><strong>Courses and fees</strong><span>All our courses, durations and fees.</span></a>
+          <a class="nf-link" href="resources"><strong>Resources</strong><span>Grammar guides and word lists. Videos need a connection.</span></a>
         </div>
       </div>
     </section>
   </main>
 
   <footer id="site-footer"></footer>
-  <script src="js/components.js?v=20261212-1"></script>
-  <script src="js/main.js?v=20261212-1"></script>
-  <script src="js/motion.js"></script>
+  <script src="js/components.js?v=20261212-12"></script>
+  <script src="js/main.js?v=20261212-3"></script>
+  <script src="js/motion.js?v=20261210-2"></script>
 </body>
 </html>

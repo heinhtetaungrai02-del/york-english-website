@@ -2,16 +2,19 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <!-- Security: only this site, Supabase, Formspree and Google Analytics may run or connect. Keep in step with the list in README ("Security"). -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-qOhFsq0QMV2REqNwk5hGH5bZE9SkX6gt6yeyKdYPv+U=' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://rtxpdgqqhhicylzfoisu.supabase.co https://*.google-analytics.com https://*.googletagmanager.com; font-src 'self'; connect-src 'self' https://rtxpdgqqhhicylzfoisu.supabase.co https://formspree.io https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; media-src 'self' data: blob:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Student Safety — YORK ENGLISH</title>
   <meta name="description" content="How YORK ENGLISH keeps students safe: our safety commitments, student code of conduct, online safety and how to report a concern.">
   <meta name="theme-color" content="#071B3A">
-  <link rel="canonical" href="https://www.yorkedu.study/safety.html">
+  <link rel="canonical" href="https://www.yorkedu.study/safety">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="YORK ENGLISH">
   <meta property="og:title" content="Student Safety — YORK ENGLISH">
   <meta property="og:description" content="How YORK ENGLISH keeps students safe: our safety commitments, student code of conduct, online safety and how to report a concern.">
-  <meta property="og:url" content="https://www.yorkedu.study/safety.html">
+  <meta property="og:url" content="https://www.yorkedu.study/safety">
   <meta property="og:image" content="https://www.yorkedu.study/assets/img/og-image.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -30,7 +33,7 @@
   <link rel="preload" href="assets/fonts/bebas-neue-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=20261212-1">
+  <link rel="stylesheet" href="css/style.css?v=20261212-4">
   <script>document.documentElement.classList.add("js")</script>
   <style>
     @media (min-width: 1040px) { .commitments { grid-template-columns: repeat(3, 1fr); } }
@@ -73,14 +76,16 @@
     <section class="page-hero" aria-labelledby="page-title">
       <div class="ghost" aria-hidden="true">SAFE</div>
       <img class="lion-mark" src="assets/img/lion-white.svg" alt="" aria-hidden="true">
-      <div class="wrap">
-        <p class="crumb reveal"><a href="index.html">Home</a> / Student safety</p>
-        <h1 id="page-title" class="display">
-          <span class="reveal-line"><span>Safe to learn.</span></span>
-          <span class="reveal-line" style="--d:.08s"><span class="text-red">Free to grow.</span></span>
-        </h1>
-        <span class="dash reveal" style="--d:.2s;margin-top:1.6rem"></span>
-        <p class="lead reveal" style="--d:.25s">Every student deserves to feel safe, respected and supported. These are our commitments, our rules, and what to do if something doesn't feel right.</p>
+      <div class="wrap page-hero-grid">
+        <div>
+          <p class="crumb reveal"><a href="/">Home</a> / Student safety</p>
+          <h1 id="page-title" class="display">
+            <span class="reveal-line"><span>Safe to learn.</span></span>
+            <span class="reveal-line" style="--d:.08s"><span class="text-red">Free to grow.</span></span>
+          </h1>
+          <span class="dash reveal" style="--d:.2s;margin-top:1.6rem"></span>
+          <p class="lead reveal" style="--d:.25s">Every student deserves to feel safe, respected and supported. These are our commitments, our rules, and what to do if something doesn't feel right.</p>
+        </div>
       </div>
     </section>
 
@@ -173,8 +178,6 @@
           <h3>Contact us about a concern</h3>
           <ul>
             <li>Email: <a href="mailto:nest@yorkedu.study?subject=Student%20safety%20concern">nest@yorkedu.study</a> (subject "Student safety concern")</li>
-            <li>Myanmar: <a href="tel:+9592020104">+959 2020104</a></li>
-            <li>Singapore: <a href="tel:+6585793797">+65 85793797</a></li>
           </ul>
           <div class="emergency">
             <p><b>In an emergency, or if someone is in immediate danger,</b> call the local emergency services first:</p>
@@ -185,7 +188,7 @@
     </section>
 
     <!-- ============ FOR PARENTS ============ -->
-    <section class="section" aria-labelledby="parents-title">
+    <section class="section" aria-labelledby="parents-title" data-wm="lion:bottom-left">
       <div class="wrap story-grid">
         <div>
           <p class="eyebrow reveal">For parents &amp; guardians</p>
@@ -197,9 +200,11 @@
             <li class="reveal">Make sure we have your up-to-date contact details so we can reach you quickly.</li>
             <li class="reveal">Tell us about anything that may affect your child's safety or learning, such as health needs.</li>
             <li class="reveal">Contact us any time with a question or concern. We're always happy to talk.</li>
+            <li class="reveal">Students under 18 join with a parent's or guardian's OK, and we never share a photo or video of your child without your permission.</li>
+            <li class="reveal">Not happy with something? Tell your teacher or email <a href="mailto:nest@yorkedu.study" style="color:var(--red);font-weight:600">nest@yorkedu.study</a> and we'll put it right.</li>
           </ul>
-          <p class="mt-2 reveal" style="color:#2B3A52">Read how we handle personal information in our <a href="privacy.html" style="color:var(--red);font-weight:600">privacy policy</a>.</p>
-          <p class="reviewed mt-2">Last reviewed: 2 December 2026</p>
+          <p class="mt-2 reveal" style="color:#2B3A52">Read how we handle personal information in our <a href="privacy" style="color:var(--red);font-weight:600">privacy policy</a>.</p>
+          <p class="reviewed mt-2">Last reviewed: 10 December 2026</p>
         </div>
       </div>
     </section>
@@ -208,8 +213,8 @@
   </main>
 
   <footer id="site-footer"></footer>
-  <script src="js/components.js?v=20261212-1"></script>
-  <script src="js/main.js?v=20261212-1"></script>
-  <script src="js/motion.js"></script>
+  <script src="js/components.js?v=20261212-12"></script>
+  <script src="js/main.js?v=20261212-3"></script>
+  <script src="js/motion.js?v=20261210-2"></script>
 </body>
 </html>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="base" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E50920"/><stop offset=".42" stop-color="#C3112F"/><stop offset=".6" stop-color="#6E1B5F"/><stop offset=".78" stop-color="#2A2C86"/><stop offset="1" stop-color="#111E5C"/></linearGradient>
+<linearGradient id="blade" x1="0" y1="0" x2="1" y2=".6"><stop offset="0" stop-color="#EE1C2E"/><stop offset=".7" stop-color="#D50F27"/><stop offset="1" stop-color="#B0123A"/></linearGradient>
+<linearGradient id="blue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3B2F8F"/><stop offset="1" stop-color="#16246E"/></linearGradient>
+<linearGradient id="deep" x1="1" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#0A1640"/><stop offset="1" stop-color="#1B2470" stop-opacity="0"/></linearGradient></defs><rect width="1600" height="900" fill="url(#base)"/>
+<polygon points="1010,0 1240,0 760,900 530,900" fill="url(#blue)" fill-opacity=".85"/>
+<polygon points="0,0 980,0 500,900 0,900" fill="url(#blade)"/>
+<polygon points="980,0 994,0 514,900 500,900" fill="#fff" fill-opacity=".55"/>
+<polygon points="1040,0 1052,0 572,900 560,900" fill="#E50920"/>
+<polygon points="1330,0 1372,0 1000,900 958,900" fill="#E50920" fill-opacity=".75"/>
+<polygon points="1400,0 1408,0 1036,900 1028,900" fill="#fff" fill-opacity=".35"/>
+<polygon points="1600,380 1600,900 1140,900" fill="url(#deep)"/>
+<polygon points="0,900 0,640 180,900" fill="#2A2C86" fill-opacity=".9"/></svg>

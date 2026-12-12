@@ -58,7 +58,6 @@
   const LION    = [...MANE, HEAD, EYE, JAW];
   const TOPBAR  = part(r[8]);
   const BANNER  = part(r[0]);
-  const NOTCH   = part(w[7]);
   const HOLES   = [r[2], r[4], r[1], r[5], r[6], r[3], r[7]].map(part);
   const LETTERS = [w[1], w[2], w[0], w[3], w[4], w[5], w[6]].map(part);
   const BASELINE = Math.max(...YORK.map(p => p.box.y + p.box.h)) + 1;
@@ -161,7 +160,6 @@
       lc.save();
       lc.beginPath(); lc.rect(b.x - 10, b.y - 10, (b.w + 20) * p, b.h + 20); lc.clip();
       lc.fillStyle = C.red; lc.fill(BANNER.path);
-      lc.fillStyle = C.white; lc.fill(NOTCH.path);
       lc.restore();
     }
 
@@ -174,10 +172,8 @@
       lc.save();
       lc.translate(c.cx, c.cy); lc.scale(k, k); lc.translate(-c.cx, -c.cy);
       lc.globalAlpha = clamp(raw * 2.2);
-      lc.globalCompositeOperation = "destination-out";
-      lc.fill(hole.path);
-      lc.globalCompositeOperation = "source-over";
-      lc.fillStyle = C.white; lc.fill(LETTERS[i].path, "evenodd");
+      lc.fillStyle = C.white; lc.fill(hole.path);
+      lc.fill(LETTERS[i].path, "evenodd");
       lc.restore();
     });
 

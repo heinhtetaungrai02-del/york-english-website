@@ -59,7 +59,7 @@
   const MANE = [part(n[9]), part(n[10])];
   const HEAD = part(n[6]), EYE = part(n[8]), JAW = part(n[7]);
   const LION = [...MANE, HEAD, EYE, JAW];
-  const TOPBAR = part(r[8]), BANNER = part(r[0]), NOTCH = part(w[7]);
+  const TOPBAR = part(r[8]), BANNER = part(r[0]);
   const HOLES = [r[2], r[4], r[1], r[5], r[6], r[3], r[7]].map(part);
   const LETTERS = [w[1], w[2], w[0], w[3], w[4], w[5], w[6]].map(part);
   const BASELINE = Math.max(...YORK.map(p => p.box.y + p.box.h)) + 1;
@@ -87,7 +87,7 @@
     if (p > 0) {
       const b = BANNER.box;
       lc.save(); lc.beginPath(); lc.rect(b.x - 10, b.y - 10, (b.w + 20) * p, b.h + 20); lc.clip();
-      lc.fillStyle = C.red; lc.fill(BANNER.path); lc.fillStyle = C.white; lc.fill(NOTCH.path); lc.restore();
+      lc.fillStyle = C.red; lc.fill(BANNER.path); lc.restore();
     }
     HOLES.forEach((hole, i) => {
       const raw = prog(t, 1.3 + 0.065 * i, 0.45);
@@ -95,8 +95,7 @@
       const k = 0.35 + 0.65 * easeBack(raw), c = hole.box;
       lc.save(); lc.translate(c.cx, c.cy); lc.scale(k, k); lc.translate(-c.cx, -c.cy);
       lc.globalAlpha = clamp(raw * 2.2);
-      lc.globalCompositeOperation = "destination-out"; lc.fill(hole.path);
-      lc.globalCompositeOperation = "source-over"; lc.fillStyle = C.white; lc.fill(LETTERS[i].path, "evenodd");
+      lc.fillStyle = C.white; lc.fill(hole.path); lc.fill(LETTERS[i].path, "evenodd");
       lc.restore();
     });
     const fillA = easeOut(prog(t, 2.45, 0.6));

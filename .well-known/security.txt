@@ -1,0 +1,7 @@
+# YORK ENGLISH: how to report a security problem with www.yorkedu.study
+# Please email us. Don't test against real student or teacher accounts,
+# and don't access, change or delete other people's data.
+Contact: mailto:nest@yorkedu.study
+Expires: 2027-12-11T00:00:00.000Z
+Preferred-Languages: en
+Canonical: https://www.yorkedu.study/.well-known/security.txt

@@ -2,16 +2,19 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <!-- Security: only this site, Supabase, Formspree and Google Analytics may run or connect. Keep in step with the list in README ("Security"). -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-qOhFsq0QMV2REqNwk5hGH5bZE9SkX6gt6yeyKdYPv+U=' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://rtxpdgqqhhicylzfoisu.supabase.co https://*.google-analytics.com https://*.googletagmanager.com; font-src 'self'; connect-src 'self' https://rtxpdgqqhhicylzfoisu.supabase.co https://formspree.io https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; media-src 'self' data: blob:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>My Progress — YORK ENGLISH</title>
   <meta name="description" content="Create your own avatar and track your YORK ENGLISH quiz scores, accuracy, badges and weekly learning goals.">
   <meta name="theme-color" content="#071B3A">
-  <link rel="canonical" href="https://www.yorkedu.study/progress.html">
+  <link rel="canonical" href="https://www.yorkedu.study/progress">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="YORK ENGLISH">
   <meta property="og:title" content="My Progress — YORK ENGLISH">
   <meta property="og:description" content="Create your own avatar and track your YORK ENGLISH quiz scores, accuracy, badges and weekly learning goals.">
-  <meta property="og:url" content="https://www.yorkedu.study/progress.html">
+  <meta property="og:url" content="https://www.yorkedu.study/progress">
   <meta property="og:image" content="https://www.yorkedu.study/assets/img/og-image.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -31,7 +34,7 @@
   <link rel="preload" href="assets/fonts/bebas-neue-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=20261212-1">
+  <link rel="stylesheet" href="css/style.css?v=20261212-4">
   <script>document.documentElement.classList.add("js")</script>
 </head>
 <body data-page="progress">
@@ -42,14 +45,16 @@
     <section class="page-hero to-grey" aria-labelledby="page-title">
       <div class="ghost" aria-hidden="true">GROW</div>
       <img class="lion-mark" src="assets/img/lion-white.svg" alt="" aria-hidden="true">
-      <div class="wrap">
-        <p class="crumb reveal"><a href="index.html">Home</a> / My progress</p>
-        <h1 id="page-title" class="display">
-          <span class="reveal-line"><span>My</span></span>
-          <span class="reveal-line" style="--d:.08s"><span>progress</span></span>
-        </h1>
-        <span class="dash reveal" style="--d:.2s;margin-top:1.6rem"></span>
-        <p class="lead reveal" style="--d:.25s">Style your own avatar in the York Salon and see how you're growing. Your avatar, quiz and game results are saved privately in this browser.</p>
+      <div class="wrap page-hero-grid">
+        <div>
+          <p class="crumb reveal"><a href="/">Home</a> / My progress</p>
+          <h1 id="page-title" class="display">
+            <span class="reveal-line"><span>My</span></span>
+            <span class="reveal-line" style="--d:.08s"><span>progress</span></span>
+          </h1>
+          <span class="dash reveal" style="--d:.2s;margin-top:1.6rem"></span>
+          <p class="lead reveal" style="--d:.25s">Style your own avatar in the York Salon and see how you're growing. Your avatar, quiz and game results are saved privately in this browser.</p>
+        </div>
       </div>
     </section>
 
@@ -57,9 +62,11 @@
       <div class="wrap">
         <div class="empty-note reveal" data-empty hidden style="margin-bottom:1.2rem;background:#fff">
           <strong style="color:var(--navy)">No activity yet.</strong> Play a quiz or learning game and your results will appear here.
-          <a class="link-arrow" href="learning.html" style="margin-left:.4rem">Start learning</a>
+          <a class="link-arrow" href="learning" style="margin-left:.4rem">Start learning</a>
         </div>
         <div class="dash-grid">
+          <div class="span-12 lp-wrap reveal" id="path" data-path></div>
+
           <div class="panel span-12 av-panel reveal" id="avatar" data-avatar-maker>
             <div class="av-head">
               <h2 class="av-title"><small>Create your avatar in the</small> York <span>Salon</span></h2>
@@ -143,7 +150,7 @@
           </div>
         </div>
         <div class="btn-row mt-2" style="justify-content:space-between;align-items:center">
-          <a class="btn" href="learning.html">Keep learning <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          <a class="btn" href="learning">Keep learning <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
           <button class="btn btn--ghost" type="button" data-reset>Reset my progress</button>
         </div>
       </div>
@@ -151,92 +158,12 @@
   </main>
 
   <footer id="site-footer"></footer>
-  <script src="js/components.js?v=20261212-1"></script>
-  <script src="js/main.js?v=20261212-1"></script>
-  <script src="js/motion.js"></script>
+  <script src="js/components.js?v=20261212-12"></script>
+  <script src="js/main.js?v=20261212-3"></script>
+  <script src="js/words.js?v=20261210-3"></script>
+  <script src="js/path.js?v=20261210-3"></script>
+  <script src="js/motion.js?v=20261210-2"></script>
   <script src="js/avatar.js"></script>
-  <script>
-    (function () {
-      const P = window.YorkProgress;
-      const XP_PER_LEVEL = 2000;
-      const TOPICS = [
-        { id: "vocab", label: "Vocabulary", c: "#2F6FEB" },
-        { id: "grammar", label: "Grammar", c: "#0FA394" },
-        { id: "gk", label: "General knowledge", c: "#E59A00" },
-        { id: "geo", label: "World geography", c: "#7B5CFF" },
-        { id: "mixed", label: "Mixed challenges", c: "#071B3A" },
-        { id: "games", label: "Learning games", c: "#E50920" }
-      ];
-      const GOALS = ["Play 3 quiz rounds", "Learn 8 new words", "Read one grammar guide", "Record a 1-minute speaking answer", "Read one article"];
-      const icon = (c, shape) => `<svg viewBox="0 0 54 54" aria-hidden="true"><path d="M27 3l20 9v15c0 12-9 21-20 24C16 48 7 39 7 27V12z" fill="${c}"/>${shape}</svg>`;
-      const BADGES = [
-        { t: "First steps", d: "Finish a round", c: "#2F6FEB", s: '<path d="M19 28l6 6 11-12" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>', ok: (d) => d.games >= 1 },
-        { t: "Word wise", d: "3 vocabulary rounds", c: "#2F6FEB", s: '<text x="27" y="34" text-anchor="middle" font-family="Bebas Neue,Impact" font-size="18" fill="#fff">Aa</text>', ok: (d) => (d.cats.vocab?.games || 0) >= 3 },
-        { t: "Grammar guru", d: "80% over 10+ grammar answers", c: "#0FA394", s: '<path d="M18 22h18M18 28h12M18 34h16" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>', ok: (d) => { const c = d.cats.grammar; return c && c.total >= 10 && c.correct / c.total >= 0.8; } },
-        { t: "Globetrotter", d: "3 geography rounds", c: "#7B5CFF", s: '<circle cx="27" cy="28" r="9" fill="none" stroke="#fff" stroke-width="3"/><path d="M18 28h18" stroke="#fff" stroke-width="2.5"/>', ok: (d) => (d.cats.geo?.games || 0) >= 3 },
-        { t: "Curious mind", d: "3 knowledge rounds", c: "#E59A00", s: '<circle cx="27" cy="26" r="7" fill="#fff"/><rect x="24" y="33" width="6" height="5" fill="#fff"/>', ok: (d) => (d.cats.gk?.games || 0) >= 3 },
-        { t: "Perfect round", d: "100% in a 5+ question round", c: "#E50920", s: '<path d="M27 17l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill="#fff"/>', ok: (d) => d.log.some((l) => l.total >= 5 && l.correct === l.total) },
-        { t: "Consistent", d: "Active on 3 days", c: "#12B5A6", s: '<rect x="17" y="19" width="20" height="18" rx="3" fill="none" stroke="#fff" stroke-width="3"/><path d="M17 25h20" stroke="#fff" stroke-width="3"/>', ok: (d) => d.days.length >= 3 },
-        { t: "High flyer", d: "Earn 10,000 XP", c: "#071B3A", s: '<path d="M16 32l22-12-8 18-3-6z" fill="#fff"/>', ok: (d) => d.xp >= 10000 }
-      ];
-
-      function ago(ts) {
-        const m = Math.round((Date.now() - ts) / 60000);
-        if (m < 1) return "just now"; if (m < 60) return `${m} min ago`;
-        const h = Math.round(m / 60); if (h < 24) return `${h} h ago`;
-        return `${Math.round(h / 24)} d ago`;
-      }
-
-      function render() {
-        const d = P.read();
-        const level = Math.floor(d.xp / XP_PER_LEVEL) + 1;
-        const into = d.xp % XP_PER_LEVEL;
-        document.querySelector("[data-empty]").hidden = d.games > 0;
-        document.querySelector("[data-level]").textContent = level;
-        document.querySelector("[data-xp]").textContent = `${d.xp.toLocaleString()} XP`;
-        document.querySelector("[data-next]").textContent = `${(XP_PER_LEVEL - into).toLocaleString()} XP to level ${level + 1}`;
-        document.querySelector("[data-ring-label]").setAttribute("aria-label", `Level ${level}, ${Math.round((into / XP_PER_LEVEL) * 100)}% to next level`);
-        requestAnimationFrame(() => { document.querySelector("[data-ring]").style.strokeDashoffset = 339.3 * (1 - into / XP_PER_LEVEL); });
-
-        const best = Math.max(0, ...Object.values(d.best));
-        document.querySelector('[data-k="games"]').textContent = d.games;
-        document.querySelector('[data-k="acc"]').textContent = d.answered ? Math.round((d.correct / d.answered) * 100) + "%" : "–";
-        document.querySelector('[data-k="days"]').textContent = d.days.length;
-        document.querySelector('[data-k="best"]').textContent = best.toLocaleString();
-
-        document.querySelector("[data-skills]").innerHTML = TOPICS.map((t) => {
-          const c = d.cats[t.id];
-          const pct = c && c.total ? Math.round((c.correct / c.total) * 100) : 0;
-          const label = c ? `${pct}% · ${c.games} round${c.games === 1 ? "" : "s"}` : "Not started";
-          return `<div class="skill"><div class="skill-top">${t.label}<span>${label}</span></div><div class="bar" role="progressbar" aria-label="${t.label} accuracy" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="--c:${t.c}" data-w="${pct}"></i></div></div>`;
-        }).join("");
-        requestAnimationFrame(() => document.querySelectorAll("[data-w]").forEach((i) => (i.style.width = i.dataset.w + "%")));
-
-        const topicOf = (id) => TOPICS.find((t) => t.id === id) || TOPICS[0];
-        document.querySelector("[data-activity]").innerHTML = d.log.length
-          ? d.log.slice(0, 6).map((l) => `<li><span class="dot" style="background:${topicOf(l.cat).c}"></span><span><strong>${l.label}</strong> · ${l.correct}/${l.total} correct · ${l.points.toLocaleString()} pts</span><time>${ago(l.at)}</time></li>`).join("")
-          : '<li style="grid-template-columns:1fr"><span class="muted">Your latest rounds will appear here.</span></li>';
-
-        document.querySelector("[data-badges]").innerHTML = BADGES.map((b) => {
-          const ok = b.ok(d);
-          return `<div class="badge${ok ? " is-earned" : ""}">${icon(b.c, b.s)}<b>${b.t}</b><span>${ok ? "Earned" : b.d}</span></div>`;
-        }).join("");
-
-        const goals = document.querySelector("[data-goals]");
-        goals.innerHTML = GOALS.map((g, i) => `<li><label><input type="checkbox" data-goal="${i}" ${d.goals[i] ? "checked" : ""}><span>${g}</span></label></li>`).join("");
-        const done = GOALS.filter((_, i) => d.goals[i]).length;
-        document.querySelector("[data-goal-count]").textContent = `${done}/${GOALS.length}`;
-        goals.querySelectorAll("input").forEach((cb) => cb.addEventListener("change", () => {
-          const s = P.read(); s.goals[cb.dataset.goal] = cb.checked; P.save(s);
-          document.querySelector("[data-goal-count]").textContent = `${GOALS.filter((_, i) => s.goals[i]).length}/${GOALS.length}`;
-        }));
-      }
-
-      document.querySelector("[data-reset]").addEventListener("click", () => {
-        if (confirm("Reset all your saved scores, badges and goals on this device?")) { P.reset(); render(); }
-      });
-      render();
-    })();
-  </script>
+  <script src="js/pages/progress.js?v=1"></script>
 </body>
 </html>

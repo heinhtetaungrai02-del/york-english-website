@@ -380,7 +380,7 @@
   /* ---------- video lessons ---------- */
   function renderVideos() {
     $("[data-videos]").innerHTML = VIDEOS.map((v) => `
-      <a class="vid" href="resources.html#${v.id}">
+      <a class="vid" href="resources#${v.id}">
         <span class="vid-thumb"><img src="${v.poster}" alt="" width="1280" height="720" loading="lazy"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5l12 7-12 7z" fill="currentColor"/></svg></i></span>
         <span class="vid-tag">${esc(v.tag)}</span><b>${esc(v.title)}</b>
       </a>`).join("");
@@ -398,7 +398,7 @@
       const stamp = (d) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
       return { start: stamp(start), end: stamp(end) };
     };
-    const title = "YORK ENGLISH: today's lesson", url = "https://www.yorkedu.study/today.html";
+    const title = "YORK ENGLISH: today's lesson", url = "https://www.yorkedu.study/today";
     const text = "Time for your 3-minute English lesson and flashcards. Keep your streak going!";
     $("[data-ics]").onclick = () => {
       const t = when();

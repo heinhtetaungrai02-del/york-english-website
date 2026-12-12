@@ -1,17 +1,23 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://www.yorkedu.study/</loc><lastmod>2026-12-03</lastmod><priority>1.0</priority></url>
-  <url><loc>https://www.yorkedu.study/about.html</loc><lastmod>2026-12-03</lastmod><priority>0.8</priority></url>
-  <url><loc>https://www.yorkedu.study/programmes.html</loc><lastmod>2026-12-03</lastmod><priority>0.9</priority></url>
-  <url><loc>https://www.yorkedu.study/learning.html</loc><lastmod>2026-12-03</lastmod><priority>0.7</priority></url>
-  <url><loc>https://www.yorkedu.study/resources.html</loc><lastmod>2026-12-04</lastmod><priority>0.7</priority></url>
-  <url><loc>https://www.yorkedu.study/announcements.html</loc><lastmod>2026-12-04</lastmod><priority>0.8</priority></url>
-  <url><loc>https://www.yorkedu.study/contact.html</loc><lastmod>2026-12-03</lastmod><priority>0.8</priority></url>
-  <url><loc>https://www.yorkedu.study/faq.html</loc><lastmod>2026-12-03</lastmod><priority>0.7</priority></url>
-  <url><loc>https://www.yorkedu.study/instructors.html</loc><lastmod>2026-12-03</lastmod><priority>0.7</priority></url>
-  <url><loc>https://www.yorkedu.study/today.html</loc><lastmod>2026-12-12</lastmod><priority>0.7</priority></url>
-  <url><loc>https://www.yorkedu.study/app.html</loc><lastmod>2026-12-03</lastmod><priority>0.6</priority></url>
-  <url><loc>https://www.yorkedu.study/level-test.html</loc><lastmod>2026-12-03</lastmod><priority>0.8</priority></url>
-  <url><loc>https://www.yorkedu.study/safety.html</loc><lastmod>2026-12-03</lastmod><priority>0.6</priority></url>
-  <url><loc>https://www.yorkedu.study/privacy.html</loc><lastmod>2026-12-03</lastmod><priority>0.3</priority></url>
+  <url><loc>https://www.yorkedu.study/</loc><lastmod>2026-12-10</lastmod><priority>1.0</priority></url>
+  <url><loc>https://www.yorkedu.study/about</loc><lastmod>2026-12-10</lastmod><priority>0.8</priority></url>
+  <url><loc>https://www.yorkedu.study/programmes</loc><lastmod>2026-12-10</lastmod><priority>0.9</priority></url>
+  <url><loc>https://www.yorkedu.study/learning</loc><lastmod>2026-12-10</lastmod><priority>0.7</priority></url>
+  <url><loc>https://www.yorkedu.study/games</loc><lastmod>2026-12-12</lastmod><priority>0.7</priority></url>
+  <url><loc>https://www.yorkedu.study/play</loc><lastmod>2026-12-12</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.yorkedu.study/whiteboard</loc><lastmod>2026-12-12</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.yorkedu.study/resources</loc><lastmod>2026-12-04</lastmod><priority>0.7</priority></url>
+  <url><loc>https://www.yorkedu.study/announcements</loc><lastmod>2026-12-10</lastmod><priority>0.8</priority></url>
+  <url><loc>https://www.yorkedu.study/contact</loc><lastmod>2026-12-10</lastmod><priority>0.8</priority></url>
+  <url><loc>https://www.yorkedu.study/help</loc><lastmod>2026-12-10</lastmod><priority>0.6</priority></url>
+  <url><loc>https://www.yorkedu.study/faq</loc><lastmod>2026-12-03</lastmod><priority>0.7</priority></url>
+  <url><loc>https://www.yorkedu.study/instructors</loc><lastmod>2026-12-03</lastmod><priority>0.7</priority></url>
+  <url><loc>https://www.yorkedu.study/today</loc><lastmod>2026-12-12</lastmod><priority>0.7</priority></url>
+  <url><loc>https://www.yorkedu.study/app</loc><lastmod>2026-12-03</lastmod><priority>0.6</priority></url>
+  <url><loc>https://www.yorkedu.study/level-test</loc><lastmod>2026-12-10</lastmod><priority>0.8</priority></url>
+  <url><loc>https://www.yorkedu.study/library</loc><lastmod>2026-12-12</lastmod><priority>0.7</priority></url>
+  <url><loc>https://www.yorkedu.study/esg</loc><lastmod>2026-12-12</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.yorkedu.study/safety</loc><lastmod>2026-12-03</lastmod><priority>0.6</priority></url>
+  <url><loc>https://www.yorkedu.study/privacy</loc><lastmod>2026-12-10</lastmod><priority>0.3</priority></url>
 </urlset>

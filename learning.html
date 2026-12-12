@@ -2,16 +2,19 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <!-- Security: only this site, Supabase, Formspree and Google Analytics may run or connect. Keep in step with the list in README ("Security"). -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-qOhFsq0QMV2REqNwk5hGH5bZE9SkX6gt6yeyKdYPv+U=' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://rtxpdgqqhhicylzfoisu.supabase.co https://*.google-analytics.com https://*.googletagmanager.com; font-src 'self'; connect-src 'self' https://rtxpdgqqhhicylzfoisu.supabase.co https://formspree.io https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; media-src 'self' data: blob:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Learning Experience — YORK ENGLISH</title>
-  <meta name="description" content="Interactive vocabulary quizzes, grammar challenges, general knowledge and world geography quizzes, plus learning games from YORK ENGLISH.">
+  <meta name="description" content="A smart word trainer, interactive vocabulary quizzes, grammar challenges, general knowledge and world geography quizzes, plus learning games from YORK ENGLISH.">
   <meta name="theme-color" content="#071B3A">
-  <link rel="canonical" href="https://www.yorkedu.study/learning.html">
+  <link rel="canonical" href="https://www.yorkedu.study/learning">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="YORK ENGLISH">
   <meta property="og:title" content="Learning Experience — YORK ENGLISH">
-  <meta property="og:description" content="Interactive vocabulary quizzes, grammar challenges, general knowledge and world geography quizzes, plus learning games from YORK ENGLISH.">
-  <meta property="og:url" content="https://www.yorkedu.study/learning.html">
+  <meta property="og:description" content="A smart word trainer, interactive vocabulary quizzes, grammar challenges, general knowledge and world geography quizzes, plus learning games from YORK ENGLISH.">
+  <meta property="og:url" content="https://www.yorkedu.study/learning">
   <meta property="og:image" content="https://www.yorkedu.study/assets/img/og-image.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -30,7 +33,7 @@
   <link rel="preload" href="assets/fonts/bebas-neue-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=20261212-1">
+  <link rel="stylesheet" href="css/style.css?v=20261212-4">
   <script>document.documentElement.classList.add("js")</script>
   <style>
     .arena-wrap { max-width: 900px; margin: 2.5rem auto 0; scroll-margin-top: calc(var(--header-h) + 16px); }
@@ -53,7 +56,7 @@
       <div class="ghost" aria-hidden="true">PLAY</div>
       <div class="wrap page-hero-grid">
         <div>
-          <p class="crumb reveal"><a href="index.html">Home</a> / Learning experience</p>
+          <p class="crumb reveal"><a href="/">Home</a> / Learning experience</p>
           <h1 id="page-title" class="display">
             <span class="reveal-line"><span>Learn by</span></span>
             <span class="reveal-line" style="--d:.08s"><span class="text-red">playing.</span></span>
@@ -63,29 +66,9 @@
           <div class="btn-row reveal mt-2" style="--d:.3s">
             <a class="btn" href="#arena">Start a quiz</a>
             <a class="btn btn--ghost-light" href="#games">Play word games</a>
+            <a class="btn btn--ghost-light" href="library">York Library</a>
+            <a class="btn btn--ghost-light" href="games">York Games</a>
           </div>
-        </div>
-        <div class="page-hero-art reveal" style="--d:.15s">
-          <!-- Original illustration: game board of answer tiles, timer and trophy -->
-          <svg viewBox="0 0 460 400" role="img" aria-labelledby="learn-art-t">
-            <title id="learn-art-t">Illustration of colourful answer tiles, a countdown timer, a trophy and stars</title>
-            <g transform="rotate(-6 230 220)">
-              <rect x="90" y="150" width="280" height="170" rx="20" fill="#16386b"/>
-              <rect x="108" y="168" width="244" height="26" rx="8" fill="#fff" opacity=".9"/>
-              <rect x="108" y="206" width="116" height="46" rx="10" fill="#2F6FEB"/>
-              <rect x="236" y="206" width="116" height="46" rx="10" fill="#0FA394"/>
-              <rect x="108" y="260" width="116" height="46" rx="10" fill="#E59A00"/>
-              <rect x="236" y="260" width="116" height="46" rx="10" fill="#7B5CFF"/>
-              <g font-family="Bebas Neue, Impact, sans-serif" font-size="24" fill="#fff"><text x="122" y="237">A</text><text x="250" y="237">B</text><text x="122" y="291">C</text><text x="250" y="291">D</text></g>
-              <path d="M310 222l8 8 14-16" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-            </g>
-            <g class="float"><circle cx="352" cy="120" r="40" fill="#fff"/><circle cx="352" cy="120" r="30" fill="none" stroke="#E9EEF4" stroke-width="8"/><path d="M352 90a30 30 0 1 1-28 40" fill="none" stroke="#FFC845" stroke-width="8" stroke-linecap="round"/><text x="352" y="130" text-anchor="middle" font-family="Bebas Neue, Impact, sans-serif" font-size="30" fill="#071B3A">12</text></g>
-            <g class="float-b float-d2"><path d="M86 74h48v18c0 16-10 28-24 28S86 108 86 92z" fill="#FFC845"/><path d="M86 80H74c0 14 6 22 16 22M134 80h12c0 14-6 22-16 22" fill="none" stroke="#FFC845" stroke-width="5"/><rect x="104" y="118" width="12" height="14" fill="#E59A00"/><path d="M92 132h36l4 10H88z" fill="#FFC845"/></g>
-            <g class="float float-d1"><rect x="40" y="250" width="70" height="34" rx="17" fill="#E50920"/><text x="75" y="273" text-anchor="middle" font-family="Montserrat, sans-serif" font-weight="800" font-size="14" fill="#fff">+950</text></g>
-            <path class="twinkle" d="M400 260l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" fill="#7FE3C4"/>
-            <path class="twinkle float-d2" d="M200 60l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#FF6B5A"/>
-            <circle class="twinkle float-d3" cx="60" cy="190" r="4" fill="#fff"/>
-          </svg>
         </div>
       </div>
     </section>
@@ -93,6 +76,7 @@
     <!-- ============ QUIZ ARENA ============ -->
     <section class="section" id="arena" aria-labelledby="arena-title" data-wm="york:top-right">
       <div class="wrap">
+        <div class="lp-mini-wrap" data-path-mini hidden></div>
         <div class="sec-head">
           <div>
             <p class="eyebrow reveal">Quiz arena</p>
@@ -129,6 +113,27 @@
         </div>
 
         <div class="arena-wrap reveal" id="play"><div id="main-arena"></div></div>
+      </div>
+    </section>
+
+    <!-- ============ WORD TRAINER (js/words.js) ============ -->
+    <section class="section section--navy" id="words" aria-labelledby="words-title" data-wm="lion:left">
+      <div class="wrap">
+        <div class="sec-head">
+          <div>
+            <p class="eyebrow reveal">Smart word trainer</p>
+            <h2 id="words-title" class="display display--md reveal-line"><span>Words that stick.</span></h2>
+          </div>
+          <p class="lead reveal" style="color:#B8C4D8">A few minutes a day. The trainer remembers which words you find hard and brings each one back just before you'd forget it, so it moves into your long-term memory.</p>
+        </div>
+        <div class="wt reveal" id="word-trainer" aria-live="polite">
+          <noscript><p style="padding:2rem">The word trainer needs JavaScript.</p></noscript>
+        </div>
+        <ol class="wt-how">
+          <li><b>See the word</b> in a real sentence and try to remember what it means.</li>
+          <li><b>Check, then be honest:</b> Forgot, Hard, Got it or Easy.</li>
+          <li><b>Come back tomorrow.</b> Hard words return soon, easy ones in days or weeks.</li>
+        </ol>
       </div>
     </section>
 
@@ -180,7 +185,7 @@
         <ol class="how" style="padding:0">
           <li class="reveal"><h3>Answer fast</h3><p>Every correct answer earns up to 1,000 points. The faster you answer, the more you earn.</p></li>
           <li class="reveal" style="--d:.08s"><h3>Build a streak</h3><p>Get answers right in a row for a growing streak bonus of up to 500 extra points.</p></li>
-          <li class="reveal" style="--d:.16s"><h3>Track progress</h3><p>Your scores are saved on this device. Visit <a href="progress.html" style="color:#fff">My Progress</a> to see how you're improving.</p></li>
+          <li class="reveal" style="--d:.16s"><h3>Track progress</h3><p>Your scores are saved on this device. Visit <a href="progress" style="color:#fff">My Progress</a> to see how you're improving.</p></li>
         </ol>
       </div>
     </section>
@@ -189,53 +194,12 @@
   </main>
 
   <footer id="site-footer"></footer>
-  <script src="js/components.js?v=20261212-1"></script>
-  <script src="js/quiz.js"></script>
-  <script src="js/main.js?v=20261212-1"></script>
-  <script src="js/motion.js"></script>
-  <script>
-    (function () {
-      const B = window.YORK_BANK;
-      let mode = "vocab", count = 8, mixed = false;
-      const arena = YorkArena(document.getElementById("main-arena"), { cats: ["vocab"], count, title: B.vocab.label, cat: "vocab" });
-
-      function intro() {
-        const cats = mixed ? Object.keys(B) : [mode];
-        const title = mixed ? "Mixed topics" : B[mode].label;
-        Object.assign(arena.opts, { cats, count, title, cat: mixed ? "mixed" : mode });
-        arena.intro(`
-          <div class="results" style="text-align:left">
-            <p class="q-count">${count} questions · 20 seconds each</p>
-            <h3 class="q-text" style="font-family:var(--f-sub);text-transform:none;font-size:clamp(1.4rem,3vw,2rem);margin-bottom:.6rem">${title}</h3>
-            <p>${mixed ? "Questions from vocabulary, grammar, general knowledge and world geography." : document.querySelector(`[data-mode="${mode}"] span`).textContent}</p>
-            <div class="btn-row" style="justify-content:flex-start;margin-top:1.4rem">
-              <button class="btn" type="button" data-a-start>Start quiz</button>
-            </div>
-          </div>`);
-      }
-
-      document.querySelectorAll("[data-mode]").forEach((b) => b.addEventListener("click", () => {
-        mode = b.dataset.mode; mixed = false;
-        document.querySelectorAll("[data-mode]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
-        document.querySelector("[data-mix]").setAttribute("aria-pressed", "false");
-        intro();
-        document.getElementById("play").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
-      }));
-      document.querySelectorAll("[data-count]").forEach((b) => b.addEventListener("click", () => {
-        count = +b.dataset.count;
-        document.querySelectorAll("[data-count]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
-        intro();
-      }));
-      document.querySelector("[data-mix]").addEventListener("click", (e) => {
-        mixed = !mixed;
-        e.currentTarget.setAttribute("aria-pressed", String(mixed));
-        document.querySelectorAll("[data-mode]").forEach((x) => x.setAttribute("aria-pressed", String(!mixed && x.dataset.mode === mode)));
-        intro();
-      });
-      intro();
-      YorkScramble(document.getElementById("scramble"));
-      YorkMatch(document.getElementById("match"));
-    })();
-  </script>
+  <script src="js/components.js?v=20261212-12"></script>
+  <script src="js/quiz.js?v=20261210-1"></script>
+  <script src="js/main.js?v=20261212-3"></script>
+  <script src="js/words.js?v=20261210-3"></script>
+  <script src="js/path.js?v=20261210-3"></script>
+  <script src="js/motion.js?v=20261210-2"></script>
+  <script src="js/pages/learning.js?v=1"></script>
 </body>
 </html>

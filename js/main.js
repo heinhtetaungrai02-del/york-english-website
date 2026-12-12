@@ -28,12 +28,14 @@
       c.correct += entry.correct || 0; c.total += entry.total || 0; c.games += 1;
       d.cats[entry.cat] = c;
       d.best[entry.cat] = Math.max(d.best[entry.cat] || 0, entry.points || 0);
-      // the student's own date, so days (and the streak on today.html) change at their midnight
-      const n = new Date(), today = `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, "0")}-${String(n.getDate()).padStart(2, "0")}`;
+      const now = new Date(); /* the learner's own local day, not UTC */
+      const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
       if (!d.days.includes(today)) d.days.push(today);
       d.log.unshift({ cat: entry.cat, label: entry.label, correct: entry.correct, total: entry.total, points: entry.points, at: Date.now() });
       d.log = d.log.slice(0, 20);
       Progress.save(d);
+      /* lets the learning path (js/path.js) tick off today's plan straight away */
+      try { window.dispatchEvent(new CustomEvent("york-progress", { detail: entry })); } catch (e) {}
       return d;
     },
     reset() { try { localStorage.removeItem(KEY); } catch (e) {} }
@@ -152,6 +154,17 @@
       });
     });
   });
+  /* Open the question a link points to (help.html#enquiry, faq.html#fees), used by the site search */
+  const openFromHash = () => {
+    let id = "";
+    try { id = decodeURIComponent(location.hash.slice(1)); } catch (e) { return; }
+    const item = id && document.getElementById(id);
+    if (!item || !item.classList.contains("acc-item")) return;
+    if (!item.classList.contains("is-open")) $(".acc-btn", item).click();
+    requestAnimationFrame(() => item.scrollIntoView({ block: "start", behavior: reduceMotion ? "auto" : "smooth" }));
+  };
+  openFromHash();
+  window.addEventListener("hashchange", openFromHash);
 
   /* ---------- Programme cards: expand details + level filter ---------- */
   $$("[data-prog-toggle]").forEach((btn) => {
@@ -304,7 +317,6 @@
     const rules = {
       name: (v) => v.trim().length >= 2 || "Please enter your full name.",
       email: (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) || "Please enter a valid email address.",
-      phone: (v) => !v.trim() || /^[+\d][\d\s\-()]{6,}$/.test(v.trim()) || "Please enter a valid phone number.",
       programme: (v) => !!v || "Please choose a programme or topic.",
       message: (v) => v.trim().length >= 10 || "Please tell us a little more (at least 10 characters).",
       consent: (_, el) => el.checked || "Please confirm we may contact you."
@@ -357,7 +369,7 @@
       }
       const subject = `Enquiry: ${data.programme} — ${data.name}`;
       const lines = [
-        `Name: ${data.name}`, `Email: ${data.email}`, `Phone: ${data.phone || "-"}`,
+        `Name: ${data.name}`, `Email: ${data.email}`,
         `Location: ${data.location || "-"}`, `Programme / topic: ${data.programme}`,
         `Current level: ${data.level || "Not sure"}`, `Preferred contact: ${data.contact_pref || "Email"}`, "", data.message
       ];
@@ -367,4 +379,342 @@
       show("ok", `<strong>Almost done.</strong> Your email app should open with your enquiry ready to send. If it doesn't, email us at <a href="mailto:${window.YORK_SITE.email}">${window.YORK_SITE.email}</a>.`);
     });
   }
+
+  /* ---------- Student reviews: the spacecraft ----------
+     Each review arrives as a transmission: the student's alien flies in
+     in their saucer, the name decodes and the message scans onto the
+     ship's screen. ◀ ▶ (or the arrow keys) move between transmissions,
+     🚀 Warp jumps to a random one through hyperspace. Built from the
+     review cards, which stay as the plain list ("Read all as a list"). */
+  const wall = document.querySelector(".review-wall");
+  const more = wall && wall.querySelector(".review-more");
+  const ship = wall && wall.querySelector("[data-ship]");
+  const total = wall ? wall.querySelectorAll(".review-card").length : 0;
+  if (more) more.addEventListener("click", () => {
+    if (!ship) {   // no spacecraft: the old "show all" behaviour
+      wall.classList.add("is-open"); more.setAttribute("aria-expanded", "true"); return;
+    }
+    const open = !wall.classList.contains("is-open");
+    wall.classList.toggle("is-open", open);
+    more.setAttribute("aria-expanded", String(open));
+    more.textContent = open ? "Hide the list" : `Read all ${total} reviews as a list`;
+  });
+  if (ship) {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const T = [...wall.querySelectorAll(".review-card")].map((c) => ({
+      name: c.querySelector("figcaption strong").textContent,
+      course: (c.querySelector("figcaption small") || {}).textContent || "",
+      html: c.querySelector("blockquote").innerHTML,
+      translated: !!c.querySelector(".review-card__tag"),
+      proof: (c.querySelector(".review-proof code") || {}).textContent || "",
+      color: c.style.getPropertyValue("--c") || "var(--red)",
+      avatar: c.querySelector(".review-card__avatar").innerHTML,
+    }));
+    wall.classList.add("has-ship");
+    more.textContent = `Read all ${total} reviews as a list`;
+    ship.innerHTML = `
+      <div class="ship-window">
+        <canvas class="ship-stars" aria-hidden="true"></canvas>
+        <div class="ship-planet" aria-hidden="true"></div>
+        <div class="ship-ufo" aria-hidden="true">
+          <div class="ship-dome"><span class="ship-pilot"></span></div>
+          <svg class="ship-saucer" viewBox="0 0 160 52"><ellipse cx="80" cy="22" rx="78" ry="20" fill="#C9D3E0"/><ellipse cx="80" cy="18" rx="78" ry="14" fill="#E9EEF4"/><ellipse cx="80" cy="32" rx="44" ry="9" fill="#8FA3BF"/>
+            <g class="ship-lights"><circle cx="22" cy="24" r="4.5" fill="#FFC845"/><circle cx="50" cy="29" r="4.5" fill="#FF5D73"/><circle cx="80" cy="31" r="4.5" fill="#7FE3C4"/><circle cx="110" cy="29" r="4.5" fill="#3D8BFF"/><circle cx="138" cy="24" r="4.5" fill="#FFC845"/></g></svg>
+          <div class="ship-beam"></div>
+        </div>
+        <div class="ship-hud" aria-hidden="true"><span class="ship-rec">● LIVE</span><span class="ship-coords"></span></div>
+      </div>
+      <div class="ship-console">
+        <div class="ship-screen" tabindex="0" aria-live="polite" aria-label="Student review">
+          <p class="ship-label"><span class="ship-signal" aria-hidden="true"><i></i><i></i><i></i><i></i></span> Incoming transmission <span class="ship-num"></span></p>
+          <p class="ship-from"><span class="ship-from-av" aria-hidden="true"></span><span><strong class="ship-name"></strong><small class="ship-course"></small></span></p>
+          <blockquote class="ship-text"></blockquote>
+          <p class="ship-foot"><span class="ship-proof"></span><span class="review-card__tag ship-tag" hidden>Translated from Burmese</span></p>
+        </div>
+        <div class="ship-controls">
+          <button class="ship-btn" type="button" data-go="-1" aria-label="Previous review">◀</button>
+          <button class="ship-btn ship-warp" type="button" data-go="warp">🚀 Warp</button>
+          <button class="ship-btn" type="button" data-go="1" aria-label="Next review">▶</button>
+        </div>
+        <div class="ship-crew" aria-label="Choose a student">${T.map((t, i) => `<button class="ship-crew-btn" type="button" data-i="${i}" style="--c:${t.color}" aria-label="Read ${t.name}'s review${T.filter((x) => x.name === t.name).length > 1 ? ` (${T.slice(0, i + 1).filter((x) => x.name === t.name).length})` : ""}">${t.avatar}</button>`).join("")}</div>
+      </div>`;
+    ship.hidden = false;
+    const $ = (s) => ship.querySelector(s);
+    const crew = [...ship.querySelectorAll(".ship-crew-btn")];
+    const ufo = $(".ship-ufo"), screen = $(".ship-screen");
+
+    /* starfield on a canvas, with a hyperspace warp */
+    const cv = $(".ship-stars"), cx = cv.getContext("2d");
+    let W = 0, H = 0, stars = [], speed = 0.6, target = 0.6, raf = 0, visible = true;
+    function size() {
+      const r = cv.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = cv.width = Math.round(r.width * dpr); H = cv.height = Math.round(r.height * dpr);
+      stars = Array.from({ length: Math.round(W * H / 2600) }, () => ({ x: (Math.random() - .5) * W, y: (Math.random() - .5) * H, z: Math.random() * W }));
+      if (reduce) draw();
+    }
+    function draw() {
+      speed += (target - speed) * 0.08;
+      cx.fillStyle = speed > 3 ? "rgba(4,16,39,.35)" : "#041027"; cx.fillRect(0, 0, W, H);
+      for (const s of stars) {
+        const pz = s.z; s.z -= speed * (W / 400);
+        if (s.z < 1) { s.x = (Math.random() - .5) * W; s.y = (Math.random() - .5) * H; s.z = W; continue; }
+        const k = W / 2 / s.z, x = W / 2 + s.x * k, y = H / 2 + s.y * k;
+        const pk = W / 2 / pz, px = W / 2 + s.x * pk, py = H / 2 + s.y * pk;
+        const b = Math.min(1, 1.4 - s.z / W);
+        cx.strokeStyle = `rgba(207,224,255,${b})`; cx.lineWidth = Math.max(1, 2.2 * (1 - s.z / W));
+        cx.beginPath(); cx.moveTo(px, py); cx.lineTo(x + (speed < 1.5 ? 0.6 : 0), y); cx.stroke();
+      }
+      if (!reduce && visible) raf = requestAnimationFrame(draw);
+    }
+    size(); window.addEventListener("resize", size);
+    if ("IntersectionObserver" in window) new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting; cancelAnimationFrame(raf); if (visible && !reduce) raf = requestAnimationFrame(draw);
+    }).observe(ship);
+    else if (!reduce) raf = requestAnimationFrame(draw);
+
+    /* the name decodes from alien symbols */
+    const GLYPHS = "⌖⟁⋔⍜⎔⏃⟟⋉⍀⌰☍⏚△◇";
+    let decodeT = 0;
+    function decode(el, text) {
+      clearInterval(decodeT);
+      if (reduce) { el.textContent = text; return; }
+      let n = 0;
+      decodeT = setInterval(() => {
+        n += 0.5;
+        el.textContent = [...text].map((ch, i) => (i < n ? ch : GLYPHS[Math.floor(Math.random() * GLYPHS.length)])).join("");
+        if (n >= text.length) clearInterval(decodeT);
+      }, 40);
+    }
+
+    let cur = -1;
+    function show(i) {
+      cur = (i + T.length) % T.length;
+      const t = T[cur];
+      ship.style.setProperty("--c", t.color);
+      $(".ship-num").textContent = `${String(cur + 1).padStart(2, "0")} / ${T.length}`;
+      $(".ship-pilot").innerHTML = t.avatar; $(".ship-from-av").innerHTML = t.avatar;
+      decode($(".ship-name"), t.name);
+      $(".ship-course").textContent = t.course;
+      $(".ship-text").innerHTML = t.html;
+      $(".ship-proof").innerHTML = t.proof ? `<span aria-hidden="true">🛰️</span> Signal verified · Proof ID <code>${t.proof}</code>` : "";
+      $(".ship-tag").hidden = !t.translated;
+      $(".ship-coords").textContent = `SECTOR ${String.fromCharCode(65 + (cur % 26))}-${(cur * 37 + 11) % 97}`;
+      crew.forEach((b, k) => { const on = k === cur; b.classList.toggle("is-on", on); b.setAttribute("aria-pressed", String(on)); });
+      [ufo, screen].forEach((el) => { el.classList.remove("is-in"); void el.offsetWidth; el.classList.add("is-in"); });
+      const on = crew[cur];
+      if (on) on.scrollIntoView({ block: "nearest", inline: "center", behavior: reduce ? "auto" : "smooth" });
+    }
+    function warp(to) {
+      if (reduce) { show(to); return; }
+      target = 45; ship.classList.add("is-warping");
+      setTimeout(() => { target = 0.6; ship.classList.remove("is-warping"); show(to); }, 650);
+    }
+    ship.querySelector(".ship-controls").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-go]"); if (!b) return;
+      if (b.dataset.go === "warp") { let r; do { r = Math.floor(Math.random() * T.length); } while (r === cur && T.length > 1); warp(r); }
+      else show(cur + +b.dataset.go);
+    });
+    crew.forEach((b) => b.addEventListener("click", () => warp(+b.dataset.i)));
+    ship.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); show(cur + (e.key === "ArrowRight" ? 1 : -1)); }
+    });
+    // swipe on the screen to move between transmissions
+    let sx = null;
+    screen.addEventListener("touchstart", (e) => { sx = e.touches[0].clientX; }, { passive: true });
+    screen.addEventListener("touchend", (e) => {
+      if (sx === null) return; const dx = e.changedTouches[0].clientX - sx; sx = null;
+      if (Math.abs(dx) > 50) show(cur + (dx < 0 ? 1 : -1));
+    });
+    show(0);
+  }
+
+  /* ---------- Likes and comments on student reviews ----------
+     Saved in Supabase (see supabase/review-comments-and-likes.sql).
+     Switched on by SITE.reviewsDb in js/components.js; hidden while it is empty.
+     Each browser gets a random device code so it can like a review once. */
+  (function () {
+    const db = (window.YORK_SITE || {}).reviewsDb || {};
+    const cards = document.querySelectorAll(".review-card[data-review]");
+    if (!cards.length) return;
+    window.YorkReviews = { start };
+    if (db.url && db.key) start(db);
+
+    function start(cfg) {
+      const store = {
+        get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+        set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } },
+      };
+      let device = store.get("york-device", null);
+      if (!device) {
+        device = window.crypto && crypto.randomUUID ? crypto.randomUUID()
+          : "10000000-1000-4000-8000-100000000000".replace(/[018]/g, (c) => (c ^ Math.random() * 16 >> c / 4).toString(16));
+        store.set("york-device", device);
+      }
+      const liked = new Set(store.get("york-liked", []));
+      const rpc = (fn, body) => fetch(`${cfg.url.replace(/\/$/, "")}/rest/v1/rpc/${fn}`, {
+        method: "POST",
+        headers: { apikey: cfg.key, Authorization: `Bearer ${cfg.key}`, "Content-Type": "application/json" },
+        body: JSON.stringify(body || {}),
+      }).then(async (r) => {
+        const data = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(data.message || "Something went wrong.");
+        return data;
+      });
+      const ago = (iso) => {
+        const s = (Date.now() - new Date(iso)) / 1000, rtf = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
+        for (const [u, n] of [["year", 31536000], ["month", 2592000], ["week", 604800], ["day", 86400], ["hour", 3600], ["minute", 60]])
+          if (s >= n) return rtf.format(-Math.floor(s / n), u);
+        return "just now";
+      };
+      const CARD = {};
+      cards.forEach((card) => {
+        const id = card.dataset.review, name = card.querySelector("figcaption strong").textContent;
+        const bar = document.createElement("div");
+        bar.className = "review-actions";
+        bar.innerHTML = `
+          <button class="ra-like" type="button" aria-pressed="false"><span class="ra-heart" aria-hidden="true"></span><span class="ra-n">0</span><span class="sr-only"> likes. Like ${name}'s review</span></button>
+          <button class="ra-com" type="button" aria-expanded="false" aria-controls="rc-${id}"><span aria-hidden="true">💬</span> <span class="ra-n">0</span> <span class="ra-label">comments</span></button>`;
+        const box = document.createElement("div");
+        box.className = "review-comments"; box.id = `rc-${id}`; box.hidden = true;
+        box.innerHTML = `
+          <ul class="rc-list"></ul>
+          <p class="rc-empty">No comments yet. Say something kind to ${name}!</p>
+          <form class="rc-form" novalidate>
+            <label class="sr-only" for="rcn-${id}">Your nickname</label>
+            <input id="rcn-${id}" name="name" maxlength="30" autocomplete="nickname" placeholder="Your nickname" required>
+            <label class="sr-only" for="rcb-${id}">Your comment</label>
+            <textarea id="rcb-${id}" name="body" maxlength="500" rows="2" placeholder="Write a kind comment…" required></textarea>
+            <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+            <div class="rc-row"><small>Comments are public. Please don't share personal details.</small><button class="btn rc-post" type="submit">Post</button></div>
+            <p class="rc-status" role="status" aria-live="polite"></p>
+          </form>`;
+        card.append(bar, box);
+        const nameIn = box.querySelector("[name=name]");
+        nameIn.value = store.get("york-comment-name", "");
+        CARD[id] = { card, bar, box, list: box.querySelector(".rc-list"), likes: 0, comments: [] };
+
+        const likeBtn = bar.querySelector(".ra-like");
+        likeBtn.addEventListener("click", async () => {
+          const c = CARD[id], was = liked.has(id);
+          setLike(id, !was, c.likes + (was ? -1 : 1));
+          likeBtn.classList.remove("is-pop"); void likeBtn.offsetWidth; if (!was) likeBtn.classList.add("is-pop");
+          try {
+            const r = await rpc("toggle_review_like", { p_review: id, p_device: device });
+            setLike(id, r.liked, r.count);
+          } catch (e) { setLike(id, was, c.likes + (was ? 1 : -1)); }
+        });
+        const comBtn = bar.querySelector(".ra-com");
+        comBtn.addEventListener("click", () => {
+          const open = box.hidden;
+          box.hidden = !open; comBtn.setAttribute("aria-expanded", String(open));
+          if (open && !nameIn.value) nameIn.focus(); else if (open) box.querySelector("textarea").focus();
+        });
+        box.querySelector(".rc-form").addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const f = e.currentTarget, st = f.querySelector(".rc-status"), btn = f.querySelector(".rc-post");
+          if (f.website.value) return;                                  // bots fill the hidden box
+          const n = f.name.value.trim(), b = f.body.value.trim();
+          if (!n || !b) { st.textContent = "Please add your nickname and a comment."; st.className = "rc-status is-bad"; return; }
+          btn.disabled = true; st.textContent = "Posting…"; st.className = "rc-status";
+          try {
+            const row = await rpc("add_review_comment", { p_review: id, p_name: n, p_body: b, p_device: device });
+            store.set("york-comment-name", n);
+            CARD[id].comments.push(row); renderComments(id);
+            f.body.value = ""; st.textContent = "Thank you! Your comment is posted."; st.className = "rc-status is-ok";
+          } catch (err) {
+            st.textContent = /wait/i.test(err.message) ? err.message : "Sorry, your comment couldn't be posted. Please try again.";
+            st.className = "rc-status is-bad";
+          }
+          btn.disabled = false;
+        });
+      });
+
+      function setLike(id, on, count) {
+        const c = CARD[id]; c.likes = Math.max(0, count);
+        on ? liked.add(id) : liked.delete(id); store.set("york-liked", [...liked]);
+        const b = c.bar.querySelector(".ra-like");
+        b.classList.toggle("is-on", on); b.setAttribute("aria-pressed", String(on));
+        b.querySelector(".ra-n").textContent = c.likes;
+      }
+      function renderComments(id) {
+        const c = CARD[id];
+        c.list.innerHTML = "";
+        c.comments.forEach((row) => {
+          const li = document.createElement("li");
+          const av = document.createElement("span"); av.className = "rc-av"; av.textContent = (row.name || "?").trim().charAt(0).toUpperCase(); av.setAttribute("aria-hidden", "true");
+          const wrap = document.createElement("div");
+          const head = document.createElement("p"); head.className = "rc-head";
+          const who = document.createElement("strong"); who.textContent = row.name;
+          const when = document.createElement("time"); when.dateTime = row.created_at; when.textContent = ago(row.created_at);
+          head.append(who, " · ", when);
+          const body = document.createElement("p"); body.className = "rc-body"; body.textContent = row.body;
+          wrap.append(head, body); li.append(av, wrap); c.list.append(li);
+        });
+        c.box.querySelector(".rc-empty").hidden = c.comments.length > 0;
+        c.bar.querySelector(".ra-com .ra-n").textContent = c.comments.length;
+        c.bar.querySelector(".ra-label").textContent = c.comments.length === 1 ? "comment" : "comments";
+      }
+
+      document.documentElement.classList.add("has-review-db");
+      Object.keys(CARD).forEach((id) => { setLike(id, liked.has(id), 0); renderComments(id); });
+      const load = () => rpc("review_feed").then((feed) => {
+        Object.values(CARD).forEach((c) => { c.comments = []; });
+        (feed.comments || []).forEach((row) => { if (CARD[row.review_id]) CARD[row.review_id].comments.push(row); });
+        Object.keys(CARD).forEach((id) => { setLike(id, liked.has(id), (feed.likes || {})[id] || 0); renderComments(id); });
+      }).catch(() => document.documentElement.classList.remove("has-review-db"));
+      const wall = document.querySelector(".review-wall");
+      if ("IntersectionObserver" in window && wall) {
+        const io = new IntersectionObserver(([en]) => { if (en.isIntersecting) { io.disconnect(); load(); } }, { rootMargin: "400px" });
+        io.observe(wall);
+      } else load();
+    }
+  })();
+
+  /* A Proof ID opens "How we check reviews" */
+  document.querySelectorAll('a[href="#review-check"]').forEach((a) => a.addEventListener("click", () => {
+    const d = document.getElementById("review-check");
+    if (d) d.open = true;
+  }));
+
+  /* ---------- Check a review proof (Help Centre #check-proof) ----------
+     Works out the SHA-256 fingerprint of a chosen file inside the browser
+     (nothing is uploaded) and looks it up in review-proofs.json. */
+  document.querySelectorAll("[data-proof-check]").forEach((box) => {
+    const input = box.querySelector("input[type=file]"), drop = box.querySelector(".proof-drop"), out = box.querySelector(".proof-result");
+    let record = null;
+    // review-proofs.json is timestamped, so its ids stay as they are; this turns each id into the student's real name
+    const NAMES = {
+      "zyrra": "Dabria", "kepler-x": "Kant KawHaling", "lumora-1": "Lin Phyu Phyu Thaw (1)", "lumora-2": "Lin Phyu Phyu Thaw (2)",
+      "dazzra": "Nang Thandar Linn", "nebbix": "Eaindra", "aelyx": "Ei KhaingAmt", "kryx": "Estella Emma", "vexalia": "Zun Phyu Phyo",
+      "quorra": "Kavita", "orrin-7": "Myint Myat Hmuu Thar", "pixxel": "Ngwe Yu May", "lyxi": "Su Lei Lei Naing",
+      "thraxon": "Htoo Myat Naung", "solara": "Nan Nan", "jovrin": "Lai Ým Oo", "zorvak": "Bhone Pyae Naing"
+    };
+    const nice = (id) => NAMES[id] || id;
+    async function check(file) {
+      if (!file) return;
+      out.className = "proof-result is-busy"; out.innerHTML = `<span class="proof-spin" aria-hidden="true"></span> Scanning ${file.name}…`;
+      try {
+        if (!window.crypto || !crypto.subtle) throw new Error("This browser can't make fingerprints. Please try Chrome, Safari or Edge.");
+        const [buf, rec] = await Promise.all([file.arrayBuffer(), record || fetch("review-proofs.json", { cache: "no-cache" }).then((r) => r.json())]);
+        record = rec;
+        const hex = [...new Uint8Array(await crypto.subtle.digest("SHA-256", buf))].map((b) => b.toString(16).padStart(2, "0")).join("");
+        const hits = rec.reviews.filter((r) => r.sha256 === hex);
+        await new Promise((r) => setTimeout(r, 700));   // a moment for the scan animation
+        if (hits.length) {
+          out.className = "proof-result is-ok";
+          out.innerHTML = `<span class="proof-seal" aria-hidden="true">✓</span><div><strong>It's a match! 🎉</strong> This is the original of ${hits.map((h) => `<b>${nice(h.id)}</b>'s review`).join(" and ")}.<small>Proof ID ${hits[0].proof_id.replace(/(.{4})(?=.)/g, "$1 ")} · ${hits[0].source} · checked ${hits[0].checked}</small><code>${hex}</code></div>`;
+        } else {
+          out.className = "proof-result is-bad";
+          out.innerHTML = `<span class="proof-seal" aria-hidden="true">✕</span><div><strong>No match, sorry.</strong> This file isn't one of our originals. Please use the exact file we sent you: re-saving, cropping or sending a picture through Messenger changes its fingerprint.<code>${hex}</code></div>`;
+        }
+      } catch (e) {
+        out.className = "proof-result is-bad";
+        out.textContent = e.message || "Sorry, something went wrong. Please try again.";
+      }
+    }
+    input.addEventListener("change", () => check(input.files[0]));
+    ["dragenter", "dragover"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add("is-over"); }));
+    ["dragleave", "drop"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove("is-over"); }));
+    drop.addEventListener("drop", (e) => check(e.dataTransfer.files[0]));
+  });
 })();

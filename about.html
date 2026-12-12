@@ -2,16 +2,19 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <!-- Security: only this site, Supabase, Formspree and Google Analytics may run or connect. Keep in step with the list in README ("Security"). -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-qOhFsq0QMV2REqNwk5hGH5bZE9SkX6gt6yeyKdYPv+U=' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://rtxpdgqqhhicylzfoisu.supabase.co https://*.google-analytics.com https://*.googletagmanager.com; font-src 'self'; connect-src 'self' https://rtxpdgqqhhicylzfoisu.supabase.co https://formspree.io https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; media-src 'self' data: blob:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>About Us — YORK ENGLISH</title>
   <meta name="description" content="Our story, mission, vision, educational philosophy and core values. At YORK ENGLISH, education is more than what you know. It is also who you become.">
   <meta name="theme-color" content="#071B3A">
-  <link rel="canonical" href="https://www.yorkedu.study/about.html">
+  <link rel="canonical" href="https://www.yorkedu.study/about">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="YORK ENGLISH">
   <meta property="og:title" content="About Us — YORK ENGLISH">
   <meta property="og:description" content="Our story, mission, vision, educational philosophy and core values. At YORK ENGLISH, education is more than what you know. It is also who you become.">
-  <meta property="og:url" content="https://www.yorkedu.study/about.html">
+  <meta property="og:url" content="https://www.yorkedu.study/about">
   <meta property="og:image" content="https://www.yorkedu.study/assets/img/og-image.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -30,7 +33,7 @@
   <link rel="preload" href="assets/fonts/bebas-neue-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=20261212-1">
+  <link rel="stylesheet" href="css/style.css?v=20261212-4">
   <script>document.documentElement.classList.add("js")</script>
 </head>
 <body data-page="about">
@@ -42,9 +45,9 @@
     <section class="page-hero" aria-labelledby="page-title">
       <div class="ghost" aria-hidden="true">YORK</div>
       <img class="lion-mark" src="assets/img/lion-white.svg" alt="" aria-hidden="true">
-      <div class="wrap">
+      <div class="wrap page-hero-grid">
         <div>
-          <p class="crumb reveal"><a href="index.html">Home</a> / About us</p>
+          <p class="crumb reveal"><a href="/">Home</a> / About us</p>
           <h1 id="page-title" class="display">
             <span class="reveal-line"><span>About</span></span>
             <span class="reveal-line" style="--d:.08s"><span>YORK <span class="text-red">English</span></span></span>
@@ -99,7 +102,7 @@
     </section>
 
     <!-- ============ EDUCATIONAL PHILOSOPHY ============ -->
-    <section class="section section--navy" id="philosophy" aria-labelledby="phil-title" style="overflow:hidden">
+    <section class="section section--red" id="philosophy" aria-labelledby="phil-title" style="overflow:hidden" data-wm="lion:bottom-right">
       <div class="ghost" style="top:4%;right:-4%" aria-hidden="true">THINK</div>
       <div class="wrap" style="position:relative;z-index:1">
         <div class="sec-head">
@@ -171,7 +174,7 @@
     </section>
 
     <!-- ============ THE YORK PROMISE ============ -->
-    <section class="section section--grey promise" id="promise" aria-labelledby="promise-title">
+    <section class="section section--grey promise" id="promise" aria-labelledby="promise-title" data-wm="lion:left">
       <img class="lion-mark" src="assets/img/lion-navy.svg" alt="" aria-hidden="true" style="right:-8%;top:10%;width:min(620px,80vw);opacity:.05">
       <div class="wrap split" style="position:relative;z-index:1;align-items:start">
         <div>
@@ -193,7 +196,7 @@
     </section>
 
     <!-- ============ TEACHING PROMISE ============ -->
-    <section class="section" id="teaching" aria-label="Our teaching promise">
+    <section class="section" id="teaching" aria-label="Our teaching promise" data-wm="lion:right">
       <div class="wrap">
         <!-- Teaching promise -->
         <div class="trust reveal" style="margin-top:0">
@@ -225,7 +228,8 @@
             </li>
           </ul>
           <p class="trust-close">We're fully confident in the quality and patience of our teaching. <strong>We trust our teachers, and we hope you'll trust us too.</strong></p>
-          <a class="btn btn--white trust-btn" href="instructors.html">How we choose our instructors <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          <p class="trust-close">See how our work lines up with ESG and the UN goal for quality education: <a href="esg" style="color:inherit;font-weight:700;text-decoration:underline">our ESG commitments</a>.</p>
+          <a class="btn btn--white trust-btn" href="instructors">How we choose our instructors <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
         </div>
       </div>
     </section>
@@ -234,8 +238,8 @@
   </main>
 
   <footer id="site-footer"></footer>
-  <script src="js/components.js?v=20261212-1"></script>
-  <script src="js/main.js?v=20261212-1"></script>
-  <script src="js/motion.js"></script>
+  <script src="js/components.js?v=20261212-12"></script>
+  <script src="js/main.js?v=20261212-3"></script>
+  <script src="js/motion.js?v=20261210-2"></script>
 </body>
 </html>

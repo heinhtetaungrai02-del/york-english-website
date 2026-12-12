@@ -2,6 +2,9 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <!-- Security: only this site, Supabase, Formspree and Google Analytics may run or connect. Keep in step with the list in README ("Security"). -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-qOhFsq0QMV2REqNwk5hGH5bZE9SkX6gt6yeyKdYPv+U=' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://rtxpdgqqhhicylzfoisu.supabase.co https://*.google-analytics.com https://*.googletagmanager.com; font-src 'self'; connect-src 'self' https://rtxpdgqqhhicylzfoisu.supabase.co https://formspree.io https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; media-src 'self' data: blob:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>YORK ENGLISH — Connect with the World. Grow Beyond Borders.</title>
   <meta name="description" content="YORK ENGLISH offers structured English programmes for every level, from young learners to IELTS, academic and business English, in Myanmar and Singapore.">
@@ -30,7 +33,7 @@
   <link rel="preload" href="assets/fonts/bebas-neue-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=20261212-1">
+  <link rel="stylesheet" href="css/style.css?v=20261212-4">
   <script>document.documentElement.classList.add("js")</script>
 </head>
 <body data-page="home">
@@ -41,6 +44,7 @@
     <!-- ============ HERO ============ -->
     <section class="hero" aria-labelledby="hero-title">
       <img class="petals" src="assets/img/petals.svg" alt="" aria-hidden="true">
+      <img class="lion-mark" src="assets/img/lion-white.svg" alt="" aria-hidden="true">
       <div class="wrap">
         <div class="hero-grid">
           <div>
@@ -52,121 +56,15 @@
             </h1>
             <p class="lead reveal" style="--d:.3s">Structured English programmes for every level, designed to help you communicate clearly, think independently and engage confidently with the world.</p>
             <div class="btn-row reveal" style="--d:.38s">
-              <a class="btn" href="programmes.html">Explore our programmes <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-              <a class="btn btn--ghost" href="about.html">Discover YORK ENGLISH</a>
+              <a class="btn" href="programmes">Explore our programmes <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+              <a class="btn btn--ghost" href="about">Discover YORK ENGLISH</a>
             </div>
             <ul class="hero-points reveal" style="--d:.45s" aria-label="Highlights">
               <li style="--c:#2F6FEB">Programmes from A1 to C1</li>
-              <li style="--c:#0FA394">Interactive learning</li>
-              <li style="--c:#E50920">Myanmar &amp; Singapore</li>
+              <li style="--c:#E50920">Live online classes</li>
             </ul>
           </div>
 
-          <!-- Original illustration: a small world of languages -->
-          <div class="hero-art reveal" style="--d:.15s">
-            <svg viewBox="0 0 600 600" role="img" aria-labelledby="hero-art-t">
-              <title id="hero-art-t">Illustration of a small globe with cities, an open book, a paper plane and greetings in different languages</title>
-              <defs>
-                <linearGradient id="ocean" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4A95FF"/><stop offset="1" stop-color="#1D4FD1"/></linearGradient>
-                <clipPath id="globe-clip"><circle cx="300" cy="330" r="170"/></clipPath>
-              </defs>
-              <!-- backdrop -->
-              <circle cx="300" cy="320" r="262" fill="#E9EEF4"/>
-              <circle cx="300" cy="320" r="214" fill="#F4F7FB"/>
-              <!-- stars -->
-              <g fill="#071B3A">
-                <circle class="twinkle" cx="120" cy="96" r="4"/>
-                <circle class="twinkle float-d1" cx="520" cy="300" r="3"/>
-                <circle class="twinkle float-d2" cx="70" cy="300" r="3"/>
-                <circle class="twinkle float-d3" cx="470" cy="560" r="4"/>
-              </g>
-              <path class="twinkle" d="M538 176l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" fill="#FFC845"/>
-              <path class="twinkle float-d2" d="M86 440l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#E50920"/>
-
-              <!-- orbit (back) -->
-              <ellipse cx="300" cy="330" rx="262" ry="74" fill="none" stroke="#C9D3E0" stroke-width="2" stroke-dasharray="3 9" transform="rotate(-14 300 330)"/>
-
-              <!-- city on the globe -->
-              <g>
-                <g transform="rotate(-52 300 330)"><rect x="298" y="140" width="4" height="26" fill="#0FA394"/><circle cx="300" cy="136" r="14" fill="#12B5A6"/></g>
-                <g transform="rotate(-32 300 330)">
-                  <rect x="282" y="150" width="36" height="18" rx="2" fill="#E59A00"/>
-                  <path d="M287 152C287 130 296 118 300 100C304 118 313 130 313 152Z" fill="#FFC845"/>
-                  <rect x="298.5" y="80" width="3" height="22" fill="#FFC845"/><circle cx="300" cy="78" r="3.5" fill="#FFC845"/>
-                </g>
-                <g transform="rotate(-12 300 330)">
-                  <rect x="280" y="100" width="20" height="68" fill="#0D2a55"/><path d="M280 100l10-14 10 14z" fill="#0D2a55"/>
-                  <rect x="302" y="120" width="18" height="48" fill="#16386b"/>
-                  <g fill="#7FB4FF" opacity=".8"><rect x="285" y="110" width="4" height="6"/><rect x="292" y="110" width="4" height="6"/><rect x="285" y="124" width="4" height="6"/><rect x="292" y="124" width="4" height="6"/><rect x="285" y="138" width="4" height="6"/><rect x="306" y="128" width="4" height="6"/><rect x="313" y="128" width="4" height="6"/><rect x="306" y="142" width="4" height="6"/></g>
-                </g>
-                <g transform="rotate(9 300 330)">
-                  <rect x="282" y="138" width="36" height="30" fill="#FF6B5A"/>
-                  <path d="M282 138a18 18 0 0 1 36 0z" fill="#FF8E80"/><rect x="299" y="110" width="2" height="12" fill="#FF8E80"/>
-                  <g fill="#fff" opacity=".55"><rect x="287" y="146" width="4" height="18"/><rect x="298" y="146" width="4" height="18"/><rect x="309" y="146" width="4" height="18"/></g>
-                </g>
-                <g transform="rotate(29 300 330)">
-                  <path d="M284 168h32l-3-14h-26z" fill="#B80619"/><path d="M278 156h44l-22-10z" fill="#E50920"/>
-                  <path d="M287 146h26l-2-10h-22z" fill="#B80619"/><path d="M282 138h36l-18-9z" fill="#E50920"/>
-                  <path d="M291 129h18l-9-16z" fill="#E50920"/>
-                </g>
-                <g transform="rotate(50 300 330)"><circle cx="300" cy="134" r="22" fill="none" stroke="#7B5CFF" stroke-width="3"/><path d="M300 112v44M278 134h44M284 118l32 32M316 118l-32 32" stroke="#7B5CFF" stroke-width="1.5"/><path d="M292 168l8-34 8 34z" fill="#7B5CFF"/></g>
-                <g transform="rotate(66 300 330)"><rect x="298" y="146" width="4" height="20" fill="#0FA394"/><circle cx="300" cy="142" r="11" fill="#7FE3C4"/></g>
-              </g>
-
-              <!-- globe -->
-              <circle cx="300" cy="330" r="170" fill="url(#ocean)"/>
-              <g clip-path="url(#globe-clip)">
-                <path d="M170 240c40-30 90-20 110 10s-10 50-40 54-40 40-10 70c20 20 10 60-30 60-50-10-90-70-80-130 4-30 26-50 50-64z" fill="#12B5A6"/>
-                <path d="M300 200c40-6 90 10 110 40s0 40-30 40-30 30-60 24-40-40-40-60 4-40 20-44z" fill="#7FE3C4"/>
-                <path d="M360 330c30-10 70 0 90 30s0 70-30 90-60 30-70 0 20-40 0-60-20-50 10-60z" fill="#12B5A6"/>
-                <path d="M250 440c20-6 50 0 60 20s-10 40-40 40-40-20-40-34 10-22 20-26z" fill="#7FE3C4"/>
-                <g fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="2"><ellipse cx="300" cy="330" rx="170" ry="50"/><ellipse cx="300" cy="330" rx="70" ry="170"/><path d="M130 330h340"/></g>
-                <circle cx="356" cy="380" r="190" fill="#071B3A" opacity=".22"/>
-              </g>
-              <path d="M188 238a150 150 0 0 1 80-56" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="7" stroke-linecap="round"/>
-
-              <!-- map pin -->
-              <g class="float float-d1"><path d="M378 256c0-14 11-24 24-24s24 10 24 24c0 18-24 40-24 40s-24-22-24-40z" fill="#E50920"/><circle cx="402" cy="256" r="9" fill="#fff"/></g>
-
-              <!-- orbit (front) + satellite dot -->
-              <path d="M38 330a262 74 0 0 0 524 0" fill="none" stroke="#071B3A" stroke-opacity=".35" stroke-width="2" stroke-dasharray="3 9" transform="rotate(-14 300 330)"/>
-              <circle cx="530" cy="300" r="9" fill="#E50920" class="float"/>
-
-              <!-- paper plane + trail -->
-              <path class="trail" d="M120 210C200 120 330 60 470 92" fill="none" stroke="#071B3A" stroke-opacity=".35" stroke-width="2.5" stroke-dasharray="6 9" stroke-linecap="round"/>
-              <g class="float-b"><path d="M470 76l70-12-38 58-10-24z" fill="#fff" stroke="#071B3A" stroke-width="3" stroke-linejoin="round"/><path d="M492 98l10 24 4-22z" fill="#C9D3E0" stroke="#071B3A" stroke-width="3" stroke-linejoin="round"/><path d="M492 98l48-34" stroke="#071B3A" stroke-width="3"/></g>
-
-              <!-- speech bubbles -->
-              <g class="float float-d2">
-                <rect x="372" y="150" width="124" height="52" rx="26" fill="#071B3A"/><path d="M398 198l-8 20 26-18z" fill="#071B3A"/>
-                <text x="434" y="184" text-anchor="middle" font-family="Montserrat, sans-serif" font-weight="800" font-size="20" fill="#fff">Hello!</text>
-              </g>
-              <g class="float float-d3">
-                <rect x="34" y="230" width="150" height="48" rx="24" fill="#FFC845"/><path d="M160 274l14 16-2-22z" fill="#FFC845"/>
-                <text x="109" y="261" text-anchor="middle" font-family="Montserrat, sans-serif" font-weight="800" font-size="18" fill="#071B3A">Mingalaba</text>
-              </g>
-              <g class="float">
-                <rect x="462" y="396" width="110" height="46" rx="23" fill="#7B5CFF"/><path d="M478 438l-6 18 20-16z" fill="#7B5CFF"/>
-                <text x="517" y="426" text-anchor="middle" font-family="Montserrat, sans-serif" font-weight="800" font-size="18" fill="#fff">Bonjour</text>
-              </g>
-              <g class="float float-d1">
-                <rect x="208" y="58" width="84" height="44" rx="22" fill="#FF6B5A"/><path d="M262 98l10 16 2-18z" fill="#FF6B5A"/>
-                <text x="250" y="87" text-anchor="middle" font-family="Montserrat, sans-serif" font-weight="800" font-size="18" fill="#fff">Hola</text>
-              </g>
-
-              <!-- open book -->
-              <g class="float-b float-d2">
-                <path d="M40 476l80 10 80-10v74l-80 10-80-10z" fill="#E50920"/>
-                <path d="M48 468l72 14v70l-72-12z" fill="#fff"/>
-                <path d="M192 468l-72 14v70l72-12z" fill="#F4F7FB"/>
-                <path d="M60 488l48 8M60 502l48 8M60 516l36 6M132 496l48-8M132 510l48-8M132 524l36-6" stroke="#C9D3E0" stroke-width="4" stroke-linecap="round"/>
-                <path d="M120 482v70" stroke="#071B3A" stroke-opacity=".2" stroke-width="2"/>
-                <text x="86" y="452" font-family="Bebas Neue, Impact, sans-serif" font-size="40" fill="#2F6FEB">A</text>
-                <text x="124" y="430" font-family="Bebas Neue, Impact, sans-serif" font-size="30" fill="#0FA394">b</text>
-                <text x="152" y="456" font-family="Bebas Neue, Impact, sans-serif" font-size="34" fill="#E59A00">?</text>
-              </g>
-            </svg>
-          </div>
         </div>
       </div>
       <svg class="hero-wave" viewBox="0 0 1440 140" preserveAspectRatio="none" aria-hidden="true">
@@ -183,11 +81,14 @@
       </div>
     </div>
 
+    <!-- ============ YOUR PLAN TODAY (js/path.js; only shows for returning learners) ============ -->
+    <div class="lp-home" data-path-mini hidden></div>
+
     <!-- ============ INTRO ============ -->
     <section class="section" aria-labelledby="intro-title" data-wm="lion:left">
       <div class="wrap split split--wide-left" style="position:relative;z-index:1">
         <div>
-          <p class="eyebrow reveal">Welcome to YORK ENGLISH</p>
+          <p class="eyebrow reveal">Welcome to the YORK pride</p>
           <h2 id="intro-title" class="big-quote">
             <span class="reveal-line"><span>Education is more</span></span>
             <span class="reveal-line" style="--d:.06s"><span>than what you know.</span></span>
@@ -199,7 +100,7 @@
           <p class="lead-p">We help learners build strong English skills and the confidence to use them in everyday life, academic study and professional work.</p>
           <p>Our structured programmes support learners at every level and stage of their journey. Alongside grammar, vocabulary, speaking, listening, reading and writing, we nurture curiosity, critical thinking and respect for others.</p>
           <p>We see English as more than a language. It is a way to connect with people, explore different cultures and engage with a world without boundaries.</p>
-          <a class="link-arrow" href="about.html">Read our story</a>
+          <a class="link-arrow" href="about">Read our story</a>
         </div>
       </div>
       <div class="wrap">
@@ -213,7 +114,7 @@
     </section>
 
     <!-- ============ LOGO FILM ============ -->
-    <section class="section" aria-labelledby="film-title">
+    <section class="section" aria-labelledby="film-title" data-wm="lion:bottom-right">
       <div class="wrap">
         <div class="sec-head">
           <div>
@@ -238,61 +139,13 @@
       </div>
     </section>
 
-    <!-- ============ INTERACTIVE PREVIEW ============ -->
-    <section class="section section--navy" aria-labelledby="play-title" style="overflow:hidden">
-      <div class="ghost" style="bottom:-4%;left:-3%" aria-hidden="true">PLAY</div>
-      <div class="wrap split split--wide-right" style="position:relative;z-index:1">
-        <div>
-          <p class="eyebrow reveal">Interactive learning</p>
-          <h2 id="play-title" class="display display--md">
-            <span class="reveal-line"><span>Learn it.</span></span>
-            <span class="reveal-line" style="--d:.08s"><span>Play it.</span></span>
-            <span class="reveal-line" style="--d:.16s"><span class="text-red">Own it.</span></span>
-          </h2>
-          <p class="lead reveal mt-2" style="--d:.2s">Fast, friendly challenges turn practice into a game. Beat the clock, build a streak and watch your progress grow.</p>
-          <div class="btn-row reveal mt-2" style="--d:.28s">
-            <a class="btn" href="learning.html">Explore learning games <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-            <a class="btn btn--ghost" href="level-test.html">Test your level, free</a>
-          </div>
-        </div>
-        <div class="reveal" style="--d:.1s">
-          <div id="preview-arena"></div>
-        </div>
-      </div>
-    </section>
-
     <!-- ============ WHY CHOOSE ============ -->
-    <section class="section" aria-labelledby="why-title" data-wm="york:top-right">
+    <section class="section section--red" aria-labelledby="why-title" data-wm="lion:top-right">
       <div class="wrap">
-        <div class="split">
-          <div class="reveal">
-            <!-- Original illustration: the learning journey -->
-            <svg viewBox="0 0 500 560" role="img" aria-labelledby="journey-t" style="width:100%;max-width:520px;margin-inline:auto">
-              <title id="journey-t">Illustrated learning journey: a winding path climbing through levels A1 to C1 towards a red flag</title>
-              <rect x="0" y="0" width="500" height="560" rx="28" fill="#E9EEF4"/>
-              <circle cx="400" cy="96" r="46" fill="#fff"/>
-              <path d="M0 300l90-110 70 80 80-120 120 150 60-60 80 90v270H0z" fill="#DDE4EE"/>
-              <path d="M0 380l110-90 90 70 120-110 180 150v180H0z" fill="#C9D3E0" opacity=".6"/>
-              <path d="M60 520C180 520 300 500 270 450S120 380 150 330 380 290 370 230 230 170 250 130 380 90 420 50" fill="none" stroke="#fff" stroke-width="30" stroke-linecap="round"/>
-              <path d="M60 520C180 520 300 500 270 450S120 380 150 330 380 290 370 230 230 170 250 130 380 90 420 50" fill="none" stroke="#071B3A" stroke-width="2.5" stroke-dasharray="7 9" stroke-linecap="round" class="trail"/>
-              <g><rect x="430" y="12" width="4" height="48" fill="#071B3A"/><path d="M434 14h40l-10 12 10 12h-40z" fill="#E50920"/></g>
-              <g font-family="Bebas Neue, Impact, sans-serif" font-size="20" text-anchor="middle" fill="#fff">
-                <circle cx="60" cy="520" r="22" fill="#2F6FEB"/><text x="60" y="527">A1</text>
-                <circle cx="270" cy="450" r="22" fill="#0FA394"/><text x="270" y="457">A2</text>
-                <circle cx="150" cy="330" r="22" fill="#E59A00"/><text x="150" y="337">B1</text>
-                <circle cx="370" cy="230" r="22" fill="#7B5CFF"/><text x="370" y="237">B2</text>
-                <circle cx="250" cy="130" r="22" fill="#E50920"/><text x="250" y="137">C1</text>
-              </g>
-              <g><rect x="86" y="420" width="4" height="22" fill="#0FA394"/><circle cx="88" cy="414" r="14" fill="#12B5A6"/></g>
-              <g><rect x="420" y="320" width="4" height="22" fill="#0FA394"/><circle cx="422" cy="314" r="14" fill="#7FE3C4"/></g>
-              <g><rect x="64" y="230" width="4" height="22" fill="#0FA394"/><circle cx="66" cy="224" r="12" fill="#12B5A6"/></g>
-              <g class="float"><rect x="330" y="400" width="112" height="44" rx="22" fill="#071B3A"/><path d="M350 440l-6 16 20-14z" fill="#071B3A"/><text x="386" y="428" text-anchor="middle" font-family="Montserrat, sans-serif" font-weight="800" font-size="15" fill="#fff">I can do it!</text></g>
-              <g transform="translate(40 120)"><g class="float float-d2"><path d="M0 10l36 6 36-6v40l-36 6-36-6z" fill="#E50920"/><path d="M4 6l32 8v38l-32-6z" fill="#fff"/><path d="M68 6l-32 8v38l32-6z" fill="#F4F7FB"/></g></g>
-            </svg>
-          </div>
+        <div class="why-solo">
           <div>
             <p class="eyebrow reveal">Why choose YORK ENGLISH</p>
-            <h2 id="why-title" class="display display--md reveal-line" style="color:var(--navy)"><span>More than a course.</span></h2>
+            <h2 id="why-title" class="display display--md reveal-line"><span>More than a course.</span></h2>
             <ol class="why-list mt-2">
               <li class="why-item reveal"><h3>Structured for every level</h3><p>Clear programmes and progression from beginner to advanced, so you always know your next step.</p></li>
               <li class="why-item reveal" style="--d:.05s"><h3>Practical and relevant</h3><p>English for everyday communication, academic study and professional life, not just for the test.</p></li>
@@ -305,34 +158,281 @@
       </div>
     </section>
 
+    <!-- ============ STUDENT REVIEWS ============ -->
+    <section class="section section--grey" id="reviews" aria-labelledby="reviews-title" data-wm="lion:right">
+      <div class="wrap">
+        <div class="split reviews">
+          <div class="reveal">
+            <p class="eyebrow">Student reviews</p>
+            <h2 id="reviews-title" class="display display--md">What our students say.</h2>
+            <p class="lead">Studied with YORK ENGLISH? Tell us about your experience. Our team reads every review, and with your permission we may show it here.</p>
+            <a class="link-arrow review-jump" href="#student-reviews">Read student reviews</a>
+          </div>
+          <form class="form review-form reveal" id="review-form" data-endpoint="https://formspree.io/f/mqpqrnrn" novalidate style="--d:.1s">
+            <h3 class="review-form__title">Write a review</h3>
+            <input type="hidden" name="_subject" value="Student review">
+            <input type="hidden" name="form" value="Student review">
+            <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp">
+            <div class="field">
+              <label for="rv-name">Your first name <span class="req">*</span></label>
+              <input id="rv-name" name="name" autocomplete="given-name" maxlength="40" required>
+            </div>
+            <div class="field">
+              <label for="rv-course">Your course</label>
+              <input id="rv-course" name="course" maxlength="60" placeholder="e.g. Speak with Confidence">
+            </div>
+            <fieldset class="field review-stars">
+              <legend>Your rating <span class="req">*</span></legend>
+              <div class="review-stars__row">
+                <input type="radio" id="rv-5" name="rating" value="5" required><label for="rv-5" title="5 stars">★<span class="sr-only">5 stars</span></label>
+                <input type="radio" id="rv-4" name="rating" value="4"><label for="rv-4" title="4 stars">★<span class="sr-only">4 stars</span></label>
+                <input type="radio" id="rv-3" name="rating" value="3"><label for="rv-3" title="3 stars">★<span class="sr-only">3 stars</span></label>
+                <input type="radio" id="rv-2" name="rating" value="2"><label for="rv-2" title="2 stars">★<span class="sr-only">2 stars</span></label>
+                <input type="radio" id="rv-1" name="rating" value="1"><label for="rv-1" title="1 star">★<span class="sr-only">1 star</span></label>
+              </div>
+            </fieldset>
+            <div class="field">
+              <label for="rv-text">Your review <span class="req">*</span></label>
+              <textarea id="rv-text" name="review" maxlength="800" required placeholder="What did you learn? How did the classes help you?"></textarea>
+            </div>
+            <label class="review-consent"><input type="checkbox" name="consent" value="yes" required> I agree that YORK ENGLISH may show my first name, course, rating and review on its website. <span class="req">*</span></label>
+            <button class="btn" type="submit">Send my review</button>
+            <p class="form-status" id="review-status" role="status" aria-live="polite" hidden></p>
+          </form>
+        </div>
+        <div class="review-wall" id="student-reviews">
+          <div class="review-wall__head reveal">
+            <p class="eyebrow">From Teacher Stella's students</p>
+            <h3 class="display display--sm">Loved by learners.</h3>
+            <p class="review-wall__note">Shared with permission, under each student's real name. Teacher Stella taught these students at Star Researcher English Language Academy (SRELA), where they knew her as Tr Joyce or Tr Su, so you'll see those names in their reviews.</p>
+            <details class="review-check" id="review-check">
+              <summary>How we check reviews</summary>
+              <ol>
+                <li><strong>Real students only.</strong> Every review comes from a student of Teacher Stella, checked against our class records and shared only with their permission.</li>
+                <li><strong>Their own words.</strong> English reviews are shown word for word. Burmese reviews are translated and marked “Translated from Burmese”. Names, teachers' names and school names stay just as the students wrote them.</li>
+                <li><strong>A Proof ID on every review.</strong> It is the start of a SHA-256 fingerprint of the original screenshot. The full list is timestamped on the Bitcoin blockchain, so it can't be changed or backdated. <a href="help#check-proof">Check a review's proof</a>.</li>
+                <li><strong>Never paid.</strong> We don't pay or reward anyone for reviews, and we don't hide critical ones.</li>
+                <li><strong>Your choice.</strong> To change or remove your review, email <a href="mailto:nest@yorkedu.study">nest@yorkedu.study</a> and we'll do it within 7 days.</li>
+              </ol>
+            </details>
+          </div>
+          <div class="ship" data-ship hidden></div>
+          <div class="review-grid">
+            <figure data-review="zyrra" class="review-card" style="--c:var(--red)">
+              <blockquote>
+                <p>Your clear explanations have made a significant impact on my learning.Your encouragement and support have helped me gain confidence in my abilities. I am grateful for your belief in me.Thank you for all Tr Joyce 💕</p>
+              </blockquote>
+              <figcaption>
+                <span class="review-card__avatar" aria-hidden="true"><svg viewBox="0 0 48 48" focusable="false"><path d="M18 17L13 7M30 17l5-10" stroke="#7FE3C4" stroke-width="2" stroke-linecap="round"/><circle cx="13" cy="7" r="2.6" fill="#FFC845"/><circle cx="35" cy="7" r="2.6" fill="#FFC845"/><circle cx="24" cy="28" r="13" fill="#7FE3C4"/><circle cx="15" cy="32" r="2.2" fill="#FF5D73" opacity=".45"/><circle cx="33" cy="32" r="2.2" fill="#FF5D73" opacity=".45"/><circle cx="19" cy="26" r="3.6" fill="#fff"/><circle cx="29" cy="26" r="3.6" fill="#fff"/><circle cx="19.6" cy="26.6" r="1.8" fill="#071B3A"/><circle cx="29.6" cy="26.6" r="1.8" fill="#071B3A"/><path d="M19.5 34q4.5 4 9 0" fill="none" stroke="#071B3A" stroke-width="2" stroke-linecap="round"/></svg></span>
+                <span><strong>Dabria</strong></span>
+                
+              </figcaption>
+              <p class="review-proof">Proof ID <a href="#review-check" title="SHA-256 fingerprint of the original: 35a2b568068d7586757cb84608d9758a1b80accf8e9cef11c5377cb39b195e2b"><code>35a2 b568 068d</code></a> · checked Dec 2026</p>
+            </figure>
+            <figure data-review="kepler-x" class="review-card" style="--c:var(--sky)">
+              <blockquote>
+                <p>This is Kant Kaw who attended intermediate to advanced classes in 2023. Awesome, Tr. I painstakingly got a place at California University after I had gained 102 in the Duolingo English Test. 🎯</p>
+                <p>Although I didn't learn the Duolingo Exam skills, I ranked a tin top in English Test due to your guidance throughout the Journey. 🙏🙏</p>
+                <p>Needless to say, STAR RESEARCHER ENGLISH LANGUAGE ACADEMY is the Top Best Private Online School ( Particularly Tr. Joyce ) for students who are wannabe experts at English Four Skills like International Scholars. ❤️❤️</p>
+                <p>Thank You Sooo Much Tchel ... 🙏🙏💓💓<br>You are quite down-to-earth, and gifted in teaching English.</p>
+              </blockquote>
+              <figcaption>
+                <span class="review-card__avatar" aria-hidden="true"><svg viewBox="0 0 48 48" focusable="false"><path d="M24 15V5" stroke="#B79CFF" stroke-width="2" stroke-linecap="round"/><circle cx="24" cy="5" r="3" fill="#FF5D73"/><path d="M9 31c0-11 7-18 15-18s15 7 15 18c0 6-6 9-15 9S9 37 9 31z" fill="#B79CFF"/><circle cx="16.5" cy="27" r="2.8" fill="#fff"/><circle cx="24" cy="22.5" r="2.8" fill="#fff"/><circle cx="31.5" cy="27" r="2.8" fill="#fff"/><circle cx="17" cy="27.4" r="1.4" fill="#071B3A"/><circle cx="24.5" cy="22.9" r="1.4" fill="#071B3A"/><circle cx="32" cy="27.4" r="1.4" fill="#071B3A"/><path d="M18.5 33h11q-1 5.5-5.5 5.5T18.5 33z" fill="#071B3A"/><rect x="22" y="33" width="3" height="2.4" rx=".6" fill="#fff"/></svg></span>
+                <span><strong>Kant KawHaling</strong><small>Intermediate to Advanced · 2023</small></span>
+                
+              </figcaption>
+              <p class="review-proof">Proof ID <a href="#review-check" title="SHA-256 fingerprint of the original: 113a9c496ab5e5391bce9ab69080a30270150f62f32d5a183c35f6166f1ef9df"><code>113a 9c49 6ab5</code></a> · checked Dec 2026</p>
+            </figure>
+            <figure data-review="lumora-1" class="review-card" style="--c:var(--teal)">
+              <blockquote>
+                <p>I'm Lin Phyu Phyu Thaw who attended the Pre-Intermediate to Advanced General English Classes including Special Grammar &amp; Vocabulary Enrichment Course.</p>
+                <p>While joining the classes, Tr.Joyce explained clearly and she is so patient on students. She also reminded the vocabs I forgot and focused on the needs of the students. She trained me for each skill, especially the speaking skill that I'm weak. She always tells the funny things to make me not to be bored. I really thank to you Tr. Joyce for your kindness and patience. ❤️</p>
+              </blockquote>
+              <figcaption>
+                <span class="review-card__avatar" aria-hidden="true"><svg viewBox="0 0 48 48" focusable="false"><path d="M20 16c-2-5 3-7 1-11M28 16c2-5-3-7-1-11" fill="none" stroke="#FF9FB2" stroke-width="2" stroke-linecap="round"/><circle cx="21" cy="5" r="2" fill="#fff"/><circle cx="27" cy="5" r="2" fill="#fff"/><ellipse cx="24" cy="28" rx="11" ry="14" fill="#FF9FB2"/><circle cx="15" cy="32" r="2.2" fill="#FF5D73" opacity=".45"/><circle cx="33" cy="32" r="2.2" fill="#FF5D73" opacity=".45"/><circle cx="24" cy="26" r="5.2" fill="#fff"/><circle cx="25" cy="26.5" r="2.5" fill="#071B3A"/><path d="M19.5 34q4.5 4 9 0" fill="none" stroke="#071B3A" stroke-width="2" stroke-linecap="round"/></svg></span>
+                <span><strong>Lin Phyu Phyu Thaw</strong><small>Pre-Intermediate to Advanced</small></span>
+                
+              </figcaption>
+              <p class="review-proof">Proof ID <a href="#review-check" title="SHA-256 fingerprint of the original: 933cd9a2cc0f171873ec0019d19b507ccf2e2d130da882e4ff3b1e5dc9c21b11"><code>933c d9a2 cc0f</code></a> · checked Dec 2026</p>
+            </figure>
+            <figure data-review="dazzra" class="review-card" style="--c:var(--violet)">
+              <blockquote>
+                <p>I had been looking for a one-to-one class, and a younger friend recommended Star Researcher English Language Academy, so I joined without a second thought. Studying one-to-one with Teacher was relaxed and stress-free. She taught calmly and step by step, and learning happily, I can see that I've improved. For anyone who truly wants to learn English, I give SRE Language Academy 5 stars 🥰</p>
+              </blockquote>
+              <figcaption>
+                <span class="review-card__avatar" aria-hidden="true"><svg viewBox="0 0 48 48" focusable="false"><ellipse cx="8" cy="24" rx="3" ry="6" fill="#7CC6FF" transform="rotate(-25 8 24)"/><ellipse cx="40" cy="24" rx="3" ry="6" fill="#7CC6FF" transform="rotate(25 40 24)"/><ellipse cx="24" cy="30" rx="16" ry="11" fill="#7CC6FF"/><circle cx="31" cy="20" r="1.6" fill="#fff" opacity=".5"/><circle cx="16" cy="35" r="1.2" fill="#fff" opacity=".5"/><circle cx="34" cy="34" r="1" fill="#fff" opacity=".5"/><circle cx="19" cy="26" r="3.6" fill="#fff"/><circle cx="29" cy="26" r="3.6" fill="#fff"/><circle cx="19.6" cy="26.6" r="1.8" fill="#071B3A"/><circle cx="29.6" cy="26.6" r="1.8" fill="#071B3A"/><path d="M18.5 33h11q-1 5.5-5.5 5.5T18.5 33z" fill="#071B3A"/><rect x="22" y="33" width="3" height="2.4" rx=".6" fill="#fff"/></svg></span>
+                <span><strong>Nang Thandar Linn</strong><small>One-to-one class</small></span>
+                <span class="review-card__tag">Translated from Burmese</span>
+              </figcaption>
+              <p class="review-proof">Proof ID <a href="#review-check" title="SHA-256 fingerprint of the original: 0e2c49c9b407168e3d359a0a06f007208c4e80dc6b01b7a4824fbc78b2729e06"><code>0e2c 49c9 b407</code></a> · checked Dec 2026</p>
+            </figure>
+            <figure data-review="nebbix" class="review-card" style="--c:var(--coral)">
+              <blockquote>
+                <p>Hello Teacher, I'm sending you my feedback.<br>Hello Teacher Joyce,<br>This is my honest feedback!!!</p>
+                <p>“Your English teaching is outstanding. The clarity and structure of your lessons have greatly improved my language skills. I appreciate your approachability and willingness to provide additional support when needed. Thank you for creating such a positive and effective learning environment!”</p>
+              </blockquote>
+              <figcaption>
+                <span class="review-card__avatar" aria-hidden="true"><svg viewBox="0 0 48 48" focusable="false"><path d="M20 16c-2-5 3-7 1-11M28 16c2-5-3-7-1-11" fill="none" stroke="#FFD166" stroke-width="2" stroke-linecap="round"/><circle cx="21" cy="5" r="2" fill="#fff"/><circle cx="27" cy="5" r="2" fill="#fff"/><circle cx="24" cy="28" r="13" fill="#FFD166"/><circle cx="16.5" cy="27" r="2.8" fill="#fff"/><circle cx="24" cy="22.5" r="2.8" fill="#fff"/><circle cx="31.5" cy="27" r="2.8" fill="#fff"/><circle cx="17" cy="27.4" r="1.4" fill="#071B3A"/><circle cx="24.5" cy="22.9" r="1.4" fill="#071B3A"/><circle cx="32" cy="27.4" r="1.4" fill="#071B3A"/><ellipse cx="24" cy="35" rx="2.2" ry="2.6" fill="#071B3A"/></svg></span>
+                <span><strong>Eaindra</strong><small>Intermediate Level 2</small></span>
+                
+              </figcaption>
+              <p class="review-proof">Proof ID <a href="#review-check" title="SHA-256 fingerprint of the original: 70b17cb824c9230cc25ec6b49ad7b2fce4e6413420b814306555daa2a3b8fdf5"><code>70b1 7cb8 24c9</code></a> · checked Dec 2026</p>
+            </figure>
+            <figure data-review="aelyx" class="review-card" style="--c:#E59A00">
+              <blockquote>
+                <p>In less than a month, I can really feel myself improving. I'll keep trying my best. Her teaching style is excellent, and her pronunciation sounds just like a native speaker's. I've decided to study only with you, Teacher, until I master all 4 skills 😍</p>
+              </blockquote>
+              <figcaption>
+                <span class="review-card__avatar" aria-hidden="true"><svg viewBox="0 0 48 48" focusable="false"><path d="M24 15V5" stroke="#A0E86F" stroke-width="2" stroke-linecap="round"/><circle cx="24" cy="5" r="3" fill="#FF5D73"/><ellipse cx="24" cy="28" rx="11" ry="14" fill="#A0E86F"/><circle cx="15" cy="32" r="2.2" fill="#FF5D73" opacity=".45"/><circle cx="33" cy="32" r="2.2" fill="#FF5D73" opacity=".45"/><circle cx="19" cy="26" r="3.6" fill="#fff"/><circle cx="29" cy="26" r="3.6" fill="#fff"/><circle cx="19.6" cy="26.6" r="1.8" fill="#071B3A"/><circle cx="29.6" cy="26.6" r="1.8" fill="#071B3A"/><path d="M18 34q1.5 2 3 0t3 0t3 0t3 0" fill="none" stroke="#071B3A" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+                <span><strong>Ei KhaingAmt</strong></span>
+                <span class="review-card__tag">Translated from Burmese</span>
+              </figcaption>
+              <p class="review-proof">Proof ID <a href="#review-check" title="SHA-256 fingerprint of the original: 8a821ca286305e15945f2c026c2cd0fc017f36429816ad6fb9f88a45748ed3fd"><code>8a82 1ca2 8630</code></a> · checked Dec 2026</p>
+            </figure>
+            <figure data-review="kryx" class="review-card is-more" style="--c:var(--red)">
+              <blockquote>
+                <p>I've attended Intermediate English course at Star Researcher for a month. I really enjoyed this course, as it gives me more confidence while I'm talking , and I do appreciate the instructor, Tr Stella's, efforts in making this course effective and easy to be understood by her smooth explanation . Thank you so much for your patient Tr.</p>
+              </blockquote>
+              <figcaption>
+                <span class="review-card__avatar" aria-hidden="true"><svg viewBox="0 0 48 48" focusable="false"><path d="M18 17L13 7M30 17l5-10" stroke="#FF8A65" stroke-width="2" stroke-linecap="round"/><circle cx="13" cy="7" r="2.6" fill="#FFC845"/><circle cx="35" cy="7" r="2.6" fill="#FFC845"/><path d="M9 31c0-11 7-18 15-18s15 7 15 18c0 6-6 9-15 9S9 37 9 31z" fill="#FF8A65"/><circle cx="31" cy="20" r="1.6" fill="#fff" opacity=".5"/><circle cx="16" cy="35" r="1.2" fill="#fff" opacity=".5"/><circle cx="34" cy="34" r="1" fill="#fff" opacity=".5"/><circle cx="24" cy="26" r="5.2" fill="#fff"/><circle cx="25" cy="26.5" r="2.5" fill="#071B3A"/><ellipse cx="24" cy="35" rx="2.2" ry="2.6" fill="#071B3A"/></svg></span>
+                <span><strong>Estella Emma</strong><small>Intermediate English</small></span>
+                
+              </figcaption>
+              <p class="review-proof">Proof ID <a href="#review-check" title="SHA-256 fingerprint of the original: 5f89617ebe5748ab73398b8bde6e1d0e6effee966a6b55e7fdbdcff2dcca5c13"><code>5f89 617e be57</code></a> · checked Dec 2026</p>
+            </figure>
+            <figure data-review="vexalia" class="review-card is-more" style="--c:var(--sky)">
+              <blockquote>
+                <p>I joined the Vocabulary Enrichment Course with Teacher Su. I joined while working, after a long time away from studying. She trained all 4 skills and reminded me of words I had forgotten. She also explained things related to IELTS and gave useful tips. My speaking was quite weak, so she built conversations around daily activities. She guided me patiently so my skills improved little by little, and I'm very grateful… 🤍✨</p>
+                <p>If you want a foundation for IELTS, this is a very good course. I recommend it 🥰❤️</p>
+              </blockquote>
+              <figcaption>
+                <span class="review-card__avatar" aria-hidden="true"><svg viewBox="0 0 48 48" focusable="false"><path d="M18 17L13 7M30 17l5-10" stroke="#64D2C8" stroke-width="2" stroke-linecap="round"/><circle cx="13" cy="7" r="2.6" fill="#FFC845"/><circle cx="35" cy="7" r="2.6" fill="#FFC845"/><ellipse cx="24" cy="30" rx="16" ry="11" fill="#64D2C8"/><circle cx="16.5" cy="27" r="2.8" fill="#fff"/><circle cx="24" cy="22.5" r="2.8" fill="#fff"/><circle cx="31.5" cy="27" r="2.8" fill="#fff"/><circle cx="17" cy="27.4" r="1.4" fill="#071B3A"/><circle cx="24.5" cy="22.9" r="1.4" fill="#071B3A"/><circle cx="32" cy="27.4" r="1.4" fill="#071B3A"/><path d="M19.5 34q4.5 4 9 0" fill="none" stroke="#071B3A" stroke-width="2" stroke-linecap="round"/></svg></span>
+                <span><strong>Zun Phyu Phyo</strong><small>Vocabulary Enrichment Course</small></span>
+                <span class="review-card__tag">Translated from Burmese</span>
+              </figcaption>
+              <p class="review-proof">Proof ID <a href="#review-check" title="SHA-256 fingerprint of the original: af6665a979b202a551d4c1c739eeb742578ba3c3af9a999c4d93727a6a8b5779"><code>af66 65a9 79b2</code></a> · checked Dec 2026</p>
+            </figure>
+            <figure data-review="quorra" class="review-card is-more" style="--c:var(--teal)">
+              <blockquote>
+                <p>I wan to improve my English.<br>I think Listening and writing skill are improved.<br>I am very satisfied with the lectures and explanations because the instructor is very patient and can explain clearly the lectures.<br>I am highly recommend for the class because you can adjust the time and the teacher is also very flexible and well explained the lectures.</p>
+              </blockquote>
+              <figcaption>
+                <span class="review-card__avatar" aria-hidden="true"><svg viewBox="0 0 48 48" focusable="false"><ellipse cx="8" cy="24" rx="3" ry="6" fill="#C9A8FF" transform="rotate(-25 8 24)"/><ellipse cx="40" cy="24" rx="3" ry="6" fill="#C9A8FF" transform="rotate(25 40 24)"/><circle cx="24" cy="28" r="13" fill="#C9A8FF"/><circle cx="31" cy="20" r="1.6" fill="#fff" opacity=".5"/><circle cx="16" cy="35" r="1.2" fill="#fff" opacity=".5"/><circle cx="34" cy="34" r="1" fill="#fff" opacity=".5"/><circle cx="24" cy="26" r="5.2" fill="#fff"/><circle cx="25" cy="26.5" r="2.5" fill="#071B3A"/><path d="M18 34q1.5 2 3 0t3 0t3 0t3 0" fill="none" stroke="#071B3A" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+                <span><strong>Kavita</strong><small>Advance Level</small></span>
+                
+              </figcaption>
+              <p class="review-proof">Proof ID <a href="#review-check" title="SHA-256 fingerprint of the original: 9e6905f879ac4a94891358e1ee11fff43acafa2071ff8a39435ba48b8d676c07"><code>9e69 05f8 79ac</code></a> · checked Dec 2026</p>
+            </figure>
+            <figure data-review="lumora-2" class="review-card is-more" style="--c:var(--violet)">
+              <blockquote>
+                <p>I'm so glad I chose to study with Teacher 😍 Whenever I didn't understand something, she explained it clearly. She is kind-hearted and always cheerful ❤️ She helped me improve each skill one by one and guided me in my weak areas. Thanks to her, my weak speaking has improved a lot, and she reminded me of vocabulary I had forgotten ❤️ She was careful with time too ❤️ She cared about me like an older sister and helped me improve so much. I'm very grateful to Teacher 😍</p>
+              </blockquote>
+              <figcaption>
+                <span class="review-card__avatar" aria-hidden="true"><svg viewBox="0 0 48 48" focusable="false"><path d="M20 16c-2-5 3-7 1-11M28 16c2-5-3-7-1-11" fill="none" stroke="#FF9FB2" stroke-width="2" stroke-linecap="round"/><circle cx="21" cy="5" r="2" fill="#fff"/><circle cx="27" cy="5" r="2" fill="#fff"/><ellipse cx="24" cy="28" rx="11" ry="14" fill="#FF9FB2"/><circle cx="15" cy="32" r="2.2" fill="#FF5D73" opacity=".45"/><circle cx="33" cy="32" r="2.2" fill="#FF5D73" opacity=".45"/><circle cx="24" cy="26" r="5.2" fill="#fff"/><circle cx="25" cy="26.5" r="2.5" fill="#071B3A"/><path d="M19.5 34q4.5 4 9 0" fill="none" stroke="#071B3A" stroke-width="2" stroke-linecap="round"/></svg></span>
+                <span><strong>Lin Phyu Phyu Thaw</strong><small>Pre-Intermediate to Advanced</small></span>
+                <span class="review-card__tag">Translated from Burmese</span>
+              </figcaption>
+              <p class="review-proof">Proof ID <a href="#review-check" title="SHA-256 fingerprint of the original: 21a40d53919d34c4aa2d9630ed4493d37e943517cc3a3b86ee5535d1fe85b0ac"><code>21a4 0d53 919d</code></a> · checked Dec 2026</p>
+            </figure>
+            <figure data-review="orrin-7" class="review-card is-more" style="--c:var(--coral)">
+              <blockquote>
+                <p>I have joined IELTS foundation class and special grammar and idm class.<br>I have many great experiences from the classes and teacher is very careful and teacher's voice is so clear while teaching.I really love the class.</p>
+              </blockquote>
+              <figcaption>
+                <span class="review-card__avatar" aria-hidden="true"><svg viewBox="0 0 48 48" focusable="false"><ellipse cx="8" cy="24" rx="3" ry="6" fill="#F7A6E0" transform="rotate(-25 8 24)"/><ellipse cx="40" cy="24" rx="3" ry="6" fill="#F7A6E0" transform="rotate(25 40 24)"/><ellipse cx="24" cy="28" rx="11" ry="14" fill="#F7A6E0"/><circle cx="16.5" cy="27" r="2.8" fill="#fff"/><circle cx="24" cy="22.5" r="2.8" fill="#fff"/><circle cx="31.5" cy="27" r="2.8" fill="#fff"/><circle cx="17" cy="27.4" r="1.4" fill="#071B3A"/><circle cx="24.5" cy="22.9" r="1.4" fill="#071B3A"/><circle cx="32" cy="27.4" r="1.4" fill="#071B3A"/><path d="M18.5 33h11q-1 5.5-5.5 5.5T18.5 33z" fill="#071B3A"/><rect x="22" y="33" width="3" height="2.4" rx=".6" fill="#fff"/></svg></span>
+                <span><strong>Myint Myat Hmuu Thar</strong><small>IELTS Foundation · Special Grammar &amp; Idiom</small></span>
+                
+              </figcaption>
+              <p class="review-proof">Proof ID <a href="#review-check" title="SHA-256 fingerprint of the original: d1a94721d5a9539474ac9bd4894a2fc33a7a58f0cfe9ad55a8d6aa49d7eb511e"><code>d1a9 4721 d5a9</code></a> · checked Dec 2026</p>
+            </figure>
+            <figure data-review="pixxel" class="review-card is-more" style="--c:#E59A00">
+              <blockquote>
+                <p>I'm Ngwe Yu May. I've attended pre intermediate and now I'm starting my intermediate course.I chose SRELA since the classes are one on one system. I really enjoy the courses. Tr.Joyce is so friendly and she explains the lectures very well.^^</p>
+              </blockquote>
+              <figcaption>
+                <span class="review-card__avatar" aria-hidden="true"><svg viewBox="0 0 48 48" focusable="false"><path d="M20 16c-2-5 3-7 1-11M28 16c2-5-3-7-1-11" fill="none" stroke="#9BE7FF" stroke-width="2" stroke-linecap="round"/><circle cx="21" cy="5" r="2" fill="#fff"/><circle cx="27" cy="5" r="2" fill="#fff"/><path d="M9 31c0-11 7-18 15-18s15 7 15 18c0 6-6 9-15 9S9 37 9 31z" fill="#9BE7FF"/><circle cx="15" cy="32" r="2.2" fill="#FF5D73" opacity=".45"/><circle cx="33" cy="32" r="2.2" fill="#FF5D73" opacity=".45"/><circle cx="19" cy="26" r="3.6" fill="#fff"/><circle cx="29" cy="26" r="3.6" fill="#fff"/><circle cx="19.6" cy="26.6" r="1.8" fill="#071B3A"/><circle cx="29.6" cy="26.6" r="1.8" fill="#071B3A"/><path d="M19.5 34q4.5 4 9 0" fill="none" stroke="#071B3A" stroke-width="2" stroke-linecap="round"/></svg></span>
+                <span><strong>Ngwe Yu May</strong><small>Pre-Intermediate to Intermediate</small></span>
+                
+              </figcaption>
+              <p class="review-proof">Proof ID <a href="#review-check" title="SHA-256 fingerprint of the original: d1a94721d5a9539474ac9bd4894a2fc33a7a58f0cfe9ad55a8d6aa49d7eb511e"><code>d1a9 4721 d5a9</code></a> · checked Dec 2026</p>
+            </figure>
+            <figure data-review="lyxi" class="review-card is-more" style="--c:var(--red)">
+              <blockquote>
+                <p>Whenever I asked something I didn't know, Teacher always explained it patiently, and I'm thankful for that. She also told jokes and shared general knowledge while teaching. Before, I was afraid to speak English in case I made mistakes. After studying with her, I'm slowly losing that fear. I'd also invite anyone who wants to learn English properly to study at Star Researcher. Thank you again, Teacher 💓</p>
+              </blockquote>
+              <figcaption>
+                <span class="review-card__avatar" aria-hidden="true"><svg viewBox="0 0 48 48" focusable="false"><path d="M24 15V5" stroke="#FFB86B" stroke-width="2" stroke-linecap="round"/><circle cx="24" cy="5" r="3" fill="#FF5D73"/><ellipse cx="24" cy="30" rx="16" ry="11" fill="#FFB86B"/><circle cx="15" cy="32" r="2.2" fill="#FF5D73" opacity=".45"/><circle cx="33" cy="32" r="2.2" fill="#FF5D73" opacity=".45"/><circle cx="24" cy="26" r="5.2" fill="#fff"/><circle cx="25" cy="26.5" r="2.5" fill="#071B3A"/><ellipse cx="24" cy="35" rx="2.2" ry="2.6" fill="#071B3A"/></svg></span>
+                <span><strong>Su Lei Lei Naing</strong></span>
+                <span class="review-card__tag">Translated from Burmese</span>
+              </figcaption>
+              <p class="review-proof">Proof ID <a href="#review-check" title="SHA-256 fingerprint of the original: d6b81d803401e152d0452676bf4b01b342ccd5ecedafd27e5b2441b39fe9fb6f"><code>d6b8 1d80 3401</code></a> · checked Dec 2026</p>
+            </figure>
+            <figure data-review="thraxon" class="review-card is-more" style="--c:var(--sky)">
+              <blockquote>
+                <p>After the matriculation exam, I joined the class at SRELA to improve my English four skills.</p>
+                <p>Tr is very friendly, and patient. I knew many new vocabularies from this class, Tr made me remember vocabs that I forgot. Each level improves my writing and listening skills. Now I can communicate very well with native speakers by speaking with her in the class. Now I have more confidence in speaking.</p>
+                <p>Thank you very much Tr for teaching me and for your kindness and telling me tips how to stay in foreign country .</p>
+              </blockquote>
+              <figcaption>
+                <span class="review-card__avatar" aria-hidden="true"><svg viewBox="0 0 48 48" focusable="false"><path d="M24 15V5" stroke="#8EE3A1" stroke-width="2" stroke-linecap="round"/><circle cx="24" cy="5" r="3" fill="#FF5D73"/><circle cx="24" cy="28" r="13" fill="#8EE3A1"/><circle cx="31" cy="20" r="1.6" fill="#fff" opacity=".5"/><circle cx="16" cy="35" r="1.2" fill="#fff" opacity=".5"/><circle cx="34" cy="34" r="1" fill="#fff" opacity=".5"/><circle cx="19" cy="26" r="3.6" fill="#fff"/><circle cx="29" cy="26" r="3.6" fill="#fff"/><circle cx="19.6" cy="26.6" r="1.8" fill="#071B3A"/><circle cx="29.6" cy="26.6" r="1.8" fill="#071B3A"/><path d="M18.5 33h11q-1 5.5-5.5 5.5T18.5 33z" fill="#071B3A"/><rect x="22" y="33" width="3" height="2.4" rx=".6" fill="#fff"/></svg></span>
+                <span><strong>Htoo Myat Naung</strong><small>Pre-Intermediate to Advanced</small></span>
+                
+              </figcaption>
+              <p class="review-proof">Proof ID <a href="#review-check" title="SHA-256 fingerprint of the original: 4b8b335adb95d722e45aa8141033ad68e56ba269c2433d83379c68482cae3c08"><code>4b8b 335a db95</code></a> · checked Dec 2026</p>
+            </figure>
+            <figure data-review="solara" class="review-card is-more" style="--c:var(--teal)">
+              <blockquote>
+                <p>In just over a month studying with Teachel, my reading skill has clearly improved, and I'm working hard to improve my speaking, listening and writing too. I'm counting on you, Teachel, to help me become fluent in English 🥰</p>
+              </blockquote>
+              <figcaption>
+                <span class="review-card__avatar" aria-hidden="true"><svg viewBox="0 0 48 48" focusable="false"><path d="M18 17L13 7M30 17l5-10" stroke="#FF7A9A" stroke-width="2" stroke-linecap="round"/><circle cx="13" cy="7" r="2.6" fill="#FFC845"/><circle cx="35" cy="7" r="2.6" fill="#FFC845"/><ellipse cx="24" cy="28" rx="11" ry="14" fill="#FF7A9A"/><circle cx="24" cy="26" r="5.2" fill="#fff"/><circle cx="25" cy="26.5" r="2.5" fill="#071B3A"/><path d="M18 34q1.5 2 3 0t3 0t3 0t3 0" fill="none" stroke="#071B3A" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+                <span><strong>Nan Nan</strong></span>
+                <span class="review-card__tag">Translated from Burmese</span>
+              </figcaption>
+              <p class="review-proof">Proof ID <a href="#review-check" title="SHA-256 fingerprint of the original: 0a2d50686b5a48143c8644ef8057537e1fc00525ea790ff033ee7637060242da"><code>0a2d 5068 6b5a</code></a> · checked Dec 2026</p>
+            </figure>
+            <figure data-review="jovrin" class="review-card is-more" style="--c:var(--violet)">
+              <blockquote>
+                <p>I have taken online class with Tr Su. Tr is extremely patient and very diligent in teaching. I fully enjoyed your lectures, you explained everything in detail and it made it easier for me to understand. I am very thankful and lucky that I got a teacher like you.</p>
+              </blockquote>
+              <figcaption>
+                <span class="review-card__avatar" aria-hidden="true"><svg viewBox="0 0 48 48" focusable="false"><ellipse cx="8" cy="24" rx="3" ry="6" fill="#A7B8FF" transform="rotate(-25 8 24)"/><ellipse cx="40" cy="24" rx="3" ry="6" fill="#A7B8FF" transform="rotate(25 40 24)"/><path d="M9 31c0-11 7-18 15-18s15 7 15 18c0 6-6 9-15 9S9 37 9 31z" fill="#A7B8FF"/><circle cx="15" cy="32" r="2.2" fill="#FF5D73" opacity=".45"/><circle cx="33" cy="32" r="2.2" fill="#FF5D73" opacity=".45"/><circle cx="16.5" cy="27" r="2.8" fill="#fff"/><circle cx="24" cy="22.5" r="2.8" fill="#fff"/><circle cx="31.5" cy="27" r="2.8" fill="#fff"/><circle cx="17" cy="27.4" r="1.4" fill="#071B3A"/><circle cx="24.5" cy="22.9" r="1.4" fill="#071B3A"/><circle cx="32" cy="27.4" r="1.4" fill="#071B3A"/><path d="M19.5 34q4.5 4 9 0" fill="none" stroke="#071B3A" stroke-width="2" stroke-linecap="round"/></svg></span>
+                <span><strong>Lai Ým Oo</strong><small>Online class</small></span>
+                
+              </figcaption>
+              <p class="review-proof">Proof ID <a href="#review-check" title="SHA-256 fingerprint of the original: f8bf1da75a20fed5705571554b60e195f0a59f7de185bbe4c73475b25eca5033"><code>f8bf 1da7 5a20</code></a> · checked Dec 2026</p>
+            </figure>
+            <figure data-review="zorvak" class="review-card is-more" style="--c:var(--coral)">
+              <blockquote>
+                <p>I have joined special grammar and idiom class.<br>The class is really good .My English has improved alot during the class. Actually a very wonderful class .</p>
+              </blockquote>
+              <figcaption>
+                <span class="review-card__avatar" aria-hidden="true"><svg viewBox="0 0 48 48" focusable="false"><path d="M20 16c-2-5 3-7 1-11M28 16c2-5-3-7-1-11" fill="none" stroke="#F4E46B" stroke-width="2" stroke-linecap="round"/><circle cx="21" cy="5" r="2" fill="#fff"/><circle cx="27" cy="5" r="2" fill="#fff"/><ellipse cx="24" cy="30" rx="16" ry="11" fill="#F4E46B"/><circle cx="19" cy="26" r="3.6" fill="#fff"/><circle cx="29" cy="26" r="3.6" fill="#fff"/><circle cx="19.6" cy="26.6" r="1.8" fill="#071B3A"/><circle cx="29.6" cy="26.6" r="1.8" fill="#071B3A"/><path d="M18 34q1.5 2 3 0t3 0t3 0t3 0" fill="none" stroke="#071B3A" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+                <span><strong>Bhone Pyae Naing</strong><small>Special Grammar &amp; Idiom</small></span>
+                
+              </figcaption>
+              <p class="review-proof">Proof ID <a href="#review-check" title="SHA-256 fingerprint of the original: af442e5db67dacce70df103140a3f11d41187a04a4d0f29c9e23697c9578cdd6"><code>af44 2e5d b67d</code></a> · checked Dec 2026</p>
+            </figure>
+          </div>
+          <div class="review-wall__more">
+            <button class="btn btn--ghost review-more" type="button" aria-controls="student-reviews" aria-expanded="false">Show all 17 reviews</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- ============ ENQUIRY ============ -->
     <section data-cta data-title="Ready to grow<br>beyond borders?"></section>
   </main>
 
   <footer id="site-footer"></footer>
 
-  <script src="js/components.js?v=20261212-1"></script>
-  <script src="js/quiz.js"></script>
-  <script src="js/main.js?v=20261212-1"></script>
-  <script src="js/motion.js"></script>
+  <script src="js/components.js?v=20261212-12"></script>
+  <script src="js/main.js?v=20261212-3"></script>
+  <script src="js/words.js?v=20261210-3"></script>
+  <script src="js/path.js?v=20261210-3"></script>
+  <script src="js/motion.js?v=20261210-2"></script>
   <script src="js/logo-film.js"></script>
-  <script>
-    (function () {
-      const arena = YorkArena(document.getElementById("preview-arena"), {
-        cats: ["vocab", "grammar", "geo"], count: 5, title: "Quick challenge", cat: "mixed"
-      });
-      arena.intro(`
-        <div class="results" style="text-align:left">
-          <p class="q-count">5 questions · 20 seconds each</p>
-          <h3 class="q-text" style="font-family:var(--f-sub);text-transform:none;font-size:clamp(1.3rem,2.6vw,1.8rem);margin-bottom:.8rem">Test yourself across vocabulary, grammar and world geography.</h3>
-          <p>Answer quickly for bonus points. Build a streak for even more.</p>
-          <div class="answers" aria-hidden="true" style="margin:1.4rem 0;pointer-events:none">
-            <span class="answer"><span class="key">A</span>Vocabulary</span><span class="answer"><span class="key">B</span>Grammar</span>
-            <span class="answer"><span class="key">C</span>Knowledge</span><span class="answer"><span class="key">D</span>Geography</span>
-          </div>
-          <button class="btn" type="button" data-a-start>Start the challenge</button>
-        </div>`);
-    })();
-  </script>
+  <script src="js/pages/home.js?v=1"></script>
 </body>
 </html>

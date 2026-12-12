@@ -2,16 +2,19 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <!-- Security: only this site, Supabase, Formspree and Google Analytics may run or connect. Keep in step with the list in README ("Security"). -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-qOhFsq0QMV2REqNwk5hGH5bZE9SkX6gt6yeyKdYPv+U=' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://rtxpdgqqhhicylzfoisu.supabase.co https://*.google-analytics.com https://*.googletagmanager.com; font-src 'self'; connect-src 'self' https://rtxpdgqqhhicylzfoisu.supabase.co https://formspree.io https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; media-src 'self' data: blob:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Learning Resources — YORK ENGLISH</title>
   <meta name="description" content="Free learning materials, grammar guides, vocabulary resources, articles, lesson videos and The York Lounge podcast from YORK ENGLISH.">
   <meta name="theme-color" content="#071B3A">
-  <link rel="canonical" href="https://www.yorkedu.study/resources.html">
+  <link rel="canonical" href="https://www.yorkedu.study/resources">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="YORK ENGLISH">
   <meta property="og:title" content="Learning Resources — YORK ENGLISH">
   <meta property="og:description" content="Free learning materials, grammar guides, vocabulary resources, articles, lesson videos and The York Lounge podcast from YORK ENGLISH.">
-  <meta property="og:url" content="https://www.yorkedu.study/resources.html">
+  <meta property="og:url" content="https://www.yorkedu.study/resources">
   <meta property="og:image" content="https://www.yorkedu.study/assets/img/og-image.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -30,7 +33,7 @@
   <link rel="preload" href="assets/fonts/bebas-neue-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=20261212-1">
+  <link rel="stylesheet" href="css/style.css?v=20261212-4">
   <script>document.documentElement.classList.add("js")</script>
 </head>
 <body data-page="resources">
@@ -41,14 +44,16 @@
     <section class="page-hero" aria-labelledby="page-title">
       <div class="ghost" aria-hidden="true">READ</div>
       <img class="lion-mark" src="assets/img/lion-white.svg" alt="" aria-hidden="true">
-      <div class="wrap">
-        <p class="crumb reveal"><a href="index.html">Home</a> / Learning resources</p>
-        <h1 id="page-title" class="display">
-          <span class="reveal-line"><span>Learning</span></span>
-          <span class="reveal-line" style="--d:.08s"><span>resources</span></span>
-        </h1>
-        <span class="dash reveal" style="--d:.2s;margin-top:1.6rem"></span>
-        <p class="lead reveal" style="--d:.25s">Guides, word lists, articles, videos and our podcast to support your learning between lessons.</p>
+      <div class="wrap page-hero-grid">
+        <div>
+          <p class="crumb reveal"><a href="/">Home</a> / Learning resources</p>
+          <h1 id="page-title" class="display">
+            <span class="reveal-line"><span>Learning</span></span>
+            <span class="reveal-line" style="--d:.08s"><span>resources</span></span>
+          </h1>
+          <span class="dash reveal" style="--d:.2s;margin-top:1.6rem"></span>
+          <p class="lead reveal" style="--d:.25s">Guides, word lists, articles, videos and our podcast to support your learning between lessons.</p>
+        </div>
       </div>
     </section>
 
@@ -112,14 +117,14 @@
               <p><b>Irregular:</b> good → better → the best · bad → worse → the worst · far → further → the furthest.</p>
             </div></div></div></div>
           </div>
-          <p class="note mt-2">Ready to test yourself? <a href="learning.html#arena">Take a grammar challenge →</a></p>
+          <p class="note mt-2">Ready to test yourself? <a href="learning#arena">Take a grammar challenge →</a></p>
         </div>
 
         <!-- VOCABULARY -->
         <div class="res-panel" id="p-vocabulary" role="tabpanel" aria-labelledby="tab-vocabulary" hidden>
           <p class="lead" style="margin-bottom:1.6rem">Tap a card to see its meaning and an example sentence.</p>
           <div class="res-grid" data-vocab></div>
-          <div class="btn-row mt-2"><a class="btn btn--navy" href="learning.html#games">Play Word Match</a><a class="btn btn--ghost" href="learning.html#arena">Take a vocabulary quiz</a></div>
+          <div class="btn-row mt-2"><a class="btn btn--navy" href="learning#games">Play Word Match</a><a class="btn btn--ghost" href="learning#arena">Take a vocabulary quiz</a></div>
         </div>
 
         <!-- ARTICLES -->
@@ -183,7 +188,7 @@
                 <li style="--c:#E50920"><span><strong>Self-checkout</strong> – When is it due back?</span></li>
               </ol>
               <p class="note">Try it: say each phrase softly after the video, then change one word to make it your own (for example, "Could you help me find a dictionary, please?"). And remember: librarians are happy to help, so just ask!</p>
-              <div class="btn-row"><a class="btn btn--navy" href="learning.html#arena">Practise in the quiz arena</a></div>
+              <div class="btn-row"><a class="btn btn--navy" href="learning#arena">Practise in the quiz arena</a></div>
             </div>
           </article>
           <article class="video-feature split split--wide-left" id="a-laptop-by-marina-bay">
@@ -210,7 +215,7 @@
                 <li style="--c:#071B3A"><span><strong>Relaxed</strong> – Live music starts, so I close my laptop.</span></li>
               </ol>
               <p class="note">Try it: think of a place you like to study or work. How does it feel at different times of day? Make your own sentence with "I feel…" (for example, "I feel focused in the library."). And a Singlish word you'll hear in Singapore: <em>shiok</em>, which means really good!</p>
-              <div class="btn-row"><a class="btn btn--navy" href="learning.html#arena">Practise in the quiz arena</a></div>
+              <div class="btn-row"><a class="btn btn--navy" href="learning#arena">Practise in the quiz arena</a></div>
             </div>
           </article>
           <article class="video-feature split split--wide-left" id="a-day-in-oslo">
@@ -236,7 +241,7 @@
                 <li style="--c:#E50920"><span><strong>Oslofjord</strong> – When does the next ferry leave?</span></li>
               </ol>
               <p class="note">Try it: say each phrase out loud after the video, then change one word to make it your own (for example, "Could I have a coffee, please?"). And remember: in Norway, "thank you" is <em>takk</em>!</p>
-              <div class="btn-row"><a class="btn btn--navy" href="learning.html#arena">Practise in the quiz arena</a></div>
+              <div class="btn-row"><a class="btn btn--navy" href="learning#arena">Practise in the quiz arena</a></div>
             </div>
           </article>
           <article class="video-feature split split--wide-left" id="blooms-taxonomy">
@@ -262,7 +267,7 @@
                 <li style="--c:#E50920"><span><strong>Create</strong> – make something new</span></li>
               </ol>
               <p class="note">Try it after watching: choose one topic and ask yourself a question from each level, from "What is…?" up to "How could I…?". The top three levels are the skills you need for IELTS, university and work.</p>
-              <div class="btn-row"><a class="btn btn--navy" href="learning.html#arena">Test yourself in the quiz arena</a></div>
+              <div class="btn-row"><a class="btn btn--navy" href="learning#arena">Test yourself in the quiz arena</a></div>
             </div>
           </article>
           <article class="video-feature split split--wide-left" id="phrasal-verbs">
@@ -280,7 +285,7 @@
               <h3>8 phrasal verbs for every day</h3>
               <p>Learn <strong>wake up</strong>, <strong>get up</strong>, <strong>put on</strong>, <strong>look for</strong>, <strong>turn off</strong>, <strong>look after</strong>, <strong>find out</strong> and <strong>give up</strong>, each with its meaning and an example sentence. Then try the quick quiz at the end.</p>
               <p class="note">Turn your sound on. Pause the video at the quiz to think before the answer appears.</p>
-              <div class="btn-row"><a class="btn btn--navy" href="learning.html#arena">Practise in the vocabulary quiz</a></div>
+              <div class="btn-row"><a class="btn btn--navy" href="learning#arena">Practise in the vocabulary quiz</a></div>
             </div>
           </article>
           <h3 class="video-more">Coming soon</h3>
@@ -289,7 +294,7 @@
             <article class="res-card"><div class="res-thumb" data-thumb="#7B5CFF,#FFC845,blocks"><span class="play" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M7 4l14 8-14 8z" fill="#E50920"/></svg></span><span class="dur">Coming soon</span></div><div class="res-body"><span class="res-type">Grammar</span><h3>Tenses explained in one timeline</h3><p>See how all twelve English tenses fit together.</p></div></article>
             <article class="res-card"><div class="res-thumb" data-thumb="#FF6B5A,#071B3A,waves"><span class="play" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M7 4l14 8-14 8z" fill="#E50920"/></svg></span><span class="dur">Coming soon</span></div><div class="res-body"><span class="res-type">IELTS</span><h3>Speaking Part 2: the two-minute talk</h3><p>How to plan and deliver a confident long turn.</p></div></article>
           </div>
-          <p class="note mt-2">More lesson videos are on the way. <a href="contact.html#enquire">Ask us</a> to be notified when they're released.</p>
+          <p class="note mt-2">More lesson videos are on the way. <a href="contact#enquire">Ask us</a> to be notified when they're released.</p>
         </div>
 
         <!-- PODCAST: The York Lounge (no episodes yet; add each episode to "Episodes" below) -->
@@ -316,7 +321,7 @@
               <h3>The York Lounge</h3>
               <p>Pull up a chair. The York Lounge is our podcast of relaxed conversations in clear, natural English about language, culture, study and everyday life, from Myanmar and Singapore to the rest of the world.</p>
               <p>Listen on the bus, at lunch or before class. Every episode comes with the key words and a few questions, so you can learn while you listen.</p>
-              <div class="btn-row"><a class="btn btn--navy" href="contact.html#enquire">Tell me when it launches</a></div>
+              <div class="btn-row"><a class="btn btn--navy" href="contact#enquire">Tell me when it launches</a></div>
             </div>
           </article>
 
@@ -442,7 +447,7 @@
     <h3>Interrupting politely</h3><ul><li>Sorry to interrupt, but…</li><li>Could I just add something here?</li></ul></div></template>
 
   <template id="a-mas-banks"><p class="res-type">Finance · Research</p><h2>Do MAS decisions move Singapore's bank shares?</h2>
-    <p class="art-byline">By <a href="instructors.html#david-chen">David Chen</a>, English Language Instructor. Adapted from his BSc (Hons) Business and Finance dissertation, Coventry University at PSB Academy.</p>
+    <p class="art-byline">By <a href="instructors#david-chen">David Chen</a>, English Language Instructor. Adapted from his BSc (Hons) Business and Finance dissertation, Coventry University at PSB Academy.</p>
     <figure class="art-hero"><img src="assets/img/articles/mas-banks-hero.svg" width="1200" height="480" alt="Illustration: the Singapore skyline under a chart line that rises during tightening, levels off during the hold and falls during easing"></figure>
     <div class="prose">
     <p>When a central bank changes its policy, bank shares are often the first place investors look. Higher interest rates can mean bigger profits for banks, while lower rates can squeeze them. But does this simple story work in Singapore? My dissertation looked at Singapore's three big banks, DBS, OCBC and UOB, from 2021 to 2025 to find out.</p>
@@ -526,45 +531,9 @@
     <p>With practice, speaking English becomes less about fear and more about connection.</p></div></template>
 
   <footer id="site-footer"></footer>
-  <script src="js/components.js?v=20261212-1"></script>
-  <script>
-    /* Illustrated thumbnails generated from data-thumb="bg,accent,pattern" */
-    (function () {
-      const P = {
-        bubbles: (a) => `<circle cx="70" cy="60" r="34" fill="${a}" opacity=".9"/><circle cx="210" cy="120" r="54" fill="${a}" opacity=".35"/><rect x="120" y="40" width="90" height="40" rx="20" fill="#fff"/><path d="M140 76l-6 16 18-14z" fill="#fff"/><rect x="40" y="110" width="70" height="30" rx="15" fill="#fff" opacity=".85"/>`,
-        lines: (a) => `<rect x="60" y="30" width="170" height="120" rx="10" fill="#fff"/><path d="M80 60h120M80 80h130M80 100h90M80 120h110" stroke="${a === "#fff" ? "#C9D3E0" : a}" stroke-width="8" stroke-linecap="round"/><circle cx="250" cy="40" r="22" fill="${a}" opacity=".8"/>`,
-        blocks: (a) => `<rect x="50" y="90" width="50" height="50" rx="6" fill="${a}"/><rect x="104" y="90" width="50" height="50" rx="6" fill="#fff"/><rect x="158" y="90" width="50" height="50" rx="6" fill="${a}" opacity=".6"/><rect x="80" y="34" width="50" height="50" rx="6" fill="#fff" opacity=".7" transform="rotate(-8 105 59)"/><circle cx="250" cy="50" r="18" fill="#fff" opacity=".6"/>`,
-        waves: (a) => `<path d="M0 110c40-30 80-30 120 0s80 30 120 0 60-20 80-10v80H0z" fill="${a}" opacity=".35"/><path d="M0 130c40-24 80-24 120 0s80 24 120 0 60-16 80-8v60H0z" fill="${a}"/><circle cx="230" cy="50" r="26" fill="#fff"/>`,
-        circles: (a) => `<circle cx="160" cy="90" r="70" fill="${a}" opacity=".25"/><circle cx="160" cy="90" r="44" fill="${a}" opacity=".6"/><circle cx="160" cy="90" r="20" fill="#fff"/><circle cx="40" cy="40" r="6" fill="#fff"/><circle cx="280" cy="140" r="8" fill="#fff" opacity=".6"/>`
-      };
-      document.querySelectorAll("[data-thumb]").forEach((el) => {
-        const [bg, a, p] = el.dataset.thumb.split(",");
-        el.insertAdjacentHTML("afterbegin", `<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="320" height="180" fill="${bg}"/>${P[p](a)}</svg>`);
-      });
-
-      /* Vocabulary flip cards */
-      const WORDS = [
-        ["Resilient", "adjective", "Able to recover quickly from difficulties.", "She stayed resilient after failing her first exam."],
-        ["Perspective", "noun", "A particular way of thinking about something.", "Travel gave him a new perspective on life."],
-        ["Collaborate", "verb", "To work together with others.", "Students collaborate on a group project."],
-        ["Articulate", "adjective", "Able to express ideas clearly.", "He gave an articulate answer in the interview."],
-        ["Diverse", "adjective", "Including many different types.", "Singapore has a diverse population."],
-        ["Integrity", "noun", "The quality of being honest and having strong principles.", "She is a leader of great integrity."],
-        ["Curious", "adjective", "Eager to know or learn something.", "Curious learners ask great questions."],
-        ["Empathy", "noun", "The ability to understand others' feelings.", "Good teachers show empathy."],
-        ["Accomplish", "verb", "To succeed in doing something.", "You can accomplish a lot in 20 minutes a day."]
-      ];
-      const host = document.querySelector("[data-vocab]");
-      host.innerHTML = WORDS.map(([w, pos, d, ex]) => `
-        <button class="vocab-card" type="button" aria-pressed="false" aria-label="${w}: show meaning">
-          <span class="vocab-inner">
-            <span class="vocab-face vocab-front"><span class="vocab-tag">Word of the week</span><span class="w">${w}</span><span class="pos">${pos}</span><span class="hint">Tap to reveal</span></span>
-            <span class="vocab-face vocab-back"><b>${w}</b><span>${d}</span><i>“${ex}”</i></span>
-          </span>
-        </button>`).join("");
-    })();
-  </script>
-  <script src="js/main.js?v=20261212-1"></script>
-  <script src="js/motion.js"></script>
+  <script src="js/components.js?v=20261212-12"></script>
+  <script src="js/pages/resources.js?v=1"></script>
+  <script src="js/main.js?v=20261212-3"></script>
+  <script src="js/motion.js?v=20261210-2"></script>
 </body>
 </html>

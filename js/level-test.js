@@ -293,13 +293,13 @@
             <li><b>Website statistics:</b> only if you accepted cookies, Google Analytics records anonymous test statistics, such as that a test was finished and the level reached. It never receives your name or answers.</li>
             <li><b>Under 18?</b> Please ask a parent or guardian to read this with you.</li>
           </ul>
-          <p class="lt-small">Read more in our <a href="privacy.html#level-test">privacy policy</a>.</p>
+          <p class="lt-small">Read more in our <a href="privacy#level-test">privacy policy</a>.</p>
         </section>
 
         <form class="lt-agree" novalidate>
           <label class="check"><input type="checkbox" name="rules"><span>I'll follow the test rules.</span></label>
           <label class="check"><input type="checkbox" name="privacy"><span>I've read how my privacy is protected.</span></label>
-          <label class="check lt-optional"><input type="checkbox" name="save"><span><b>Optional:</b> save my result on this device so I can see it later. <i>Leave this off on a shared or school computer.</i></span></label>
+          <label class="check lt-optional"><input type="checkbox" name="save"><span><b>Optional:</b> save my result on this device so I can see it later and get my own learning path and word trainer plan. <i>Leave this off on a shared or school computer.</i></span></label>
           <p class="err" aria-live="polite"></p>
           <button class="btn" type="submit">Continue ${arrow}</button>
         </form>
@@ -460,7 +460,7 @@
       skills, strong: strong.slice(0, 3), weak: weak.slice(0, 3),
       answered: resp.length, right: resp.filter((r) => r.ok).length, skipped: resp.filter((r) => r.skip).length,
       secs: Math.min(TIME_LIMIT, Math.round((Date.now() - state.t0) / 1000)), timeUp, away: state.away,
-      date: d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }),
+      date: d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }), at: d.getTime(),
       id: makeId(d, LEVELS[idx].code)
     };
     result.saved = !!state.who.save;
@@ -485,7 +485,7 @@
         <p class="lt-lead">No worries! When you're ready, find a quiet moment and do it on your own with your real effort. We'll help you find your path.</p>
         <div class="btn-row mt-2">
           <button type="button" class="btn" data-restart>Start again ${arrow}</button>
-          <a class="btn btn--ghost" href="contact.html?programme=Level%20assessment#enquire">Ask a teacher instead</a>
+          <a class="btn btn--ghost" href="contact?programme=Level%20assessment#enquire">Ask a teacher instead</a>
         </div>
       </div>`;
     $("[data-restart]").addEventListener("click", () => { state = null; intro(); });
@@ -592,14 +592,14 @@
   function recommend(r) {
     const L = r.idx, out = [];
     const P = {
-      general: ["General English", "programmes.html#general", "All four skills, step by step, from your level to the next."],
-      speaking: ["Speaking & Pronunciation", "programmes.html#speaking", "Build fluency and confidence when you speak."],
-      ielts: ["IELTS Preparation", "programmes.html#ielts", "All four parts of the test, with real practice."],
-      academic: ["Academic English", "programmes.html#academic", "Essays, research and seminar skills for university."],
-      business: ["Business English", "programmes.html#business", "Meetings, emails and presentations at work."],
-      young: ["Young Learners", "programmes.html#young", "Fun, active English for ages 7 to 12."],
-      teens: ["Teens English", "programmes.html#teens", "English for school, exams and friends, for ages 13 to 17."],
-      grammar: ["Grammar & Writing Foundations", "programmes.html#grammar", "A strong base in grammar and clear writing."]
+      general: ["General English", "programmes#general", "All four skills, step by step, from your level to the next."],
+      speaking: ["Speaking & Pronunciation", "programmes#speaking", "Build fluency and confidence when you speak."],
+      ielts: ["IELTS Preparation", "programmes#ielts", "All four parts of the test, with real practice."],
+      academic: ["Academic English", "programmes#academic", "Essays, research and seminar skills for university."],
+      business: ["Business English", "programmes#business", "Meetings, emails and presentations at work."],
+      young: ["Young Learners", "programmes#young", "Fun, active English for ages 7 to 12."],
+      teens: ["Teens English", "programmes#teens", "English for school, exams and friends, for ages 13 to 17."],
+      grammar: ["Grammar & Writing Foundations", "programmes#grammar", "A strong base in grammar and clear writing."]
     };
     if (r.age === "kid") out.push("young");
     else if (r.age === "teen") out.push("teens");
@@ -625,15 +625,20 @@
       `You're a <b>solid ${lv.code}</b>.`;
     const marker = Math.max(1, Math.min(99, ((r.th + 3) / 6) * 100));
     const msg = encodeURIComponent(`Hi! I took the online level test and got ${r.level} (grammar ${r.skills.g.lvl}, vocabulary ${r.skills.v.lvl}, reading ${r.skills.r.lvl}). I'd like to find the right class for me. Report ID: ${r.id}`);
-    const contact = `contact.html?programme=Level%20assessment&level=${r.level}&message=${msg}#enquire`;
+    const contact = `contact?programme=Level%20assessment&level=${r.level}&message=${msg}#enquire`;
     const progs = recommend(r);
+    const pathCard = r.saved || (readSaved() && readSaved().id === r.id)
+      ? `<section class="lt-card lt-path">
+          <div><h3>Your learning path is ready</h3><p>Your level and the topics above are now your personal plan: daily words at ${r.level} in the word trainer, starting with what you need most, plus the right guides and quizzes. It's all on this device.</p></div>
+          <div class="btn-row"><a class="btn" href="progress#path">See my learning path ${arrow}</a><a class="btn btn--ghost" href="learning#words">Start the word trainer</a></div>
+        </section>` : "";
     stage.innerHTML = `
       <div class="lt-result">
         <p class="eyebrow">${r.timeUp ? "Time's up! Here's your result" : "Done! Here's your result"}</p>
         <div class="lt-hero">
           <div class="lt-badge"><b>${lv.code}</b><span>${lv.name}</span></div>
           <div>
-            <h2 class="lt-h">Nice one, ${esc(r.name)}!</h2>
+            <h2 class="lt-h">Roar, ${esc(r.name)}! Nice one!</h2>
             <p class="lt-lead">${where} ${lv.can}</p>
           </div>
         </div>
@@ -661,6 +666,8 @@
             <ul class="lt-list lt-list--next">${(r.weak.length ? r.weak : [`harder ${next.code} reading and vocabulary`]).map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
           </section>
         </div>
+
+        ${pathCard}
 
         <section class="lt-card lt-report" hidden>
           <div class="lt-report-img"><img alt="Your YORK ENGLISH level test score report"></div>

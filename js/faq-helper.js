@@ -11,7 +11,6 @@
   if (document.querySelector(".helper-launch")) return;
   const site = window.YORK_SITE || {};
   const email = site.email || "nest@yorkedu.study";
-  const phones = site.phones || [];
   const track = (name, params) => { if (window.yorkTrack) window.yorkTrack(name, params); };
 
   /* Words people might use -> the word the FAQ uses */
@@ -62,7 +61,7 @@
     if (faq) return faq;
     let doc = document;
     if (document.body.dataset.page !== "faq") {
-      const res = await fetch("faq.html", { credentials: "same-origin" });
+      const res = await fetch("faq", { credentials: "same-origin" });
       if (!res.ok) throw new Error("FAQ not available");
       doc = new DOMParser().parseFromString(await res.text(), "text/html");
     }
@@ -164,8 +163,7 @@
   }
   const contactHtml = () => `<p><strong>Talk to our team</strong></p><ul>
       <li>Email: <a href="mailto:${email}">${email}</a></li>
-      ${phones.map((p) => `<li>${p.label}: <a href="tel:${p.tel}">${p.display}</a></li>`).join("")}
-      <li><a href="contact.html#enquire">Send an enquiry</a></li></ul>`;
+      <li><a href="contact#enquire">Send an enquiry</a></li></ul>`;
   const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
   async function ask(text, shown) {
@@ -174,10 +172,10 @@
     add("user", shown || text);
     if (text === "__contact") { add("bot", contactHtml()); track("faq_helper_question", { matched: true, question: "Contact us" }); return; }
     if (/^\s*(hi|hello|hey|hii+|good (morning|afternoon|evening)|mingalaba)\b/i.test(text) && text.split(/\s+/).length <= 4) {
-      add("bot", "<p>Hello! 👋 What would you like to know? Pick a topic or type your question.</p>");
+      add("bot", "<p>Hello! What would you like to know? Pick a topic or type your question.</p>");
       chips(TOPICS); return;
     }
-    if (/\b(thank|thanks|thx)\b/i.test(text)) { add("bot", "<p>You're welcome! Good luck with your English. 🦁</p>"); return; }
+    if (/\b(thank|thanks|thx)\b/i.test(text)) { add("bot", "<p>You're welcome! Good luck with your English.</p>"); return; }
     if (!/[a-z0-9]/i.test(text)) {
       add("bot", "<p>Sorry, I can only read questions in English for now. Our team is happy to help in Myanmar language too:</p>" + contactHtml());
       track("faq_helper_question", { matched: false }); return;
@@ -187,7 +185,7 @@
     const results = search(text);
     const best = results[0];
     if (best && best.good) {
-      add("bot", `<p class="hm-q">${esc(best.it.q)}</p>${best.it.html}<p class="hm-more"><a href="faq.html#${best.it.group}">See all FAQs</a></p>`);
+      add("bot", `<p class="hm-q">${esc(best.it.q)}</p>${best.it.html}<p class="hm-more"><a href="faq#${best.it.group}">See all FAQs</a></p>`);
       track("faq_helper_question", { matched: true, question: best.it.q.slice(0, 90) });
       const related = results.slice(1, 3).filter((r) => r.good && r.score >= best.score * 0.5);
       if (related.length) {
@@ -196,7 +194,7 @@
       }
     } else {
       const mail = `mailto:${email}?subject=${encodeURIComponent("Question from the website")}&body=${encodeURIComponent(text)}`;
-      add("bot", `<p>I couldn't find an answer to that in our FAQ. Our team will be glad to help:</p><ul><li><a href="${mail}">Email your question to us</a></li>${phones.map((p) => `<li>${p.label}: <a href="tel:${p.tel}">${p.display}</a></li>`).join("")}</ul><p class="hm-small">Or try one of these topics:</p>`);
+      add("bot", `<p>I couldn't find an answer to that in our FAQ. Our team will be glad to help:</p><ul><li><a href="${mail}">Email your question to us</a></li><li><a href="contact#enquire">Send an enquiry</a></li></ul><p class="hm-small">Or try one of these topics:</p>`);
       chips(TOPICS);
       track("faq_helper_question", { matched: false });
     }

@@ -2,16 +2,19 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <!-- Security: only this site, Supabase, Formspree and Google Analytics may run or connect. Keep in step with the list in README ("Security"). -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-qOhFsq0QMV2REqNwk5hGH5bZE9SkX6gt6yeyKdYPv+U=' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://rtxpdgqqhhicylzfoisu.supabase.co https://*.google-analytics.com https://*.googletagmanager.com; font-src 'self'; connect-src 'self' https://rtxpdgqqhhicylzfoisu.supabase.co https://formspree.io https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; media-src 'self' data: blob:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Programmes — YORK ENGLISH</title>
   <meta name="description" content="General English, Speaking, IELTS, Academic and Business English, Young Learners, Teens and Grammar programmes at YORK ENGLISH. Find the right course for your level.">
   <meta name="theme-color" content="#071B3A">
-  <link rel="canonical" href="https://www.yorkedu.study/programmes.html">
+  <link rel="canonical" href="https://www.yorkedu.study/programmes">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="YORK ENGLISH">
   <meta property="og:title" content="Programmes — YORK ENGLISH">
   <meta property="og:description" content="General English, Speaking, IELTS, Academic and Business English, Young Learners, Teens and Grammar programmes at YORK ENGLISH. Find the right course for your level.">
-  <meta property="og:url" content="https://www.yorkedu.study/programmes.html">
+  <meta property="og:url" content="https://www.yorkedu.study/programmes">
   <meta property="og:image" content="https://www.yorkedu.study/assets/img/og-image.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -30,7 +33,8 @@
   <link rel="preload" href="assets/fonts/bebas-neue-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=20261212-1">
+  <link rel="stylesheet" href="css/style.css?v=20261212-4">
+  <link rel="stylesheet" href="css/timetable.css?v=3">
   <script>document.documentElement.classList.add("js")</script>
   <style>
     .cefr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
@@ -62,14 +66,39 @@
     <section class="page-hero" aria-labelledby="page-title">
       <div class="ghost" aria-hidden="true">LEARN</div>
       <img class="lion-mark" src="assets/img/lion-white.svg" alt="" aria-hidden="true">
-      <div class="wrap">
-        <p class="crumb reveal"><a href="index.html">Home</a> / Programmes</p>
+      <div class="wrap page-hero-grid">
+        <div>
+        <p class="crumb reveal"><a href="/">Home</a> / Programmes</p>
         <h1 id="page-title" class="display">
           <span class="reveal-line"><span>Learning</span></span>
           <span class="reveal-line" style="--d:.08s"><span>programmes</span></span>
         </h1>
         <span class="dash reveal" style="--d:.2s;margin-top:1.6rem"></span>
         <p class="lead reveal" style="--d:.25s">Structured programmes for every age, level and goal. Each one has clear objectives, practical outcomes and a clear next step.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Class timetable. Edit the classes in js/programmes.js (TIMETABLE). -->
+    <section class="section tt" id="timetable" aria-labelledby="tt-title" data-timetable>
+      <div class="wrap">
+        <div class="tt-head">
+          <div>
+            <p class="eyebrow reveal">January 2027 intake</p>
+            <h2 id="tt-title" class="display display--sm reveal">Class timetable</h2>
+            <p class="tt-intro reveal">Five live online classes, 90 minutes each, with a maximum of 10 students. Pick your days and book your place.</p>
+          </div>
+          <div class="tt-zone" role="group" aria-label="Show class times in">
+            <button type="button" data-tz="mm" aria-pressed="true">Myanmar time</button>
+            <button type="button" data-tz="sg" aria-pressed="false">Singapore time</button>
+          </div>
+        </div>
+        <div class="tt-ko" data-tt-kickoff aria-live="off"></div>
+        <h3 class="tt-sub">The week at a glance <small>(<span data-tt-zone-name>Myanmar time</span>)</small></h3>
+        <ol class="tt-board" data-tt-board></ol>
+        <h3 class="tt-sub">Choose your class</h3>
+        <div class="tt-cards" data-tt-cards></div>
+        <p class="tt-note">Last-class dates are planned and may change. Not sure which level fits? <a href="level-test">Take the free level test</a> or <a href="contact#enquire">ask us</a>.</p>
       </div>
     </section>
 
@@ -91,6 +120,7 @@
           <button class="chip" type="button" data-cat="pro" aria-pressed="false">Business &amp; Professional</button>
         </div>
         <div class="course-grid" data-courses></div>
+        <p class="page-notice reveal"><b>Good to know:</b> fees are per course in Myanmar kyat (MMK) and may change for future courses. Class times are in Myanmar time. Questions about paying, missing a class or changing courses? <a href="contact#enquire">Just ask us</a>.</p>
 
         <div class="small-class reveal">
           <span class="small-class__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><b>Max 10</b></span>
@@ -100,12 +130,12 @@
           </div>
         </div>
 
-        <a class="teacher-strip reveal" href="instructors.html#instructors">
+        <a class="teacher-strip reveal" href="instructors#instructors">
           <span class="teacher-avs" aria-hidden="true"><span class="teacher-av">S</span><span class="teacher-av teacher-av--teal">D</span></span>
           <span><small>Meet our teachers</small><b>Stella &amp; David Chen</b><span>Senior English Language Instructor · English Language Instructor</span></span>
           <span class="link-arrow">View profiles <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
         </a>
-        <p class="std-link reveal"><a class="link-arrow" href="instructors.html">How we choose our instructors <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></p>
+        <p class="std-link reveal"><a class="link-arrow" href="instructors">How we choose our instructors <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></p>
       </div>
     </section>
 
@@ -150,8 +180,8 @@
         </div>
         <div class="cefr-panel reveal" role="tabpanel" aria-live="polite" data-cefr-panel></div>
         <div class="btn-row mt-2 reveal">
-          <a class="btn" href="level-test.html">Take the free level test <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-          <a class="btn btn--ghost" href="contact.html?programme=Level%20assessment#enquire">Ask a teacher to check</a>
+          <a class="btn" href="level-test">Take the free level test <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          <a class="btn btn--ghost" href="contact?programme=Level%20assessment#enquire">Ask a teacher to check</a>
         </div>
       </div>
     </section>
@@ -160,36 +190,10 @@
   </main>
 
   <footer id="site-footer"></footer>
-  <script src="js/components.js?v=20261212-1"></script>
-  <script src="js/programmes.js?v=20261203-16"></script>
-  <script src="js/main.js?v=20261212-1"></script>
-  <script src="js/motion.js"></script>
-  <script>
-    (function () {
-      const LEVELS = [
-        { t: "A1 · Beginner", d: "Understand and use familiar everyday expressions and very basic phrases. Introduce yourself and ask simple personal questions.", f: "General English, Young Learners, Grammar & Writing Foundations" },
-        { t: "A2 · Elementary", d: "Communicate in simple, routine tasks. Describe your background, your surroundings and immediate needs.", f: "General English, Speaking & Pronunciation, Teens English, Grammar & Writing Foundations" },
-        { t: "B1 · Intermediate", d: "Deal with most situations while travelling. Describe experiences, events, hopes and ambitions, and give brief reasons for opinions.", f: "General English, Speaking & Pronunciation, Business English, IELTS Preparation" },
-        { t: "B2 · Upper-intermediate", d: "Interact with fluency and spontaneity. Understand complex texts and produce clear, detailed writing on a wide range of subjects.", f: "IELTS Preparation, Academic English, Business English, Teens English" },
-        { t: "C1 · Advanced", d: "Use language flexibly and effectively for social, academic and professional purposes. Produce clear, well-structured, detailed text on complex subjects.", f: "Academic English, IELTS Preparation, Business English, Speaking & Pronunciation" },
-        { t: "C2 · Proficient", d: "Understand virtually everything heard or read. Express yourself spontaneously, very fluently and precisely, even in complex situations.", f: "Advanced study: speak to our team about tailored options" }
-      ];
-      const wrap = document.querySelector("[data-cefr]");
-      const panel = document.querySelector("[data-cefr-panel]");
-      const btns = Array.from(wrap.querySelectorAll("button"));
-      function select(i) {
-        btns.forEach((b, k) => { b.setAttribute("aria-selected", String(k === i)); b.tabIndex = k === i ? 0 : -1; });
-        const L = LEVELS[i];
-        panel.innerHTML = `<h3>${L.t}</h3><p>${L.d}</p><p class="fit"><strong>Suggested programmes:</strong> ${L.f}</p>`;
-      }
-      btns.forEach((b, i) => {
-        b.addEventListener("click", () => select(i));
-        b.addEventListener("keydown", (e) => {
-          if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); const n = (i + (e.key === "ArrowRight" ? 1 : -1) + btns.length) % btns.length; select(n); btns[n].focus(); }
-        });
-      });
-      select(0);
-    })();
-  </script>
+  <script src="js/components.js?v=20261212-12"></script>
+  <script src="js/programmes.js?v=20261211-2"></script>
+  <script src="js/main.js?v=20261212-3"></script>
+  <script src="js/motion.js?v=20261210-2"></script>
+  <script src="js/pages/programmes.js?v=1"></script>
 </body>
 </html>

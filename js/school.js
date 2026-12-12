@@ -710,7 +710,7 @@
           <p class="course">${esc(c.name || "")}${r.level_reached ? ` · level ${esc(r.level_reached)}` : ""}</p>
           <p>${esc(r.term)}</p>
           <div class="sign"><div><span></span>${esc(teacherName(r.written_by))}<br><small>Teacher</small></div><div><span></span>York English<br><small>${esc(fmtDate(String(r.updated_at || today()).slice(0, 10), true))}</small></div></div>
-          <p class="no">Certificate number ${no} · yorkedu.study</p>
+          ${window.YorkCert && r.cert_code ? window.YorkCert.block(r.id, r.cert_code) : `<p class="no">Certificate number ${no} · yorkedu.study</p>`}
         </div>`, `
         @page{size:A4 landscape;margin:12mm}
         .cert{max-width:900px;margin:auto;text-align:center;border:10px solid #0B1F3A;outline:4px solid #E50920;outline-offset:-22px;padding:3.5rem 3rem}
@@ -719,7 +719,7 @@
         .name{font-size:2.4rem;font-weight:800;margin:.4rem 0;border-bottom:2px solid #E3E7EE;display:inline-block;padding:0 1.5rem .3rem}
         .course{font-size:1.3rem;font-weight:700}
         .sign{display:flex;justify-content:space-around;margin-top:2.5rem}.sign div{min-width:220px}.sign span{display:block;border-top:2px solid #0B1F3A;margin-bottom:.4rem}
-        .no{font-size:.8rem;color:#5A6780;margin-top:2rem}`);
+        .no{font-size:.8rem;color:#5A6780;margin-top:2rem}${window.YorkCert ? window.YorkCert.CSS : ""}`);
     }
 
     /* =========================================================

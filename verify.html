@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <!-- Security: only this site, Supabase, Formspree and Google Analytics may run or connect. Keep in step with the list in README ("Security"). -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-qOhFsq0QMV2REqNwk5hGH5bZE9SkX6gt6yeyKdYPv+U=' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://rtxpdgqqhhicylzfoisu.supabase.co https://*.google-analytics.com https://*.googletagmanager.com; font-src 'self'; connect-src 'self' https://rtxpdgqqhhicylzfoisu.supabase.co https://formspree.io https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; media-src 'self' data: blob:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Check a certificate — YORK ENGLISH</title>
+  <meta name="description" content="Check that a YORK ENGLISH certificate is real. Scan the QR code on the certificate, or type its number and check code.">
+  <link rel="canonical" href="https://www.yorkedu.study/verify">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="YORK ENGLISH">
+  <meta property="og:title" content="Check a certificate — YORK ENGLISH">
+  <meta property="og:description" content="Check that a YORK ENGLISH certificate is real.">
+  <meta property="og:url" content="https://www.yorkedu.study/verify">
+  <meta property="og:image" content="https://www.yorkedu.study/assets/img/og-image.jpg">
+  <meta name="theme-color" content="#071B3A">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/img/favicon-48.png" type="image/png" sizes="48x48">
+  <link rel="icon" href="assets/img/favicon-96.png" type="image/png" sizes="96x96">
+  <link rel="icon" href="assets/img/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="icon" href="assets/img/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="YORK">
+  <link rel="preload" href="assets/fonts/bebas-neue-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css?v=20261212-5">
+  <link rel="stylesheet" href="css/teachers.css?v=13">
+  <script>document.documentElement.classList.add("js")</script>
+</head>
+<body data-page="verify">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header id="site-header"></header>
+
+  <main id="main">
+    <section class="page-hero tch-hero" aria-labelledby="page-title">
+      <div class="ghost" aria-hidden="true">CHECK</div>
+      <img class="lion-mark" src="assets/img/lion-white.svg" alt="" aria-hidden="true">
+      <div class="wrap page-hero-grid">
+        <div>
+          <p class="crumb reveal"><a href="/">Home</a> / Check a certificate</p>
+          <h1 id="page-title" class="display">
+            <span class="reveal-line"><span>Check a</span></span>
+            <span class="reveal-line" style="--d:.08s"><span>certificate</span></span>
+          </h1>
+          <span class="dash reveal" style="--d:.2s;margin-top:1.6rem"></span>
+          <p class="lead reveal" style="--d:.25s">Employers and universities: check that a YORK ENGLISH certificate is real. Scan the QR code on the certificate, or type its number and check code below.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--grey tch-section" aria-label="Certificate check">
+      <div class="wrap">
+        <div id="verify" class="tch vfy">
+          <form class="tch-box vfy-form" data-verify novalidate>
+            <h2 class="tch-h">Certificate details</h2>
+            <div class="vfy-fields">
+              <div class="field"><label for="v-no">Certificate number</label><input id="v-no" name="no" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="YEC-000123" maxlength="20" required></div>
+              <div class="field"><label for="v-code">Check code</label><input id="v-code" name="code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCDE-12345" maxlength="14" required></div>
+            </div>
+            <button class="btn" type="submit">Check certificate</button>
+            <p class="tch-small">Both are printed at the bottom of the certificate, next to the QR code.</p>
+          </form>
+          <div data-verify-result role="status" aria-live="polite"></div>
+          <noscript><p class="tch-loading">This check needs JavaScript. Please turn it on and reload the page.</p></noscript>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+  <script src="js/components.js?v=20261212-13"></script>
+  <script src="js/main.js?v=20261212-3"></script>
+  <script src="js/motion.js?v=20261210-2"></script>
+  <script src="js/verify.js?v=1"></script>
+</body>
+</html>

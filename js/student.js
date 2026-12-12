@@ -729,12 +729,12 @@
       <p>This is to certify that</p><p class="name">${esc(d.student.full_name)}</p><p>has completed the course</p>
       <p class="course">${esc(r.class)}${r.level ? ` · level ${esc(r.level)}` : ""}</p><p>${esc(r.term)}</p>
       <div class="sign"><div><span></span>${esc(r.teacher || "Teacher")}<br><small>Teacher</small></div><div><span></span>York English<br><small>${esc(fmtDate(r.date, true))}</small></div></div>
-      <p class="no">Certificate number ${no} · yorkedu.study</p></div>`, `
+      ${window.YorkCert && r.code ? window.YorkCert.block(r.id, r.code) : `<p class="no">Certificate number ${no} · yorkedu.study</p>`}</div>`, `
       @page{size:A4 landscape;margin:12mm}.cert{max-width:900px;margin:auto;text-align:center;border:10px solid #0B1F3A;outline:4px solid #E50920;outline-offset:-22px;padding:3.5rem 3rem}
       .cert .brand{font-size:2rem}.kicker{text-transform:uppercase;letter-spacing:.2em;font-weight:700;color:#E50920!important;margin:1rem 0 1.6rem}
       .cert p{font-size:1rem;color:#0B1F3A}.name{font-size:2.4rem!important;font-weight:800;margin:.4rem 0;border-bottom:2px solid #E3E7EE;display:inline-block;padding:0 1.5rem .3rem}
       .course{font-size:1.3rem!important;font-weight:700}.sign{display:flex;justify-content:space-around;margin-top:2.5rem}.sign div{min-width:220px}
-      .sign span{display:block;border-top:2px solid #0B1F3A;margin-bottom:.4rem}.no{font-size:.8rem!important;color:#5A6780!important;margin-top:2rem}`);
+      .sign span{display:block;border-top:2px solid #0B1F3A;margin-bottom:.4rem}.no{font-size:.8rem!important;color:#5A6780!important;margin-top:2rem}${window.YorkCert ? window.YorkCert.CSS : ""}`);
   }
 
   /* ---------- start ---------- */

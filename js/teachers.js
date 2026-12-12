@@ -55,6 +55,7 @@
   const num = (v) => (v === null || v === undefined || v === "" ? null : Number(v));
   const round = (n) => Math.round(n * 10) / 10;
   const byName = (a, b) => a.full_name.localeCompare(b.full_name);
+  const fmtClock = (ts) => new Date(ts).toLocaleTimeString("en-GB", { hour: "numeric", minute: "2-digit", hour12: true });
   const isLink = (s) => /^https?:\/\/\S+$/i.test(String(s).trim());
   const linkify = (text) => esc(text).replace(/https?:\/\/[^\s<]+/g, (u) => `<a href="${u}" target="_blank" rel="noopener noreferrer">${u}</a>`);
 
@@ -638,7 +639,7 @@
             ${c.archived ? '<span class="tch-chip">Archived</span>' : ""}${teacherNote}
             ${c.schedule ? `<span>${esc(c.schedule)}</span>` : ""}
             <span>${n} student${n === 1 ? "" : "s"}</span>
-            ${c.room ? (isLink(c.room) ? `<a href="${esc(c.room.trim())}" target="_blank" rel="noopener noreferrer">Class link</a>` : `<span>${esc(c.room)}</span>`) : ""}
+            ${c.room ? (isLink(c.room) ? `<a class="tch-btn-sm tch-join" href="${esc(c.room.trim())}" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">🎥</span> Start class</a>` : `<span>${esc(c.room)}</span>`) : ""}
           </p>
           ${c.notes ? `<p class="tch-class-notes">${esc(c.notes)}</p>` : ""}
         </div>
@@ -707,6 +708,7 @@
         <div class="tch-toolbar__btns">
           <button class="tch-btn-sm" type="button" data-new-lesson>+ Add lesson</button>
           <button class="btn" type="button" data-all-present>Mark all present</button>
+          ${unmarked && unmarked < students.length ? '<button class="tch-btn-sm" type="button" data-rest-absent>Mark the rest absent</button>' : ""}
         </div>
       </div>
       <p class="tch-summary">
@@ -720,7 +722,7 @@
         ${students.map((s) => {
           const r = rec[s.id] || {};
           return `<li>
-            <span class="tch-register__name">${esc(s.full_name)}</span>
+            <span class="tch-register__name">${esc(s.full_name)}${r.joined_at ? `<small class="tch-joined">Joined online ${esc(fmtClock(r.joined_at))}</small>` : ""}</span>
             <span class="tch-seg" role="group" aria-label="Attendance for ${esc(s.full_name)}">
               ${MARKS.map((m) => `<button type="button" class="is-${m.v}" data-mark="${m.v}" data-student="${s.id}" aria-pressed="${r.status === m.v}" title="${m.label}"><span aria-hidden="true">${m.k}</span><span class="sr-only">${m.label}</span></button>`).join("")}
             </span>
@@ -729,7 +731,7 @@
           </li>`;
         }).join("")}
       </ul>
-      <p class="tch-small">P = present, L = late, A = absent, E = excused. Each click is saved straight away.</p>
+      <p class="tch-small">P = present, L = late, A = absent, E = excused. Each click is saved straight away.${isLink(cls().room || "") ? " Students who press <strong>Join class</strong> in the student portal are marked for you: present up to 10 minutes after the start, late after that. Your own marks always win." : ""}</p>
       ${registerTable(students, lessons)}`;
   }
 
@@ -902,7 +904,8 @@
     const pickLesson = root.querySelector("[data-lesson-pick]");
     if (pickLesson) pickLesson.addEventListener("change", () => { S.lessonId = Number(pickLesson.value); refreshPanel(); root.querySelector("[data-lesson-pick]").focus(); });
     on("[data-mark]", (el) => mark(Number(el.dataset.student), el.dataset.mark));
-    on("[data-all-present]", markAllPresent);
+    on("[data-all-present]", () => markRest("present"));
+    on("[data-rest-absent]", () => markRest("absent"));
     root.querySelectorAll("[data-note]").forEach((el) => el.addEventListener("change", () => saveNote(Number(el.dataset.note), el.value.trim())));
 
     const sheet = root.querySelector("[data-marks]");
@@ -942,32 +945,34 @@
     if (!lessonId) return;
     const old = S.attendance.find((a) => a.lesson_id === lessonId && a.student_id === studentId);
     const row = { lesson_id: lessonId, student_id: studentId, status, note: old ? old.note : "" };
-    putAttendance(row);
+    const local = Object.assign({}, old, row, { source: "teacher" });
+    putAttendance(local);
     refreshPanel();
     const btn = root.querySelector(`[data-student="${studentId}"][data-mark="${status}"]`); if (btn) btn.focus();
     try { await S.api.upsert("attendance", [row], "lesson_id,student_id"); toast("Saved"); }
-    catch (err) { if (old) putAttendance(old); else S.attendance = S.attendance.filter((a) => a !== row && !(a.lesson_id === lessonId && a.student_id === studentId)); refreshPanel(); fail(err); }
+    catch (err) { if (old) putAttendance(old); else S.attendance = S.attendance.filter((a) => a !== local && !(a.lesson_id === lessonId && a.student_id === studentId)); refreshPanel(); fail(err); }
   }
   function putAttendance(row) {
     const i = S.attendance.findIndex((a) => a.lesson_id === row.lesson_id && a.student_id === row.student_id);
     if (i >= 0) S.attendance[i] = row; else S.attendance.push(row);
   }
-  async function markAllPresent() {
+  /* Gives every student with no mark yet the same mark (present, or absent for "Mark the rest absent"). */
+  async function markRest(status) {
     const lessonId = S.lessonId;
     const rows = activeStudents()
       .filter((s) => !S.attendance.some((a) => a.lesson_id === lessonId && a.student_id === s.id))
-      .map((s) => ({ lesson_id: lessonId, student_id: s.id, status: "present", note: "" }));
+      .map((s) => ({ lesson_id: lessonId, student_id: s.id, status, note: "" }));
     if (!rows.length) { toast("Everyone already has a mark for this lesson."); return; }
     rows.forEach(putAttendance);
     refreshPanel();
-    try { await S.api.upsert("attendance", rows, "lesson_id,student_id"); toast(`Marked ${rows.length} present`); }
+    try { await S.api.upsert("attendance", rows, "lesson_id,student_id"); toast(`Marked ${rows.length} ${status}`); }
     catch (err) { S.attendance = S.attendance.filter((a) => !rows.includes(a)); refreshPanel(); fail(err); }
   }
   async function saveNote(studentId, note) {
     const a = S.attendance.find((x) => x.lesson_id === S.lessonId && x.student_id === studentId);
     if (!a) return;
-    const row = Object.assign({}, a, { note });
-    try { await S.api.upsert("attendance", [row], "lesson_id,student_id"); putAttendance(row); toast("Note saved"); }
+    const row = { lesson_id: a.lesson_id, student_id: a.student_id, status: a.status, note };
+    try { await S.api.upsert("attendance", [row], "lesson_id,student_id"); putAttendance(Object.assign({}, a, { note, source: "teacher" })); toast("Note saved"); }
     catch (err) { fail(err); }
   }
 
@@ -1083,7 +1088,7 @@
         { name: "name", label: "Class name", required: true, max: 80, placeholder: "e.g. B1 Evening Conversation" },
         { name: "level", label: "Level", type: "select", options: levelOptions(CLASS_LEVELS, "Not set"), half: true },
         { name: "schedule", label: "Timetable", max: 120, placeholder: "e.g. Mon & Wed, 7:00–8:30 PM", half: true },
-        { name: "room", label: "Class link or room", max: 300, placeholder: "e.g. your Zoom or Google Meet link", hint: "Only you see this in the portal." },
+        { name: "room", label: "Class link or room", max: 300, placeholder: "e.g. your Zoom or Google Meet link", hint: "With a Zoom or Meet link, students get a Join class button 15 minutes before each lesson, and joining marks their attendance. They never see the link before that." },
         { name: "notes", label: "Notes", type: "textarea", max: 2000, rows: 3 },
         ...(c ? [{ name: "archived", label: "Archived (class has finished; hidden from the list)", type: "check" }] : []),
       ],
@@ -1162,7 +1167,7 @@
       values: l ? Object.assign({}, l, { start_time: (l.start_time || "").slice(0, 5) }) : null,
       fields: [
         { name: "lesson_date", label: "Date", type: "date", required: true, half: true, value: today() },
-        { name: "start_time", label: "Start time", type: "time", half: true },
+        { name: "start_time", label: "Start time (Myanmar time)", type: "time", half: true },
         { name: "duration_min", label: "Length (minutes)", type: "number", min: 15, step: 5, half: true, value: 90 },
         { name: "topic", label: "Topic", required: true, max: 120, placeholder: "e.g. Travel plans", half: true },
         { name: "objectives", label: "Objectives", type: "textarea", max: 2000, rows: 2, placeholder: "By the end of the lesson, students can…" },

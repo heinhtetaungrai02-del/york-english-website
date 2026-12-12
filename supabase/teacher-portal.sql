@@ -479,6 +479,8 @@ grant update (note, void, void_reason) on public.payments to authenticated;
 --   audit_log        who changed what and when (school admins only; entries
 --                    can't be changed or deleted from the portal)
 --   student_portal() everything a signed-in student may see about themselves
+--   join_lesson()    the student's "Join class" button: gives the class link at
+--                    lesson time and marks them present or late (see the end)
 --
 -- Privacy: office notes, teacher notes on students, attendance notes and
 -- staff announcements are never shown to students. This section can be run
@@ -650,6 +652,8 @@ grant execute on function public.set_staff_role(uuid, text) to authenticated;
 -- Everything a signed-in student may see, and nothing else: their classes,
 -- lessons, attendance (no notes), homework marks and comments, published
 -- reports, school and class announcements, and their own receipts.
+-- The class link itself is never sent here, only whether there is one
+-- (has_link); join_lesson() gives it out at lesson time (see the end).
 create or replace function public.student_portal()
 returns jsonb language plpgsql stable security definer set search_path = public as $$
 declare
@@ -666,9 +670,10 @@ begin
   return jsonb_build_object(
     'student', jsonb_build_object('full_name', me.full_name, 'level', me.level, 'status', me.status),
     'classes', (select coalesce(jsonb_agg(jsonb_build_object('id', c.id, 'name', c.name, 'level', c.level,
-                  'schedule', c.schedule, 'teacher', coalesce(t.full_name, '')) order by c.name), '[]')
+                  'schedule', c.schedule, 'teacher', coalesce(t.full_name, ''),
+                  'has_link', btrim(c.room) ~* '^https?://\S+$') order by c.name), '[]')
                 from public.classes c left join public.teachers t on t.id = c.teacher_id where c.id = any (v_classes)),
-    'lessons', (select coalesce(jsonb_agg(jsonb_build_object('class_id', l.class_id, 'date', l.lesson_date,
+    'lessons', (select coalesce(jsonb_agg(jsonb_build_object('id', l.id, 'class_id', l.class_id, 'date', l.lesson_date,
                   'start', l.start_time, 'minutes', l.duration_min, 'topic', l.topic, 'status', l.status)
                   order by l.lesson_date, l.start_time), '[]')
                 from public.lessons l where l.class_id = any (v_classes)
@@ -742,3 +747,81 @@ create policy "audit log: admins read" on public.audit_log
 revoke all on public.school_students, public.reports, public.announcements, public.audit_log from anon, authenticated;
 grant select, insert, update, delete on public.school_students, public.reports, public.announcements to authenticated;
 grant select on public.audit_log to authenticated;   -- written only by the audit trigger
+
+-- =========================================================
+-- Join class (Zoom, Google Meet …) and automatic attendance
+--
+-- Put the class link (for example a Zoom link) in the class's "Class link or
+-- room" field. Students then see a "Join class" button in the
+-- student portal, from 15 minutes before the lesson until it ends.
+-- Pressing it opens the link and marks them:
+--   present  joined up to 10 minutes after the start
+--   late     joined later than that
+-- A teacher's own mark is never changed: if the teacher has already marked
+-- the student, the button only opens the link. When a teacher changes a
+-- mark, it becomes the teacher's mark (source = 'teacher').
+-- Lesson dates and times are Myanmar time (Asia/Yangon).
+-- =========================================================
+alter table public.attendance add column if not exists source text not null default 'teacher'
+  check (source in ('teacher', 'join'));
+alter table public.attendance add column if not exists joined_at timestamptz;
+
+-- Only join_lesson() can write a "join" mark or a joined_at time.
+create or replace function public.attendance_source()
+returns trigger language plpgsql set search_path = public as $$
+begin
+  if coalesce(current_setting('york.join', true), '') = '1' then
+    new.source := 'join';
+  else
+    new.source := 'teacher';
+    if tg_op = 'UPDATE' then new.joined_at := old.joined_at; else new.joined_at := null; end if;
+  end if;
+  return new;
+end $$;
+revoke all on function public.attendance_source() from public, anon, authenticated;
+drop trigger if exists attendance_source on public.attendance;
+create trigger attendance_source before insert or update on public.attendance
+  for each row execute function public.attendance_source();
+
+create or replace function public.join_lesson(p_lesson bigint)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare
+  me public.school_students;
+  l public.lessons;
+  v_room text;
+  v_place bigint;
+  v_start timestamptz;
+  v_end timestamptz;
+  v_status text;
+begin
+  select * into me from public.school_students where user_id = auth.uid() and portal_access;
+  if me.id is null then raise exception 'Please sign in to the student portal.'; end if;
+
+  select * into l from public.lessons where id = p_lesson;
+  select s.id, btrim(c.room) into v_place, v_room
+  from public.students s join public.classes c on c.id = s.class_id
+  where s.class_id = l.class_id and s.school_student_id = me.id and s.active and not c.archived
+  limit 1;
+  if l.id is null or v_place is null then raise exception 'This lesson isn''t in your classes.'; end if;
+  if l.status = 'cancelled' then raise exception 'This lesson is cancelled.'; end if;
+  if l.start_time is null then raise exception 'This lesson has no start time yet. Please ask your teacher.'; end if;
+  if v_room !~* '^https?://\S+$' then raise exception 'Your teacher hasn''t added a class link yet.'; end if;
+
+  v_start := (l.lesson_date + l.start_time) at time zone 'Asia/Yangon';
+  v_end := v_start + make_interval(mins => l.duration_min);
+  if now() < v_start - interval '15 minutes' then
+    raise exception 'The class opens 15 minutes before it starts. Please come back then.';
+  end if;
+  if now() > v_end then raise exception 'This lesson has finished.'; end if;
+
+  perform set_config('york.join', '1', true);
+  insert into public.attendance (lesson_id, student_id, status, note, joined_at)
+  values (l.id, v_place, case when now() <= v_start + interval '10 minutes' then 'present' else 'late' end, '', now())
+  on conflict (lesson_id, student_id) do nothing;
+  perform set_config('york.join', '', true);
+
+  select status into v_status from public.attendance where lesson_id = l.id and student_id = v_place;
+  return jsonb_build_object('url', v_room, 'status', v_status);
+end $$;
+revoke all on function public.join_lesson(bigint) from public, anon;
+grant execute on function public.join_lesson(bigint) to authenticated;

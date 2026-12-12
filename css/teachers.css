@@ -148,6 +148,16 @@
 .tch-register__name { font-weight: 700; color: var(--navy); }
 .tch-note { grid-column: 1 / -1; min-height: 38px; padding: .4rem .7rem; border: 1.5px solid var(--grey); border-radius: 8px; font-size: .86rem; }
 .tch-note:disabled { background: var(--soft); }
+.tch-joined { display: block; font-weight: 600; font-size: .78rem; color: var(--muted); }
+a.tch-join { text-decoration: none; display: inline-flex; align-items: center; gap: .3rem; }
+
+/* ---------- "Join class" in the student portal ---------- */
+.tch-todo li.is-live { border-left-color: var(--red); }
+.stu-join { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .7rem; margin-top: .35rem; }
+.stu-join .btn { min-height: 40px; padding: .45rem 1rem; font-size: .9rem; }
+.stu-join .btn[disabled] { opacity: .55; cursor: not-allowed; }
+.tch-todo li .stu-join__msg { font-size: .82rem; color: var(--navy); }
+.tch-todo li .stu-join__msg.is-bad { color: var(--red); }
 @media (min-width: 720px) {
   .tch-register li { grid-template-columns: minmax(140px, 1fr) auto minmax(160px, 1.1fr); }
   .tch-note { grid-column: auto; }

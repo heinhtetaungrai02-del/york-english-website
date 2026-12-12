@@ -202,6 +202,7 @@
   ];
 
   const VIDEOS = [
+    { id: "a-day-in-london", title: "A day in London", tag: "Travel · A2–B1", poster: "assets/video/a-day-in-london-poster.jpg" },
     { id: "a-day-in-sydney", title: "A day in Sydney", tag: "Travel · A2–B1", poster: "assets/video/a-day-in-sydney-poster.jpg" },
     { id: "a-day-in-central-library", title: "A day in Central Library", tag: "Library · A2–B1", poster: "assets/video/a-day-in-central-library-poster.jpg" },
     { id: "a-laptop-by-marina-bay", title: "How it feels: a laptop by Marina Bay", tag: "Feelings · B1", poster: "assets/video/a-laptop-by-marina-bay-poster.jpg" },

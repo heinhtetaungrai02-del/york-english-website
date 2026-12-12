@@ -6,6 +6,11 @@
    classes, upcoming lessons, attendance, homework marks and comments,
    shared reports and certificates, announcements and receipts.
 
+   Join class: when a class has a Zoom (or Meet) link, its lessons get a
+   "Join class" button from 15 minutes before the start until the end.
+   The link itself comes from join_lesson() only at that time, and the
+   same call marks the student present (or late, after 10 minutes).
+
    Everything comes from one database function, student_portal(), which
    returns only these fields: never teacher notes, office notes,
    attendance notes, staff messages or other students.
@@ -61,16 +66,57 @@
     }
     return session.access_token;
   }
-  async function portalData() {
+  async function rpc(name, body, failMsg) {
     const t = await token();
     let r;
-    try { r = await fetch(`${base}/rest/v1/rpc/student_portal`, { method: "POST", headers: { apikey: CFG.key, Authorization: `Bearer ${t}`, "Content-Type": "application/json" }, body: "{}" }); }
+    try { r = await fetch(`${base}/rest/v1/rpc/${name}`, { method: "POST", headers: { apikey: CFG.key, Authorization: `Bearer ${t}`, "Content-Type": "application/json" }, body: JSON.stringify(body || {}) }); }
     catch (e) { throw new Error("No connection. Check your internet and try again."); }
     if (r.status === 401) { keep(null); throw Object.assign(new Error("Your session has ended. Please sign in again."), { auth: true }); }
     const d = await r.json().catch(() => null);
-    if (!r.ok) throw new Error((d && d.message) || "Couldn't load your page. Please try again.");
+    if (!r.ok) throw new Error((d && d.message) || failMsg);
     return d;
   }
+  const portalData = () => rpc("student_portal", {}, "Couldn't load your page. Please try again.");
+
+  /* ---------- join class ---------- */
+  // Lesson dates and times are Myanmar time (UTC+6:30, no daylight saving).
+  const MM_OFFSET = 390;
+  const OPEN_EARLY = 15 * 60000;
+  const lessonStart = (l) => { const [y, m, d] = l.date.split("-").map(Number); const [h, mi] = l.start.split(":").map(Number); return Date.UTC(y, m - 1, d, h, mi) - MM_OFFSET * 60000; };
+  const lessonEnd = (l) => lessonStart(l) + (Number(l.minutes) || 90) * 60000;
+  let joinTimer = null;
+  function updateJoinButtons() {
+    const now = Date.now();
+    root.querySelectorAll("[data-join]").forEach((b) => {
+      if (b.dataset.busy) return;
+      const open = now >= Number(b.dataset.opens) && now <= Number(b.dataset.ends);
+      b.disabled = !open;
+      const li = b.closest("li"); if (li) li.classList.toggle("is-live", open);
+      const msg = li && li.querySelector(".stu-join__msg");
+      if (msg && !msg.dataset.done) msg.textContent = open ? "Your class is open now." : now > Number(b.dataset.ends) ? "This lesson has finished." : "Opens 15 minutes before the start.";
+    });
+  }
+  async function join(b, lessonId) {
+    const msg = b.closest("li").querySelector(".stu-join__msg");
+    // Open the new tab now, while the tap still counts, so pop-up blockers allow it.
+    const w = window.open("", "_blank");
+    b.dataset.busy = "1"; b.disabled = true; msg.className = "stu-join__msg"; msg.dataset.done = "1"; msg.textContent = "Joining…";
+    try {
+      const d = await rpc("join_lesson", { p_lesson: lessonId }, "Couldn't join the class. Please try again.");
+      const url = String((d && d.url) || "");
+      if (!/^https?:\/\/\S+$/i.test(url)) throw new Error("Your teacher hasn't added a class link yet.");
+      const said = { present: "✅ You're marked present.", late: "🕐 You're marked late." }[d.status] || "";
+      msg.innerHTML = `${esc(said)} The class is opening… <a href="${esc(url)}" target="_blank" rel="noopener noreferrer">Open it again</a>`;
+      if (w) { w.opener = null; w.location.href = url; } else location.href = url;
+    } catch (err) {
+      if (w) w.close();
+      msg.className = "stu-join__msg is-bad"; msg.textContent = err.message;
+      if (err.auth) setTimeout(() => showSignIn(err.message), 1500);
+    } finally {
+      delete b.dataset.busy; updateJoinButtons();
+    }
+  }
+
 
   /* ---------- screens ---------- */
   const lion = '<img class="tch-auth__lion" src="assets/img/lion-red.svg" alt="" aria-hidden="true">';
@@ -159,6 +205,13 @@
     const cname = (id) => (cls[id] || {}).name || "";
     const upcoming = d.lessons.filter((l) => l.date >= today() && l.status !== "cancelled").slice(0, 8);
     const end = (l) => { if (!l.start) return ""; const [h, m] = l.start.split(":").map(Number); const t = h * 60 + m + (Number(l.minutes) || 90); return `${fmtTime(l.start)}–${fmtTime(`${pad(Math.floor(t / 60) % 24)}:${pad(t % 60)}`)}`; };
+    // A "Join class" button for lessons in the next day whose class has a link.
+    const joinBox = (l) => {
+      if (!l.id || !l.start || !(cls[l.class_id] || {}).has_link) return "";
+      const start = lessonStart(l), ends = lessonEnd(l);
+      if (ends < Date.now() || start - Date.now() > 24 * 3600000) return "";
+      return `<span class="stu-join"><button class="btn" type="button" data-join="${l.id}" data-opens="${start - OPEN_EARLY}" data-ends="${ends}" disabled><span aria-hidden="true">🎥</span> Join class</button><span class="stu-join__msg" role="status" aria-live="polite"></span></span>`;
+    };
     const attRate = (id) => { const rows = d.attendance.filter((a) => a.class_id === id && a.status !== "excused"); return rows.length ? Math.round(rows.filter((a) => a.status !== "absent").length / rows.length * 100) : null; };
     const hwState = (h) => (h.score !== null && h.score !== undefined ? pill(`${Number(h.score)} / ${Number(h.max)}`, "is-paid") : h.submitted ? pill("Handed in", "is-part") : h.due && h.due < today() ? pill("Not handed in", "is-unpaid") : pill(h.due ? `Due ${fmtDate(h.due)}` : "To do", ""));
     root.innerHTML = `
@@ -180,7 +233,8 @@
         <div class="tch-fee-grid">
           <section class="tch-box">
             <h2 class="tch-h">Next lessons</h2>
-            ${upcoming.length ? `<ul class="tch-todo">${upcoming.map((l) => `<li><strong>${esc(l.date === today() ? "Today" : fmtDate(l.date, true))}${l.start ? ` · ${esc(end(l))}` : ""}</strong><span>${esc(cname(l.class_id))} · ${esc(l.topic)}</span></li>`).join("")}</ul>` : '<p class="tch-muted">No lessons planned yet.</p>'}
+            ${upcoming.length ? `<ul class="tch-todo">${upcoming.map((l) => `<li><strong>${esc(l.date === today() ? "Today" : fmtDate(l.date, true))}${l.start ? ` · ${esc(end(l))}` : ""}</strong><span>${esc(cname(l.class_id))} · ${esc(l.topic)}</span>${joinBox(l)}</li>`).join("")}</ul>
+            ${upcoming.some((l) => l.start) ? '<p class="tch-small">Times are Myanmar time.</p>' : ""}` : '<p class="tch-muted">No lessons planned yet.</p>'}
           </section>
           <section class="tch-box">
             <h2 class="tch-h">My attendance</h2>
@@ -221,6 +275,9 @@
       </div>`;
     const out = root.querySelector("[data-out]");
     if (out) out.addEventListener("click", signOut);
+    root.querySelectorAll("[data-join]").forEach((b) => b.addEventListener("click", () => join(b, Number(b.dataset.join))));
+    clearInterval(joinTimer);
+    if (root.querySelector("[data-join]")) { updateJoinButtons(); joinTimer = setInterval(updateJoinButtons, 20000); }
     root.querySelectorAll("[data-receipt]").forEach((b) => b.addEventListener("click", () => printReceipt(d, d.payments[Number(b.dataset.receipt)])));
     root.querySelectorAll("[data-report]").forEach((b) => b.addEventListener("click", () => printReport(d, d.reports[Number(b.dataset.report)])));
     root.querySelectorAll("[data-cert]").forEach((b) => b.addEventListener("click", () => printCertificate(d, d.reports[Number(b.dataset.cert)])));

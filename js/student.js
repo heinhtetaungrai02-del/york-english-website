@@ -85,19 +85,28 @@
   const lessonStart = (l) => { const [y, m, d] = l.date.split("-").map(Number); const [h, mi] = l.start.split(":").map(Number); return Date.UTC(y, m - 1, d, h, mi) - MM_OFFSET * 60000; };
   const lessonEnd = (l) => lessonStart(l) + (Number(l.minutes) || 90) * 60000;
   let joinTimer = null;
-  function updateJoinButtons() {
+  // Every 15 seconds: the Next class countdown, and Join buttons open or closed.
+  function tick() {
     const now = Date.now();
+    const card = root.querySelector("[data-next]");
+    if (card) {
+      const start = Number(card.dataset.start), end = Number(card.dataset.end), live = now >= start && now <= end;
+      card.classList.toggle("is-live", live);
+      const label = card.querySelector("[data-next-label]"), count = card.querySelector("[data-countdown]");
+      if (label) label.textContent = live ? "On now" : "Next class";
+      if (count) count.textContent = live ? `Live · ${until(end - now)} left` : now < start ? `Starts in ${until(start - now)}` : "Finished";
+    }
     root.querySelectorAll("[data-join]").forEach((b) => {
       if (b.dataset.busy) return;
       const open = now >= Number(b.dataset.opens) && now <= Number(b.dataset.ends);
       b.disabled = !open;
       const li = b.closest("li"); if (li) li.classList.toggle("is-live", open);
-      const msg = li && li.querySelector(".stu-join__msg");
+      const msg = b.parentElement.querySelector(".stu-join__msg");
       if (msg && !msg.dataset.done) msg.textContent = open ? "Your class is open now." : now > Number(b.dataset.ends) ? "This lesson has finished." : "Opens 15 minutes before the start.";
     });
   }
   async function join(b, lessonId) {
-    const msg = b.closest("li").querySelector(".stu-join__msg");
+    const msg = b.parentElement.querySelector(".stu-join__msg");
     // Open the new tab now, while the tap still counts, so pop-up blockers allow it.
     const w = window.open("", "_blank");
     b.dataset.busy = "1"; b.disabled = true; msg.className = "stu-join__msg"; msg.dataset.done = "1"; msg.textContent = "Joining…";
@@ -113,7 +122,7 @@
       msg.className = "stu-join__msg is-bad"; msg.textContent = err.message;
       if (err.auth) setTimeout(() => showSignIn(err.message), 1500);
     } finally {
-      delete b.dataset.busy; updateJoinButtons();
+      delete b.dataset.busy; tick();
     }
   }
 
@@ -123,6 +132,7 @@
 
   function showSignIn(message, mode) {
     const reset = mode === "reset";
+    hideTabBar(); clearInterval(joinTimer);
     root.innerHTML = `
       <form class="tch-auth" novalidate>
         ${lion}
@@ -182,7 +192,13 @@
     showSignIn("");
   }
 
+  function hideTabBar() {
+    document.body.classList.remove("stu-has-tabs");
+    const bar = document.getElementById("stu-tabbar"); if (bar) bar.remove();
+  }
+
   async function load() {
+    hideTabBar();
     root.innerHTML = '<p class="tch-loading">Loading your page…</p>';
     try {
       const d = await portalData();
@@ -200,87 +216,173 @@
     }
   }
 
+  /* ---------- app-style layout ----------
+     A "Next class" card with a countdown and the Join button, and four tabs
+     (Home, Homework, Reports, Payments): along the top on computers, as a bar
+     at the bottom of the screen on phones. The tab is kept in the address
+     (#homework …) so the Back button and links work. */
+  const TABS = [
+    { id: "home", label: "Home", icon: '<path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/>' },
+    { id: "homework", label: "Homework", icon: '<path d="M6 3h12v18H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M8 8h6M8 12h6"/>' },
+    { id: "reports", label: "Reports", icon: '<circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 22l5-3 5 3-1.5-8"/>' },
+    { id: "payments", label: "Payments", icon: '<path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6"/>' },
+  ];
+  const icon = (p) => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+  const tabFromHash = () => (TABS.find((t) => location.hash === `#${t.id}`) || TABS[0]).id;
+  let tab = tabFromHash();
+  let data = null;
+  window.addEventListener("hashchange", () => { const t = tabFromHash(); if (data && t !== tab) { tab = t; render(data); } });
+
+  // Today in Myanmar, where lesson dates are set.
+  const mmDay = (plusDays) => { const d = new Date(Date.now() + MM_OFFSET * 60000 + (plusDays || 0) * 86400000); return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`; };
+  const dayName = (iso) => (iso === mmDay() ? "Today" : iso === mmDay(1) ? "Tomorrow" : fmtDate(iso, true));
+  const span = (l) => { if (!l.start) return ""; const [h, m] = l.start.split(":").map(Number); const t = h * 60 + m + (Number(l.minutes) || 90); return `${fmtTime(l.start)}–${fmtTime(`${pad(Math.floor(t / 60) % 24)}:${pad(t % 60)}`)}`; };
+  const until = (ms) => {
+    const m = Math.max(1, Math.round(ms / 60000));
+    if (m < 60) return `${m} min`;
+    const h = Math.floor(m / 60);
+    if (h < 24) return `${h} h${m % 60 ? ` ${m % 60} min` : ""}`;
+    const d = Math.floor(h / 24);
+    return `${d} day${d === 1 ? "" : "s"}${h % 24 ? ` ${h % 24} h` : ""}`;
+  };
+  // Lessons still to come (or on now), soonest first.
+  const comingLessons = (d) => {
+    const now = Date.now(), t = mmDay();
+    return d.lessons.filter((l) => l.status !== "cancelled" && (l.start ? lessonEnd(l) > now : l.date >= t))
+      .sort((a, b) => (a.date + (a.start || "99")).localeCompare(b.date + (b.start || "99")));
+  };
+  const isTodo = (h) => (h.score === null || h.score === undefined) && !h.submitted;
+
+  // A "Join class" button. In the list: only for lessons in the next day; on the Next class card: always.
+  function joinBox(d, l, always) {
+    const c = d.classes.find((x) => x.id === l.class_id) || {};
+    if (!l.id || !l.start || !c.has_link) return "";
+    const start = lessonStart(l), ends = lessonEnd(l);
+    if (ends < Date.now() || (!always && start - Date.now() > 24 * 3600000)) return "";
+    return `<span class="stu-join"><button class="btn" type="button" data-join="${l.id}" data-opens="${start - OPEN_EARLY}" data-ends="${ends}" disabled><span aria-hidden="true">🎥</span> Join class</button><span class="stu-join__msg" role="status" aria-live="polite"></span></span>`;
+  }
+
+  function nextCard(d, l, cname) {
+    if (!l) return `<section class="stu-next is-empty" aria-label="Next class"><p class="stu-next__kicker">Next class</p>
+      <h2 class="stu-next__title">Nothing planned yet</h2><p class="stu-next__topic">Your teacher hasn't planned your next lesson. Check back soon.</p></section>`;
+    const timed = !!l.start;
+    return `<section class="stu-next" aria-label="Next class"${timed ? ` data-next data-start="${lessonStart(l)}" data-end="${lessonEnd(l)}"` : ""}>
+      <p class="stu-next__kicker"><span data-next-label>Next class</span>${timed ? '<span class="stu-next__count" data-countdown></span>' : ""}</p>
+      <h2 class="stu-next__title">${esc(cname(l.class_id))}</h2>
+      <p class="stu-next__topic">${esc(l.topic)}</p>
+      <p class="stu-next__when">${esc(dayName(l.date))}${timed ? ` · ${esc(span(l))} <small>Myanmar time</small>` : ""}</p>
+      ${joinBox(d, l, true)}
+    </section>`;
+  }
+
+  function homePanel(d, cname, coming, attRate) {
+    const rest = coming.slice(1, 6);
+    return `
+      ${nextCard(d, coming[0], cname)}
+      ${rest.length ? `<section class="tch-box"><h2 class="tch-h">Coming up</h2>
+        <ul class="tch-todo">${rest.map((l) => `<li><strong>${esc(dayName(l.date))}${l.start ? ` · ${esc(span(l))}` : ""}</strong><span>${esc(cname(l.class_id))} · ${esc(l.topic)}</span>${joinBox(d, l)}</li>`).join("")}</ul>
+        ${rest.some((l) => l.start) ? '<p class="tch-small">Times are Myanmar time.</p>' : ""}</section>` : ""}
+
+      ${d.announcements.length ? `<section><h2 class="tch-h">News from school</h2><ul class="tch-news">${d.announcements.slice(0, 3).map((a) => `
+        <li class="tch-box${a.pinned ? " is-pinned" : ""}"><p class="tch-class-meta">${pill(a.class || "Whole school", "is-paid")}<span>${esc(fmtDate(a.date, true))}</span></p><h3>${esc(a.title)}</h3>${a.body ? `<p>${esc(a.body).replace(/\n/g, "<br>")}</p>` : ""}</li>`).join("")}</ul></section>` : ""}
+
+      <section>
+        <h2 class="tch-h">My classes</h2>
+        ${d.classes.length ? `<div class="tch-kpis">${d.classes.map((c) => { const r = attRate(c.id); return `
+          <div class="tch-kpi"><span>${esc(c.level ? `Level ${c.level}` : "Class")}${c.has_link ? " · Online" : ""}</span><strong>${esc(c.name)}</strong>
+          <small>${esc(c.schedule || "")}${c.teacher ? `<br>Teacher: ${esc(c.teacher)}` : ""}<br>Attendance: ${r === null ? "–" : `${r}%`}</small></div>`; }).join("")}</div>` : '<p class="tch-muted">You are not in a class right now.</p>'}
+      </section>
+
+      <section class="tch-box">
+        <h2 class="tch-h">My attendance</h2>
+        ${d.attendance.length ? `<ul class="tch-todo">${d.attendance.slice(0, 6).map((a) => `<li><strong>${esc(fmtDate(a.date, true))} ${pill(ATT[a.status][0], ATT[a.status][1])}</strong><span>${esc(cname(a.class_id))} · ${esc(a.topic)}</span></li>`).join("")}</ul>` : '<p class="tch-muted">No attendance yet.</p>'}
+      </section>`;
+  }
+
+  function homeworkPanel(d, cname) {
+    const state = (h) => (h.score !== null && h.score !== undefined ? pill(`${Number(h.score)} / ${Number(h.max)}`, "is-paid") : h.submitted ? pill("Handed in", "is-part") : h.due && h.due < today() ? pill("Not handed in", "is-unpaid") : pill(h.due ? `Due ${fmtDate(h.due)}` : "To do", ""));
+    const item = (h) => `<li>
+      <div class="stu-list__top"><h3>${esc(h.title)}</h3>${state(h)}</div>
+      <small>${esc(cname(h.class_id))}${h.due ? ` · Due ${esc(fmtDate(h.due, true))}` : ""}</small>
+      ${h.details ? `<p>${esc(h.details).replace(/\n/g, "<br>")}</p>` : ""}
+      ${h.comment ? `<p class="stu-comment"><strong>Teacher:</strong> ${esc(h.comment)}</p>` : ""}
+    </li>`;
+    const todo = d.homework.filter(isTodo).sort((a, b) => String(a.due || "9999").localeCompare(String(b.due || "9999")));
+    const done = d.homework.filter((h) => !isTodo(h));
+    if (!d.homework.length) return '<section><h2 class="tch-h">Homework</h2><p class="tch-muted">No homework yet.</p></section>';
+    return `
+      <section><h2 class="tch-h">To do${todo.length ? ` (${todo.length})` : ""}</h2>
+        ${todo.length ? `<ul class="stu-list">${todo.map(item).join("")}</ul>` : '<p class="tch-muted">All done. Well done!</p>'}</section>
+      ${done.length ? `<section><h2 class="tch-h">Handed in and marked</h2><ul class="stu-list">${done.map(item).join("")}</ul></section>` : ""}`;
+  }
+
+  function reportsPanel(d) {
+    return `<section>
+      <h2 class="tch-h">Reports and certificates</h2>
+      ${d.reports.length ? `<ul class="tch-news">${d.reports.map((r, i) => `
+        <li class="tch-box"><p class="tch-class-meta">${pill(r.term, "is-paid")}${r.completed ? ` ${pill("Course completed", "is-paid")}` : ""}<span>${esc(r.class)}${r.teacher ? ` · ${esc(r.teacher)}` : ""}</span></p>
+          <p>Attendance <strong>${r.attendance_pct === null ? "–" : `${r.attendance_pct}%`}</strong> · Homework <strong>${r.homework_pct === null ? "–" : `${r.homework_pct}%`}</strong>${r.level ? ` · Level reached <strong>${esc(r.level)}</strong>` : ""}</p>
+          ${r.comment ? `<p>${esc(r.comment).replace(/\n/g, "<br>")}</p>` : ""}
+          <p><button class="tch-btn-sm" type="button" data-report="${i}">Print report</button> ${r.completed ? `<button class="tch-btn-sm" type="button" data-cert="${i}">My certificate</button>` : ""}</p>
+        </li>`).join("")}</ul>` : '<p class="tch-muted">Your teacher hasn\'t shared a report yet. Reports come at the end of each term.</p>'}
+    </section>`;
+  }
+
+  function paymentsPanel(d) {
+    const paid = d.payments.filter((p) => !p.void).reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
+    return `<section>
+      <h2 class="tch-h">My payments</h2>
+      ${d.payments.length ? `<p class="tch-small">Total paid: <strong>${money(paid)}</strong></p><ul class="stu-list">${d.payments.map((p, i) => `<li${p.void ? ' class="is-void"' : ""}>
+        <div class="stu-list__top"><h3>YE-${String(p.id).padStart(6, "0")}</h3><strong class="stu-amount">${money(p.amount)}</strong></div>
+        <small>${esc(fmtDate(p.date, true))} · ${esc(p.class)} · ${esc(METHODS[p.method] || p.method)}</small>
+        <p>${p.void ? pill("Cancelled", "is-unpaid") : `<button class="tch-btn-sm" type="button" data-receipt="${i}">Receipt</button>`}</p>
+      </li>`).join("")}</ul>` : '<p class="tch-muted">No payments recorded.</p>'}
+    </section>`;
+  }
+
   function render(d) {
+    data = d;
     const cls = Object.fromEntries(d.classes.map((c) => [c.id, c]));
     const cname = (id) => (cls[id] || {}).name || "";
-    const upcoming = d.lessons.filter((l) => l.date >= today() && l.status !== "cancelled").slice(0, 8);
-    const end = (l) => { if (!l.start) return ""; const [h, m] = l.start.split(":").map(Number); const t = h * 60 + m + (Number(l.minutes) || 90); return `${fmtTime(l.start)}–${fmtTime(`${pad(Math.floor(t / 60) % 24)}:${pad(t % 60)}`)}`; };
-    // A "Join class" button for lessons in the next day whose class has a link.
-    const joinBox = (l) => {
-      if (!l.id || !l.start || !(cls[l.class_id] || {}).has_link) return "";
-      const start = lessonStart(l), ends = lessonEnd(l);
-      if (ends < Date.now() || start - Date.now() > 24 * 3600000) return "";
-      return `<span class="stu-join"><button class="btn" type="button" data-join="${l.id}" data-opens="${start - OPEN_EARLY}" data-ends="${ends}" disabled><span aria-hidden="true">🎥</span> Join class</button><span class="stu-join__msg" role="status" aria-live="polite"></span></span>`;
-    };
     const attRate = (id) => { const rows = d.attendance.filter((a) => a.class_id === id && a.status !== "excused"); return rows.length ? Math.round(rows.filter((a) => a.status !== "absent").length / rows.length * 100) : null; };
-    const hwState = (h) => (h.score !== null && h.score !== undefined ? pill(`${Number(h.score)} / ${Number(h.max)}`, "is-paid") : h.submitted ? pill("Handed in", "is-part") : h.due && h.due < today() ? pill("Not handed in", "is-unpaid") : pill(h.due ? `Due ${fmtDate(h.due)}` : "To do", ""));
+    const todo = d.homework.filter(isTodo).length;
+    const tabButtons = TABS.map((t) => `<button type="button" data-tab="${t.id}"${t.id === tab ? ' aria-current="page"' : ""}>${icon(t.icon)}<span>${t.label}</span>${t.id === "homework" && todo ? `<b class="stu-badge" aria-label="${todo} to do">${todo}</b>` : ""}</button>`).join("");
+    const panel = tab === "homework" ? homeworkPanel(d, cname) : tab === "reports" ? reportsPanel(d) : tab === "payments" ? paymentsPanel(d) : homePanel(d, cname, comingLessons(d), attRate);
     root.innerHTML = `
       <div class="tch-bar">
         <p>Hello, <strong>${esc(d.student.full_name)}</strong>${d.student.level ? ` <span class="tch-chip tch-chip--navy">Level ${esc(d.student.level)}</span>` : ""}</p>
         <div class="tch-bar__actions"><button class="tch-btn-sm" type="button" data-out>Sign out</button></div>
       </div>
-      <div class="tch-school">
-        ${d.announcements.length ? `<section><h2 class="tch-h">News from school</h2><ul class="tch-news">${d.announcements.slice(0, 5).map((a) => `
-          <li class="tch-box${a.pinned ? " is-pinned" : ""}"><p class="tch-class-meta">${pill(a.class || "Whole school", "is-paid")}<span>${esc(fmtDate(a.date, true))}</span></p><h3>${esc(a.title)}</h3>${a.body ? `<p>${esc(a.body).replace(/\n/g, "<br>")}</p>` : ""}</li>`).join("")}</ul></section>` : ""}
-
-        <section>
-          <h2 class="tch-h">My classes</h2>
-          ${d.classes.length ? `<div class="tch-kpis">${d.classes.map((c) => { const r = attRate(c.id); return `
-            <div class="tch-kpi"><span>${esc(c.level ? `Level ${c.level}` : "Class")}</span><strong>${esc(c.name)}</strong>
-            <small>${esc(c.schedule || "")}${c.teacher ? `<br>Teacher: ${esc(c.teacher)}` : ""}<br>Attendance: ${r === null ? "–" : `${r}%`}</small></div>`; }).join("")}</div>` : '<p class="tch-muted">You are not in a class right now.</p>'}
-        </section>
-
-        <div class="tch-fee-grid">
-          <section class="tch-box">
-            <h2 class="tch-h">Next lessons</h2>
-            ${upcoming.length ? `<ul class="tch-todo">${upcoming.map((l) => `<li><strong>${esc(l.date === today() ? "Today" : fmtDate(l.date, true))}${l.start ? ` · ${esc(end(l))}` : ""}</strong><span>${esc(cname(l.class_id))} · ${esc(l.topic)}</span>${joinBox(l)}</li>`).join("")}</ul>
-            ${upcoming.some((l) => l.start) ? '<p class="tch-small">Times are Myanmar time.</p>' : ""}` : '<p class="tch-muted">No lessons planned yet.</p>'}
-          </section>
-          <section class="tch-box">
-            <h2 class="tch-h">My attendance</h2>
-            ${d.attendance.length ? `<ul class="tch-todo">${d.attendance.slice(0, 8).map((a) => `<li><strong>${esc(fmtDate(a.date, true))} ${pill(ATT[a.status][0], ATT[a.status][1])}</strong><span>${esc(cname(a.class_id))} · ${esc(a.topic)}</span></li>`).join("")}</ul>` : '<p class="tch-muted">No attendance yet.</p>'}
-          </section>
-        </div>
-
-        <section>
-          <h2 class="tch-h">Homework</h2>
-          ${d.homework.length ? `<div class="tch-table-wrap"><table class="tch-table tch-table--fees">
-            <thead><tr><th scope="col">Homework</th><th scope="col">Due</th><th scope="col">Result</th><th scope="col">Teacher's comment</th></tr></thead>
-            <tbody>${d.homework.map((h) => `<tr><th scope="row">${esc(h.title)}<small>${esc(cname(h.class_id))}${h.details ? ` · ${esc(h.details)}` : ""}</small></th>
-              <td class="tch-num">${esc(h.due ? fmtDate(h.due) : "–")}</td><td>${hwState(h)}</td><td>${esc(h.comment) || '<span class="tch-muted">–</span>'}</td></tr>`).join("")}</tbody>
-          </table></div>` : '<p class="tch-muted">No homework yet.</p>'}
-        </section>
-
-        <section>
-          <h2 class="tch-h">Reports and certificates</h2>
-          ${d.reports.length ? `<ul class="tch-news">${d.reports.map((r, i) => `
-            <li class="tch-box"><p class="tch-class-meta">${pill(r.term, "is-paid")}${r.completed ? ` ${pill("Course completed", "is-paid")}` : ""}<span>${esc(r.class)}${r.teacher ? ` · ${esc(r.teacher)}` : ""}</span></p>
-              <p>Attendance <strong>${r.attendance_pct === null ? "–" : `${r.attendance_pct}%`}</strong> · Homework <strong>${r.homework_pct === null ? "–" : `${r.homework_pct}%`}</strong>${r.level ? ` · Level reached <strong>${esc(r.level)}</strong>` : ""}</p>
-              ${r.comment ? `<p>${esc(r.comment).replace(/\n/g, "<br>")}</p>` : ""}
-              <p><button class="tch-btn-sm" type="button" data-report="${i}">Print report</button> ${r.completed ? `<button class="tch-btn-sm" type="button" data-cert="${i}">My certificate</button>` : ""}</p>
-            </li>`).join("")}</ul>` : '<p class="tch-muted">Your teacher hasn\'t shared a report yet.</p>'}
-        </section>
-
-        <section>
-          <h2 class="tch-h">My payments</h2>
-          ${d.payments.length ? `<div class="tch-table-wrap"><table class="tch-table tch-table--fees">
-            <thead><tr><th scope="col">Receipt</th><th scope="col">Date</th><th scope="col">Class</th><th scope="col">Amount</th><th scope="col">Paid by</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
-            <tbody>${d.payments.map((p, i) => `<tr${p.void ? ' class="is-void"' : ""}><th scope="row">YE-${String(p.id).padStart(6, "0")}${p.void ? ` ${pill("Cancelled", "is-unpaid")}` : ""}</th>
-              <td>${esc(fmtDate(p.date))}</td><td>${esc(p.class)}</td><td class="tch-num tch-amount">${money(p.amount)}</td><td>${esc(METHODS[p.method] || p.method)}</td>
-              <td class="tch-actions">${p.void ? "" : `<button class="tch-btn-sm" type="button" data-receipt="${i}">Receipt</button>`}</td></tr>`).join("")}</tbody>
-          </table></div>` : '<p class="tch-muted">No payments recorded.</p>'}
-        </section>
-
+      <nav class="stu-tabs stu-tabs--top" aria-label="Student portal sections">${tabButtons}</nav>
+      <div class="tch-school stu-panel" data-panel="${tab}">
+        ${panel}
         <p class="tch-small">Only you can see this page. It shows your own classes, marks, reports and payments. Something wrong? Email <a href="mailto:nest@yorkedu.study">nest@yorkedu.study</a>. See our <a href="privacy#class-records">privacy policy</a>.</p>
       </div>`;
+    // On phones the tabs sit at the bottom of the screen. That bar lives directly
+    // in <body>: inside <main> (which has a page transition) it wouldn't stay put.
+    let bar = document.getElementById("stu-tabbar");
+    if (!bar) { bar = document.createElement("nav"); bar.id = "stu-tabbar"; bar.className = "stu-tabs stu-tabs--bar"; bar.setAttribute("aria-label", "Student portal sections"); document.body.appendChild(bar); }
+    bar.innerHTML = tabButtons;
+    document.body.classList.add("stu-has-tabs");
     const out = root.querySelector("[data-out]");
     if (out) out.addEventListener("click", signOut);
+    [...root.querySelectorAll("[data-tab]"), ...bar.querySelectorAll("[data-tab]")].forEach((b) => b.addEventListener("click", () => {
+      const nav = b.parentElement;
+      if (b.dataset.tab === tab) return;
+      tab = b.dataset.tab;
+      history.replaceState(null, "", location.pathname + location.search + (tab === "home" ? "" : `#${tab}`));
+      render(d);
+      const top = root.getBoundingClientRect().top;
+      if (top < 0) window.scrollTo({ top: window.scrollY + top - 90, behavior: "auto" });
+      const now = (nav === bar ? bar : root).querySelector(`[data-tab="${tab}"]`); if (now) now.focus();
+    }));
     root.querySelectorAll("[data-join]").forEach((b) => b.addEventListener("click", () => join(b, Number(b.dataset.join))));
-    clearInterval(joinTimer);
-    if (root.querySelector("[data-join]")) { updateJoinButtons(); joinTimer = setInterval(updateJoinButtons, 20000); }
     root.querySelectorAll("[data-receipt]").forEach((b) => b.addEventListener("click", () => printReceipt(d, d.payments[Number(b.dataset.receipt)])));
     root.querySelectorAll("[data-report]").forEach((b) => b.addEventListener("click", () => printReport(d, d.reports[Number(b.dataset.report)])));
     root.querySelectorAll("[data-cert]").forEach((b) => b.addEventListener("click", () => printCertificate(d, d.reports[Number(b.dataset.cert)])));
+    clearInterval(joinTimer);
+    tick();
+    if (root.querySelector("[data-join], [data-next]")) joinTimer = setInterval(tick, 15000);
   }
 
   /* ---------- printable pages ---------- */

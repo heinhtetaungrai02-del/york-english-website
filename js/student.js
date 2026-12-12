@@ -14,6 +14,11 @@
    Everything comes from one database function, student_portal(), which
    returns only these fields: never teacher notes, office notes,
    attendance notes, staff messages or other students.
+
+   Online courses (the Courses tab): lms_my_courses(), lms_lesson() and
+   lms_submit() in supabase/courses.sql. A lesson opens when the one before
+   it is finished; quizzes are marked on the server, which never sends the
+   right answers before the student has passed.
    ========================================================= */
 (function () {
   "use strict";
@@ -77,6 +82,8 @@
     return d;
   }
   const portalData = () => rpc("student_portal", {}, "Couldn't load your page. Please try again.");
+  // Online courses: null when the courses database isn't set up yet (the tab is then hidden).
+  const courseData = () => rpc("lms_my_courses", {}, "Couldn't load your courses.").catch((e) => { if (e.auth) throw e; return null; });
 
   /* ---------- join class ---------- */
   // Lesson dates and times are Myanmar time (UTC+6:30, no daylight saving).
@@ -201,7 +208,8 @@
     hideTabBar();
     root.innerHTML = '<p class="tch-loading">Loading your page…</p>';
     try {
-      const d = await portalData();
+      const [d, cs] = await Promise.all([portalData(), courseData()]);
+      courses = cs;
       if (!d) {
         root.innerHTML = `<div class="tch-auth">${lion}<h2>No student portal yet</h2>
           <p>You're signed in, but this account doesn't have student portal access. Teachers use the <a href="teachers">teacher portal</a>. Students: please ask the York English office.</p>
@@ -224,6 +232,7 @@
   const TABS = [
     { id: "home", label: "Home", icon: '<path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/>' },
     { id: "homework", label: "Homework", icon: '<path d="M6 3h12v18H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M8 8h6M8 12h6"/>' },
+    { id: "courses", label: "Courses", icon: '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M10 8.5v5l4-2.5z"/><path d="M8 21h8"/>' },
     { id: "reports", label: "Reports", icon: '<circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 22l5-3 5 3-1.5-8"/>' },
     { id: "payments", label: "Payments", icon: '<path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6"/>' },
   ];
@@ -231,6 +240,8 @@
   const tabFromHash = () => (TABS.find((t) => location.hash === `#${t.id}`) || TABS[0]).id;
   let tab = tabFromHash();
   let data = null;
+  let courses = null;     // from lms_my_courses()
+  let lessonOpen = null;  // the lesson being studied: { lesson, course, index, result, answers }
   window.addEventListener("hashchange", () => { const t = tabFromHash(); if (data && t !== tab) { tab = t; render(data); } });
 
   // Today in Myanmar, where lesson dates are set.
@@ -279,6 +290,7 @@
     const rest = coming.slice(1, 6);
     return `
       ${nextCard(d, coming[0], cname)}
+      ${continueBox()}
       ${rest.length ? `<section class="tch-box"><h2 class="tch-h">Coming up</h2>
         <ul class="tch-todo">${rest.map((l) => `<li><strong>${esc(dayName(l.date))}${l.start ? ` · ${esc(span(l))}` : ""}</strong><span>${esc(cname(l.class_id))} · ${esc(l.topic)}</span>${joinBox(d, l)}</li>`).join("")}</ul>
         ${rest.some((l) => l.start) ? '<p class="tch-small">Times are Myanmar time.</p>' : ""}</section>` : ""}
@@ -340,14 +352,147 @@
     </section>`;
   }
 
+  /* ---------- online courses ---------- */
+  const doneCount = (c) => c.lessons.filter((l) => l.done).length;
+  const progressBar = (n, of) => { const p = of ? Math.round(n / of * 100) : 0; return `<span class="lms-bar" role="img" aria-label="${p}% done" style="--p:${p}%"><span></span></span>`; };
+  const nextLesson = (c) => c.lessons.find((l) => !l.done);
+  const paras = (t) => String(t || "").split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean).map((p) => `<p>${esc(p).replace(/\n/g, "<br>")}</p>`).join("");
+  const VIDEO_RE = /^assets\/video\/[a-z0-9-]+\.mp4$/;
+
+  function continueBox() {
+    const c = (courses || []).find((x) => x.lessons.length && nextLesson(x));
+    if (!c) return "";
+    const n = doneCount(c);
+    return `<section class="tch-box lms-continue"><h2 class="tch-h">Online course</h2>
+      <p><strong>${esc(c.title)}</strong> · ${n} of ${c.lessons.length} lessons done</p>${progressBar(n, c.lessons.length)}
+      <p><button class="btn" type="button" data-lesson="${nextLesson(c).id}">${n ? "Continue" : "Start"}: ${esc(nextLesson(c).title)}</button></p></section>`;
+  }
+
+  function coursesPanel() {
+    if (lessonOpen) return lessonPanel();
+    if (!courses || !courses.length) return '<section><h2 class="tch-h">Online courses</h2><p class="tch-muted">No online courses for your classes yet.</p></section>';
+    return `<section><h2 class="tch-h">Online courses</h2>
+      <p class="tch-muted">Study at your own pace. Each lesson opens when you finish the one before. Pass the quiz at the end of a lesson to finish it.</p>
+      <ul class="lms-courses">${courses.map((c) => {
+        const n = doneCount(c), next = nextLesson(c);
+        return `<li class="tch-box">
+          <p class="tch-class-meta">${c.level ? pill(c.level, "is-paid") : ""}${n === c.lessons.length && n ? pill("Finished", "is-paid") : ""}<span>${n} of ${c.lessons.length} lessons done</span></p>
+          <h3>${esc(c.title)}</h3>${c.summary ? `<p>${esc(c.summary)}</p>` : ""}
+          ${progressBar(n, c.lessons.length)}
+          <ol class="lms-steps">${c.lessons.map((l) => {
+            const open = l.done || (next && l.id === next.id);
+            const what = [l.video ? "Video" : "", l.reading ? "Reading" : "", l.questions ? `Quiz` : ""].filter(Boolean).join(" · ");
+            return `<li class="${l.done ? "is-done" : open ? "is-next" : "is-locked"}">
+              ${open ? `<button type="button" data-lesson="${l.id}">` : "<div>"}
+                <span class="lms-steps__mark" aria-hidden="true">${l.done ? "✓" : open ? "▶" : "🔒"}</span>
+                <span><strong>${esc(l.title)}</strong><small>${esc(what)}${l.done && l.score != null ? ` · best score ${l.score}%` : ""}${open || l.done ? "" : " · finish the lesson before"}</small></span>
+              ${open ? "</button>" : "</div>"}</li>`;
+          }).join("")}</ol>
+        </li>`;
+      }).join("")}</ul></section>`;
+  }
+
+  function lessonPanel() {
+    const { lesson: l, course: c, index, result } = lessonOpen;
+    const video = l.video ? (VIDEO_RE.test(l.video)
+      ? `<video class="lms-video" controls preload="metadata" playsinline poster="${esc(l.video.replace(/\.mp4$/, "-poster.jpg"))}" src="${esc(l.video)}"></video>`
+      : `<p><a class="btn btn--navy" href="${esc(l.video)}" target="_blank" rel="noopener noreferrer">▶ Watch the video</a> <small class="tch-muted">Opens in a new tab. Come back here for the quiz.</small></p>`) : "";
+    const marks = result && result.marks, right = result && result.answers;
+    const quiz = l.quiz.length ? `<form class="lms-quiz" data-quiz novalidate>
+        <h3 class="tch-h">Quiz · pass mark ${l.pass_pct}%</h3>
+        ${l.quiz.map((q, i) => `<fieldset class="lms-q${marks ? (marks[i] ? " is-right" : " is-wrong") : ""}">
+          <legend><span>${i + 1}.</span> ${esc(q.q)}${marks ? `<b>${marks[i] ? "✓ Right" : "✗ Not right"}</b>` : ""}</legend>
+          ${q.options.map((o, j) => `<label class="${right && right[i] === j ? "is-answer" : ""}"><input type="radio" name="q${i}" value="${j}"${lessonOpen.answers[i] === j ? " checked" : ""}${result ? " disabled" : ""}> ${esc(o)}</label>`).join("")}
+        </fieldset>`).join("")}
+        ${result ? "" : '<p class="stu-join__msg" data-quiz-msg role="status"></p><button class="btn" type="submit">Check my answers</button>'}
+      </form>` : "";
+    let after = "";
+    if (result) {
+      const next = result.next && c.lessons.find((x) => x.id === result.next);
+      after = `<section class="lms-result ${result.passed ? "is-pass" : "is-fail"}" role="status">
+        <h3>${result.total ? `You scored ${result.score}% (${result.right} of ${result.total})` : "Lesson finished"}</h3>
+        <p>${result.passed ? (next ? "Well done! The next lesson is open." : "Well done! You've finished every lesson in this course. 🎉") : `You need ${result.pass_pct}% to finish this lesson. Look at the ones marked ✗, read the lesson again and try once more.`}</p>
+        <p>${result.passed ? (next ? `<button class="btn" type="button" data-lesson="${next.id}">Next lesson: ${esc(next.title)} →</button>` : "") : '<button class="btn" type="button" data-retry>Try again</button>'}
+        <button class="tch-btn-sm" type="button" data-courses>Back to my courses</button></p></section>`;
+    } else if (!l.quiz.length) {
+      after = `<p><button class="btn" type="button" data-finish>${l.done ? "Done ✓ · go on" : "I've finished this lesson"}</button> <span class="stu-join__msg" data-quiz-msg role="status"></span></p>`;
+    }
+    return `<section class="lms-lesson">
+      <p><button class="tch-link" type="button" data-courses>← ${esc(c.title)}</button></p>
+      <p class="tch-class-meta"><span>Lesson ${index + 1} of ${c.lessons.length}</span>${l.done ? pill("Finished", "is-paid") : ""}${l.done && l.score != null ? `<span>Best score ${l.score}%</span>` : ""}</p>
+      <h2 class="tch-title">${esc(l.title)}</h2>
+      ${video}
+      ${l.body ? `<div class="lms-reading">${paras(l.body)}</div>` : ""}
+      ${quiz}${after}
+    </section>`;
+  }
+
+  async function openLesson(id) {
+    const c = (courses || []).find((x) => x.lessons.some((l) => l.id === id));
+    if (!c) return;
+    const prev = root.querySelector(`[data-lesson="${id}"]`); if (prev) prev.disabled = true;
+    try {
+      const l = await rpc("lms_lesson", { p_lesson: id }, "Couldn't open the lesson. Please try again.");
+      lessonOpen = { lesson: l, course: c, index: c.lessons.findIndex((x) => x.id === id), result: null, answers: [] };
+      if (tab !== "courses") { tab = "courses"; history.replaceState(null, "", `${location.pathname}${location.search}#courses`); }
+      render(data);
+      const top = root.getBoundingClientRect().top;
+      if (top < 0) window.scrollTo({ top: window.scrollY + top - 90, behavior: "auto" });
+    } catch (err) {
+      if (err.auth) return showSignIn(err.message);
+      alert(err.message); if (prev) prev.disabled = false;
+    }
+  }
+
+  async function submitLesson(answers, msg) {
+    const o = lessonOpen;
+    try {
+      o.result = await rpc("lms_submit", { p_lesson: o.lesson.id, p_answers: answers }, "Couldn't save your answers. Please try again.");
+      o.answers = answers;
+      courses = (await courseData()) || courses;
+      o.course = courses.find((x) => x.id === o.course.id) || o.course;
+      if (!o.lesson.quiz.length && o.result.passed) {   // a lesson without a quiz: straight on
+        const next = o.result.next;
+        lessonOpen = null;
+        if (next) return openLesson(next);
+      }
+      render(data);
+    } catch (err) {
+      if (err.auth) return showSignIn(err.message);
+      if (msg) { msg.className = "stu-join__msg is-bad"; msg.textContent = err.message; }
+    }
+  }
+
+  function wireCourses() {
+    root.querySelectorAll("[data-lesson]").forEach((b) => b.addEventListener("click", () => openLesson(Number(b.dataset.lesson))));
+    root.querySelectorAll("[data-courses]").forEach((b) => b.addEventListener("click", () => { lessonOpen = null; render(data); }));
+    const retry = root.querySelector("[data-retry]");
+    if (retry) retry.addEventListener("click", () => { lessonOpen.result = null; lessonOpen.answers = []; render(data); });
+    const fin = root.querySelector("[data-finish]");
+    if (fin) fin.addEventListener("click", () => { fin.disabled = true; submitLesson([], root.querySelector("[data-quiz-msg]")); });
+    const form = root.querySelector("[data-quiz]");
+    if (form) form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const msg = form.querySelector("[data-quiz-msg]"), n = lessonOpen.lesson.quiz.length;
+      const answers = [...Array(n)].map((_, i) => { const r = form.querySelector(`input[name="q${i}"]:checked`); return r ? Number(r.value) : null; });
+      const missing = answers.indexOf(null);
+      if (missing >= 0) { msg.className = "stu-join__msg is-bad"; msg.textContent = `Please answer question ${missing + 1}.`; form.querySelector(`input[name="q${missing}"]`).focus(); return; }
+      msg.className = "stu-join__msg"; msg.textContent = "Checking…";
+      form.querySelector("button[type=submit]").disabled = true;
+      submitLesson(answers, msg);
+    });
+  }
+
   function render(d) {
     data = d;
     const cls = Object.fromEntries(d.classes.map((c) => [c.id, c]));
     const cname = (id) => (cls[id] || {}).name || "";
     const attRate = (id) => { const rows = d.attendance.filter((a) => a.class_id === id && a.status !== "excused"); return rows.length ? Math.round(rows.filter((a) => a.status !== "absent").length / rows.length * 100) : null; };
     const todo = d.homework.filter(isTodo).length;
-    const tabButtons = TABS.map((t) => `<button type="button" data-tab="${t.id}"${t.id === tab ? ' aria-current="page"' : ""}>${icon(t.icon)}<span>${t.label}</span>${t.id === "homework" && todo ? `<b class="stu-badge" aria-label="${todo} to do">${todo}</b>` : ""}</button>`).join("");
-    const panel = tab === "homework" ? homeworkPanel(d, cname) : tab === "reports" ? reportsPanel(d) : tab === "payments" ? paymentsPanel(d) : homePanel(d, cname, comingLessons(d), attRate);
+    const tabs = TABS.filter((t) => t.id !== "courses" || (courses && courses.length));
+    if (!tabs.some((t) => t.id === tab)) tab = "home";
+    const tabButtons = tabs.map((t) => `<button type="button" data-tab="${t.id}"${t.id === tab ? ' aria-current="page"' : ""}>${icon(t.icon)}<span>${t.label}</span>${t.id === "homework" && todo ? `<b class="stu-badge" aria-label="${todo} to do">${todo}</b>` : ""}</button>`).join("");
+    const panel = tab === "homework" ? homeworkPanel(d, cname) : tab === "courses" ? coursesPanel() : tab === "reports" ? reportsPanel(d) : tab === "payments" ? paymentsPanel(d) : homePanel(d, cname, comingLessons(d), attRate);
     root.innerHTML = `
       <div class="tch-bar">
         <p>Hello, <strong>${esc(d.student.full_name)}</strong>${d.student.level ? ` <span class="tch-chip tch-chip--navy">Level ${esc(d.student.level)}</span>` : ""}</p>
@@ -369,7 +514,7 @@
     [...root.querySelectorAll("[data-tab]"), ...bar.querySelectorAll("[data-tab]")].forEach((b) => b.addEventListener("click", () => {
       const nav = b.parentElement;
       if (b.dataset.tab === tab) return;
-      tab = b.dataset.tab;
+      tab = b.dataset.tab; lessonOpen = null;
       history.replaceState(null, "", location.pathname + location.search + (tab === "home" ? "" : `#${tab}`));
       render(d);
       const top = root.getBoundingClientRect().top;
@@ -380,6 +525,7 @@
     root.querySelectorAll("[data-receipt]").forEach((b) => b.addEventListener("click", () => printReceipt(d, d.payments[Number(b.dataset.receipt)])));
     root.querySelectorAll("[data-report]").forEach((b) => b.addEventListener("click", () => printReport(d, d.reports[Number(b.dataset.report)])));
     root.querySelectorAll("[data-cert]").forEach((b) => b.addEventListener("click", () => printCertificate(d, d.reports[Number(b.dataset.cert)])));
+    wireCourses();
     clearInterval(joinTimer);
     tick();
     if (root.querySelector("[data-join], [data-next]")) joinTimer = setInterval(tick, 15000);

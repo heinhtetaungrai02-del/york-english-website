@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>YORK ENGLISH — Lesson video: A day in New York</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; min-height: 100vh; background: #0E1424; padding: 24px; box-sizing: border-box; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script src="york-video-kit.js"></script>
+<script src="city-day.js"></script>
+<script>
+/* =========================================================
+   Lesson: A day in New York, English for travel (A2–B1), no quiz.
+   Six stops around New York City, one useful phrase and one word at
+   each, plus a little American English (hey, awesome, the check, the
+   restroom). Music: the upbeat pop groove (sfx.groove, 104 bpm).
+   The scenes are shared with the other city videos (city-day.js).
+   Edit STOPS below (keep "means" short, about 30 characters).
+   ========================================================= */
+window.lesson = CityDay.make({
+  city: "NEW YORK", name: "New York", country: "UNITED STATES", file: "new-york",
+  hello: ["HEY THERE!", "Hey there = Hello! (friendly American English)"],
+  stops: [
+    { place: "JFK AIRPORT",        short: "AIRPORT",   icon: "taxi",    color: "#E8A200", phrase: "Where's **the taxi line**, please?",       word: "cab",       means: "a taxi (American English)" },
+    { place: "THE SUBWAY",         short: "SUBWAY",    icon: "train",   color: "#2F6FEB", phrase: "Does this train **stop at** Times Square?", word: "uptown",    means: "the north part of the city" },
+    { place: "TIMES SQUARE",       short: "TIMES SQ",  icon: "screens", color: "#7B5CFF", phrase: "Wow, **it's so bright** here!",            word: "billboard", means: "a giant sign with adverts" },
+    { place: "A DELI",             short: "DELI",      icon: "bagel",   color: "#C47A2C", phrase: "Can I get **a bagel to go**?",             word: "to go",     means: "to take away and eat later" },
+    { place: "CENTRAL PARK",       short: "THE PARK",  icon: "bike",    color: "#0FA394", phrase: "Where can I **rent a bike**?",             word: "trail",     means: "a path through a park" },
+    { place: "STATUE OF LIBERTY",  short: "LIBERTY",   icon: "boat",    style: "ferry", color: "#12A8B5", phrase: "When does **the next ferry** leave?", word: "ferry", means: "a boat that carries people" },
+  ],
+  tip: { eyebrow: "AMERICAN ENGLISH", words: [["Awesome!", "great!"], ["the check", "the bill"], ["the restroom", "the toilet"], ["a block", "one street away"]],
+         q: "Money you add for the waiter in the USA is a…", a: "TIP!" },
+  skyline: [
+    { x: 0.07, f: "liberty",   k: 0.85, c: "#3E9C8C", a: 0.24 },
+    { x: 0.21, f: "blocks",    k: 0.75, c: "#5B6B85", a: 0.14 },
+    { x: 0.36, f: "empire",    k: 0.95, c: "#071B3A", a: 0.18 },
+    { x: 0.5,  f: "chrysler",  k: 0.85, c: "#5B6B85", a: 0.18 },
+    { x: 0.72, f: "brooklyn",  k: 0.6,  c: "#071B3A", a: 0.16 },
+    { x: 0.93, f: "cab",       k: 0.42, c: "#E8A200", a: 0.32 },
+  ],
+  river: "#5B7FA6", sun: false, cloud: "#C9D3E0",
+  bpm: 104,
+  music: (sfx, from, to, at) => sfx.groove(from, to, [
+    { from: at("title"), mode: "groove" },
+    { from: at("route"), mode: "lift" },
+    { from: at("stop0"), mode: "melody" },
+    { from: at("recap"), mode: "lift" },
+    { from: at("tip"), mode: "break" },
+  ], { bpm: 104 }),
+});
+</script>
+</body>
+</html>

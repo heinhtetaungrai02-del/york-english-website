@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>YORK ENGLISH — Lesson video: A day in Paris</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; min-height: 100vh; background: #0E1424; padding: 24px; box-sizing: border-box; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script src="york-video-kit.js"></script>
+<script src="city-day.js"></script>
+<script>
+/* =========================================================
+   Lesson: A day in Paris, English for travel (A2–B1), no quiz.
+   Six stops around Paris, one useful phrase and one word at each,
+   plus four French words visitors use. Music: the sunny whistled
+   tune (sfx.harbour, 112 bpm). The scenes are shared with the other
+   city videos (city-day.js). Edit STOPS below (keep "means" short).
+   ========================================================= */
+window.lesson = CityDay.make({
+  city: "PARIS", name: "Paris", country: "FRANCE", file: "paris",
+  hello: ["BONJOUR!", "Bonjour = Hello! (French)"],
+  stops: [
+    { place: "GARE DU NORD",   short: "STATION",  icon: "train",     color: "#2F6FEB", phrase: "Where can I **buy a metro ticket**?",           word: "metro",       means: "the city's underground trains" },
+    { place: "EIFFEL TOWER",   short: "EIFFEL",   icon: "tower",     style: "eiffel", color: "#7B5CFF", phrase: "How long is **the line** to go up?", word: "lift", means: "a machine that carries you up" },
+    { place: "A CAFÉ",         short: "CAFÉ",     icon: "croissant", color: "#C47A2C", phrase: "Could I have **a coffee and a croissant**?",    word: "pastry",      means: "a sweet baked treat" },
+    { place: "THE LOUVRE",     short: "LOUVRE",   icon: "portrait",  color: "#E0322F", phrase: "Excuse me, **where is** the Mona Lisa?",        word: "masterpiece", means: "a very great work of art" },
+    { place: "THE SEINE",      short: "RIVER",    icon: "boat",      style: "tour", color: "#12A8B5", phrase: "Is there **a boat tour** this evening?", word: "riverbank", means: "the land beside a river" },
+    { place: "MONTMARTRE",     short: "MONTMARTRE", icon: "easel",   color: "#0FA394", phrase: "Could you **paint my portrait**?",             word: "artist",      means: "a person who makes art" },
+  ],
+  tip: { eyebrow: "FRENCH WORDS", words: [["Bonjour", "hello"], ["Merci", "thank you"], ["S'il vous plaît", "please"], ["Au revoir", "goodbye"]],
+         q: "In France, the long, thin bread is a…", a: "BAGUETTE!" },
+  skyline: [
+    { x: 0.08, f: "sacre",    k: 0.6,  c: "#7C8DB0", a: 0.18 },
+    { x: 0.22, f: "notre",    k: 0.65, c: "#5B6B85", a: 0.16 },
+    { x: 0.42, f: "eiffel",   k: 1.0,  c: "#071B3A", a: 0.2 },
+    { x: 0.6,  f: "arc",      k: 0.6,  c: "#5B6B85", a: 0.16 },
+    { x: 0.77, f: "pyramid",  k: 0.6,  c: "#3D8BFF", a: 0.2 },
+    { x: 0.93, f: "lamp",     k: 0.6,  c: "#071B3A", a: 0.24 },
+  ],
+  river: "#5B7FA6", sun: false, cloud: "#C9D3E0",
+  bpm: 112,
+  music: (sfx, from, to, at) => sfx.harbour(from, to, [
+    { from: at("title"), mode: "lift" },
+    { from: at("route"), mode: "groove" },
+    { from: at("stop0"), mode: "melody" },
+    { from: at("recap"), mode: "groove" },
+    { from: at("tip"), mode: "break" },
+  ], { bpm: 112 }),
+});
+</script>
+</body>
+</html>

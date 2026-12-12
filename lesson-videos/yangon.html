@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>YORK ENGLISH — Lesson video: A day in Yangon</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; min-height: 100vh; background: #0E1424; padding: 24px; box-sizing: border-box; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script src="york-video-kit.js"></script>
+<script src="city-day.js"></script>
+<script>
+/* =========================================================
+   Lesson: A day in Yangon, English for showing a visitor around
+   (A2–B1), no quiz. Six stops around Yangon, one useful phrase a
+   student can say to a visiting friend and one word at each, plus
+   four Myanmar words visitors love. Music: the warm piano anthem
+   with a saung-style harp, si and wa (sfx.anthem, burmese, 96 bpm).
+   The scenes are shared with the other city videos (city-day.js).
+   Edit STOPS below (keep "means" short, about 30 characters).
+   ========================================================= */
+window.lesson = CityDay.make({
+  city: "YANGON", name: "Yangon", country: "MYANMAR", file: "yangon",
+  hello: ["MINGALABA!", "Mingalaba = Hello! (Myanmar)"],
+  subtitle: "SHOW A VISITOR AROUND",
+  stops: [
+    { place: "YANGON AIRPORT",    short: "AIRPORT",  icon: "plane",  color: "#2F6FEB", phrase: "Welcome to Yangon! **How was your flight?**",   word: "jet lag",    means: "tired after a long flight" },
+    { place: "SHWEDAGON PAGODA",  short: "PAGODA",   icon: "stupa",  color: "#D9A21B", phrase: "Please **take off your shoes** here.",          word: "barefoot",   means: "with no shoes on" },
+    { place: "BOGYOKE MARKET",    short: "MARKET",   icon: "market", color: "#12A8B5", tag: "K5,000", phrase: "This is **a good place** for souvenirs.", word: "souvenir", means: "a gift to remember a trip" },
+    { place: "A TEA SHOP",        short: "TEA SHOP", icon: "tea",    color: "#C47A2C", phrase: "Would you like to **try** some milk tea?",      word: "mohinga",    means: "fish soup with rice noodles" },
+    { place: "THE CIRCLE LINE",   short: "TRAIN",    icon: "train",  color: "#E0322F", phrase: "This train **goes around** the whole city.",    word: "loop",       means: "a route that goes in a ring" },
+    { place: "KANDAWGYI LAKE",    short: "THE LAKE", icon: "sunset", color: "#7B5CFF", phrase: "Let's **watch the sunset** from here.",         word: "view",       means: "what you can see from a place" },
+  ],
+  tip: { eyebrow: "MYANMAR WORDS", head: "WORDS VISITORS LOVE!", words: [["Mingalaba", "hello"], ["Kyay zu", "thank you"], ["Thanakha", "face paste"], ["Longyi", "a long sarong"]],
+         q: "Yangon's famous golden pagoda is…", a: "SHWEDAGON!" },
+  skyline: [
+    { x: 0.08, f: "shwedagon",  k: 0.55, c: "#B8860B", a: 0.16 },
+    { x: 0.22, f: "colonial",   k: 0.6,  c: "#5B6B85", a: 0.14 },
+    { x: 0.42, f: "shwedagon",  k: 1.0,  c: "#D9A21B", a: 0.26 },
+    { x: 0.6,  f: "palm",       k: 0.8,  c: "#0F7A5A", a: 0.2 },
+    { x: 0.77, f: "karaweik",   k: 0.55, c: "#B8860B", a: 0.22 },
+    { x: 0.93, f: "palm",       k: 0.65, c: "#0F7A5A", a: 0.18 },
+  ],
+  river: "#4F8FB0", sun: true, cloud: "#C9D3E0",
+  bpm: 96,
+  music: (sfx, from, to, at) => sfx.anthem(from, to, [
+    { from: at("title"), mode: "intro" },
+    { from: at("route"), mode: "rise" },
+    { from: at("stop0"), mode: "build" },
+    { from: at("stop3"), mode: "anthem" },
+    { from: at("recap"), mode: "anthem" },
+    { from: at("tip"), mode: "build" },
+  ], { bpm: 96, burmese: true }),
+});
+</script>
+</body>
+</html>

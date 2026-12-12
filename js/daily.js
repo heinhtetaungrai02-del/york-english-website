@@ -202,11 +202,11 @@
   ];
 
   const VIDEOS = [
-    { id: "a-day-in-london", title: "A day in London", tag: "Travel · A2–B1", poster: "assets/video/a-day-in-london-poster.jpg" },
-    { id: "a-day-in-sydney", title: "A day in Sydney", tag: "Travel · A2–B1", poster: "assets/video/a-day-in-sydney-poster.jpg" },
-    { id: "a-day-in-central-library", title: "A day in Central Library", tag: "Library · A2–B1", poster: "assets/video/a-day-in-central-library-poster.jpg" },
-    { id: "a-laptop-by-marina-bay", title: "How it feels: a laptop by Marina Bay", tag: "Feelings · B1", poster: "assets/video/a-laptop-by-marina-bay-poster.jpg" },
-    { id: "a-day-in-oslo", title: "A day in Oslo", tag: "Travel · A2–B1", poster: "assets/video/a-day-in-oslo-poster.jpg" },
+    { id: "a-day-in-london", flag: "gb", title: "A day in London", tag: "Travel · A2–B1", poster: "assets/video/a-day-in-london-poster.jpg" },
+    { id: "a-day-in-sydney", flag: "au", title: "A day in Sydney", tag: "Travel · A2–B1", poster: "assets/video/a-day-in-sydney-poster.jpg" },
+    { id: "a-day-in-central-library", flag: "sg", title: "A day in Central Library", tag: "Library · A2–B1", poster: "assets/video/a-day-in-central-library-poster.jpg" },
+    { id: "a-laptop-by-marina-bay", flag: "sg", title: "How it feels: a laptop by Marina Bay", tag: "Feelings · B1", poster: "assets/video/a-laptop-by-marina-bay-poster.jpg" },
+    { id: "a-day-in-oslo", flag: "no", title: "A day in Oslo", tag: "Travel · A2–B1", poster: "assets/video/a-day-in-oslo-poster.jpg" },
     { id: "blooms-taxonomy", title: "Bloom's taxonomy", tag: "Study skills · B1–B2", poster: "assets/video/blooms-taxonomy-poster.jpg" },
     { id: "phrasal-verbs", title: "Phrasal verbs", tag: "Vocabulary · A2–B1", poster: "assets/video/phrasal-verbs-poster.jpg" },
   ];
@@ -379,11 +379,12 @@
   }
 
   /* ---------- video lessons ---------- */
+  const FLAG_NAMES = { gb: "United Kingdom", au: "Australia", sg: "Singapore", no: "Norway" };
   function renderVideos() {
     $("[data-videos]").innerHTML = VIDEOS.map((v) => `
       <a class="vid" href="resources#${v.id}">
         <span class="vid-thumb"><img src="${v.poster}" alt="" width="1280" height="720" loading="lazy"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5l12 7-12 7z" fill="currentColor"/></svg></i></span>
-        <span class="vid-tag">${esc(v.tag)}</span><b>${esc(v.title)}</b>
+        <span class="vid-tag">${esc(v.tag)}</span><b>${esc(v.title)}${v.flag ? ` <img class="flag" src="assets/img/flag-${v.flag}.svg" alt="${FLAG_NAMES[v.flag]} flag" width="24" height="16">` : ""}</b>
       </a>`).join("");
   }
 

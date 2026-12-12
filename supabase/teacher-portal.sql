@@ -555,6 +555,8 @@ create table if not exists public.reports (
   updated_at     timestamptz not null default now(),
   unique (student_id, term)
 );
+-- Secret check code printed on certificates (yorkedu.study/verify, see certificate-check.sql).
+alter table public.reports add column if not exists cert_code text not null default upper(substr(md5(gen_random_uuid()::text), 1, 10));
 drop trigger if exists reports_touch on public.reports;
 create trigger reports_touch before update on public.reports
   for each row execute function public.touch_updated_at();
@@ -691,7 +693,7 @@ begin
     'reports', (select coalesce(jsonb_agg(jsonb_build_object('id', r.id, 'class', c.name, 'term', r.term,
                   'attendance_pct', r.attendance_pct, 'homework_pct', r.homework_pct, 'level', r.level_reached,
                   'comment', r.comment, 'completed', r.completed, 'teacher', coalesce(t.full_name, ''),
-                  'date', r.updated_at::date) order by r.updated_at desc), '[]')
+                  'date', r.updated_at::date, 'code', case when r.completed then r.cert_code end) order by r.updated_at desc), '[]')
                 from public.reports r join public.students s on s.id = r.student_id
                 join public.classes c on c.id = s.class_id left join public.teachers t on t.id = r.written_by
                 where s.school_student_id = me.id and r.published),

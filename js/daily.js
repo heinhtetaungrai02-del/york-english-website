@@ -202,6 +202,11 @@
   ];
 
   const VIDEOS = [
+    { id: "a-day-in-yangon", flag: "mm", title: "A day in Yangon", tag: "Guiding · A2–B1", poster: "assets/video/a-day-in-yangon-poster.jpg" },
+    { id: "a-day-in-tokyo", flag: "jp", title: "A day in Tokyo", tag: "Travel · A2–B1", poster: "assets/video/a-day-in-tokyo-poster.jpg" },
+    { id: "a-day-in-new-york", flag: "us", title: "A day in New York", tag: "Travel · A2–B1", poster: "assets/video/a-day-in-new-york-poster.jpg" },
+    { id: "a-day-in-paris", flag: "fr", title: "A day in Paris", tag: "Travel · A2–B1", poster: "assets/video/a-day-in-paris-poster.jpg" },
+    { id: "a-day-in-bangkok", flag: "th", title: "A day in Bangkok", tag: "Travel · A2–B1", poster: "assets/video/a-day-in-bangkok-poster.jpg" },
     { id: "a-day-in-london", flag: "gb", title: "A day in London", tag: "Travel · A2–B1", poster: "assets/video/a-day-in-london-poster.jpg" },
     { id: "a-day-in-sydney", flag: "au", title: "A day in Sydney", tag: "Travel · A2–B1", poster: "assets/video/a-day-in-sydney-poster.jpg" },
     { id: "a-day-in-central-library", flag: "sg", title: "A day in Central Library", tag: "Library · A2–B1", poster: "assets/video/a-day-in-central-library-poster.jpg" },
@@ -379,7 +384,7 @@
   }
 
   /* ---------- video lessons ---------- */
-  const FLAG_NAMES = { gb: "United Kingdom", au: "Australia", sg: "Singapore", no: "Norway" };
+  const FLAG_NAMES = { gb: "United Kingdom", au: "Australia", sg: "Singapore", no: "Norway", mm: "Myanmar", jp: "Japan", us: "United States", fr: "France", th: "Thailand" };
   function renderVideos() {
     $("[data-videos]").innerHTML = VIDEOS.map((v) => `
       <a class="vid" href="resources#${v.id}">

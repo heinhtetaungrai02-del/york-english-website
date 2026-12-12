@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>YORK ENGLISH — Lesson video: A day in Bangkok</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; min-height: 100vh; background: #0E1424; padding: 24px; box-sizing: border-box; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script src="york-video-kit.js"></script>
+<script src="city-day.js"></script>
+<script>
+/* =========================================================
+   Lesson: A day in Bangkok, English for travel (A2–B1), no quiz.
+   Six stops around Bangkok, one useful phrase and one word at each,
+   plus four Thai words visitors use. Music: the bright folk tune
+   (sfx.branyo, 116 bpm). The scenes are shared with the other city
+   videos (city-day.js). Edit STOPS below (keep "means" short).
+   ========================================================= */
+window.lesson = CityDay.make({
+  city: "BANGKOK", name: "Bangkok", country: "THAILAND", file: "bangkok",
+  hello: ["SAWASDEE!", "Sawasdee = Hello! (Thai)"],
+  stops: [
+    { place: "BANGKOK AIRPORT",   short: "AIRPORT",  icon: "plane",   color: "#2F6FEB", phrase: "How do I get to **the city centre**?",   word: "Skytrain",   means: "a train above the streets" },
+    { place: "THE GRAND PALACE",  short: "PALACE",   icon: "temple",  style: "th", color: "#D9A21B", phrase: "Do I need to **cover my shoulders**?", word: "dress code", means: "rules about what to wear" },
+    { place: "A TUK-TUK",         short: "TUK-TUK",  icon: "tuktuk",  color: "#0FA394", phrase: "How much is it **to Chinatown**?",      word: "haggle",     means: "talk to get a lower price" },
+    { place: "STREET FOOD",       short: "FOOD",     icon: "noodles", color: "#E0322F", phrase: "Can you make it **not too spicy**?",    word: "mild",       means: "not strong or hot" },
+    { place: "A NIGHT MARKET",    short: "MARKET",   icon: "market",  tag: "100฿", color: "#7B5CFF", phrase: "Can you **give me a discount**?", word: "bargain", means: "something good and cheap" },
+    { place: "CHAO PHRAYA RIVER", short: "RIVER",    icon: "boat",    style: "longtail", color: "#12A8B5", phrase: "Where do I **catch the boat**?", word: "pier", means: "where boats stop for people" },
+  ],
+  tip: { eyebrow: "THAI WORDS", words: [["Sawasdee", "hello"], ["Khop khun", "thank you"], ["Aroi", "delicious"], ["Mai pen rai", "no worries"]],
+         q: "In Thailand, the greeting with hands together is the…", a: "WAI!" },
+  skyline: [
+    { x: 0.08, f: "thaiRoof",   k: 0.65, c: "#D9A21B", a: 0.2 },
+    { x: 0.23, f: "mahanakhon", k: 0.85, c: "#5B6B85", a: 0.16 },
+    { x: 0.42, f: "watArun",    k: 1.0,  c: "#B8860B", a: 0.22 },
+    { x: 0.6,  f: "palm",       k: 0.8,  c: "#0F7A5A", a: 0.2 },
+    { x: 0.76, f: "longtail",   k: 0.55, c: "#071B3A", a: 0.2 },
+    { x: 0.93, f: "tuktuk",     k: 0.42, c: "#0FA394", a: 0.3 },
+  ],
+  river: "#8A7A4F", sun: true, cloud: "#C9D3E0",
+  bpm: 116,
+  music: (sfx, from, to, at) => sfx.branyo(from, to, [
+    { from: at("title"), mode: "intro" },
+    { from: at("route"), mode: "groove" },
+    { from: at("stop0"), mode: "melody" },
+    { from: at("recap"), mode: "melody" },
+    { from: at("tip"), mode: "break" },
+  ], { bpm: 116 }),
+});
+</script>
+</body>
+</html>

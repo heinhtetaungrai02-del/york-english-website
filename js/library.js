@@ -240,34 +240,75 @@
   }
   window.addEventListener("pagehide", stopSpeech);
 
-  /* ---------- The shelf ---------- */
-  function card(s) {
+  /* ---------- The bookshelf ---------- */
+  /* Each book gets its own warm, flat cover colour (no gradients). */
+  const COVERS = ["#E07A3F", "#2E8B7A", "#3B6FB6", "#B8483E", "#7A5AA6", "#A8741A", "#D4577A", "#5E8C3A"];
+  const HEIGHTS = [100, 91, 96, 88, 100, 93, 97, 90];
+  const coverOf = (s) => COVERS[STORIES.indexOf(s) % COVERS.length];
+  const callNo = (s) => String(STORIES.filter((x) => x.level === s.level).indexOf(s) + 1).padStart(2, "0");
+
+  function book(s) {
     const d = data.done[s.id];
-    return `<a class="lib-book" href="#${s.id}" style="--c:${COLOURS[s.level]}">
-        <span class="lib-cover" aria-hidden="true"><b>${LEVELS[s.level]}</b><span>${esc(s.type)}</span></span>
-        <span class="lib-info">
-          <span class="lib-name">${esc(s.title)}</span>
-          <span class="lib-blurb">${esc(s.blurb)}</span>
-          <span class="lib-meta"><span class="sr-only">Level ${LEVELS[s.level]}, ${esc(s.type)}. </span>${mins(s)} min read${d ? ` · <span class="lib-done">Read ✓ Quiz ${d.score}/${s.quiz.length}</span>` : ""}</span>
-        </span>
-      </a>`;
+    const n = STORIES.indexOf(s);
+    return `<div class="lib-slot">
+        <a class="lib-book${d ? " is-read" : ""}" href="#${s.id}" style="--c:${coverOf(s)};--h:${HEIGHTS[n % HEIGHTS.length]}">
+          <span class="lib-cover">
+            <span class="lib-type">${esc(s.type)}</span>
+            <span class="lib-name">${esc(s.title)}</span>
+            <span class="lib-label" aria-hidden="true"><b>${LEVELS[s.level]}</b>${callNo(s)}</span>
+            ${d ? '<span class="lib-ribbon" aria-hidden="true"></span>' : ""}
+          </span>
+          <span class="sr-only">. Level ${LEVELS[s.level]}, ${esc(s.type)}, ${mins(s)} minute read.${d ? ` Read, quiz ${d.score} of ${s.quiz.length}.` : ""}</span>
+        </a>
+        <span class="lib-cap" aria-hidden="true">${LEVELS[s.level]} · ${mins(s)} min${d ? " · ✓" : ""}</span>
+      </div>`;
   }
+  /* Fill the last shelf with empty space so every shelf is a full plank */
+  function fillShelf() {
+    const sh = app.querySelector(".lib-shelf");
+    if (!sh) return;
+    sh.querySelectorAll(".lib-slot.is-empty").forEach((x) => x.remove());
+    const cols = getComputedStyle(sh).gridTemplateColumns.split(" ").filter(Boolean).length || 1;
+    const n = sh.querySelectorAll(".lib-slot").length;
+    const extra = (cols - (n % cols)) % cols;
+    for (let k = 0; k < extra; k++) sh.insertAdjacentHTML("beforeend", '<div class="lib-slot is-empty" aria-hidden="true"></div>');
+  }
+  let resizeTimer;
+  window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(fillShelf, 120); });
+
+  function libraryCard() {
+    const read = STORIES.filter((s) => data.done[s.id]);
+    return `<section class="lib-card" aria-labelledby="lib-card-title">
+        <div class="lib-card-head"><h3 id="lib-card-title">My library card</h3><span>${read.length} of ${STORIES.length} read</span></div>
+        ${read.length
+          ? `<ul class="lib-stamps">${read.map((s, k) => `<li style="--c:${coverOf(s)};--r:${[-8, 6, -3, 9, -6, 4][k % 6]}deg"><b>${LEVELS[s.level]}</b><span>${esc(s.title)}</span></li>`).join("")}</ul>`
+          : `<p>Your card is empty. Read a book and answer its questions to get your first stamp.</p>`}
+        <p class="lib-card-note">Kept on this device only.</p>
+      </section>`;
+  }
+
   function shelf() {
     stopSpeech();
     closePop = () => {};
     document.title = "York Library — YORK ENGLISH";
     const list = STORIES.filter((s) => filter === "all" || s.level === +filter);
-    const read = STORIES.filter((s) => data.done[s.id]).length;
     app.innerHTML = `
       <div class="lib-bar">
-        <div class="lib-filter" role="group" aria-label="Show texts for one level">
-          <button type="button" data-f="all" aria-pressed="${filter === "all"}">All levels</button>
+        <div class="lib-filter" role="group" aria-label="Show books for one level">
+          <button type="button" data-f="all" aria-pressed="${filter === "all"}">All shelves</button>
           ${LEVELS.map((l, i) => `<button type="button" data-f="${i}" aria-pressed="${filter === String(i)}">${l}</button>`).join("")}
         </div>
-        <p class="lib-count">${read ? `You've read <b>${read}</b> of ${STORIES.length}.` : `${STORIES.length} texts to read.`} Not sure of your level? <a href="level-test">Take the free level test</a>.</p>
+        <p class="lib-count">Not sure of your level? <a href="level-test">Take the free level test</a>.</p>
       </div>
-      <div class="lib-shelf">${list.map(card).join("")}</div>`;
+      <div class="lib-room">
+        <div class="lib-case">
+          <p class="lib-sign">${filter === "all" ? "All books · A1 to C2" : `${LEVELS[+filter]} · ${NAMES[+filter]}`}</p>
+          <div class="lib-shelf">${list.map(book).join("")}</div>
+        </div>
+        ${libraryCard()}
+      </div>`;
     app.querySelectorAll("[data-f]").forEach((b) => b.addEventListener("click", () => { filter = b.dataset.f; shelf(); }));
+    fillShelf();
   }
 
   /* ---------- Reading a text ---------- */
@@ -286,8 +327,9 @@
     const i = STORIES.indexOf(s);
     const next = STORIES[(i + 1) % STORIES.length];
     app.innerHTML = `
-      <article class="lib-reader" style="--c:${COLOURS[s.level]}">
-        <a class="lib-back" href="#">← All texts</a>
+      <article class="lib-reader" style="--c:${coverOf(s)};--lv:${COLOURS[s.level]}">
+        <a class="lib-back" href="#">← Back to the shelves</a>
+        <span class="lib-bookmark" aria-hidden="true"></span>
         <p class="lib-tag"><b>${LEVELS[s.level]}</b> ${NAMES[s.level]} · ${esc(s.type)} · ${mins(s)} min read</p>
         <h2 class="lib-title" tabindex="-1">${esc(s.title)}</h2>
         <div class="lib-tools">
@@ -316,7 +358,7 @@
 
         <div class="btn-row lib-next">
           <a class="btn btn--navy" href="#${next.id}">Next: ${esc(next.title)} ${arrow}</a>
-          <a class="btn btn--ghost" href="#">All texts</a>
+          <a class="btn btn--ghost" href="#">Back to the shelves</a>
         </div>
       </article>`;
 

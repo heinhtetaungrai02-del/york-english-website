@@ -19,6 +19,12 @@
    lms_submit() in supabase/courses.sql. A lesson opens when the one before
    it is finished; quizzes are marked on the server, which never sends the
    right answers before the student has passed.
+
+   Homework upload (Homework tab): a photo, a file or a voice recording goes
+   to the private storage bucket "homework-files" (folder: my school student
+   id / homework id), then hw_submit() records it and ticks "Handed in".
+   hw_remove() takes a file back before the teacher marks it. See
+   supabase/homework-upload.sql.
    ========================================================= */
 (function () {
   "use strict";
@@ -83,6 +89,8 @@
   }
   const portalData = () => rpc("student_portal", {}, "Couldn't load your page. Please try again.");
   // Online courses: null when the courses database isn't set up yet (the tab is then hidden).
+  // Handed-in homework files: null when homework upload isn't set up yet (the buttons are then hidden).
+  const fileData = () => rpc("hw_my_files", {}, "Couldn't load your files.").catch((e) => { if (e.auth) throw e; return null; });
   const courseData = () => rpc("lms_my_courses", {}, "Couldn't load your courses.").catch((e) => { if (e.auth) throw e; return null; });
 
   /* ---------- join class ---------- */
@@ -208,8 +216,8 @@
     hideTabBar();
     root.innerHTML = '<p class="tch-loading">Loading your page…</p>';
     try {
-      const [d, cs] = await Promise.all([portalData(), courseData()]);
-      courses = cs;
+      const [d, cs, fs] = await Promise.all([portalData(), courseData(), fileData()]);
+      courses = cs; hwFiles = fs;
       if (!d) {
         root.innerHTML = `<div class="tch-auth">${lion}<h2>No student portal yet</h2>
           <p>You're signed in, but this account doesn't have student portal access. Teachers use the <a href="teachers">teacher portal</a>. Students: please ask the York English office.</p>
@@ -241,6 +249,7 @@
   let tab = tabFromHash();
   let data = null;
   let courses = null;     // from lms_my_courses()
+  let hwFiles = null;     // from hw_my_files()
   let lessonOpen = null;  // the lesson being studied: { lesson, course, index, result, answers }
   window.addEventListener("hashchange", () => { const t = tabFromHash(); if (data && t !== tab) { tab = t; render(data); } });
 
@@ -311,6 +320,158 @@
       </section>`;
   }
 
+  /* ---------- homework upload ---------- */
+  const STORE = "homework-files";
+  const MAX_BYTES = 15 * 1024 * 1024;
+  const MAX_REC = 180;   // seconds of voice
+  const kb = (n) => (n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
+  const fileIcon = (m) => (/^image\//.test(m) ? "🖼️" : /^audio\//.test(m) ? "🎙️" : "📄");
+  const encPath = (p) => p.split("/").map(encodeURIComponent).join("/");
+  let myFolder = null, recorder = null;
+
+  function handIn(h) {
+    if (!hwFiles || !h.id) return "";
+    const mine = hwFiles.filter((f) => f.homework_id === h.id);
+    const open = h.score === null || h.score === undefined;
+    if (!open && !mine.length) return "";
+    return `<div class="stu-hand" data-hand="${h.id}">
+      ${mine.length ? `<ul class="stu-files">${mine.map((f) => `<li>
+        <button class="stu-file" type="button" data-open-file="${f.id}"><span aria-hidden="true">${fileIcon(f.mime)}</span> ${esc(f.name)}</button>
+        <small>${kb(f.size)} · ${esc(fmtDate(String(f.at).slice(0, 10)))}</small>
+        ${open ? `<button class="tch-link" type="button" data-del-file="${f.id}">Remove</button>` : ""}</li>`).join("")}</ul>` : ""}
+      ${open ? `<div class="stu-hand__btns">
+        <label class="tch-btn-sm stu-up"><input type="file" accept="image/*" data-up hidden><span aria-hidden="true">📷</span> Photo</label>
+        <label class="tch-btn-sm stu-up"><input type="file" accept=".pdf,.doc,.docx,.txt,application/pdf,image/*" data-up hidden><span aria-hidden="true">📄</span> File</label>
+        ${window.MediaRecorder && navigator.mediaDevices ? '<button class="tch-btn-sm" type="button" data-rec><span aria-hidden="true">🎙️</span> Record voice</button>' : ""}
+      </div>
+      <p class="stu-join__msg" data-hand-msg role="status" aria-live="polite">${mine.length ? "Handed in. You can add or remove files until your teacher marks it." : "Hand in a photo of your work, a file, or a voice recording."}</p>` : ""}
+    </div>`;
+  }
+
+  async function storageFetch(method, path, body, type) {
+    const t = await token();
+    const headers = { apikey: CFG.key, Authorization: `Bearer ${t}` };
+    if (type) headers["Content-Type"] = type;
+    let r;
+    try { r = await fetch(`${base}/storage/v1/object/${method === "GET" ? "authenticated/" : ""}${STORE}/${encPath(path)}`, { method, headers, body }); }
+    catch (e) { throw new Error("No connection. Check your internet and try again."); }
+    if (r.status === 401) { keep(null); throw Object.assign(new Error("Your session has ended. Please sign in again."), { auth: true }); }
+    if (!r.ok) { const d = await r.json().catch(() => ({})); throw new Error(/size|large/i.test(d.message || d.error || "") ? "This file is too big (15 MB at most)." : (d.message || d.error || "Couldn't send the file. Please try again.")); }
+    return r;
+  }
+
+  // Phone photos are big: make them a JPEG of at most 1600 px (usually 200–500 KB).
+  async function shrinkPhoto(file) {
+    try {
+      const bmp = await createImageBitmap(file);
+      const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+      c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+      const blob = await new Promise((ok) => c.toBlob(ok, "image/jpeg", 0.82));
+      return blob && blob.size < file.size ? { blob, type: "image/jpeg", name: file.name.replace(/\.[^.]+$/, "") + ".jpg" } : null;
+    } catch (e) { return null; }
+  }
+
+  const TYPES = { pdf: "application/pdf", txt: "text/plain", doc: "application/msword", docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp" };
+  async function upload(hwId, blob, type, name, msg) {
+    type = String(type || "").split(";")[0].trim().toLowerCase();
+    if (blob.size > MAX_BYTES) throw new Error("This file is too big (15 MB at most).");
+    if (!Object.values(TYPES).includes(type) && !/^audio\//.test(type)) throw new Error("Please send a photo, a PDF, a Word file or a voice recording.");
+    msg.className = "stu-join__msg"; msg.textContent = `Sending ${name}…`;
+    if (!myFolder) myFolder = await rpc("hw_my_folder", {}, "Couldn't send the file.");
+    const safe = String(name).toLowerCase().replace(/[^a-z0-9._-]+/g, "-").replace(/^-+|-+$/g, "").slice(-60) || "file";
+    const path = `${myFolder}/${hwId}/${Date.now()}-${safe}`;
+    await storageFetch("POST", path, blob, type);
+    try { await rpc("hw_submit", { p_homework: hwId, p_path: path, p_name: name, p_mime: type, p_size: blob.size, p_note: "" }, "Couldn't hand in the file."); }
+    catch (e) { storageFetch("DELETE", path).catch(() => {}); throw e; }
+    await refreshData("Handed in ✓");
+  }
+
+  async function refreshData(said) {
+    const [d, fs] = await Promise.all([portalData(), fileData()]);
+    hwFiles = fs; render(d);
+    if (said) toastMsg(said);
+  }
+  function toastMsg(t) {
+    let el = document.getElementById("stu-toast");
+    if (!el) { el = document.createElement("div"); el.id = "stu-toast"; el.className = "tch-toast"; el.setAttribute("role", "status"); document.body.appendChild(el); }
+    el.textContent = t; el.classList.add("is-on"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("is-on"), 2400);
+  }
+
+  async function openFile(f) {
+    const w = window.open("", "_blank");
+    try {
+      const blob = await (await storageFetch("GET", f.path)).blob();
+      const url = URL.createObjectURL(new Blob([blob], { type: f.mime }));
+      if (w) w.location.href = url; else location.href = url;
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    } catch (err) { if (w) w.close(); if (err.auth) return showSignIn(err.message); alert(err.message); }
+  }
+
+  async function removeFile(f, msg) {
+    if (!confirm(`Remove “${f.name}”?`)) return;
+    try {
+      const path = await rpc("hw_remove", { p_file: f.id }, "Couldn't remove the file.");
+      await storageFetch("DELETE", path).catch(() => {});
+      await refreshData("File removed");
+    } catch (err) { if (err.auth) return showSignIn(err.message); msg.className = "stu-join__msg is-bad"; msg.textContent = err.message; }
+  }
+
+  async function record(btn, hwId, msg) {
+    if (recorder) { recorder.stop(); return; }   // second press: stop and send
+    let stream;
+    try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+    catch (e) { msg.className = "stu-join__msg is-bad"; msg.textContent = "Please allow the microphone for this website, then try again."; return; }
+    const type = ["audio/webm;codecs=opus", "audio/mp4", "audio/webm", "audio/ogg;codecs=opus"].find((t) => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)) || "";
+    const rec = recorder = new MediaRecorder(stream, type ? { mimeType: type } : undefined);
+    const parts = [], started = Date.now();
+    rec.ondataavailable = (e) => { if (e.data && e.data.size) parts.push(e.data); };
+    const timer = setInterval(() => {
+      const s = Math.round((Date.now() - started) / 1000);
+      btn.innerHTML = `<span aria-hidden="true">⏹️</span> Stop and send (${Math.floor(s / 60)}:${pad(s % 60)})`;
+      if (s >= MAX_REC) rec.stop();
+    }, 500);
+    rec.onstop = async () => {
+      clearInterval(timer); stream.getTracks().forEach((t) => t.stop()); recorder = null;
+      const mime = (rec.mimeType || type || "audio/webm").split(";")[0];
+      const blob = new Blob(parts, { type: mime });
+      if (blob.size < 1000) { msg.className = "stu-join__msg is-bad"; msg.textContent = "The recording is empty. Please try again."; btn.innerHTML = '<span aria-hidden="true">🎙️</span> Record voice'; return; }
+      btn.disabled = true;
+      const when = new Date();
+      try { await upload(hwId, blob, mime, `voice-${when.getFullYear()}${pad(when.getMonth() + 1)}${pad(when.getDate())}-${pad(when.getHours())}${pad(when.getMinutes())}.${/mp4/.test(mime) ? "m4a" : /ogg/.test(mime) ? "ogg" : "webm"}`, msg); }
+      catch (err) { if (err.auth) return showSignIn(err.message); msg.className = "stu-join__msg is-bad"; msg.textContent = err.message; btn.disabled = false; btn.innerHTML = '<span aria-hidden="true">🎙️</span> Record voice'; }
+    };
+    rec.start(1000);
+    btn.classList.add("is-rec");
+    msg.className = "stu-join__msg"; msg.textContent = `Recording… speak now. Press the button again to stop and send (${MAX_REC / 60} minutes at most).`;
+  }
+
+  function wireHomework() {
+    root.querySelectorAll("[data-hand]").forEach((box) => {
+      const hwId = Number(box.dataset.hand), msg = box.querySelector("[data-hand-msg]");
+      const file = (id) => (hwFiles || []).find((f) => f.id === Number(id));
+      box.querySelectorAll("[data-open-file]").forEach((b) => b.addEventListener("click", () => openFile(file(b.dataset.openFile))));
+      box.querySelectorAll("[data-del-file]").forEach((b) => b.addEventListener("click", () => removeFile(file(b.dataset.delFile), msg)));
+      box.querySelectorAll("[data-up]").forEach((inp) => inp.addEventListener("change", async () => {
+        const f = inp.files && inp.files[0]; inp.value = "";
+        if (!f) return;
+        box.querySelectorAll("button, input").forEach((x) => { x.disabled = true; });
+        try {
+          let blob = f, type = f.type || TYPES[(f.name.split(".").pop() || "").toLowerCase()] || "", name = f.name;
+          if (/^image\//.test(type)) { const small = await shrinkPhoto(f); if (small) ({ blob, type, name } = small); }
+          await upload(hwId, blob, type, name, msg);
+        } catch (err) {
+          if (err.auth) return showSignIn(err.message);
+          msg.className = "stu-join__msg is-bad"; msg.textContent = err.message;
+          box.querySelectorAll("button, input").forEach((x) => { x.disabled = false; });
+        }
+      }));
+      const rec = box.querySelector("[data-rec]");
+      if (rec) rec.addEventListener("click", () => record(rec, hwId, msg));
+    });
+  }
+
   function homeworkPanel(d, cname) {
     const state = (h) => (h.score !== null && h.score !== undefined ? pill(`${Number(h.score)} / ${Number(h.max)}`, "is-paid") : h.submitted ? pill("Handed in", "is-part") : h.due && h.due < today() ? pill("Not handed in", "is-unpaid") : pill(h.due ? `Due ${fmtDate(h.due)}` : "To do", ""));
     const item = (h) => `<li>
@@ -318,6 +479,7 @@
       <small>${esc(cname(h.class_id))}${h.due ? ` · Due ${esc(fmtDate(h.due, true))}` : ""}</small>
       ${h.details ? `<p>${esc(h.details).replace(/\n/g, "<br>")}</p>` : ""}
       ${h.comment ? `<p class="stu-comment"><strong>Teacher:</strong> ${esc(h.comment)}</p>` : ""}
+      ${handIn(h)}
     </li>`;
     const todo = d.homework.filter(isTodo).sort((a, b) => String(a.due || "9999").localeCompare(String(b.due || "9999")));
     const done = d.homework.filter((h) => !isTodo(h));
@@ -526,6 +688,7 @@
     root.querySelectorAll("[data-report]").forEach((b) => b.addEventListener("click", () => printReport(d, d.reports[Number(b.dataset.report)])));
     root.querySelectorAll("[data-cert]").forEach((b) => b.addEventListener("click", () => printCertificate(d, d.reports[Number(b.dataset.cert)])));
     wireCourses();
+    wireHomework();
     clearInterval(joinTimer);
     tick();
     if (root.querySelector("[data-join], [data-next]")) joinTimer = setInterval(tick, 15000);

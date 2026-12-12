@@ -944,6 +944,70 @@
       }
       return out;
     },
+    /* Bright London Britpop (default 120 bpm, D major, D – G – Bm – A): a jangly guitar picking eighth notes,
+       piano on the off-beats, tambourine, kick and snare, a walking bass and a whistled/organ-like hook.
+       The old Westminster chime (public domain, 1793), played on soft bells, marks each new section.
+       sections: [{ from, mode }] in time order; modes: "intro" (chime, guitar, pad), "lift" (+ kick,
+       tambourine), "groove" (+ snare, bass, piano), "melody" (groove + the hook on alternate 4-bar phrases)
+       or "break" (guitar, pad, bass, soft tambourine). */
+    london(from, to, sections = [], { bpm = 120 } = {}) {
+      const out = [], beat = 60 / bpm, bar = beat * 4;
+      const add = (t, fn) => { if (t < to - 0.05 && t >= from - 0.01) out.push({ t, fn: T => music(() => fn(T)) }); };
+      const CH = [
+        { pad: [50, 57, 62, 66], bass: 38, gtr: [62, 66, 69, 74, 69, 66, 74, 78], keys: [62, 66, 69] },   // D
+        { pad: [43, 50, 55, 59], bass: 43, gtr: [62, 67, 71, 74, 71, 67, 74, 79], keys: [59, 62, 67] },   // G
+        { pad: [47, 54, 59, 62], bass: 47, gtr: [62, 66, 71, 74, 71, 66, 74, 78], keys: [59, 62, 66] },   // Bm
+        { pad: [45, 52, 57, 61], bass: 45, gtr: [61, 64, 69, 73, 69, 64, 73, 76], keys: [57, 61, 64] },   // A
+      ];
+      const HOOK = [   // [beat, midi, length in beats]
+        [[0, 78, 1], [1, 81, 0.5], [1.5, 78, 0.5], [2, 76, 1], [3, 74, 1]],
+        [[0, 79, 1], [1, 78, 0.5], [1.5, 76, 0.5], [2, 74, 2]],
+        [[0, 78, 0.5], [0.5, 79, 0.5], [1, 81, 1], [2, 83, 1], [3, 81, 1]],
+        [[0, 81, 1], [1, 79, 0.5], [1.5, 78, 0.5], [2, 76, 2]],
+      ];
+      const CHIME = [[78, 76, 74, 69], [74, 78, 76, 69]];   // the Westminster quarters, in D
+      const jangle = (T, m, g) => {                         // bright, chiming guitar note (a 12-string feel)
+        tone(T, hz(m), { type: "triangle", a: 0.002, d: 0.35, gain: g });
+        tone(T + 0.004, hz(m + 12) * 1.003, { a: 0.001, d: 0.18, gain: g * 0.35 });
+      };
+      const keysHit = (T, notes, g) => notes.forEach((m, i) => { tone(T + i * 0.004, hz(m), { a: 0.004, d: 0.28, gain: g }); tone(T + i * 0.004, hz(m) * 2, { a: 0.002, d: 0.1, gain: g * 0.25 }); });
+      const bell = (T, m, g) => { tone(T, hz(m), { a: 0.002, d: 1.6, gain: g }); tone(T, hz(m) * 2.4, { a: 0.001, d: 0.5, gain: g * 0.22 }); tone(T, hz(m) * 0.5, { a: 0.003, d: 1.2, gain: g * 0.3 }); };
+      const lead = (T, m, g, len) => {
+        const d = Math.max(0.2, len * 0.9);
+        tone(T, hz(m) * 0.99, { type: "triangle", a: 0.01, d, gain: g, to: hz(m), glide: 0.03 });
+        tone(T, hz(m) * 2, { a: 0.006, d: d * 0.5, gain: g * 0.18 });
+      };
+      const tamb = (T, g) => { noise(T, 0.09, { gain: g, type: "highpass", f0: 7000, f1: 6000, a: 0.003 }); noise(T + 0.012, 0.05, { gain: g * 0.6, type: "highpass", f0: 9000, f1: 8000, a: 0.002 }); };
+      const snare = (T, g) => { noise(T, 0.16, { gain: g, f0: 1800, f1: 1100, q: 0.9, a: 0.003 }); tone(T, 200, { to: 150, glide: 0.08, d: 0.08, gain: g * 0.5 }); };
+      const modeAt = t => { let m = "groove"; sections.forEach(sc => { if (t >= sc.from - 0.01) m = sc.mode; }); return m; };
+      let k = 0, prev = null, ci = 0;
+      for (let t = from; t < to - 0.05; t += bar, k++) {
+        const ch = CH[k % 4], mode = modeAt(t), len = Math.min(bar, to - t);
+        const b = x => t + x * beat, soft = mode === "intro" || mode === "break";
+        if (mode !== prev) { CHIME[ci++ % 2].forEach((m, i) => add(b(i), T => bell(T, m, 0.04))); }
+        prev = mode;
+        add(t, T => pad(T, Math.max(0.3, len - 0.1), ch.pad, { gain: soft ? 0.017 : 0.01, lp0: 800, lp1: 1700, a: 0.35, r: 0.5 }));
+        const hookBar = mode === "melody" && Math.floor(k / 4) % 2 === 1;
+        for (let i = 0; i < 8; i++) add(b(i / 2), T => jangle(T, ch.gtr[i], (i % 2 ? 0.016 : 0.022) * (hookBar ? 0.75 : 1) * (soft ? 0.85 : 1)));
+        if (mode === "break") {
+          [[0, 1.8, 0.13], [2, 1.8, 0.11]].forEach(([x, d, g]) => add(b(x), T => bass(T, ch.bass, beat * d, g)));
+          [1, 3].forEach(x => add(b(x), T => tamb(T, 0.012)));
+          continue;
+        }
+        if (mode === "intro") continue;
+        [0, 2].forEach(x => add(b(x), T => kick(T, 0.4)));
+        add(b(2.5), T => kick(T, 0.2));
+        for (let i = 0; i < 8; i++) add(b(i / 2), T => tamb(T, i % 2 ? 0.01 : 0.016));
+        if (mode === "lift") continue;
+        [1, 3].forEach(x => add(b(x), T => snare(T, 0.06)));
+        [0.5, 1.5, 2.5, 3.5].forEach(x => add(b(x), T => keysHit(T, ch.keys, 0.014)));
+        // walking bass: root, fifth, octave, approach note
+        [[0, 0, 0.9, 0.17], [1, 7, 0.45, 0.12], [1.5, 12, 0.45, 0.1], [2, 0, 0.9, 0.15], [3, 7, 0.45, 0.11], [3.5, 10, 0.45, 0.09]]
+          .forEach(([x, iv, d, g]) => add(b(x), T => bass(T, ch.bass + iv, beat * d, g)));
+        if (hookBar) HOOK[k % 4].forEach(([x, m, d]) => add(b(x), T => lead(T, m, 0.06, beat * d)));
+      }
+      return out;
+    },
     /* Light, upbeat background groove in D major (100 bpm) between two times. */
     bed(from, to) {
       const out = [], beat = 0.6, bar = beat * 4;

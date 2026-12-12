@@ -74,7 +74,14 @@
         </nav>
         <div class="header-actions">
           <button class="search-btn" type="button" data-search-open aria-label="Search the website" title="Search (/)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
-          <a class="search-btn teacher-btn" href="teachers" aria-label="Teacher login" title="Teacher login"${cur("teachers")}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></a>
+          <div class="login-menu">
+            <button class="search-btn teacher-btn${page === "student" || page === "teachers" ? " is-current" : ""}" type="button" aria-expanded="false" aria-controls="login-pop" aria-label="Log in: students and teachers" title="Log in" data-login-btn><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></button>
+            <div class="login-pop" id="login-pop" hidden>
+              <p class="login-pop__title">Log in</p>
+              <a href="student"${cur("student")}><span class="login-pop__icon" aria-hidden="true">🎓</span><span><b>Student login</b><small>Next class, Join class, homework, reports</small></span></a>
+              <a href="teachers"${cur("teachers")}><span class="login-pop__icon" aria-hidden="true">🦁</span><span><b>Teacher login</b><small>Classes, attendance, marks, school office</small></span></a>
+            </div>
+          </div>
           <a class="btn header-cta" href="contact#enquire">Enquire ${arrow}</a>
           <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open menu"><span></span></button>
         </div>
@@ -91,10 +98,24 @@
         <a class="mm-app" href="app"><img src="assets/img/icon-192.png" alt="" width="22" height="22"> Get the app</a>
         <a class="mm-today" href="today"><span aria-hidden="true">🔥</span> Today's lesson</a>
         <a href="help"${cur("help")}>Help Centre</a>
+        <a href="student"${cur("student")}>Student login</a>
         <a href="teachers"${cur("teachers")}>Teacher login</a>
         <a href="mailto:${SITE.email}">${SITE.email}</a>
       </div>`;
     header.after(mm);
+
+    /* The person button opens a small "Log in" menu: Student login or Teacher login. */
+    const loginBtn = header.querySelector("[data-login-btn]"), loginPop = header.querySelector("#login-pop");
+    const setLogin = (open, focusBack) => {
+      loginPop.hidden = !open;
+      loginBtn.setAttribute("aria-expanded", String(open));
+      if (open) loginPop.querySelector("a").focus();
+      else if (focusBack) loginBtn.focus();
+    };
+    loginBtn.addEventListener("click", () => setLogin(loginPop.hidden));
+    document.addEventListener("click", (e) => { if (!loginPop.hidden && !e.target.closest(".login-menu")) setLogin(false); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !loginPop.hidden) setLogin(false, true); });
+    loginPop.addEventListener("focusout", (e) => { if (!loginPop.hidden && !e.currentTarget.closest(".login-menu").contains(e.relatedTarget)) setLogin(false); });
   }
 
   /* Knitted supporters' scarf, shown just above every enquiry band */
@@ -181,7 +202,7 @@
             <li><a href="safety"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><span><b>Student safety</b> Our commitments</span></a></li>
           </ul>
           <span>© ${year} YORK ENGLISH. All rights reserved.</span>
-          <span class="foot-legal"><a href="privacy">Privacy</a><a href="teachers">Teacher login</a>${SITE.analyticsId ? '<button type="button" data-cookie-settings>Cookie settings</button>' : ""}</span>
+          <span class="foot-legal"><a href="privacy">Privacy</a><a href="student">Student login</a><a href="teachers">Teacher login</a>${SITE.analyticsId ? '<button type="button" data-cookie-settings>Cookie settings</button>' : ""}</span>
           <p class="foot-credit">Website system developed by students from Coventry University Singapore</p>
         </div>
       </div>`;

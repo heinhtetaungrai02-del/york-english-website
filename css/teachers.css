@@ -591,3 +591,24 @@ a.tch-join { text-decoration: none; display: inline-flex; align-items: center; g
 .tch-files__list small { color: var(--muted); }
 .tch-files__view img { display: block; max-width: 100%; max-height: 70vh; height: auto; border-radius: 10px; border: 1px solid var(--grey); }
 .tch-files__view audio { width: 100%; }
+
+/* =========================================================
+   Check a certificate (verify.html, js/verify.js)
+   ========================================================= */
+.vfy { display: grid; gap: 1.2rem; max-width: 720px; }
+.vfy-form .btn { margin-top: .2rem; }
+.vfy-fields { display: grid; gap: 0 1rem; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.vfy-fields input { text-transform: uppercase; letter-spacing: .06em; font-variant-numeric: tabular-nums; }
+.vfy-result h2 { font-family: var(--f-display); font-weight: 400; font-size: clamp(1.6rem, 3vw, 2.1rem); color: var(--navy); line-height: 1.05; margin: .2rem 0 .5rem; }
+.vfy-result p { margin: 0 0 .7rem; }
+.vfy-result.is-ok { border: 2px solid #0E8F62; }
+.vfy-result.is-bad { border: 2px solid var(--red); }
+.vfy-result.is-warn { border: 2px solid #E0A100; }
+.vfy-badge { display: inline-flex; align-items: center; gap: .4rem; padding: .25rem .75rem; border-radius: 999px; font-weight: 800; font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; }
+.is-ok .vfy-badge { background: rgba(14, 143, 98, .14); color: #0A6B49; }
+.is-bad .vfy-badge { background: rgba(229, 9, 32, .1); color: #B0061A; }
+.vfy-list { display: grid; gap: 0; margin: .4rem 0 1rem; border: 1px solid var(--grey); border-radius: 12px; overflow: hidden; }
+.vfy-list > div { display: grid; grid-template-columns: minmax(120px, 34%) 1fr; gap: .8rem; padding: .6rem .9rem; border-top: 1px solid var(--grey); }
+.vfy-list > div:first-child { border-top: 0; }
+.vfy-list dt { color: var(--muted); font-weight: 600; font-size: .88rem; }
+.vfy-list dd { margin: 0; color: var(--navy); font-weight: 700; overflow-wrap: anywhere; }

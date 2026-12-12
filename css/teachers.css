@@ -496,3 +496,75 @@ a.tch-join { text-decoration: none; display: inline-flex; align-items: center; g
 .stu-comment { background: var(--soft); border-left: 3px solid var(--navy); padding: .5rem .75rem; border-radius: 0 8px 8px 0; }
 .stu-amount { color: var(--navy); white-space: nowrap; font-variant-numeric: tabular-nums; }
 @media (min-width: 900px) { .stu-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* =========================================================
+   Online courses (js/courses.js in the teacher portal, the Courses tab
+   in js/student.js)
+   ========================================================= */
+.lms-bar { display: inline-block; width: 100%; max-width: 320px; height: 10px; border-radius: 999px; background: var(--grey); overflow: hidden; vertical-align: middle; }
+.lms-bar > span { display: block; width: var(--p, 0%); height: 100%; border-radius: inherit; background: #0E8F62; }
+.lms-table .lms-bar { width: 70px; height: 8px; }
+
+/* teacher: course cards and the lesson list */
+.lms-cards { list-style: none; margin: 0; padding: 0; display: grid; gap: .8rem; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+.lms-cards button { width: 100%; height: 100%; text-align: left; display: grid; gap: .4rem; align-content: start; background: #fff; border: 1px solid var(--grey); border-top: 4px solid var(--navy); border-radius: 14px; padding: 1rem 1.1rem; cursor: pointer; font: inherit; color: inherit; }
+.lms-cards button:hover, .lms-cards button:focus-visible { border-color: var(--navy); box-shadow: var(--shadow); }
+.lms-cards__top { display: flex; flex-wrap: wrap; gap: .35rem; }
+.lms-cards strong { color: var(--navy); font-size: 1.05rem; line-height: 1.3; }
+.lms-cards small { color: var(--muted); font-size: .84rem; }
+.lms-lessons { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; gap: .55rem; }
+.lms-lessons li { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; padding: .7rem .9rem; border: 1px solid var(--grey); border-radius: 12px; }
+.lms-lessons li > div:first-of-type { flex: 1 1 220px; min-width: 0; }
+.lms-lessons strong { display: block; color: var(--navy); }
+.lms-lessons small { color: var(--muted); font-size: .84rem; }
+.lms-lessons__no { flex: none; width: 2rem; height: 2rem; border-radius: 50%; display: grid; place-items: center; background: var(--navy); color: #fff; font-weight: 800; font-size: .85rem; }
+.lms-pick { display: inline-flex; align-items: center; gap: .5rem; font-weight: 600; color: var(--navy); margin-bottom: .8rem; }
+.lms-pick select { font: inherit; padding: .35rem .6rem; border: 1.5px solid var(--grey-2); border-radius: 8px; }
+.lms-table td, .lms-table th { text-align: center; }
+.lms-table tbody th, .lms-table thead th:first-child { text-align: left; }
+.lms-table td:last-child { white-space: nowrap; text-align: left; }
+.lms-cell { display: inline-block; min-width: 2.6rem; padding: .15rem .35rem; border-radius: 6px; font-size: .8rem; font-weight: 700; color: var(--muted); }
+.lms-cell.is-done { background: rgba(14, 143, 98, .14); color: #0A6B49; }
+.lms-cell.is-try { background: #FFF1D6; color: #8A5A00; }
+
+/* student: courses and the lesson player */
+.lms-courses { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: 1rem; }
+.lms-courses h3 { margin: .2rem 0 .4rem; color: var(--navy); font-size: 1.15rem; }
+.lms-courses > li > p { margin: 0 0 .6rem; }
+.lms-steps { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: .45rem; }
+.lms-steps li > button, .lms-steps li > div { width: 100%; display: flex; align-items: center; gap: .75rem; text-align: left; padding: .65rem .8rem; border: 1px solid var(--grey); border-radius: 12px; background: #fff; font: inherit; color: inherit; }
+.lms-steps li > button { cursor: pointer; }
+.lms-steps li > button:hover, .lms-steps li > button:focus-visible { border-color: var(--navy); }
+.lms-steps li.is-next > button { border: 2px solid var(--red); }
+.lms-steps li.is-locked > div { opacity: .6; background: var(--soft); }
+.lms-steps strong { display: block; color: var(--navy); line-height: 1.3; }
+.lms-steps small { color: var(--muted); font-size: .82rem; }
+.lms-steps__mark { flex: none; width: 1.9rem; height: 1.9rem; border-radius: 50%; display: grid; place-items: center; font-size: .85rem; font-weight: 800; background: var(--grey); color: var(--navy); }
+.is-done .lms-steps__mark { background: #0E8F62; color: #fff; }
+.is-next .lms-steps__mark { background: var(--red); color: #fff; }
+.lms-continue p { margin: 0 0 .6rem; }
+.lms-lesson { display: grid; gap: 1rem; }
+.lms-lesson > p { margin: 0; }
+.lms-video { width: 100%; max-width: 860px; aspect-ratio: 16 / 9; background: #0B1F3A; border-radius: 14px; }
+.lms-reading { background: #fff; border: 1px solid var(--grey); border-radius: 14px; padding: 1.1rem 1.3rem; max-width: 72ch; }
+.lms-reading p { margin: 0 0 .8rem; line-height: 1.65; color: #2B3A52; }
+.lms-reading p:last-child { margin-bottom: 0; }
+.lms-quiz { background: #fff; border: 1px solid var(--grey); border-radius: 14px; padding: 1.1rem 1.3rem; display: grid; gap: .9rem; max-width: 72ch; }
+.lms-quiz .tch-h { margin: 0; }
+.lms-q { border: 1px solid var(--grey); border-radius: 12px; padding: .8rem .95rem; margin: 0; display: grid; gap: .35rem; min-width: 0; }
+.lms-q legend { float: left; width: 100%; padding: 0; margin-bottom: .4rem; font-weight: 700; color: var(--navy); }
+.lms-q legend b { margin-left: .5rem; font-size: .8rem; }
+.lms-q legend + * { clear: both; }
+.lms-q.is-right { border-color: #0E8F62; }
+.lms-q.is-right legend b { color: #0A6B49; }
+.lms-q.is-wrong { border-color: var(--red); }
+.lms-q.is-wrong legend b { color: var(--red-dark); }
+.lms-q label { display: flex; align-items: flex-start; gap: .55rem; padding: .45rem .6rem; border-radius: 8px; cursor: pointer; overflow-wrap: anywhere; }
+.lms-q label:hover { background: var(--soft); }
+.lms-q label.is-answer { background: rgba(14, 143, 98, .14); font-weight: 700; }
+.lms-q input { margin-top: .2rem; width: 18px; height: 18px; accent-color: var(--red); flex: none; }
+.lms-result { border-radius: 14px; padding: 1rem 1.2rem; max-width: 72ch; border: 2px solid #0E8F62; background: rgba(14, 143, 98, .07); }
+.lms-result.is-fail { border-color: #E0A100; background: #FFF8E8; }
+.lms-result h3 { margin: 0 0 .4rem; color: var(--navy); }
+.lms-result p { margin: 0 0 .6rem; }
+.lms-result p:last-child { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin: 0; }

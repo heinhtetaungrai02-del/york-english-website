@@ -215,6 +215,7 @@
       rpc: (name, args) => rest(`rpc/${name}`, { method: "POST", body: args || {} }),
       update: (table, id, patch) => rest(`${table}?id=eq.${id}`, { method: "PATCH", body: patch, prefer: "return=representation" }).then((r) => r[0]),
       remove: (table, id) => rest(`${table}?id=eq.${id}`, { method: "DELETE" }),
+      removeWhere: (table, eq) => rest(`${table}?${Object.entries(eq).map(([k, v]) => `${k}=eq.${encodeURIComponent(v)}`).join("&")}`, { method: "DELETE" }),
       upsert: (table, rows, onConflict) => rest(`${table}?on_conflict=${onConflict}`, { method: "POST", body: rows, prefer: "resolution=merge-duplicates,return=representation" }),
       saveName: (name) => rest(`teachers?id=eq.${session.user.id}`, { method: "PATCH", body: { full_name: name }, prefer: "return=representation" }).then((r) => r[0]),
 
@@ -589,6 +590,7 @@
       ...x("timetable", "Timetable"),
       ...x("quiz", "York Quiz Live"),
       ...x("board", "York Whiteboard"),
+      ...x("courses", "Online courses"),
       ...x("students", "Students"),
       ...x("admissions", "Admissions"),
       ...(r !== "teacher" ? [{ id: "fees", label: "Fees" }] : []),
@@ -1946,6 +1948,8 @@
   if (window.YORK_LIVEQUIZ) Object.assign(EXT.views, window.YORK_LIVEQUIZ(P).views);
   /* Shared whiteboard (js/whiteboard-host.js, loaded before this file) */
   if (window.YORK_WHITEBOARD) Object.assign(EXT.views, window.YORK_WHITEBOARD(P).views);
+  /* Online courses (js/courses.js, loaded before this file) */
+  if (window.YORK_COURSES) Object.assign(EXT.views, window.YORK_COURSES(P).views);
 
   /* =========================================================
      Start

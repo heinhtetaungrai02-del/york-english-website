@@ -28,7 +28,8 @@
       c.correct += entry.correct || 0; c.total += entry.total || 0; c.games += 1;
       d.cats[entry.cat] = c;
       d.best[entry.cat] = Math.max(d.best[entry.cat] || 0, entry.points || 0);
-      const today = new Date().toISOString().slice(0, 10);
+      // the student's own date, so days (and the streak on today.html) change at their midnight
+      const n = new Date(), today = `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, "0")}-${String(n.getDate()).padStart(2, "0")}`;
       if (!d.days.includes(today)) d.days.push(today);
       d.log.unshift({ cat: entry.cat, label: entry.label, correct: entry.correct, total: entry.total, points: entry.points, at: Date.now() });
       d.log = d.log.slice(0, 20);
@@ -221,9 +222,22 @@
         }
       });
     });
-    const fromHash = buttons.find((b) => b.id === "tab-" + location.hash.slice(1));
+    let fromHash = buttons.find((b) => b.id === "tab-" + location.hash.slice(1));
+    /* A link to something inside a tab (e.g. resources.html#a-day-in-sydney) opens that tab and scrolls to it */
+    let target = null;
+    if (!fromHash && location.hash.length > 1) {
+      try { target = document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch (e) { target = null; }
+      const panel = target && target.closest('[role="tabpanel"]');
+      fromHash = panel ? buttons.find((b) => b.getAttribute("aria-controls") === panel.id) : null;
+    }
     if (fromHash) {
       select(fromHash);
+      if (target) {
+        if (history.replaceState) history.replaceState(null, "", "#" + target.id);
+        const go = () => target.scrollIntoView({ block: "start" });
+        requestAnimationFrame(go);
+        window.addEventListener("load", go);
+      }
       /* Tab widths change once the fonts arrive, so check again after loading */
       window.addEventListener("load", () => showTab(fromHash));
     }

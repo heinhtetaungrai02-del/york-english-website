@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Today — YORK ENGLISH</title>
+  <meta name="description" content="Your daily English in 3 minutes: word of the day, a quick lesson, flashcards, lesson videos and a day streak. Free from YORK ENGLISH.">
+  <meta name="theme-color" content="#071B3A">
+  <link rel="canonical" href="https://www.yorkedu.study/today.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="YORK ENGLISH">
+  <meta property="og:title" content="Today: your daily English — YORK ENGLISH">
+  <meta property="og:description" content="Your daily English in 3 minutes: word of the day, a quick lesson, flashcards, lesson videos and a day streak. Free from YORK ENGLISH.">
+  <meta property="og:url" content="https://www.yorkedu.study/today.html">
+  <meta property="og:image" content="https://www.yorkedu.study/assets/img/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="YORK ENGLISH logo with the words Connect with the world. Grow beyond borders.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/img/favicon-48.png" type="image/png" sizes="48x48">
+  <link rel="icon" href="assets/img/favicon-96.png" type="image/png" sizes="96x96">
+  <link rel="icon" href="assets/img/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="icon" href="assets/img/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="YORK">
+  <link rel="preload" href="assets/fonts/bebas-neue-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css?v=20261212-1">
+  <script>document.documentElement.classList.add("js")</script>
+  <style>
+    .page-hero.today-hero { padding: clamp(1.8rem, 5vw, 3.5rem) 0 clamp(3.2rem, 7vw, 5rem); }
+    .today-hero .display { font-size: clamp(3rem, 10vw, 5.5rem); }
+    .today-hero .lead { font-size: clamp(1rem, 2vw, 1.2rem); margin-top: .4rem; }
+    .today-nav { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.1rem; }
+    .today-nav a { font-family: var(--f-sub); font-weight: 700; font-size: .8rem; color: #fff; text-decoration: none; border: 1.5px solid rgba(255,255,255,.35); border-radius: 99px; padding: .4rem .85rem; }
+    .today-nav a:hover { background: #fff; color: var(--navy); }
+    .today-grid { display: grid; gap: 1.4rem; }
+    @media (min-width: 900px) { .today-grid { grid-template-columns: .9fr 1.1fr; } }
+    .t-card { background: #fff; border: 1px solid var(--grey); border-radius: var(--radius-lg); padding: clamp(1.3rem, 3vw, 2rem); box-shadow: var(--shadow); }
+    .t-card h2 { font-family: var(--f-display); font-size: clamp(2rem, 4vw, 2.6rem); line-height: 1; color: var(--navy); margin: .4rem 0 .8rem; }
+    .t-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .4rem 1rem; }
+    .t-head .muted { color: var(--muted); font-size: .9rem; font-weight: 600; }
+    .streak-card { position: relative; overflow: hidden; background: var(--navy); color: #fff; border-color: var(--navy); }
+    .streak-card .lion-bg { position: absolute; right: -15%; bottom: -20%; width: 70%; opacity: .07; pointer-events: none; }
+    .streak-num { display: flex; align-items: center; gap: .8rem; margin: .6rem 0 .2rem; }
+    .streak-num .fire { font-size: 2.6rem; line-height: 1; }
+    .streak-num b { font-family: var(--f-display); font-size: 4.6rem; line-height: .9; }
+    .streak-num span { font-family: var(--f-sub); font-weight: 700; color: #C9D3E0; }
+    .streak-note { color: #C9D3E0; margin: .2rem 0 1.2rem; }
+    .week { list-style: none; padding: 0; margin: 0 0 1.2rem; display: grid; grid-template-columns: repeat(7, 1fr); gap: .4rem; text-align: center; }
+    .week span { display: block; font-family: var(--f-sub); font-weight: 700; font-size: .75rem; color: #9FB0C9; margin-bottom: .35rem; }
+    .week i { display: grid; place-items: center; width: 2.2rem; height: 2.2rem; margin: 0 auto; border-radius: 50%; border: 2px solid rgba(255,255,255,.25); font-style: normal; font-weight: 800; }
+    .week .on i { background: var(--red); border-color: var(--red); color: #fff; }
+    .week .is-today i { box-shadow: 0 0 0 3px rgba(255,200,69,.6); }
+    .streak-xp { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,.15); font-family: var(--f-sub); font-weight: 700; }
+    .streak-xp a { color: var(--sun); }
+    .wotd-head { display: flex; align-items: center; gap: .8rem; }
+    .wotd-word { font-family: var(--f-display); font-size: clamp(2.8rem, 7vw, 3.8rem); line-height: 1; color: var(--red); margin: 0; }
+    .wotd-meta { font-family: var(--f-sub); font-weight: 700; font-size: .8rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: .3rem 0 .8rem; }
+    .wotd-mean { font-family: var(--f-sub); font-weight: 700; font-size: 1.2rem; color: var(--navy); margin: 0 0 .5rem; }
+    .wotd-ex { color: #2B3A52; font-style: italic; margin: 0; }
+    .phrase { margin-top: 1.3rem; padding: 1rem 1.1rem; border-radius: var(--radius); background: #EEF3FA; }
+    .phrase small { display: block; font-family: var(--f-sub); font-weight: 800; font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--red); margin-bottom: .35rem; }
+    .phrase b { font-family: var(--f-sub); color: var(--navy); }
+    .phrase span { display: block; color: var(--muted); margin-top: .2rem; }
+    .say { display: inline-grid; place-items: center; width: 2.6rem; height: 2.6rem; flex: none; border-radius: 50%; border: 0; background: var(--navy); color: #fff; cursor: pointer; vertical-align: middle; }
+    .say svg { width: 1.2rem; height: 1.2rem; }
+    .wotd-ex .say, .phrase .say { width: 2.1rem; height: 2.1rem; margin-left: .2rem; }
+    .wotd-ex .say svg, .phrase .say svg { width: 1rem; height: 1rem; }
+    .say:hover { background: var(--red); }
+    .t-block { margin-top: 1.4rem; scroll-margin-top: calc(var(--header-h) + 16px); }
+    .lesson-step { font-family: var(--f-sub); font-weight: 700; font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 .6rem; }
+    .lesson-q { font-family: var(--f-sub); font-weight: 700; font-size: 1.25rem; color: var(--navy); margin: 0 0 1rem; }
+    .lesson-opts { display: grid; gap: .6rem; }
+    @media (min-width: 700px) { .lesson-opts { grid-template-columns: 1fr 1fr; } }
+    .opt { text-align: left; font: inherit; font-size: 1rem; color: var(--navy); background: #fff; border: 2px solid var(--grey); border-radius: 12px; padding: .9rem 1rem; min-height: 52px; cursor: pointer; }
+    .opt:hover:not(:disabled) { border-color: var(--navy); }
+    .opt.is-right { border-color: #0FA394; background: rgba(15,163,148,.1); font-weight: 700; }
+    .opt.is-wrong { border-color: var(--red); background: rgba(229,9,32,.07); }
+    .opt:disabled { cursor: default; }
+    .lesson-fb { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .8rem; margin: 1rem 0 0; font-family: var(--f-sub); font-weight: 700; color: var(--navy); min-height: 1.5rem; }
+    .lesson-done { text-align: center; padding: .6rem 0; }
+    .lesson-done .big { font-family: var(--f-display); font-size: 2.4rem; color: var(--navy); margin: 0 0 .3rem; }
+    .lesson-done p { color: var(--muted); }
+    .flash { display: block; width: 100%; max-width: 520px; height: 220px; margin: 0 auto 1rem; padding: 0; border: 0; background: none; perspective: 1200px; cursor: pointer; font: inherit; }
+    .flash-in { position: relative; display: block; width: 100%; height: 100%; transition: transform .5s var(--ease); transform-style: preserve-3d; }
+    .flash.is-flipped .flash-in { transform: rotateY(180deg); }
+    .flash-face { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .6rem; padding: 1.4rem; border-radius: var(--radius-lg); backface-visibility: hidden; -webkit-backface-visibility: hidden; text-align: center; }
+    .flash-front { background: var(--navy); color: #fff; }
+    .flash-front b { font-family: var(--f-display); font-size: 3.2rem; line-height: 1; letter-spacing: .02em; }
+    .flash-front small { color: #9FB0C9; font-family: var(--f-sub); font-weight: 700; text-transform: uppercase; letter-spacing: .1em; font-size: .75rem; }
+    .flash-back { background: #fff; border: 2px solid var(--navy); color: var(--navy); transform: rotateY(180deg); }
+    .flash-back b { font-family: var(--f-sub); font-size: 1.25rem; }
+    .flash-back small { color: var(--muted); font-style: italic; font-size: .95rem; }
+    .flash-actions { display: flex; justify-content: center; gap: .7rem; flex-wrap: wrap; }
+    .flash-actions[hidden] { display: none; }
+    .vids { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(230px, 1fr); gap: 1rem; overflow-x: auto; padding-bottom: .6rem; scroll-snap-type: x mandatory; }
+    .vid { scroll-snap-align: start; text-decoration: none; color: var(--navy); }
+    .vid-thumb { position: relative; display: block; border-radius: var(--radius); overflow: hidden; aspect-ratio: 16 / 9; background: var(--grey); margin-bottom: .6rem; }
+    .vid-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .4s var(--ease); }
+    .vid:hover img { transform: scale(1.04); }
+    .vid-thumb i { position: absolute; right: .6rem; bottom: .6rem; width: 2.4rem; height: 2.4rem; border-radius: 50%; background: var(--red); color: #fff; display: grid; place-items: center; }
+    .vid-thumb i svg { width: 1rem; height: 1rem; }
+    .vid-tag { display: block; font-family: var(--f-sub); font-weight: 800; font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; color: var(--red); }
+    .vid b { font-family: var(--f-sub); font-size: 1rem; }
+    .remind { display: flex; flex-wrap: wrap; align-items: end; gap: .8rem; }
+    .remind label { display: grid; gap: .3rem; font-family: var(--f-sub); font-weight: 700; font-size: .85rem; color: var(--navy); }
+    .remind input { font: inherit; font-size: 1.05rem; min-height: 52px; padding: .6rem .9rem; border: 1.5px solid var(--grey); border-radius: 10px; color: var(--navy); }
+    .remind-status { color: #0B6B62; font-weight: 600; min-height: 1.4rem; margin: .8rem 0 0; }
+    .t-note { color: var(--muted); font-size: .9rem; margin: .8rem 0 0; }
+  </style>
+</head>
+<body data-page="today">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header id="site-header"></header>
+
+  <main id="main">
+    <section class="page-hero today-hero" aria-labelledby="page-title">
+      <img class="lion-mark" src="assets/img/lion-white.svg" alt="" aria-hidden="true">
+      <div class="wrap">
+        <p class="crumb reveal"><a href="index.html">Home</a> / Today</p>
+        <h1 id="page-title" class="display"><span class="reveal-line"><span data-greet>Hello!</span></span></h1>
+        <p class="lead reveal" style="--d:.15s"><span data-date></span>. Your daily English takes just 3 minutes.</p>
+        <nav class="today-nav reveal" style="--d:.2s" aria-label="On this page">
+          <a href="#lesson">Today's lesson</a><a href="#cards">Flashcards</a><a href="#videos">Videos</a><a href="#reminder">Daily reminder</a>
+        </nav>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top:clamp(1.5rem,4vw,3rem)" data-wm="lion:right">
+      <div class="wrap">
+        <div class="today-grid">
+          <div class="t-card streak-card reveal" aria-labelledby="streak-title">
+            <img class="lion-bg" src="assets/img/lion-white.svg" alt="" aria-hidden="true">
+            <p class="eyebrow" id="streak-title">Your streak</p>
+            <div class="streak-num"><span class="fire" aria-hidden="true">🔥</span><b data-streak>0</b><span data-streak-label>days in a row</span></div>
+            <p class="streak-note" data-streak-note></p>
+            <ul class="week" data-week aria-label="The last 7 days"></ul>
+            <div class="streak-xp"><span><span data-xp>0</span> XP</span><a href="progress.html">My Progress →</a></div>
+          </div>
+
+          <div class="t-card reveal" style="--d:.08s" aria-labelledby="wotd-title">
+            <p class="eyebrow" id="wotd-title">Word of the day</p>
+            <div data-word></div>
+            <p class="phrase"><small>Phrase of the day</small><span data-phrase style="display:block;margin:0"></span></p>
+          </div>
+        </div>
+
+        <div class="t-card t-block reveal" id="lesson" aria-labelledby="lesson-title">
+          <div class="t-head"><h2 id="lesson-title">Today's lesson</h2><span class="muted">3 questions · up to 250 XP</span></div>
+          <div data-lesson></div>
+        </div>
+
+        <div class="t-card t-block reveal" id="cards" aria-labelledby="cards-title">
+          <div class="t-head"><h2 id="cards-title">Flashcards</h2><span class="muted" data-known></span></div>
+          <div data-cards></div>
+        </div>
+
+        <div class="t-card t-block reveal" id="videos" aria-labelledby="videos-title">
+          <div class="t-head"><h2 id="videos-title">Video lessons</h2><a class="link-arrow" href="resources.html#videos">All videos</a></div>
+          <div class="vids" data-videos></div>
+        </div>
+
+        <div class="t-card t-block reveal" id="reminder" aria-labelledby="reminder-title">
+          <h2 id="reminder-title">Daily reminder</h2>
+          <p>Add a daily reminder to your phone's calendar so you never miss a day.</p>
+          <div class="remind">
+            <label>Remind me at <input type="time" data-remind-time value="19:00"></label>
+            <button class="btn btn--navy" type="button" data-ics>iPhone / Apple Calendar</button>
+            <button class="btn btn--ghost" type="button" data-gcal>Google Calendar</button>
+          </div>
+          <p class="remind-status" data-remind-status aria-live="polite"></p>
+          <p class="t-note">The reminder is a normal calendar event that repeats every day. You can change or delete it in your calendar at any time.</p>
+        </div>
+
+        <p class="t-note" style="text-align:center;margin-top:2rem">Your streak, points and flashcards are saved on this device only. Nothing is sent to us.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+  <script src="js/components.js?v=20261212-1"></script>
+  <script src="js/main.js?v=20261212-1"></script>
+  <script src="js/motion.js"></script>
+  <script src="js/daily.js?v=20261212-1"></script>
+</body>
+</html>

@@ -61,6 +61,7 @@
       ${SITE.nav.map((n, i) => `<a class="mm-link" href="${n.href}"${cur(n.id)} style="transition-delay:${0.05 + i * 0.04}s">${n.label}</a>`).join("")}
       <div class="mm-foot">
         <a class="mm-app" href="app.html"><img src="assets/img/icon-192.png" alt="" width="22" height="22"> Get the app</a>
+        <a class="mm-today" href="today.html"><span aria-hidden="true">🔥</span> Today's lesson</a>
         <a href="mailto:${SITE.email}">${SITE.email}</a>
         ${SITE.phones.map((p) => `<a href="tel:${p.tel}">${p.label}: ${p.display}</a>`).join("")}
       </div>`;
@@ -125,7 +126,7 @@
           </div>
           <div>
             <h3>Learn</h3>
-            <ul>${SITE.nav.slice(4).map((n) => `<li><a href="${n.href}">${n.label}</a></li>`).join("")}<li><a href="instructors.html">Our instructors</a></li><li><a href="level-test.html">Free level test</a></li><li><a href="resources.html#podcast">Podcast: The York Lounge</a></li><li><a href="app.html">Get the app</a></li><li><a href="faq.html">FAQ</a></li><li><a href="safety.html">Student safety</a></li></ul>
+            <ul>${SITE.nav.slice(4).map((n) => `<li><a href="${n.href}">${n.label}</a></li>`).join("")}<li><a href="today.html">Today's lesson</a></li><li><a href="instructors.html">Our instructors</a></li><li><a href="level-test.html">Free level test</a></li><li><a href="resources.html#podcast">Podcast: The York Lounge</a></li><li><a href="app.html">Get the app</a></li><li><a href="faq.html">FAQ</a></li><li><a href="safety.html">Student safety</a></li></ul>
           </div>
           <div>
             <h3>Contact</h3>

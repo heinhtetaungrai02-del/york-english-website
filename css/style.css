@@ -1221,7 +1221,7 @@ table.simple th { font-family: var(--f-sub); font-size: .72rem; letter-spacing: 
 .js :is(.hero, .page-hero) .reveal-line > span { transform: none; animation: rv-line .9s var(--ease) var(--d, 0s) backwards; }
 
 /* ---------- App ---------- */
-.mm-foot .mm-app { display: inline-flex; align-items: center; gap: .55rem; font-weight: 700; color: #fff; margin-bottom: .5rem; }
+.mm-foot .mm-app, .mm-foot .mm-today { display: inline-flex; align-items: center; gap: .55rem; font-weight: 700; color: #fff; margin-bottom: .5rem; }
 .mm-foot .mm-app img { border-radius: 6px; }
 .is-app .mm-app { display: none; }
 

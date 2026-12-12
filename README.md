@@ -17,6 +17,7 @@ Static website for YORK ENGLISH. Plain HTML, CSS and JavaScript with no build st
 | `level-test.html` | Free adaptive level test (A1–C2, 22 questions, 8-minute limit) with a results analysis, recommended programmes and an optional score report image (for YORK ENGLISH placement only). Linked from the footer, home, Programmes and FAQ |
 | `announcements.html` | Announcements: the featured January 2027 intake (key dates, how to register) and a dated "Latest updates" list. In the main menu as "News" ("Announcements" in the phone menu and footer) |
 | `safety.html` | Student safety: commitments, class rules, online safety, reporting a concern (linked in the footer and FAQ) |
+| `today.html` | Today: the app's daily screen (the installed app opens here). Word and phrase of the day with a Listen button, a 3-question daily lesson (100–250 XP once a day), flashcards, a day streak with the last 7 days, the lesson videos and a daily calendar reminder (Apple Calendar file or Google Calendar). Linked from the phone menu, the footer and the app page |
 | `app.html` | Get the app: install steps for iPhone and Android, with an "Install the app" button where the browser supports it. Linked from the footer and the phone menu |
 | `offline.html` | Shown by the app when there's no connection and the page hasn't been saved (not indexed) |
 
@@ -24,6 +25,7 @@ Static website for YORK ENGLISH. Plain HTML, CSS and JavaScript with no build st
 - **Navigation, email, phone numbers, footer, enquiry band:** `js/components.js` (the `SITE` object at the top).
 - **Newsletter sign-up box (footer, every page):** `newsletter` in the `SITE` object in `js/components.js`. Sign-ups go to Formspree and arrive in your inbox with the subject "Newsletter sign-up". Leave it empty to hide the box. The "Our email newsletter" section of `privacy.html` describes it; update that if you move to another service such as Mailchimp.
 - **Programmes (names, levels, objectives, course details):** `js/programmes.js` (`PROGRAMMES` array).
+- **Today page (word of the day, phrases, flashcards, videos):** `js/daily.js`. `WORDS` is `[word, part of speech, level, meaning, example]` and `PHRASES` is `[phrase, meaning]`; one of each is chosen per day, in order, and every word is also a flashcard. Add new lesson videos to `VIDEOS` there too. Streak days and points use My Progress (`york-progress-v1`); lesson results and known flashcards are in `york-daily-v1`, all on the student's device.
 - **Quiz questions:** `js/quiz.js` (`BANK`). Each question is `{ q, a: [4 options], c: correct index, x: explanation }`.
 - **Sentence scramble / word match content:** `js/quiz.js` (`SENTENCES`, `PAIRS`).
 - **FAQ questions and answers:** `faq.html`. Each question is one `acc-item` block; copy a block to add one. Answers with an `EDIT` comment (locations, fees, class times) need your real details.

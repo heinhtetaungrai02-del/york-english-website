@@ -238,6 +238,17 @@
         if (!r.ok) { const d = await r.json().catch(() => ({})); throw new Error(d.message || d.error || "Couldn't upload the photo. Please try again."); }
         return path;
       },
+      /* ---------- homework files students handed in (private bucket) ---------- */
+      async homeworkFile(path) {
+        const t = await token();
+        let r;
+        try {
+          r = await fetch(`${base}/storage/v1/object/authenticated/homework-files/${path.split("/").map(encodeURIComponent).join("/")}`, { headers: { apikey: cfg.key, Authorization: `Bearer ${t}` } });
+        } catch (e) { throw new Error("No connection. Check your internet and try again."); }
+        if (r.status === 401) { keep(null); throw new AuthError("Your session has ended. Please sign in again."); }
+        if (!r.ok) throw new Error("Couldn't open the file. Please try again.");
+        return r.blob();
+      },
       async removePhoto(path) {
         if (!path) return;
         const t = await token();
@@ -256,7 +267,7 @@
     classId: null,
     tab: ["roster", "attendance", "homework", "lessons"].includes(store.get("york-tch-tab", "")) ? store.get("york-tch-tab", "") : "roster",
     showArchived: false,
-    students: [], lessons: [], attendance: [], homework: [], marks: [],
+    students: [], lessons: [], attendance: [], homework: [], marks: [], hwFiles: [],
     lessonId: null,
     homeworkId: null,
     lessonFilter: "upcoming",
@@ -507,12 +518,14 @@
       S.api.list("lessons", { eq: { class_id: id }, order: "lesson_date.asc,start_time.asc" }),
       S.api.list("homework", { eq: { class_id: id }, order: "due_date.desc,id.desc" }),
     ]);
-    const [attendance, marks] = await Promise.all([
+    const [attendance, marks, hwFiles] = await Promise.all([
       S.api.list("attendance", { in: { lesson_id: lessons.map((l) => l.id) } }),
       S.api.list("marks", { in: { homework_id: homework.map((h) => h.id) } }),
+      // Files students handed in (supabase/homework-upload.sql); none if that isn't set up yet.
+      S.api.list("homework_files", { in: { homework_id: homework.map((h) => h.id) }, order: "created_at.asc" }).catch((e) => { if (e.auth) throw e; return []; }),
     ]);
     if (id !== S.classId) return;
-    Object.assign(S, { students, lessons, homework, attendance, marks });
+    Object.assign(S, { students, lessons, homework, attendance, marks, hwFiles });
     if (!lessons.some((l) => l.id === S.lessonId)) S.lessonId = defaultLesson();
     if (!homework.some((h) => h.id === S.homeworkId)) S.homeworkId = (homework[0] || {}).id || null;
   }
@@ -806,8 +819,9 @@
             <thead><tr><th scope="col">Student</th><th scope="col">Handed in</th><th scope="col">Score / ${max}</th><th scope="col">Comment</th></tr></thead>
             <tbody>${students.map((s) => {
               const m = rec[s.id] || {};
+              const files = S.hwFiles.filter((f) => f.homework_id === hw.id && f.student_id === s.id);
               return `<tr data-row="${s.id}">
-                <th scope="row">${esc(s.full_name)}</th>
+                <th scope="row">${esc(s.full_name)}${files.length ? ` <button class="tch-files-btn" type="button" data-hwfiles="${s.id}" title="See the files ${esc(s.full_name)} handed in"><span aria-hidden="true">📎</span> ${files.length} file${files.length === 1 ? "" : "s"}</button>` : ""}</th>
                 <td><input type="checkbox" name="sub-${s.id}" aria-label="${esc(s.full_name)} handed in"${m.submitted ? " checked" : ""}></td>
                 <td><input class="tch-score" type="number" name="score-${s.id}" min="0" max="${max}" step="0.5" inputmode="decimal" aria-label="Score for ${esc(s.full_name)}" value="${num(m.score) === null ? "" : num(m.score)}"></td>
                 <td><input class="tch-comment" name="com-${s.id}" maxlength="500" aria-label="Comment for ${esc(s.full_name)}" placeholder="Comment" value="${esc(m.comment || "")}"></td>
@@ -902,6 +916,7 @@
     on("[data-new-homework]", () => homeworkForm());
     on("[data-edit-homework]", (el) => homeworkForm(S.homework.find((h) => h.id === Number(el.dataset.editHomework))));
     on("[data-hw]", (el) => { S.homeworkId = Number(el.dataset.hw); refreshPanel(); });
+    on("[data-hwfiles]", (el) => showHomeworkFiles(S.homeworkId, Number(el.dataset.hwfiles)));
 
     const pickLesson = root.querySelector("[data-lesson-pick]");
     if (pickLesson) pickLesson.addEventListener("change", () => { S.lessonId = Number(pickLesson.value); refreshPanel(); root.querySelector("[data-lesson-pick]").focus(); });
@@ -976,6 +991,45 @@
     const row = { lesson_id: a.lesson_id, student_id: a.student_id, status: a.status, note };
     try { await S.api.upsert("attendance", [row], "lesson_id,student_id"); putAttendance(Object.assign({}, a, { note, source: "teacher" })); toast("Note saved"); }
     catch (err) { fail(err); }
+  }
+
+  /* ---------- files a student handed in (photos, documents, voice) ---------- */
+  let filesDialog = null, fileUrls = [];
+  async function showHomeworkFiles(hwId, studentId) {
+    const hw = S.homework.find((h) => h.id === hwId), st = S.students.find((x) => x.id === studentId);
+    const files = S.hwFiles.filter((f) => f.homework_id === hwId && f.student_id === studentId);
+    if (!hw || !st || !files.length) return;
+    if (!filesDialog) {
+      filesDialog = document.createElement("dialog");
+      filesDialog.className = "tch-dialog tch-files";
+      filesDialog.setAttribute("aria-labelledby", "tch-files-title");
+      document.body.appendChild(filesDialog);
+      filesDialog.addEventListener("click", (e) => { if (e.target === filesDialog) filesDialog.close(); });
+      filesDialog.addEventListener("close", () => { fileUrls.forEach((u) => URL.revokeObjectURL(u)); fileUrls = []; });
+    }
+    filesDialog.innerHTML = `
+      <div class="tch-dialog__form">
+        <div class="tch-dialog__head">
+          <h2 id="tch-files-title">${esc(st.full_name)} · ${esc(hw.title)}</h2>
+          <button class="tch-x" type="button" data-close aria-label="Close">×</button>
+        </div>
+        <div class="tch-dialog__body"><ul class="tch-files__list">${files.map((f, i) => `
+          <li data-file="${i}"><p><strong>${esc(f.name)}</strong> <small>${esc(fmtDate(String(f.created_at).slice(0, 10), true))} · ${f.size_bytes >= 1048576 ? `${(f.size_bytes / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(f.size_bytes / 1024))} KB`}</small></p>
+          ${f.note ? `<p class="tch-muted">${esc(f.note)}</p>` : ""}<div class="tch-files__view"><p class="tch-muted">Loading…</p></div></li>`).join("")}</ul></div>
+        <div class="tch-dialog__foot"><span class="tch-small">Mark it in the table: score and comment, then Save marks.</span><div class="tch-dialog__btns"><button class="btn" type="button" data-close>Close</button></div></div>
+      </div>`;
+    filesDialog.querySelectorAll("[data-close]").forEach((b) => b.addEventListener("click", () => filesDialog.close()));
+    if (filesDialog.showModal) filesDialog.showModal(); else filesDialog.setAttribute("open", "");
+    files.forEach(async (f, i) => {
+      const box = filesDialog.querySelector(`[data-file="${i}"] .tch-files__view`);
+      try {
+        const blob = await S.api.homeworkFile(f.path);
+        const url = URL.createObjectURL(new Blob([blob], { type: f.mime })); fileUrls.push(url);
+        if (/^image\//.test(f.mime)) box.innerHTML = `<a href="${url}" target="_blank" rel="noopener"><img src="${url}" alt="Homework photo from ${esc(st.full_name)}"></a>`;
+        else if (/^audio\//.test(f.mime)) box.innerHTML = `<audio controls preload="metadata" src="${url}"></audio>`;
+        else box.innerHTML = `<a class="tch-btn-sm" href="${url}" target="_blank" rel="noopener"${/pdf/.test(f.mime) ? "" : ` download="${esc(f.name)}"`}>Open ${esc(f.name)}</a>`;
+      } catch (err) { box.innerHTML = `<p class="tch-form-status is-bad">${esc(err.message)}</p>`; if (err.auth) fail(err); }
+    });
   }
 
   /* ---------- marks ---------- */

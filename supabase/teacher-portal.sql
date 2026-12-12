@@ -681,7 +681,7 @@ begin
     'attendance', (select coalesce(jsonb_agg(jsonb_build_object('class_id', l.class_id, 'date', l.lesson_date,
                   'topic', l.topic, 'status', a.status) order by l.lesson_date desc), '[]')
                 from public.attendance a join public.lessons l on l.id = a.lesson_id where a.student_id = any (v_places)),
-    'homework', (select coalesce(jsonb_agg(jsonb_build_object('class_id', h.class_id, 'title', h.title,
+    'homework', (select coalesce(jsonb_agg(jsonb_build_object('id', h.id, 'class_id', h.class_id, 'title', h.title,
                   'details', h.details, 'due', h.due_date, 'max', h.max_score, 'score', m.score,
                   'submitted', coalesce(m.submitted, false), 'comment', coalesce(m.comment, ''))
                   order by h.due_date desc nulls last), '[]')

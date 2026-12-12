@@ -881,6 +881,69 @@
       }
       return out;
     },
+    /* Sunny Sydney surf-pop (default 112 bpm, D major, D – A – Bm – G): ukulele-style strums, a shaker,
+       hand claps, a warm bass and a whistled melody. A soft ocean-wave swell marks each section change.
+       sections: [{ from, mode }] in time order; modes: "intro" (strums + pad), "lift" (+ kick, claps, shaker),
+       "groove" (+ bass), "melody" (groove + the whistle on alternate 4-bar phrases) or "break" (soft strums and bass). */
+    harbour(from, to, sections = [], { bpm = 112 } = {}) {
+      const out = [], beat = 60 / bpm, bar = beat * 4;
+      const add = (t, fn) => { if (t < to - 0.05 && t >= from - 0.01) out.push({ t, fn: T => music(() => fn(T)) }); };
+      const CH = [
+        { pad: [50, 57, 62, 66], bass: 38, uke: [62, 66, 69, 74] },   // D
+        { pad: [45, 52, 57, 61], bass: 45, uke: [61, 64, 69, 73] },   // A
+        { pad: [47, 54, 59, 62], bass: 47, uke: [62, 66, 71, 74] },   // Bm
+        { pad: [43, 50, 55, 59], bass: 43, uke: [62, 67, 71, 74] },   // G
+      ];
+      const HOOK = [   // [beat, midi, length in beats]
+        [[0, 78, 0.5], [0.5, 81, 0.5], [1, 83, 1], [2.5, 81, 0.5], [3, 78, 1]],
+        [[0, 76, 1], [1, 73, 0.5], [1.5, 76, 0.5], [2, 81, 2]],
+        [[0, 83, 0.5], [0.5, 81, 0.5], [1, 78, 1], [2, 74, 0.5], [2.5, 76, 0.5], [3, 78, 1]],
+        [[0, 79, 1], [1, 78, 0.5], [1.5, 76, 0.5], [2, 74, 2]],
+      ];
+      const strum = (T, notes, g, up) => (up ? [...notes].reverse() : notes).forEach((m, i) => {
+        tone(T + i * 0.012, hz(m), { type: "triangle", a: 0.002, d: 0.3, gain: g });
+        tone(T + i * 0.012, hz(m) * 2, { a: 0.001, d: 0.08, gain: g * 0.25 });
+      });
+      const whistle = (T, m, g, len) => {
+        if (!bus) return;
+        const f = hz(m), o = A.createOscillator(), gn = A.createGain(), lfo = A.createOscillator(), lg = A.createGain();
+        o.type = "sine"; o.frequency.setValueAtTime(f * 0.97, T); o.frequency.exponentialRampToValueAtTime(f, T + 0.05);
+        lfo.frequency.value = 5.8; lg.gain.setValueAtTime(0, T); lg.gain.linearRampToValueAtTime(f * 0.012, T + Math.min(0.3, len));
+        lfo.connect(lg).connect(o.frequency);
+        gn.gain.setValueAtTime(0.0001, T); gn.gain.linearRampToValueAtTime(g, T + 0.03);
+        gn.gain.setValueAtTime(g * 0.9, T + Math.max(0.04, len - 0.06)); gn.gain.linearRampToValueAtTime(0.0001, T + len + 0.08);
+        o.connect(gn).connect(route || bus);
+        o.start(T); lfo.start(T); o.stop(T + len + 0.12); lfo.stop(T + len + 0.12);
+        noise(T, Math.min(len, 0.25), { gain: g * 0.08, f0: f * 2, f1: f * 2, q: 4, a: 0.02 });   // a little breath
+      };
+      const shaker = (T, g) => noise(T, 0.06, { gain: g, type: "highpass", f0: 6000, f1: 6000, a: 0.02 });
+      const clap = (T, g) => [0, 0.01, 0.022].forEach(x => noise(T + x, 0.08, { gain: g, f0: 1400, f1: 1100, q: 1.4, a: 0.002 }));
+      const swell = (T, len) => noise(T, len, { gain: 0.035, type: "lowpass", f0: 250, f1: 1200, q: 0.5, a: len * 0.55 });
+      const modeAt = t => { let m = "groove"; sections.forEach(sc => { if (t >= sc.from - 0.01) m = sc.mode; }); return m; };
+      let k = 0, prev = null;
+      for (let t = from; t < to - 0.05; t += bar, k++) {
+        const ch = CH[k % 4], mode = modeAt(t), len = Math.min(bar, to - t);
+        const b = x => t + x * beat, soft = mode === "intro" || mode === "break";
+        if (mode !== prev) add(t, T => swell(T, bar * 1.6));
+        prev = mode;
+        add(t, T => pad(T, Math.max(0.3, len - 0.1), ch.pad, { gain: soft ? 0.018 : 0.011, lp0: 800, lp1: 1800, a: 0.4, r: 0.5 }));
+        // island strum: down, down-up, up, down-up
+        const hookBar = mode === "melody" && Math.floor(k / 4) % 2 === 1, sg = (hookBar ? 0.75 : 1) * (soft ? 0.8 : 1);
+        [[0, 0], [1, 0], [1.5, 1], [2.5, 1], [3, 0], [3.5, 1]].forEach(([x, up]) => add(b(x), T => strum(T, ch.uke, (up ? 0.016 : 0.026) * sg, up)));
+        if (mode === "break") { [[0, 1.6, 0.13], [2, 1.6, 0.11]].forEach(([x, d, g]) => add(b(x), T => bass(T, ch.bass, beat * d, g))); continue; }
+        if (mode === "intro") continue;
+        // drums: soft kick on 1 and 3, claps on 2 and 4, a 16th-note shaker
+        [0, 2].forEach(x => add(b(x), T => kick(T, 0.36)));
+        add(b(3.5), T => kick(T, 0.18));
+        [1, 3].forEach(x => add(b(x), T => clap(T, 0.05)));
+        for (let i = 0; i < 16; i++) add(b(i / 4), T => shaker(T, i % 2 ? 0.014 : (i % 4 === 2 ? 0.024 : 0.018)));
+        if (mode === "lift") continue;
+        // bouncy bass
+        [[0, 1.2, 0.17, 0], [1.5, 0.4, 0.1, 0], [2, 0.9, 0.15, 0], [3, 0.4, 0.11, 12], [3.5, 0.4, 0.1, 0]].forEach(([x, d, g, o]) => add(b(x), T => bass(T, ch.bass + o, beat * d, g)));
+        if (hookBar) HOOK[k % 4].forEach(([x, m, d]) => add(b(x), T => whistle(T, m, 0.05, beat * d)));
+      }
+      return out;
+    },
     /* Light, upbeat background groove in D major (100 bpm) between two times. */
     bed(from, to) {
       const out = [], beat = 0.6, bar = beat * 4;

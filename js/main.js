@@ -235,9 +235,22 @@
         }
       });
     });
-    const fromHash = buttons.find((b) => b.id === "tab-" + location.hash.slice(1));
+    let fromHash = buttons.find((b) => b.id === "tab-" + location.hash.slice(1));
+    /* A link to something inside a tab (e.g. resources.html#a-day-in-sydney) opens that tab and scrolls to it */
+    let target = null;
+    if (!fromHash && location.hash.length > 1) {
+      try { target = document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch (e) { target = null; }
+      const panel = target && target.closest('[role="tabpanel"]');
+      fromHash = panel ? buttons.find((b) => b.getAttribute("aria-controls") === panel.id) : null;
+    }
     if (fromHash) {
       select(fromHash);
+      if (target) {
+        if (history.replaceState) history.replaceState(null, "", "#" + target.id);
+        const go = () => target.scrollIntoView({ block: "start" });
+        requestAnimationFrame(go);
+        window.addEventListener("load", go);
+      }
       /* Tab widths change once the fonts arrive, so check again after loading */
       window.addEventListener("load", () => showTab(fromHash));
     }

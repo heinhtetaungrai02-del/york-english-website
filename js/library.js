@@ -9,7 +9,8 @@
 
    To add a story, add to STORIES below:
      { id: "short-id", title: "Title", level: 0–5 (A1, A2, B1, B2, C1, C2),
-       type: "Story" | "Non-fiction" | "Opinion" | "Essay", blurb: "One line",
+       type: "Story" | "Non-fiction" | "Opinion" | "Essay" | "Funny summary", blurb: "One line",
+       from: "Author, year" (only for summaries of famous public-domain books),
        text: ["Paragraph one.", "Paragraph two."],
        words: { "word as it appears in the text": "simple meaning" },
        quiz: [{ q: "Question?", a: ["CORRECT ANSWER FIRST", "wrong", "wrong", "wrong"] }] }
@@ -186,6 +187,150 @@
         { q: "What is the writer’s view of translation?", a: ["A good translation reconstructs meaning, not just loses it.", "It is always an inferior copy of the original.", "Machines will soon do it perfectly.", "Idioms should always be translated word for word."] },
         { q: "What advice does the writer give language learners?", a: ["Learn to think within English rather than translating.", "Use machine translation for everything.", "Learn as many idioms by heart as possible.", "Avoid telling jokes in a new language."] }
       ]
+    },
+    /* ---------- Funny summaries of world-famous classics (all public domain) ---------- */
+    {
+      id: "alice-in-wonderland", title: "Alice in Wonderland", level: 1, type: "Funny summary", from: "Lewis Carroll, 1865",
+      blurb: "A girl, a rabbit with a watch, and the strangest tea party ever.",
+      text: [
+        "Alice is sitting by a river with her sister. She is very bored. Her sister is reading a book with no pictures and no conversations. Alice thinks this is a terrible kind of book. (We agree, Alice.)",
+        "Then a white rabbit runs past. A rabbit is normal. But this rabbit is wearing a jacket, looking at a pocket watch and saying, “I’m late! I’m late!” That is not normal. Alice follows him down a very deep hole. She falls for so long that she has time to think about her cat.",
+        "At the bottom, she finds a tiny door and a bottle that says DRINK ME. Alice drinks it (please don’t do this at home) and becomes very small. Then she eats a cake that says EAT ME and becomes very tall. Then she cries so much that she nearly swims in her own tears. It is a busy morning.",
+        "Wonderland is full of strange characters. A rude caterpillar sits on a mushroom and asks, “Who are you?” A cat smiles and disappears, but its smile stays. At a crazy tea party, the Hatter and the March Hare ask riddles with no answers. For them, it is always six o’clock, so it is always time for tea. Honestly, this part sounds great.",
+        "Last, Alice meets the Queen of Hearts. The Queen plays croquet with flamingos and hedgehogs, and she shouts “Off with their heads!” about once a minute. At a silly trial about some stolen tarts, Alice grows big again and stops being polite. “You’re nothing but a pack of cards!” she says. Then she wakes up by the river. It was all a dream. What a dream."
+      ],
+      words: {
+        bored: "tired and unhappy because nothing interesting is happening",
+        "pocket watch": "a small clock you carry in your pocket",
+        tiny: "very, very small",
+        rude: "not polite",
+        disappears: "goes away so you can’t see it",
+        riddles: "funny or difficult questions that are like puzzles",
+        croquet: "a garden game where you hit balls through small hoops",
+        trial: "a meeting in a court to decide if someone did something wrong",
+        polite: "speaking and acting in a kind, respectful way"
+      },
+      quiz: [
+        { q: "What does the white rabbit say?", a: ["“I’m late! I’m late!”", "“Follow me!”", "“Off with their heads!”", "“Who are you?”"] },
+        { q: "What happens when Alice drinks from the bottle?", a: ["She becomes very small.", "She becomes very tall.", "She falls asleep.", "She starts to cry."] },
+        { q: "How does the story end?", a: ["Alice wakes up. It was a dream.", "Alice becomes the Queen.", "The rabbit takes her home.", "Alice stays in Wonderland."] }
+      ]
+    },
+    {
+      id: "around-the-world", title: "Around the World in Eighty Days", level: 2, type: "Funny summary", from: "Jules Verne, 1872",
+      blurb: "A very punctual gentleman, a huge bet, and an elephant. No planes allowed.",
+      text: [
+        "Phileas Fogg is the most organised man in London. He gets up at exactly the same time every day and eats at exactly the same time. He once sacked a servant because his shaving water was two degrees too cold. If Fogg were a phone, he would never need an update.",
+        "One evening at his club, Fogg makes a bet: he can travel around the whole world in eighty days. The year is 1872, and there are no planes. His friends laugh. Fogg calmly bets £20,000, half of everything he owns, and leaves that same evening with his new French servant, Passepartout, who was really hoping for a quiet job.",
+        "Things go wrong immediately. A detective called Fix decides that Fogg is a bank robber and follows him around the planet, trying to arrest him. In India, the railway line simply stops in the middle of the jungle, so Fogg buys an elephant. Of course he does. Along the way, he rescues a young woman named Aouda from great danger, and she joins the trip.",
+        "They cross oceans on steamships, survive an attack on their train in America, and race across the snowy plains on a sledge with a sail. Fogg never panics. Passepartout panics enough for both of them.",
+        "Finally they reach England, and Fix arrests Fogg. By the time the mistake is sorted out, Fogg arrives in London five minutes too late. He has lost the bet and almost all his money. Cue the sad music.",
+        "But wait! Because they travelled east, towards the sunrise, they gained a whole day without noticing. It is actually one day earlier. Fogg rushes to his club and walks in just in time. He wins the bet, marries Aouda, and says the trip was worth it, not for the money, but because he found love. Passepartout, we hope, finally gets some sleep."
+      ],
+      words: {
+        organised: "good at planning things and doing them in order",
+        sacked: "told someone they can’t work for you any more",
+        bet: "an agreement to win or lose money if something happens",
+        immediately: "right now, at once",
+        arrest: "when the police take someone because of a crime",
+        rescues: "saves someone from danger",
+        sledge: "a vehicle that slides over snow",
+        panics: "suddenly feels so afraid that they can’t think clearly",
+        "sorted out": "fixed; made right",
+        gained: "got something extra"
+      },
+      quiz: [
+        { q: "Why does Fogg travel around the world?", a: ["To win a bet with his friends at his club", "To escape from the police", "To find a wife", "To deliver an important letter"] },
+        { q: "Why does Detective Fix follow Fogg?", a: ["He thinks Fogg is a bank robber.", "He wants to join the trip.", "Fogg owes him money.", "He is Fogg’s servant."] },
+        { q: "How does Fogg win in the end?", a: ["Travelling east, they gained a day without noticing.", "The club clock was broken.", "His friends changed the rules.", "He took a plane for the last part."] }
+      ]
+    },
+    {
+      id: "romeo-and-juliet", title: "Romeo and Juliet", level: 2, type: "Funny summary", from: "William Shakespeare, about 1595",
+      blurb: "Two teenagers, two angry families, and a message that never arrives.",
+      text: [
+        "In the Italian city of Verona, two rich families, the Montagues and the Capulets, hate each other. Nobody remembers why. They just do. Even their servants fight in the street. It is like a family group chat that has gone very, very wrong.",
+        "Romeo, a Montague teenager, is heartbroken about a girl called Rosaline. To cheer himself up, he sneaks into a Capulet party. There he sees Juliet, a Capulet, and forgets Rosaline in about four seconds. Juliet falls for him too. Later that night, she stands on her balcony and wonders aloud why he has to be a Montague. Romeo is hiding in the garden below and hears everything. Classic Romeo.",
+        "The next day (yes, the very next day), they get married in secret, with help from a kind friar called Friar Laurence. But that afternoon, Juliet’s hot-headed cousin Tybalt kills Romeo’s best friend, Mercutio, in a fight. Romeo is furious and kills Tybalt. As a punishment, he is banished from Verona.",
+        "Meanwhile, Juliet’s parents, who have no idea she is already married, announce that she will marry a man called Paris on Thursday. Friar Laurence has a plan. He gives Juliet a potion that will make her look dead for a while, and he sends Romeo a message explaining everything.",
+        "The message never arrives. Romeo only hears that Juliet is dead. He rushes to her tomb, drinks poison and dies beside her. Moments later, Juliet wakes up, sees him and ends her own life too. Their shocked families finally make peace.",
+        "It is one of the most famous love stories ever written, and also a warning: hating people for no reason hurts everyone, and important messages should always be delivered. If only they had phones."
+      ],
+      words: {
+        heartbroken: "very sad because of love",
+        sneaks: "goes somewhere quietly so nobody sees",
+        balcony: "a small area outside an upstairs window or door",
+        friar: "a man who belongs to a religious group and helps people",
+        furious: "extremely angry",
+        banished: "sent away from a place and not allowed to come back",
+        potion: "a drink with special or magic effects",
+        tomb: "a stone room where dead people are put"
+      },
+      quiz: [
+        { q: "Why can’t Romeo and Juliet be together openly?", a: ["Their families hate each other.", "Juliet is already married to Paris.", "Romeo lives in another country.", "Juliet’s father is the prince."] },
+        { q: "What is Friar Laurence’s plan?", a: ["A potion to make Juliet look dead, and a message to Romeo", "To marry Juliet to Paris quickly", "To send Romeo to fight Tybalt", "To tell both families everything"] },
+        { q: "What goes wrong?", a: ["The message never reaches Romeo.", "Paris finds the potion.", "Juliet forgets the plan.", "Romeo arrives at the party too late."] }
+      ]
+    },
+    {
+      id: "frankenstein", title: "Frankenstein", level: 3, type: "Funny summary", from: "Mary Shelley, 1818",
+      blurb: "A scientist makes a creature, then runs away. Parenting fail of the century.",
+      text: [
+        "First, an important fact that will make you sound clever at parties: Frankenstein is not the monster. Frankenstein is the scientist. The monster doesn’t even get a name, which, honestly, is part of his problem.",
+        "Victor Frankenstein is a brilliant young student who becomes obsessed with discovering the secret of life. After two years of working alone, skipping meals and ignoring his family’s letters (we’ve all been there), he builds a creature from parts of dead bodies and brings it to life. Success! Then he takes one look at it, panics and runs away. Not a great start as a parent.",
+        "The creature, left completely alone, turns out to be surprisingly intelligent. Hiding in a shed next to a family’s cottage, he secretly watches them and teaches himself to speak and read, working his way through classic books. He is gentle and wants friends. But every human who sees him screams, attacks him or runs away. Rejection after rejection slowly turns his kindness into rage.",
+        "Eventually he finds Victor and makes a fairly reasonable request: build me a companion, and I will disappear forever. Victor agrees, starts the work, then changes his mind and destroys it. Big mistake. The creature takes terrible revenge on the people Victor loves most, and the two of them end up chasing each other across Europe and into the frozen Arctic.",
+        "The whole story is told to a ship’s captain who finds Victor, exhausted, on the ice. Victor dies on the ship, and the creature, full of sorrow, disappears into the darkness. Two hundred years later, the questions still feel modern: if you create something, are you responsible for it? And what happens to anyone who is treated like a monster for long enough?"
+      ],
+      words: {
+        brilliant: "extremely clever",
+        obsessed: "thinking about one thing all the time",
+        ignoring: "not paying attention to something on purpose",
+        intelligent: "able to learn and understand things quickly",
+        rejection: "when people refuse to accept or love you",
+        rage: "very strong anger",
+        reasonable: "fair and sensible",
+        companion: "someone who spends time with you; a friend or partner",
+        revenge: "hurting someone because they hurt you",
+        exhausted: "extremely tired",
+        sorrow: "deep sadness"
+      },
+      quiz: [
+        { q: "Who is Frankenstein?", a: ["The scientist who makes the creature", "The creature", "The ship’s captain", "Victor’s best friend"] },
+        { q: "How does the creature learn to speak and read?", a: ["By secretly watching a family and teaching himself", "Victor teaches him.", "He goes to school.", "The ship’s captain teaches him."] },
+        { q: "Why does the creature take revenge?", a: ["Victor destroys the companion he promised to build.", "Victor steals his books.", "The captain attacks him.", "He wants Victor’s money."] }
+      ]
+    },
+    {
+      id: "pride-and-prejudice", title: "Pride and Prejudice", level: 4, type: "Funny summary", from: "Jane Austen, 1813",
+      blurb: "Five sisters, one very rude rich man, and the most famous change of heart in fiction.",
+      text: [
+        "Mrs Bennet has five daughters, no sons and one mission in life: marry the girls off, preferably to someone rich, preferably by Tuesday. Her urgency isn’t entirely silly. When Mr Bennet dies, the family home will pass to a male cousin, leaving the girls with very little. Mr Bennet, meanwhile, copes with the chaos by hiding in his library and making sarcastic remarks.",
+        "Then two wealthy young men arrive in the neighbourhood. Charming Mr Bingley falls for the eldest daughter, the lovely Jane, almost at once. His friend Mr Darcy, who is even richer, spends the evening looking down his nose at everyone and announces, within earshot of the second daughter, Elizabeth, that she isn’t pretty enough to dance with. Elizabeth, who is clever and quick-witted, decides to dislike him forever. She makes excellent progress.",
+        "Things get complicated. A charming soldier, Mr Wickham, tells Elizabeth a sad story about how Darcy cheated him, and she believes every word. The family’s pompous cousin, Mr Collins, proposes to Elizabeth in a speech so long and self-satisfied that saying no is almost a public service. Then Darcy himself proposes, while explaining in detail how much he is lowering himself by loving her. She turns him down, brilliantly.",
+        "Stung, Darcy writes her a letter that changes everything. Wickham, it turns out, was the liar all along. Elizabeth realises, to her horror, that her famous judgement was built on prejudice and wounded pride. When she later visits Pemberley, Darcy’s magnificent estate, she meets a kinder, gentler version of the man, and starts to wonder.",
+        "Disaster strikes when Elizabeth’s youngest sister, Lydia, runs off with Wickham, threatening to ruin the whole family’s reputation. Darcy quietly tracks them down, pays Wickham’s debts and makes him marry her, without wanting any credit. When Elizabeth discovers what he has done, her feelings are completely transformed.",
+        "After one last attempt by Darcy’s terrifying aunt, Lady Catherine, to keep them apart, Darcy proposes again, far more humbly, and this time Elizabeth says yes. Jane marries Bingley, Mrs Bennet is ecstatic, and readers have been arguing about Mr Darcy ever since. The moral: first impressions can be badly wrong, and so can you."
+      ],
+      words: {
+        urgency: "the feeling that something must be done quickly",
+        sarcastic: "saying the opposite of what you mean, to be funny or unkind",
+        wealthy: "rich",
+        "within earshot": "close enough to hear",
+        "quick-witted": "able to think and answer cleverly and quickly",
+        pompous: "acting as if you are more important than you are",
+        "self-satisfied": "too pleased with yourself",
+        stung: "hurt and upset by what someone said",
+        prejudice: "an unfair opinion formed before you know the facts",
+        reputation: "what people generally think about someone",
+        humbly: "without pride; modestly",
+        ecstatic: "extremely happy"
+      },
+      quiz: [
+        { q: "Why does Elizabeth dislike Darcy at first?", a: ["He says she isn’t pretty enough to dance with.", "He refuses to help Wickham.", "He wants to marry Jane.", "He is poor and rude."] },
+        { q: "What changes Elizabeth’s mind about Darcy?", a: ["His letter, and later learning how he helped Lydia", "Mr Collins’s advice", "Lady Catherine’s visit", "Wickham’s sad story"] },
+        { q: "What is the lesson, according to this summary?", a: ["First impressions can be badly wrong.", "Never marry for money.", "Rich people are always proud.", "Always do what your mother says."] }
+      ]
     }
   ];
 
@@ -291,7 +436,7 @@
     stopSpeech();
     closePop = () => {};
     document.title = "York Library — YORK ENGLISH";
-    const list = STORIES.filter((s) => filter === "all" || s.level === +filter);
+    const list = STORIES.filter((s) => filter === "all" || s.level === +filter).sort((a, b) => a.level - b.level);
     app.innerHTML = `
       <div class="lib-bar">
         <div class="lib-filter" role="group" aria-label="Show books for one level">
@@ -332,6 +477,7 @@
         <span class="lib-bookmark" aria-hidden="true"></span>
         <p class="lib-tag"><b>${LEVELS[s.level]}</b> ${NAMES[s.level]} · ${esc(s.type)} · ${mins(s)} min read</p>
         <h2 class="lib-title" tabindex="-1">${esc(s.title)}</h2>
+        ${s.from ? `<p class="lib-from">Our own funny retelling of the classic by ${esc(s.from)}.</p>` : ""}
         <div class="lib-tools">
           ${canSpeak ? '<button type="button" class="lib-tool" data-listen aria-pressed="false">Listen</button>' : ""}
           <button type="button" class="lib-tool" data-size="-1" aria-label="Smaller text">A−</button>

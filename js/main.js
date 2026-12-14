@@ -501,8 +501,12 @@
       $(".ship-coords").textContent = `SECTOR ${String.fromCharCode(65 + (cur % 26))}-${(cur * 37 + 11) % 97}`;
       crew.forEach((b, k) => { const on = k === cur; b.classList.toggle("is-on", on); b.setAttribute("aria-pressed", String(on)); });
       [ufo, screen].forEach((el) => { el.classList.remove("is-in"); void el.offsetWidth; el.classList.add("is-in"); });
-      const on = crew[cur];
-      if (on) on.scrollIntoView({ block: "nearest", inline: "center", behavior: reduce ? "auto" : "smooth" });
+      /* slide only the row of avatars: scrollIntoView would move the whole page down to the reviews on load */
+      const on = crew[cur], row = on && on.closest(".ship-crew");
+      if (row) {
+        const a = on.getBoundingClientRect(), b = row.getBoundingClientRect();
+        row.scrollTo({ left: row.scrollLeft + a.left - b.left - (b.width - a.width) / 2, behavior: reduce ? "auto" : "smooth" });
+      }
     }
     function warp(to) {
       if (reduce) { show(to); return; }

@@ -161,7 +161,7 @@
         return session && session.user;
       },
 
-      /* ---------- new-device check (6-digit code by email) ---------- */
+      /* ---------- new-device check (code by email; Supabase sets its length) ---------- */
       async deviceOk() {
         try { return (await rest("rpc/device_ok", { method: "POST", body: {} })) === true; }
         catch (e) {
@@ -369,17 +369,19 @@
     });
   }
 
-  /* New device: a 6-digit code sent to the teacher's email, once per device. */
+  /* New device: a code sent to the teacher's email, once per device.
+     The code's length comes from Supabase (Auth → Email OTP length, 6–10
+     digits), so nothing here assumes a fixed length. */
   function showEmailCode() {
     const email = (S.api.user && S.api.user.email) || "your email";
     root.innerHTML = `
       <div class="tch-auth">
         ${lion}
         <h2>Check your email</h2>
-        <p class="tch-muted">This is your first sign-in on this device. We've sent a 6-digit code to <strong>${esc(email)}</strong>. Type it below. You only do this once on each device.</p>
+        <p class="tch-muted">This is your first sign-in on this device. We've sent a sign-in code to <strong>${esc(email)}</strong>. Type the whole code below. You only do this once on each device.</p>
         <form class="tch-form" novalidate>
           <div class="field">
-            <label for="tch-code">6-digit code</label>
+            <label for="tch-code">Code from the email</label>
             <input class="tch-code" id="tch-code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10" required>
           </div>
           <p class="tch-form-status" role="status" aria-live="polite">Sending the code…</p>
@@ -405,7 +407,7 @@
     let busy = false;
     const go = async () => {
       const code = f.code.value.replace(/\D/g, "");
-      if (code.length < 6) { say("is-bad", "Please type the 6-digit code from the email."); f.code.focus(); return; }
+      if (code.length < 6) { say("is-bad", "Please type the whole code from the email."); f.code.focus(); return; }
       if (busy) return;
       busy = true; say("", "Checking…");
       try { await S.api.checkCode(code); toast("Device remembered."); await enter(); }
@@ -417,7 +419,15 @@
       }
     };
     f.addEventListener("submit", (e) => { e.preventDefault(); go(); });
-    f.code.addEventListener("input", () => { if (f.code.value.replace(/\D/g, "").length === 6) go(); });
+    /* Send it by itself only when the whole code arrives at once (paste, or the
+       phone's "from Mail" suggestion). When typing digit by digit we can't tell
+       when the code is finished, so the teacher taps Continue. */
+    let before = 0;
+    f.code.addEventListener("input", () => {
+      const n = f.code.value.replace(/\D/g, "").length;
+      if (n >= 6 && n - before > 1) go();
+      before = n;
+    });
     f.code.focus();
     send();
   }

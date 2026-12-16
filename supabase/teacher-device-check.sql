@@ -3,7 +3,7 @@
 -- (run once in Supabase → SQL Editor; safe to run again)
 --
 -- The first time a teacher signs in on a new phone or computer, the
--- portal emails a 6-digit code (js/teachers.js). After the code, the
+-- portal emails a sign-in code (js/teachers.js). After the code, the
 -- browser keeps a random device key and sends it with every database
 -- call (header x-york-device). This file makes the database agree:
 -- a teacher's password-only sign-in can't read or change school data

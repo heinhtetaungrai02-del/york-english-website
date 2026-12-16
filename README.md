@@ -118,7 +118,7 @@ where id = (select id from auth.users where email = 'teacher@example.com');
 - **Backups:** the free Supabase plan has no backups you can download. Now and then, download the tables (Table Editor → each table → Export to CSV).
 
 ### New-device email code (teachers)
-- The first time a teacher signs in on a new phone or computer, the portal emails a 6-digit code. After the code, that device needs only the password.
+- The first time a teacher signs in on a new phone or computer, the portal emails a sign-in code (6 digits; the length is set in Supabase under Authentication → Sign In / Providers → Email → Email OTP Length, and the portal accepts any length). After the code, that device needs only the password.
 - `supabase/teacher-device-check.sql` makes the database agree: a teacher's password-only sign-in can't open school data from a device that never passed the code. Students and the public website are not affected.
 - The email is Supabase's **Magic Link** email (Authentication → Emails → Magic Link). Its text is kept in `supabase/email-code.html`; it must show `{{ .Token }}` (the code).
 - **Lost device:** run the `delete from public.trusted_devices …` line at the end of `supabase/teacher-device-check.sql` for that teacher's email, and ask them to change their password.

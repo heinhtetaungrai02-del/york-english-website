@@ -612,3 +612,25 @@ a.tch-join { text-decoration: none; display: inline-flex; align-items: center; g
 .vfy-list > div:first-child { border-top: 0; }
 .vfy-list dt { color: var(--muted); font-weight: 600; font-size: .88rem; }
 .vfy-list dd { margin: 0; color: var(--navy); font-weight: 700; overflow-wrap: anywhere; }
+
+/* Student portal, easier to use (Dec 2026) */
+/* Signed in: a small page banner, so the portal starts near the top of the screen */
+body.stu-in .tch-hero { padding: 1.3rem 0 1.9rem; }
+body.stu-in .tch-hero :is(.crumb, .dash, .lead, .ghost) { display: none; }
+body.stu-in .tch-hero h1 { font-size: clamp(1.9rem, 4vw, 2.6rem); }
+body.stu-in .tch-hero h1 .reveal-line { display: inline; }
+body.stu-in .tch-hero h1 .reveal-line > span { display: inline; }
+body.stu-in .tch-hero .lion-mark { width: 180px; bottom: -40%; }
+body.stu-in .tch-hero + .tch-section { padding-top: calc(1.6rem + 3.2vw); }
+/* Sign-in: "Show" next to the Password label */
+.stu-label-row { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; }
+.stu-label-row .tch-link { font-size: .8rem; padding: 0; }
+/* Home: homework still to hand in */
+.stu-home-hw .tch-todo { margin-bottom: .9rem; }
+.stu-home-hw .btn { min-height: 46px; }
+@media (max-width: 599px) { .stu-home-hw .btn { width: 100%; } }
+/* Home: last lessons folded under My classes */
+.stu-more { margin-top: .9rem; background: #fff; border: 1px solid var(--grey); border-radius: 14px; padding: .75rem 1rem; }
+.stu-more summary { cursor: pointer; font-weight: 700; color: var(--navy); font-size: .9rem; }
+.stu-more[open] summary { margin-bottom: .7rem; }
+.stu-more .tch-todo { margin: 0; }

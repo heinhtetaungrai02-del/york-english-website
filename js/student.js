@@ -35,11 +35,10 @@
   const pick = (c) => (c && c.url && c.key ? c : null);
   const CFG = pick(SITE.teacherPortal) || pick(SITE.reviewsDb);
   const KEY = "york-tch-session";   // shared with the teacher portal, so one sign-in works for both pages
+  const EMAIL_KEY = "york-stu-email";   // the last email that signed in here (on this device only)
 
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const pad = (n) => String(n).padStart(2, "0");
-  const isoDay = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-  const today = () => isoDay(new Date());
   const toDate = (iso) => { const [y, m, d] = String(iso).slice(0, 10).split("-").map(Number); return new Date(y, m - 1, d); };
   const fmtDate = (iso, long) => (iso ? toDate(iso).toLocaleDateString("en-GB", long ? { weekday: "short", day: "numeric", month: "short", year: "numeric" } : { day: "numeric", month: "short" }) : "");
   const fmtTime = (t) => { if (!t) return ""; const [h, m] = String(t).split(":").map(Number); return `${((h + 11) % 12) + 1}:${pad(m)} ${h < 12 ? "AM" : "PM"}`; };
@@ -153,8 +152,8 @@
         ${lion}
         <h2>${reset ? "Reset your password" : "Student sign-in"}</h2>
         <p>${reset ? "Write your email and we'll send you a link to choose a new password." : "Sign in with the email and password from your invitation."}</p>
-        <div class="field"><label for="stu-email">Email</label><input id="stu-email" name="email" type="email" autocomplete="email" required></div>
-        ${reset ? "" : '<div class="field"><label for="stu-pass">Password</label><input id="stu-pass" name="password" type="password" autocomplete="current-password" required></div>'}
+        <div class="field"><label for="stu-email">Email</label><input id="stu-email" name="email" type="email" autocomplete="email" inputmode="email" value="${esc(store.get(EMAIL_KEY) || "")}" required></div>
+        ${reset ? "" : `<div class="field"><div class="stu-label-row"><label for="stu-pass">Password</label><button class="tch-link" type="button" data-show aria-controls="stu-pass" aria-pressed="false">Show</button></div><input id="stu-pass" name="password" type="password" autocomplete="current-password" required></div>`}
         <p class="tch-form-status${message ? " is-bad" : ""}" role="status" aria-live="polite">${esc(message || "")}</p>
         <button class="btn" type="submit">${reset ? "Send reset link" : "Sign in"}</button>
         <p class="tch-auth__links">
@@ -164,6 +163,11 @@
       </form>`;
     const form = root.querySelector("form"), st = form.querySelector(".tch-form-status");
     form.querySelector("[data-switch]").addEventListener("click", () => showSignIn("", reset ? "" : "reset"));
+    const show = form.querySelector("[data-show]");
+    if (show) show.addEventListener("click", () => {
+      const inp = form.elements.password, on = inp.type === "password";
+      inp.type = on ? "text" : "password"; show.textContent = on ? "Hide" : "Show"; show.setAttribute("aria-pressed", String(on));
+    });
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
       const email = form.elements.email.value.trim();
@@ -175,6 +179,7 @@
           st.textContent = "If that email has an account, a reset link is on its way. Check your inbox.";
         } else {
           keep(fromAuth(await auth("token?grant_type=password", { email, password: form.elements.password.value })));
+          store.set(EMAIL_KEY, email);   // so next time only the password is needed
           load();
         }
       } catch (err) { st.className = "tch-form-status is-bad"; st.textContent = err.message; }
@@ -208,7 +213,7 @@
   }
 
   function hideTabBar() {
-    document.body.classList.remove("stu-has-tabs");
+    document.body.classList.remove("stu-has-tabs", "stu-in");
     const bar = document.getElementById("stu-tabbar"); if (bar) bar.remove();
   }
 
@@ -271,6 +276,7 @@
     return d.lessons.filter((l) => l.status !== "cancelled" && (l.start ? lessonEnd(l) > now : l.date >= t))
       .sort((a, b) => (a.date + (a.start || "99")).localeCompare(b.date + (b.start || "99")));
   };
+  const greet = () => { const h = new Date().getHours(); return h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening"; };
   const isTodo = (h) => (h.score === null || h.score === undefined) && !h.submitted;
 
   // A "Join class" button. In the list: only for lessons in the next day; on the Next class card: always.
@@ -295,28 +301,40 @@
     </section>`;
   }
 
+  // "Due tomorrow", "Due Fri, 18 Dec 2026", or "Late: was due …".
+  const dueText = (h) => (!h.due ? "" : isTodo(h) && h.due < mmDay() ? `Late: was due ${fmtDate(h.due, true)}` : `Due ${dayName(h.due).replace(/^(Today|Tomorrow)$/, (w) => w.toLowerCase())}`);
+  const todoList = (d) => d.homework.filter(isTodo).sort((a, b) => String(a.due || "9999").localeCompare(String(b.due || "9999")));
+
+  // Home: the homework still to hand in, soonest first, with one button to the Homework tab.
+  function homeworkBox(d, cname) {
+    if (!d.homework.length) return "";
+    const todo = todoList(d);
+    if (!todo.length) return '<section class="tch-box stu-home-hw"><h2 class="tch-h">Homework</h2><p class="tch-muted">All done. Well done!</p></section>';
+    return `<section class="tch-box stu-home-hw"><h2 class="tch-h">Homework to do (${todo.length})</h2>
+      <ul class="tch-todo">${todo.slice(0, 3).map((h) => `<li${h.due && h.due < mmDay() ? ' class="is-warn"' : ""}><strong>${esc(h.title)}</strong><span>${esc(cname(h.class_id))}${h.due ? ` · ${esc(dueText(h))}` : ""}</span></li>`).join("")}</ul>
+      <button class="btn btn--navy" type="button" data-go="homework">${todo.length > 3 ? `See all ${todo.length} and hand in` : "Hand in homework"}</button></section>`;
+  }
+
   function homePanel(d, cname, coming, attRate) {
     const rest = coming.slice(1, 6);
     return `
       ${nextCard(d, coming[0], cname)}
+      ${homeworkBox(d, cname)}
       ${continueBox()}
       ${rest.length ? `<section class="tch-box"><h2 class="tch-h">Coming up</h2>
         <ul class="tch-todo">${rest.map((l) => `<li><strong>${esc(dayName(l.date))}${l.start ? ` · ${esc(span(l))}` : ""}</strong><span>${esc(cname(l.class_id))} · ${esc(l.topic)}</span>${joinBox(d, l)}</li>`).join("")}</ul>
         ${rest.some((l) => l.start) ? '<p class="tch-small">Times are Myanmar time.</p>' : ""}</section>` : ""}
 
-      ${d.announcements.length ? `<section><h2 class="tch-h">News from school</h2><ul class="tch-news">${d.announcements.slice(0, 3).map((a) => `
-        <li class="tch-box${a.pinned ? " is-pinned" : ""}"><p class="tch-class-meta">${pill(a.class || "Whole school", "is-paid")}<span>${esc(fmtDate(a.date, true))}</span></p><h3>${esc(a.title)}</h3>${a.body ? `<p>${esc(a.body).replace(/\n/g, "<br>")}</p>` : ""}</li>`).join("")}</ul></section>` : ""}
+      ${d.announcements.length ? `<section><h2 class="tch-h">News</h2><ul class="tch-news">${d.announcements.slice(0, 3).map((a) => `
+        <li class="tch-box${a.pinned ? " is-pinned" : ""}"><p class="tch-class-meta">${pill(a.class || "Everyone", "is-paid")}<span>${esc(fmtDate(a.date, true))}</span></p><h3>${esc(a.title)}</h3>${a.body ? `<p>${esc(a.body).replace(/\n/g, "<br>")}</p>` : ""}</li>`).join("")}</ul></section>` : ""}
 
       <section>
         <h2 class="tch-h">My classes</h2>
         ${d.classes.length ? `<div class="tch-kpis">${d.classes.map((c) => { const r = attRate(c.id); return `
           <div class="tch-kpi"><span>${esc(c.level ? `Level ${c.level}` : "Class")}${c.has_link ? " · Online" : ""}</span><strong>${esc(c.name)}</strong>
           <small>${esc(c.schedule || "")}${c.teacher ? `<br>Teacher: ${esc(c.teacher)}` : ""}<br>Attendance: ${r === null ? "–" : `${r}%`}</small></div>`; }).join("")}</div>` : '<p class="tch-muted">You are not in a class right now.</p>'}
-      </section>
-
-      <section class="tch-box">
-        <h2 class="tch-h">My attendance</h2>
-        ${d.attendance.length ? `<ul class="tch-todo">${d.attendance.slice(0, 6).map((a) => `<li><strong>${esc(fmtDate(a.date, true))} ${pill(ATT[a.status][0], ATT[a.status][1])}</strong><span>${esc(cname(a.class_id))} · ${esc(a.topic)}</span></li>`).join("")}</ul>` : '<p class="tch-muted">No attendance yet.</p>'}
+        ${d.attendance.length ? `<details class="stu-more"><summary>My last ${Math.min(6, d.attendance.length)} lessons</summary>
+          <ul class="tch-todo">${d.attendance.slice(0, 6).map((a) => `<li><strong>${esc(fmtDate(a.date, true))} ${pill(ATT[a.status][0], ATT[a.status][1])}</strong><span>${esc(cname(a.class_id))} · ${esc(a.topic)}</span></li>`).join("")}</ul></details>` : ""}
       </section>`;
   }
 
@@ -473,15 +491,15 @@
   }
 
   function homeworkPanel(d, cname) {
-    const state = (h) => (h.score !== null && h.score !== undefined ? pill(`${Number(h.score)} / ${Number(h.max)}`, "is-paid") : h.submitted ? pill("Handed in", "is-part") : h.due && h.due < today() ? pill("Not handed in", "is-unpaid") : pill(h.due ? `Due ${fmtDate(h.due)}` : "To do", ""));
+    const state = (h) => (h.score !== null && h.score !== undefined ? pill(`${Number(h.score)} / ${Number(h.max)}`, "is-paid") : h.submitted ? pill("Handed in", "is-part") : h.due && h.due < mmDay() ? pill("Not handed in", "is-unpaid") : pill("To do", ""));
     const item = (h) => `<li>
       <div class="stu-list__top"><h3>${esc(h.title)}</h3>${state(h)}</div>
-      <small>${esc(cname(h.class_id))}${h.due ? ` · Due ${esc(fmtDate(h.due, true))}` : ""}</small>
+      <small>${esc(cname(h.class_id))}${h.due ? ` · ${esc(dueText(h))}` : ""}</small>
       ${h.details ? `<p>${esc(h.details).replace(/\n/g, "<br>")}</p>` : ""}
       ${h.comment ? `<p class="stu-comment"><strong>Teacher:</strong> ${esc(h.comment)}</p>` : ""}
       ${handIn(h)}
     </li>`;
-    const todo = d.homework.filter(isTodo).sort((a, b) => String(a.due || "9999").localeCompare(String(b.due || "9999")));
+    const todo = todoList(d);
     const done = d.homework.filter((h) => !isTodo(h));
     if (!d.homework.length) return '<section><h2 class="tch-h">Homework</h2><p class="tch-muted">No homework yet.</p></section>';
     return `
@@ -657,7 +675,7 @@
     const panel = tab === "homework" ? homeworkPanel(d, cname) : tab === "courses" ? coursesPanel() : tab === "reports" ? reportsPanel(d) : tab === "payments" ? paymentsPanel(d) : homePanel(d, cname, comingLessons(d), attRate);
     root.innerHTML = `
       <div class="tch-bar">
-        <p>Hello, <strong>${esc(d.student.full_name)}</strong>${d.student.level ? ` <span class="tch-chip tch-chip--navy">Level ${esc(d.student.level)}</span>` : ""}</p>
+        <p>${greet()}, <strong>${esc(d.student.full_name)}</strong>${d.student.level ? ` <span class="tch-chip tch-chip--navy">Level ${esc(d.student.level)}</span>` : ""}</p>
         <div class="tch-bar__actions"><button class="tch-btn-sm" type="button" data-out>Sign out</button></div>
       </div>
       <nav class="stu-tabs stu-tabs--top" aria-label="Student portal sections">${tabButtons}</nav>
@@ -670,19 +688,21 @@
     let bar = document.getElementById("stu-tabbar");
     if (!bar) { bar = document.createElement("nav"); bar.id = "stu-tabbar"; bar.className = "stu-tabs stu-tabs--bar"; bar.setAttribute("aria-label", "Student portal sections"); document.body.appendChild(bar); }
     bar.innerHTML = tabButtons;
-    document.body.classList.add("stu-has-tabs");
+    document.body.classList.add("stu-has-tabs", "stu-in");   // stu-in: a small page banner, so the portal starts near the top
     const out = root.querySelector("[data-out]");
     if (out) out.addEventListener("click", signOut);
-    [...root.querySelectorAll("[data-tab]"), ...bar.querySelectorAll("[data-tab]")].forEach((b) => b.addEventListener("click", () => {
-      const nav = b.parentElement;
-      if (b.dataset.tab === tab) return;
-      tab = b.dataset.tab; lessonOpen = null;
+    // A tab button, or a "go to" button inside a panel (like "Hand in homework" on Home).
+    const goTab = (to, focusIn) => {
+      if (to === tab) return;
+      tab = to; lessonOpen = null;
       history.replaceState(null, "", location.pathname + location.search + (tab === "home" ? "" : `#${tab}`));
       render(d);
       const top = root.getBoundingClientRect().top;
       if (top < 0) window.scrollTo({ top: window.scrollY + top - 90, behavior: "auto" });
-      const now = (nav === bar ? bar : root).querySelector(`[data-tab="${tab}"]`); if (now) now.focus();
-    }));
+      const now = (focusIn === bar ? bar : root).querySelector(`[data-tab="${tab}"]`); if (now) now.focus();
+    };
+    [...root.querySelectorAll("[data-tab]"), ...bar.querySelectorAll("[data-tab]")].forEach((b) => b.addEventListener("click", () => goTab(b.dataset.tab, b.parentElement)));
+    root.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => goTab(b.dataset.go, root)));
     root.querySelectorAll("[data-join]").forEach((b) => b.addEventListener("click", () => join(b, Number(b.dataset.join))));
     root.querySelectorAll("[data-receipt]").forEach((b) => b.addEventListener("click", () => printReceipt(d, d.payments[Number(b.dataset.receipt)])));
     root.querySelectorAll("[data-report]").forEach((b) => b.addEventListener("click", () => printReport(d, d.reports[Number(b.dataset.report)])));

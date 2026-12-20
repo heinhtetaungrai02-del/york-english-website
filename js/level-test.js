@@ -689,7 +689,7 @@
           </div>
         </section>
 
-        <p class="lt-note"><b>Good to know:</b> this result is for placing you in a YORK ENGLISH programme. It's a quick estimate from ${r.answered} questions, not an official qualification for schools, jobs or visas. It checks grammar, vocabulary and reading. Speaking and writing need a real person, so a teacher will confirm your level before you start a class.${r.away ? ` You had ${r.away === 1 ? "1 warning" : r.away + " warnings"} during the test.` : ""}</p>
+        <p class="lt-note"><b>Good to know:</b> this result is for placing you in a YORK ENGLISH programme. It's a quick estimate from ${r.answered} questions, not an official qualification for schools, jobs or visas. It checks grammar, vocabulary and reading. For listening, writing and speaking too, try the <a href="advanced-test">advanced 4-skill test</a>. A teacher will confirm your level before you start a class.${r.away ? ` You had ${r.away === 1 ? "1 warning" : r.away + " warnings"} during the test.` : ""}</p>
         <p class="lt-note lt-privacy-note" data-saved-note></p>
       </div>`;
     $("[data-again]").addEventListener("click", () => { state = null; intro(); app.scrollIntoView({ behavior: "smooth", block: "start" }); });

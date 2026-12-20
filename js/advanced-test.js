@@ -1176,7 +1176,7 @@
             ${scale(1, 6, tl, th2 || tl, +e.toefl, [1, 2, 3, 4, 5, 6])}
             <div class="at-ex-val"><b>${e.toefl}</b><span>≈ ${e.toeflOld} (0–120)</span></div>
           </div>
-          <p class="at-meta">Worked out from your CEFR level using the IELTS–CEFR table published by IELTS and the TOEFL iBT 1–6 scale introduced by ETS in January 2026 (0–120 figures from ETS's comparison table). Your position within the level sets the value. An estimate for planning, not an IELTS or TOEFL score.</p>
+          <p class="at-meta">Worked out from your CEFR level using the IELTS–CEFR table published by IELTS and the TOEFL iBT 1–6 scale introduced by ETS in January 2026 (0–120 figures from ETS's comparison table). Your position within the level sets the value. An estimate for planning, not an IELTS or TOEFL score. For a full IELTS-format practice, try our <a href="ielts-mock">IELTS practice test</a>.</p>
         </section>
 
         <div class="at-cols">

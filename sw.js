@@ -10,7 +10,7 @@
 
    After changing the PRECACHE list, raise VERSION so phones refresh.
    ========================================================= */
-const VERSION = "york-v55";
+const VERSION = "york-v56";
 const PRECACHE = [
   "./",
   "today",
@@ -18,6 +18,7 @@ const PRECACHE = [
   "instructors",
   "level-test",
   "advanced-test",
+  "ielts-mock",
   "resources",
   "progress",
   "contact",
@@ -37,6 +38,9 @@ const PRECACHE = [
   "js/advanced-test-bank.js",
   "js/advanced-test-score.js",
   "js/advanced-test.js",
+  "js/ielts-mock-bank.js",
+  "js/ielts-mock.js",
+  "css/ielts-mock.css",
   "js/avatar.js",
   "js/words.js",
   "js/path.js",

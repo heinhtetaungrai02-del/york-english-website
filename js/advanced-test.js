@@ -1218,17 +1218,31 @@
 
         ${(() => {
           const e = equiv(r.th);
-          return `<section class="lt-card at-exam" aria-labelledby="at-exam-h">
-            <h3 id="at-exam-h">Compare with IELTS and TOEFL <span>estimate</span></h3>
-            <div class="at-exam-big">
-              <div class="at-exam-tile at-exam--ielts"><span class="at-exam-name">IELTS</span><b>${e.ielts}</b><span class="at-exam-sub">band · ${r.level} range ${e.ieltsRange}</span></div>
-              <div class="at-exam-tile at-exam--toefl"><span class="at-exam-name">TOEFL iBT</span><b>${e.toefl}</b><span class="at-exam-sub">on the 1–6 scale · about ${e.toeflOld} on the old 0–120</span></div>
+          const scale = (min, max, lo, hi, v, ticks) => `
+            <div class="at-ex-scale" aria-hidden="true">
+              <span class="at-ex-band" style="left:${((lo - min) / (max - min)) * 100}%;width:${Math.max(1.2, ((hi - lo) / (max - min)) * 100)}%"></span>
+              <span class="at-ex-mark" style="left:${((v - min) / (max - min)) * 100}%"></span>
+              ${ticks.map((t) => `<span class="at-ex-tick" style="left:${((t - min) / (max - min)) * 100}%"><em>${t}</em></span>`).join("")}
+            </div>`;
+          const [il, ih] = e.ieltsRange.split("–").map(Number), [tl, th2] = e.toeflRange.split("–").map(Number);
+          return `<section class="at-ex" aria-labelledby="at-ex-h">
+            <header class="at-ex-head"><h3 id="at-ex-h">IELTS and TOEFL equivalent</h3><span>Estimate from your CEFR level</span></header>
+            <div class="at-ex-row">
+              <div class="at-ex-name"><b>IELTS</b><span>Band 1–9</span></div>
+              ${scale(1, 9, il, ih || il, +e.ielts, [1, 2, 3, 4, 5, 6, 7, 8, 9])}
+              <div class="at-ex-val"><b>${e.ielts}</b><span>${r.level}: ${e.ieltsRange}</span></div>
             </div>
-            <table class="at-exam-table">
-              <thead><tr><th scope="col">Skill</th><th scope="col">Level</th><th scope="col">IELTS</th><th scope="col">TOEFL iBT</th></tr></thead>
-              <tbody>${Object.keys(SKILLS).filter((k) => r.skills[k]).map((k) => { const q = equiv(r.skills[k].th); return `<tr style="--c:${COLOR[k]}"><th scope="row"><i></i>${SKILLS[k]}</th><td>${r.skills[k].lvl}</td><td>${q.ielts}</td><td>${q.toefl}</td></tr>`; }).join("")}</tbody>
+            <div class="at-ex-row">
+              <div class="at-ex-name"><b>TOEFL iBT</b><span>Scale 1–6</span></div>
+              ${scale(1, 6, tl, th2 || tl, +e.toefl, [1, 2, 3, 4, 5, 6])}
+              <div class="at-ex-val"><b>${e.toefl}</b><span>≈ ${e.toeflOld} (0–120)</span></div>
+            </div>
+            <table class="at-ex-table">
+              <caption>By skill</caption>
+              <thead><tr><th scope="col">Skill</th><th scope="col">CEFR</th><th scope="col">IELTS</th><th scope="col">TOEFL iBT</th></tr></thead>
+              <tbody>${Object.keys(SKILLS).filter((k) => r.skills[k]).map((k) => { const q = equiv(r.skills[k].th); return `<tr><th scope="row">${SKILLS[k]}</th><td>${r.skills[k].lvl}</td><td>${q.ielts}</td><td>${q.toefl}</td></tr>`; }).join("")}</tbody>
             </table>
-            <p class="lt-small">A rough guide only, worked out from your CEFR level using the published IELTS and TOEFL comparison tables (TOEFL iBT uses a 1–6 scale from January 2026). It is not an IELTS or TOEFL score: for an official score, take the real test. Our <a href="programmes#ielts">IELTS Preparation</a> course can help you get there.</p>
+            <p class="at-ex-note">How this is worked out: your CEFR level is matched to the IELTS–CEFR table published by IELTS and to the TOEFL iBT 1–6 scale (introduced by ETS in January 2026), and your position within the level sets the value. TOEFL 0–120 figures use ETS's comparison table. This is an estimate for planning, not an IELTS or TOEFL score. <a href="programmes#ielts">IELTS Preparation course</a></p>
           </section>`;
         })()}
 

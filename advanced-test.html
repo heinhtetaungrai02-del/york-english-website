@@ -371,23 +371,32 @@
     .at-sk-bar i { display: block; height: 100%; width: calc(var(--f) * 100%); background: var(--c); border-radius: 99px; animation: atGrow 1.1s .5s var(--ease) both; transform-origin: left; }
     @keyframes atGrow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
-    /* IELTS and TOEFL estimate */
-    .at-exam { grid-column: 1 / -1; margin-top: 1rem; background: #fff; border: 2px solid var(--grey); }
-    .at-exam h3 span { margin-left: .4rem; padding: .15rem .55rem; border-radius: 99px; background: #FFF3D6; color: #8a6400; letter-spacing: .06em; font-size: .7rem; }
-    .at-exam-big { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; margin-bottom: 1rem; }
-    .at-exam-tile { position: relative; overflow: hidden; display: grid; gap: .15rem; padding: 1rem 1.1rem; border-radius: 16px; color: #fff; }
-    .at-exam--ielts { background: linear-gradient(135deg, #E50920, #9E0617); }
-    .at-exam--toefl { background: linear-gradient(135deg, #16386b, var(--navy)); }
-    .at-exam-name { font-family: var(--f-sub); font-weight: 800; font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; color: rgba(255,255,255,.85); }
-    .at-exam-tile b { font-family: var(--f-display); font-weight: 400; font-size: 3.2rem; line-height: 1; color: #fff; }
-    .at-exam-sub { font-size: .8rem; color: rgba(255,255,255,.85); line-height: 1.35; }
-    .at-exam-table { width: 100%; border-collapse: collapse; font-size: .92rem; }
-    .at-exam-table th, .at-exam-table td { padding: .55rem .4rem; text-align: left; border-bottom: 1px solid var(--grey); }
-    .at-exam-table thead th { font-family: var(--f-sub); font-weight: 800; font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
-    .at-exam-table tbody th { font-weight: 700; color: var(--navy); }
-    .at-exam-table tbody th i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--c); margin-right: .5rem; }
-    .at-exam-table td { font-family: var(--f-sub); font-weight: 800; color: var(--navy); }
-    .at-exam .lt-small a { color: var(--red); font-weight: 600; }
+    /* IELTS and TOEFL estimate: plain, informative */
+    .at-ex { margin-top: 1rem; padding: 1.1rem 1.2rem 1rem; background: #fff; border: 1px solid #D5DCE6; border-radius: 6px; }
+    .at-ex-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .3rem 1rem; padding-bottom: .7rem; border-bottom: 1px solid #D5DCE6; }
+    .at-ex-head h3 { margin: 0; font-family: var(--f-sub); font-weight: 700; font-size: .95rem; letter-spacing: 0; text-transform: none; color: var(--navy); }
+    .at-ex-head span { font-size: .8rem; color: var(--muted); }
+    .at-ex-row { display: grid; grid-template-columns: 6.2rem 1fr 5.2rem; align-items: center; gap: 1rem; padding: .9rem 0 1.1rem; border-bottom: 1px solid #EEF1F5; }
+    .at-ex-name b { display: block; font-family: var(--f-sub); font-weight: 700; font-size: .9rem; color: var(--navy); }
+    .at-ex-name span, .at-ex-val span { font-size: .75rem; color: var(--muted); }
+    .at-ex-val { text-align: right; }
+    .at-ex-val b { display: block; font-family: var(--f-body); font-weight: 600; font-size: 1.5rem; line-height: 1.1; color: var(--navy); font-variant-numeric: tabular-nums; }
+    .at-ex-scale { position: relative; height: 6px; margin: 0 .3rem; background: #EEF1F5; border-radius: 1px; }
+    .at-ex-band { position: absolute; top: 0; bottom: 0; background: #B9C7DA; }
+    .at-ex-mark { position: absolute; top: -5px; width: 2px; height: 16px; margin-left: -1px; background: var(--red); }
+    .at-ex-tick { position: absolute; top: 9px; width: 1px; height: 4px; background: #B9C2D0; }
+    .at-ex-tick em { position: absolute; top: 5px; left: 50%; transform: translateX(-50%); font-style: normal; font-size: .68rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .at-ex-table { width: 100%; margin-top: .9rem; border-collapse: collapse; font-size: .85rem; font-variant-numeric: tabular-nums; }
+    .at-ex-table caption { text-align: left; font-size: .75rem; font-weight: 600; color: var(--muted); padding-bottom: .35rem; }
+    .at-ex-table th, .at-ex-table td { padding: .45rem .35rem; text-align: left; border-bottom: 1px solid #EEF1F5; font-weight: 400; color: var(--ink); }
+    .at-ex-table thead th { font-size: .72rem; font-weight: 600; color: var(--muted); border-bottom-color: #D5DCE6; }
+    .at-ex-table tbody th { font-weight: 600; color: var(--navy); }
+    .at-ex-table td:nth-child(n+3) { text-align: right; }
+    .at-ex-table thead th:nth-child(n+3) { text-align: right; }
+    .at-ex-val span, .at-ex-name b { white-space: nowrap; }
+    @media (max-width: 520px) { .at-ex-row { grid-template-columns: 4.6rem 1fr auto; gap: .7rem; } }
+    .at-ex-note { margin: .8rem 0 0; font-size: .78rem; line-height: 1.5; color: var(--muted); }
+    .at-ex-note a { color: var(--navy); font-weight: 600; text-decoration: underline; }
     @media (prefers-reduced-motion: reduce) {
       .at-skilltiles li, .at-word, .at-cheer, .at-sec-hero, .at-secintro .at-tasks li, .at-sk, .at-sk-bar i, .at-res-level { animation: none; }
       .at-steps li.is-now .at-step-ico, .at-ring.is-low, .at-mic:has(.is-on) .at-mic-halo, .at-wave i, .at-eq i { animation: none; }
@@ -443,6 +452,6 @@
   <script src="js/motion.js?v=20261210-2"></script>
   <script src="js/advanced-test-bank.js?v=20261220-1"></script>
   <script src="js/advanced-test-score.js?v=20261220-1"></script>
-  <script src="js/advanced-test.js?v=20261220-3"></script>
+  <script src="js/advanced-test.js?v=20261220-4"></script>
 </body>
 </html>

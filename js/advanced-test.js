@@ -190,12 +190,6 @@
   document.addEventListener("visibilitychange", () => { if (document.hidden) strike("away"); });
   $(".lt-shield button").addEventListener("click", () => { if (state) state.paused = false; hideShield(); });
 
-  function watermark(name) {
-    const d = new Date();
-    const text = `${name} · ${d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })} ${d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })} · YORK ENGLISH`;
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="340" height="170"><text x="0" y="100" transform="rotate(-24 170 85)" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#071B3A" fill-opacity=".075">${esc(text)}</text></svg>`;
-    app.style.setProperty("--lt-wm", `url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}")`);
-  }
   function flash(msg) {
     let n = $(".at-flash");
     if (!n) { n = document.createElement("p"); n.className = "at-flash"; n.setAttribute("role", "status"); app.appendChild(n); }
@@ -218,17 +212,19 @@
     app.style.removeProperty("--lt-wm");
     stage.innerHTML = `
       <div class="lt-intro">
-        <p class="eyebrow">Step 1 of 3 · Before you start</p>
-        <h2 class="lt-h">The full 4-skill test.</h2>
-        <p class="lt-lead">Reading, listening, writing and speaking, with tasks like the ones in popular online English tests. It adapts to you as you go, and at the end you get your CEFR level, a score from 10 to 160 and a result for each skill.</p>
-        <ul class="at-skilltiles">
-          ${[["r", "Reading", "3 tasks"], ["l", "Listening", "2 tasks"], ["w", "Writing", "2 tasks"], ["s", "Speaking", "2 tasks"]].map(([k, n, t], i) => `<li style="--c:${COLOR[k]};--i:${i}"><span class="at-tile-ico">${icon(k)}</span><b>${n}</b><span>${t}</span></li>`).join("")}
-        </ul>
-        <ul class="at-strip">
-          <li>${icon("clock")}<span><b>About 30 min</b></span></li>
-          <li><b>10–160</b><span>York score</span></li>
-          <li><b>A1–C2</b><span>CEFR level</span></li>
-        </ul>
+        <p class="at-kicker">Step 1 of 3 · Before you start</p>
+        <h2 class="at-title">Advanced English Test</h2>
+        <p class="at-desc">A test of reading, listening, writing and speaking in about 30 minutes. Each task is chosen to match your level as you go.</p>
+        <table class="at-tbl at-overview">
+          <thead><tr><th scope="col">Part</th><th scope="col">Tasks</th><th scope="col" class="num">Time</th></tr></thead>
+          <tbody>
+            ${SECTIONS.map((x) => `<tr><th scope="row"><i class="at-dot" style="--c:${COLOR[x.key]}"></i>${x.name}</th><td>${Array.from(new Set(x.steps)).map((k) => { const c = x.steps.filter((y) => y === k).length; return TASK_NAMES[k] + (c > 1 ? ` (${c})` : ""); }).join(", ")}</td><td class="num">${x.mins} min</td></tr>`).join("")}
+          </tbody>
+        </table>
+        <dl class="at-def">
+          <div><dt>Overall result</dt><dd>CEFR level (A1–C2) and York score (10–160)</dd></div>
+          <div><dt>For each skill</dt><dd>York score, CEFR level, estimated IELTS band and TOEFL iBT score</dd></div>
+        </dl>
 
         <section class="lt-box at-box--need" aria-labelledby="at-need-title">
           <h3 id="at-need-title">You'll need</h3>
@@ -302,9 +298,9 @@
   function aboutYou() {
     stage.innerHTML = `
       <div class="lt-intro">
-        <p class="eyebrow">Step 2 of 3 · About you</p>
-        <h2 class="lt-h">Nearly there!</h2>
-        <p class="lt-lead">This helps us suggest the right classes. It stays on your device.</p>
+        <p class="at-kicker">Step 2 of 3</p>
+        <h2 class="at-title">About you</h2>
+        <p class="at-desc">Used to show your result and suggest suitable classes. It stays on your device.</p>
         <form class="lt-form" novalidate>
           <div class="field"><label for="at-name">Your name or nickname (shown on your result) <span class="req">*</span></label>
             <input id="at-name" name="name" type="text" maxlength="40" autocomplete="off" placeholder="e.g. Aung Min" required><span class="err" aria-live="polite"></span></div>
@@ -345,23 +341,23 @@
     const can = { listen: false, speak: false };
     stage.innerHTML = `
       <div class="lt-intro">
-        <p class="eyebrow">Step 3 of 3 · Sound and microphone</p>
-        <h2 class="lt-h">Quick check.</h2>
-        <p class="lt-lead">Let's make sure you can hear the listening tasks and we can hear you speak.</p>
+        <p class="at-kicker">Step 3 of 3</p>
+        <h2 class="at-title">Sound and microphone check</h2>
+        <p class="at-desc">Check that you can hear the listening tasks and that your microphone works for speaking.</p>
         <div class="at-checks">
           <section class="at-check" data-check="sound">
-            <span class="at-check-ico" aria-hidden="true">🔊</span>
+            <span class="at-check-ico">${icon("speaker")}</span>
             <div>
-              <h3>1. Sound</h3>
+              <h3>Sound</h3>
               <p>Turn your volume up and tap play. You should hear a short sentence.</p>
               <div class="btn-row"><button type="button" class="btn btn--navy at-sm" data-play-test>Play test sound</button><button type="button" class="btn btn--ghost at-sm" data-heard hidden>I heard it ✓</button></div>
               <p class="at-check-msg" aria-live="polite"></p>
             </div>
           </section>
           <section class="at-check" data-check="mic">
-            <span class="at-check-ico" aria-hidden="true">🎙️</span>
+            <span class="at-check-ico">${icon("s")}</span>
             <div>
-              <h3>2. Microphone</h3>
+              <h3>Microphone</h3>
               <p>Tap the button, allow the microphone if your browser asks, and say: <b>"My English is getting better every day."</b></p>
               <div class="btn-row"><button type="button" class="btn btn--navy at-sm" data-mic-test>Test my microphone</button><button type="button" class="btn btn--ghost at-sm" data-skip-speak>Skip speaking</button></div>
               <p class="at-check-msg" aria-live="polite"></p>
@@ -385,7 +381,7 @@
       msg(soundBox, "Playing…");
       say("Hello! If you can hear this, your sound is working.", { onEnd: () => { playBtn.disabled = false; playBtn.textContent = "Play again"; heardBtn.hidden = false; msg(soundBox, "Did you hear it?"); } });
     });
-    heardBtn.addEventListener("click", () => { can.listen = true; heardBtn.hidden = true; msg(soundBox, "Great, your sound works.", true); });
+    heardBtn.addEventListener("click", () => { can.listen = true; heardBtn.hidden = true; msg(soundBox, "Sound is working.", true); });
 
     const micBtn = $("[data-mic-test]"), skipBtn = $("[data-skip-speak]");
     let micTries = 0;
@@ -406,12 +402,12 @@
         micBtn.disabled = false;
         if (denied) { msg(micBox, "Your browser blocked the microphone. Allow it in your browser's settings for this site and try again, or skip speaking.", false); return; }
         const m = SC.sentenceMatch("My English is getting better every day.", r.text);
-        if (r.text && m >= 0.4) { can.speak = true; micBtn.textContent = "Test again"; msg(micBox, `Great, we can hear you: "${esc(r.text)}"`, true); }
-        else if (r.text) { can.speak = true; micBtn.textContent = "Test again"; msg(micBox, `We heard "${esc(r.text)}". That works, but speak clearly and close to the microphone during the test.`, true); }
+        if (r.text && m >= 0.4) { can.speak = true; micBtn.textContent = "Test again"; msg(micBox, `Microphone is working. Heard: "${esc(r.text)}"`, true); }
+        else if (r.text) { can.speak = true; micBtn.textContent = "Test again"; msg(micBox, `Microphone is working. Heard: "${esc(r.text)}". Speak clearly and close to the microphone during the test.`, true); }
         else msg(micBox, micTries > 1 ? "We still couldn't hear you. Check the microphone is on and not muted, or skip speaking." : "We didn't hear anything. Speak a little louder and try again.", false);
       }, 6000);
     });
-    skipBtn.addEventListener("click", () => { can.speak = false; can.skipSpeak = true; msg(micBox, "OK, no speaking part. Your result will show reading, listening and writing.", true); });
+    skipBtn.addEventListener("click", () => { can.speak = false; can.skipSpeak = true; msg(micBox, "Speaking will be skipped. Your result will cover reading, listening and writing.", true); });
     $("[data-back]").addEventListener("click", aboutYou);
     $("[data-start]").addEventListener("click", () => {
       const err = $(".at-check-err");
@@ -435,7 +431,8 @@
     w: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
     s: '<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1M12 18v4M8 22h8"/>',
     ok: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
-    clock: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/>'
+    clock: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/>',
+    speaker: '<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>'
   };
   const icon = (k, cls = "") => `<svg class="at-ico ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
   const COLOR = { r: "#E50920", l: "#3D8BFF", w: "#7B5CFF", s: "#12B5A6" };
@@ -457,7 +454,6 @@
       plan: SECTIONS.filter((s) => (s.key !== "l" || can.listen) && (s.key !== "s" || can.speak)),
       sec: 0, step: 0, stepEnd: 0, onTimeUp: null
     };
-    watermark(who.name);
     app.classList.add("is-testing");
     window.addEventListener("beforeunload", warnLeave);
     track("advanced_test_start", { self_rating: who.self || "none", listening: can.listen, speaking: can.speak });
@@ -472,12 +468,8 @@
     const s = secsLeft();
     const t = $(".lt-time");
     if (t) { t.textContent = mmss(s); t.classList.toggle("is-low", s <= 10); }
-    const ring = $(".at-ring");
-    if (ring) {
-      ring.classList.toggle("is-low", s <= 10);
-      const fg = $(".at-ring-fg", ring);
-      if (fg) fg.style.strokeDashoffset = String(100 - Math.max(0, Math.min(100, ((state.stepEnd - Date.now()) / (state.stepTotal * 1000)) * 100)));
-    }
+    const bar = $(".at-tbar i");
+    if (bar) { bar.style.width = `${Math.max(0, Math.min(100, ((state.stepEnd - Date.now()) / (state.stepTotal * 1000)) * 100))}%`; bar.parentElement.classList.toggle("is-low", s <= 10); }
     if (s <= 0 && state.onTimeUp) { const f = state.onTimeUp; state.onTimeUp = null; f(true); }
   }
   function setTimer(secs, onTimeUp) { state.stepEnd = Date.now() + secs * 1000; state.stepTotal = secs; state.onTimeUp = onTimeUp; tick(); }
@@ -512,26 +504,20 @@
     const skipped = SECTIONS.filter((x) => !state.plan.includes(x)).map((x) => x.name);
     app.style.setProperty("--sk", COLOR[sec.key]);
     const kinds = Array.from(new Set(sec.steps));
-    const cheers = ["Lion power!", "Roar! Keep going.", "Nearly there!"];
+    const t = (sec2) => (sec2 < 60 ? `${sec2} sec` : `${Math.round(sec2 / 6) / 10} min`);
     stage.innerHTML = `
       ${stepper()}
-      <div class="at-secintro lt-q">
-        ${prev ? `<p class="at-cheer" style="--c:${COLOR[prev.key]}"><span>${icon("ok")}</span><b>${prev.name} done.</b> ${cheers[Math.min(cheers.length - 1, state.sec - 1)]}</p>` : ""}
-        <div class="at-sec-hero" style="--c:${COLOR[sec.key]}">
-          <img class="at-sec-lion" src="assets/img/lion-white.svg" alt="" aria-hidden="true">
-          <span class="at-sec-ico">${icon(sec.key)}</span>
-          <div>
-            <p class="at-sec-part">Part ${state.sec + 1} of ${n} · about ${sec.mins} min</p>
-            <h2 class="at-sec-name">${sec.name}</h2>
-            <p class="at-sec-about">${sec.about}</p>
-          </div>
-        </div>
-        <ol class="at-tasks">${kinds.map((k, i) => {
-          const c = sec.steps.filter((x) => x === k).length;
-          return `<li style="--i:${i}"><span class="at-task-n">${i + 1}</span><span class="at-task-name">${TASK_NAMES[k]}${c > 1 ? ` <em>× ${c}</em>` : ""}</span><span class="at-task-t">${icon("clock")}${Math.round(TASK_SECS[k] / 60 * 10) / 10 < 1 ? TASK_SECS[k] + " sec" : Math.round(TASK_SECS[k] / 6) / 10 + " min"}${c > 1 ? " each" : ""}</span></li>`;
-        }).join("")}</ol>
-        <p class="lt-small">Each task has its own timer, which starts when you tap the button.${state.sec === 0 && skipped.length ? ` ${skipped.join(" and ")} will be skipped, as set up.` : ""}</p>
-        <button class="btn at-go" type="button" data-go>Start ${sec.name.toLowerCase()} ${arrow}</button>
+      <div class="at-secintro">
+        ${prev ? `<p class="at-done">${icon("ok")}<span>${prev.name} complete</span></p>` : ""}
+        <p class="at-kicker">Part ${state.sec + 1} of ${n}</p>
+        <h2 class="at-title">${sec.name}</h2>
+        <p class="at-desc">${sec.about}</p>
+        <table class="at-tbl">
+          <thead><tr><th scope="col">Task</th><th scope="col" class="num">Items</th><th scope="col" class="num">Time per item</th></tr></thead>
+          <tbody>${kinds.map((k) => `<tr><th scope="row">${TASK_NAMES[k]}</th><td class="num">${sec.steps.filter((x) => x === k).length}</td><td class="num">${t(TASK_SECS[k])}</td></tr>`).join("")}</tbody>
+        </table>
+        <p class="at-meta">About ${sec.mins} minutes. Each timer starts when the task appears.${state.sec === 0 && skipped.length ? ` ${skipped.join(" and ")}: skipped.` : ""}</p>
+        <button class="btn at-btn" type="button" data-go>Start ${sec.name} ${arrow}</button>
       </div>`;
     $("[data-go]").addEventListener("click", () => { state.step = 0; runStep(); });
     if (hover()) $("[data-go]").focus({ preventScroll: true });
@@ -543,7 +529,7 @@
     return `<ol class="at-steps" aria-label="Test progress">${state.plan.map((x, i) => {
       const st = i < state.sec ? "is-done" : i === state.sec ? "is-now" : "";
       const f = i < state.sec ? 1 : i === state.sec ? state.step / x.steps.length : 0;
-      return `<li class="${st}" style="--c:${COLOR[x.key]};--f:${f}"${i === state.sec ? ' aria-current="step"' : ""}><span class="at-step-ico">${icon(i < state.sec ? "ok" : x.key)}</span><span class="at-step-name">${x.name}</span><i></i></li>`;
+      return `<li class="${st}" style="--c:${COLOR[x.key]};--f:${f}"${i === state.sec ? ' aria-current="step"' : ""}><i></i><span>${i < state.sec ? icon("ok") : ""}${x.name}</span></li>`;
     }).join("")}</ol>`;
   }
 
@@ -567,13 +553,11 @@
     stage.innerHTML = `
       ${stepper()}
       <div class="at-head">
-        <span class="at-chip">${icon(sec.key)}<span>${TASK_NAMES[kind]}${same > 1 ? ` <em>${nth}/${same}</em>` : ""}</span></span>
-        <span class="at-ring" role="timer" aria-label="Time left for this task">
-          <svg viewBox="0 0 36 36" aria-hidden="true"><circle class="at-ring-bg" cx="18" cy="18" r="15.9"/><circle class="at-ring-fg" cx="18" cy="18" r="15.9" pathLength="100"/></svg>
-          <b class="lt-time"></b>
-        </span>
+        <div><span class="at-kicker">${sec.name}</span><b class="at-taskname">${TASK_NAMES[kind]}${same > 1 ? ` <span>${nth} of ${same}</span>` : ""}</b></div>
+        <div class="at-timer" role="timer" aria-label="Time left for this task"><span>Time left</span><b class="lt-time"></b></div>
       </div>
-      <div class="lt-q at-task at-task--${kind}">${inner}</div>`;
+      <div class="at-tbar" aria-hidden="true"><i></i></div>
+      <div class="at-task at-task--${kind}">${inner}</div>`;
     app.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
@@ -808,7 +792,7 @@
 
   /* ---------- Speaking: Read aloud ---------- */
   function micUi(label) {
-    return `<div class="at-mic"><span class="at-mic-halo" aria-hidden="true"></span><button type="button" class="at-micbtn" data-rec><span class="at-micbtn-ico">${icon("s")}</span><span class="at-mic-txt">${label}</span></button><span class="at-wave" aria-hidden="true">${"<i></i>".repeat(12)}</span><p class="at-heard" aria-live="polite"></p></div>`;
+    return `<div class="at-mic"><button type="button" class="at-micbtn" data-rec><span class="at-micbtn-ico">${icon("s")}</span><span class="at-mic-txt">${label}</span></button><p class="at-heard" aria-live="polite"></p></div>`;
   }
   function readAloud() {
     const it = pick(BANK.readAloud, (x) => x[1]);
@@ -826,7 +810,7 @@
       $(".at-mic-txt", btn).textContent = "Done";
       nx.disabled = false;
       heard.textContent = "Listening…";
-      h = hear({ maxMs: 14000, onText: () => { heard.textContent = "We can hear you ✓"; }, onError: () => { heard.textContent = "The microphone stopped working. Tap Next to go on."; } });
+      h = hear({ maxMs: 14000, onText: () => { heard.textContent = "Recording. Speech detected."; }, onError: () => { heard.textContent = "The microphone stopped working. Tap Next to go on."; } });
       setTimeout(() => { if (h && !submit.done) submit(); }, 14000);
     });
     const submit = async () => {
@@ -849,7 +833,7 @@
   function speak() {
     const it = shuffle(BANK.speak)[0];
     frame("speak", `
-      <p class="eyebrow at-phase">Get ready</p>
+      <p class="at-kicker at-phase">Preparation time</p>
       <p class="lt-question">${esc(it.q)}</p>
       <p class="at-hint">You have 30 seconds to think. Then speak for up to 90 seconds (at least 30). Talk clearly and keep going: say why, and give examples.</p>
       ${micUi("Start speaking now")}
@@ -858,7 +842,7 @@
     const btn = $("[data-rec]"), heard = $(".at-heard"), nx = $("[data-next]"), phase = $(".at-phase");
     const go = () => {
       if (h) return;
-      phase.textContent = "Speaking";
+      phase.textContent = "Speaking time";
       btn.classList.add("is-on");
       btn.disabled = true;
       $(".at-mic-txt", btn).textContent = "Listening…";
@@ -866,7 +850,7 @@
       heard.textContent = "Start talking.";
       h = hear({
         maxMs: TIME.speak * 1000 + 1500,
-        onText: (t) => { heard.textContent = `We can hear you ✓ (${wordsIn(t)} words)`; },
+        onText: (t) => { heard.textContent = `Recording. ${wordsIn(t)} words detected.`; },
         onError: () => {
           /* some phones only start the microphone after a tap */
           if (Date.now() - t0 < 2000 && !tapped) { h = null; btn.disabled = false; btn.classList.remove("is-on"); $(".at-mic-txt", btn).textContent = "Tap to start speaking"; heard.textContent = "Time to speak! Tap the microphone."; return; }
@@ -963,12 +947,12 @@
     track("advanced_test_cancelled", {});
     stage.innerHTML = `
       <div class="lt-intro lt-cancelled">
-        <p class="eyebrow">Test cancelled</p>
-        <h2 class="lt-h">Let's try that again another time.</h2>
-        <p class="lt-lead">You left the test or tried to take a screenshot ${MAX_WARNINGS + 1} times, so we can't give you a fair result this time. No result has been made or saved.</p>
-        <p class="lt-lead">No worries! When you're ready, find a quiet half hour and do it on your own with your real effort.</p>
+        <p class="at-kicker">Test cancelled</p>
+        <h2 class="at-title">No result for this attempt</h2>
+        <p class="at-desc">The test page was left, or a screenshot was attempted, ${MAX_WARNINGS + 1} times, so a fair result can't be given. Nothing has been saved.</p>
+        <p class="at-desc">You can start again when you have about 30 minutes in a quiet place.</p>
         <div class="btn-row mt-2">
-          <button type="button" class="btn" data-restart>Start again ${arrow}</button>
+          <button type="button" class="btn at-btn" data-restart>Start again ${arrow}</button>
           <a class="btn btn--ghost" href="contact?programme=Level%20assessment#enquire">Ask a teacher instead</a>
         </div>
       </div>`;
@@ -995,6 +979,8 @@
     "topic": "Stay on the topic of the question and answer every part of it."
   };
 
+  const TIP_SHORT = { write: "Write full answers", "write-longer": "Write longer answers", "speak-longer": "Speak for the full time", spelling: "Check spelling", linking: "Use more linking words", vocab: "Use more precise vocabulary", sentences: "Use longer, linked sentences", fluency: "Speak more fluently", grammar: "Use a wider range of grammar", topic: "Answer every part of the question" };
+
   /* ---------- Score report image ---------- */
   const loadImg = (src) => new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
   async function drawReport(r) {
@@ -1009,28 +995,31 @@
     const text = (t, cx, y, f, color, max, align) => { x.font = f; x.fillStyle = color; x.textAlign = align || "center"; x.fillText(t, cx, y, max || W - 300); };
     const label = (t, cx, y, color, align) => { spacing(6); text(t, cx, y, "800 26px Montserrat, Arial, sans-serif", color || muted, 0, align || "left"); spacing(0); };
     x.fillStyle = "#fff"; x.fillRect(0, 0, W, H);
-    if (lion) { x.globalAlpha = 0.04; x.drawImage(lion, W - 760, H - 800, 680, 680 * 719 / 643); x.globalAlpha = 1; }
     x.fillStyle = navy; x.fillRect(0, 0, W, 210);
     x.fillStyle = red; x.fillRect(0, 210, W, 10);
     if (logo) { const lw = 330, lh = lw * 719 / 1357; x.drawImage(logo, 90, 105 - lh / 2, lw, lh); }
     spacing(8); text("ADVANCED ENGLISH TEST", W - 100, 98, "800 30px Montserrat, Arial, sans-serif", "#9FB0C9", 0, "right");
     text("SCORE REPORT", W - 100, 150, "800 46px Montserrat, Arial, sans-serif", "#fff", 0, "right"); spacing(0);
     label("STUDENT", 100, 320, muted);
-    text(r.name, 100, 440, '400 120px "Bebas Neue", Impact, sans-serif', navy, 1050, "left");
-    text(`Taken on ${r.date}   ·   ${Object.keys(r.skills).length} skills   ·   Time: ${mmss(r.secs)}`, 100, 505, "400 30px Inter, Arial, sans-serif", ink, 1100, "left");
-    /* score and level */
-    const cx = W - 520, cy = 390, rad = 130;
-    [[cx, String(r.score), "YORK SCORE (10–160)"], [cx + 310, r.level, "CEFR LEVEL"]].forEach(([px, big, cap], i) => {
-      x.beginPath(); x.arc(px, cy, rad + 14, 0, Math.PI * 2); x.fillStyle = "#E9EEF4"; x.fill();
-      x.beginPath(); x.arc(px, cy, rad, 0, Math.PI * 2); x.fillStyle = i ? red : navy; x.fill();
-      x.textBaseline = "middle"; text(big, px, cy + 8, `400 ${i ? 150 : 130}px "Bebas Neue", Impact, sans-serif`, "#fff"); x.textBaseline = "alphabetic";
-      label(cap, px, cy + rad + 70, muted, "center");
+    text(r.name, 100, 420, "700 84px Montserrat, Arial, sans-serif", navy, 950, "left");
+    text(`Taken on ${r.date}   ·   ${Object.keys(r.skills).length} skills   ·   Time: ${mmss(r.secs)}`, 100, 490, "400 30px Inter, Arial, sans-serif", ink, 950, "left");
+    /* key figures in a row of boxes */
+    const eqr = equiv(r.th);
+    const boxes = [["YORK SCORE", String(r.score), "of 160"], ["CEFR LEVEL", r.level, LEVELS[r.idx].name], ["IELTS (ESTIMATE)", eqr.ielts, `${r.level} range ${eqr.ieltsRange}`], ["TOEFL iBT (ESTIMATE)", eqr.toefl, `≈ ${eqr.toeflOld} on 0–120`]];
+    const bx0 = 1100, bw0 = 400, bh0 = 150;
+    boxes.forEach(([cap, val, sub], i) => {
+      const bx = bx0 + (i % 2) * (bw0 + 0), by = 270 + Math.floor(i / 2) * bh0;
+      x.fillStyle = i === 0 ? "#F5F7FA" : "#fff"; x.fillRect(bx, by, bw0, bh0);
+      x.strokeStyle = "#D5DCE6"; x.lineWidth = 2; x.strokeRect(bx, by, bw0, bh0);
+      spacing(2); text(cap, bx + 28, by + 44, "700 20px Montserrat, Arial, sans-serif", muted, 350, "left"); spacing(0);
+      text(val, bx + 28, by + 104, "600 54px Inter, Arial, sans-serif", navy, 340, "left");
+      text(sub, bx + 28, by + 134, "400 22px Inter, Arial, sans-serif", muted, 350, "left");
     });
     /* A1–C2 scale */
     const sx = 100, sw = W - 200, sy = 700, cell = sw / 6;
     label("WHERE YOU ARE ON THE SCALE", sx, sy - 40, muted);
     LEVELS.forEach((l, i) => {
-      x.fillStyle = i === r.idx ? red : "#E9EEF4"; x.fillRect(sx + i * cell + 3, sy, cell - 6, 70);
+      x.fillStyle = i === r.idx ? navy : "#EEF1F5"; x.fillRect(sx + i * cell + 3, sy, cell - 6, 70);
       text(l.code, sx + i * cell + cell / 2, sy + 47, "800 30px Montserrat, Arial, sans-serif", i === r.idx ? "#fff" : muted);
     });
     /* skills */
@@ -1038,17 +1027,18 @@
     label("SKILLS", sx, ky, muted);
     Object.keys(SKILLS).forEach((k, i) => {
       const y = ky + 60 + i * 62, sk = r.skills[k];
-      text(SKILLS[k], sx, y + 12, "600 32px Inter, Arial, sans-serif", navy, 260, "left");
-      const bx = sx + 260, bw = 480;
-      x.fillStyle = "#E9EEF4"; x.fillRect(bx, y - 10, bw, 26);
-      if (sk) { x.fillStyle = navy; x.fillRect(bx, y - 10, bw * Math.max(0.06, Math.min(1, (sk.score - 10) / 150)), 26); }
-      text(sk ? `${sk.score}  ${sk.lvl}` : "Not tested", bx + bw + 30, y + 12, `${sk ? 800 : 600} 30px Montserrat, Arial, sans-serif`, sk ? navy : muted, 0, "left");
+      text(SKILLS[k], sx, y + 12, "600 30px Inter, Arial, sans-serif", navy, 240, "left");
+      const bx = sx + 240, bw = 400;
+      x.fillStyle = "#EEF1F5"; x.fillRect(bx, y - 4, bw, 14);
+      if (sk) { x.fillStyle = navy; x.fillRect(bx, y - 4, bw * Math.max(0.04, Math.min(1, (sk.score - 10) / 150)), 14); }
+      const q = sk ? equiv(sk.th) : null;
+      text(sk ? `${sk.score}   ${sk.lvl}   IELTS ${q.ielts}   TOEFL ${q.toefl}` : "Not taken", bx + bw + 26, y + 12, "400 26px Inter, Arial, sans-serif", sk ? ink : muted, 0, "left");
     });
-    const col = 1130;
-    label("GOOD AT", col, ky, "#0E8F83");
-    (r.strong.length ? r.strong : ["Giving it a go"]).slice(0, 2).forEach((t, i) => text(`•  ${t.charAt(0).toUpperCase()}${t.slice(1)}`, col, ky + 52 + i * 44, "400 28px Inter, Arial, sans-serif", ink, 770, "left"));
-    label("WORK ON NEXT", col, ky + 170, red);
-    (r.tips.length ? r.tips : ["vocab"]).slice(0, 2).forEach((t, i) => text(`•  ${(TIP_TEXT[t] || t).split(":")[0].replace(/\.$/, "")}`, col, ky + 222 + i * 44, "400 28px Inter, Arial, sans-serif", ink, 770, "left"));
+    const col = 1240;
+    label("STRENGTHS", col, ky, navy);
+    (r.strong.length ? r.strong : ["Giving it a go"]).slice(0, 2).forEach((t, i) => text(`•  ${t.charAt(0).toUpperCase()}${t.slice(1)}`, col, ky + 52 + i * 44, "400 26px Inter, Arial, sans-serif", ink, 660, "left"));
+    label("AREAS TO DEVELOP", col, ky + 170, navy);
+    (r.tips.length ? r.tips : ["vocab"]).slice(0, 2).forEach((t, i) => text(`•  ${TIP_SHORT[t] || t}`, col, ky + 222 + i * 44, "400 26px Inter, Arial, sans-serif", ink, 660, "left"));
     x.fillStyle = "#E9EEF4"; x.fillRect(100, 1250, W - 200, 2);
     text(`Report ID: ${r.id}`, 100, 1305, "600 26px Inter, Arial, sans-serif", muted, 0, "left");
     text("www.yorkedu.study", W - 100, 1305, "600 26px Inter, Arial, sans-serif", muted, 0, "right");
@@ -1095,39 +1085,23 @@
     return Array.from(new Set(out)).slice(0, 2).map((k) => P[k]);
   }
 
-  /* Score counts up, the gauge fills, and a little confetti (not when motion is reduced) */
-  function celebrate(r) {
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const hero = $(".at-res-hero");
-    requestAnimationFrame(() => requestAnimationFrame(() => hero && hero.classList.add("is-in")));
-    const n = $(".at-count");
-    if (n && !still) {
-      const to = r.score, t0 = performance.now(), dur = 1400;
-      const step = (t) => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); n.textContent = Math.round(10 + (to - 10) * e); if (k < 1) requestAnimationFrame(step); };
-      n.textContent = "10";
-      requestAnimationFrame(step);
-    }
-    if (still || !hero) return;
-    const c = document.createElement("canvas");
-    c.className = "at-confetti";
-    c.setAttribute("aria-hidden", "true");
-    hero.appendChild(c);
-    const dpr = Math.min(2, window.devicePixelRatio || 1), W = hero.clientWidth, H = hero.clientHeight + 120;
-    c.width = W * dpr; c.height = H * dpr;
-    const x = c.getContext("2d"); x.scale(dpr, dpr);
-    const cols = ["#E50920", "#FFFFFF", "#FFC845", "#3D8BFF", "#12B5A6", "#7B5CFF"];
-    const bits = Array.from({ length: 110 }, () => ({ x: W * (0.2 + Math.random() * 0.6), y: H * 0.45, vx: (Math.random() - 0.5) * 9, vy: -4 - Math.random() * 8, r: Math.random() * Math.PI, vr: (Math.random() - 0.5) * 0.3, w: 5 + Math.random() * 6, h: 8 + Math.random() * 8, c: cols[Math.floor(Math.random() * cols.length)] }));
-    const t0 = performance.now();
-    const draw = (t) => {
-      const k = (t - t0) / 2600;
-      x.clearRect(0, 0, W, H);
-      bits.forEach((b) => {
-        b.vy += 0.22; b.vx *= 0.99; b.x += b.vx; b.y += b.vy; b.r += b.vr;
-        x.save(); x.globalAlpha = Math.max(0, 1 - k); x.translate(b.x, b.y); x.rotate(b.r); x.fillStyle = b.c; x.fillRect(-b.w / 2, -b.h / 2, b.w, b.h * Math.abs(Math.cos(b.r * 2))); x.restore();
-      });
-      if (k < 1) requestAnimationFrame(draw); else c.remove();
+  /* ---------- IELTS and TOEFL estimates ----------
+     A rough guide only, worked out from the CEFR level using the published
+     tables: IELTS (ielts.org: B1 4.0–5.0, B2 5.5–6.5, C1 7.0–8.0, C2 8.5–9.0)
+     and the TOEFL iBT 1–6 scale from January 2026 (ETS: A1 1–1.5, A2 2–2.5,
+     B1 3–3.5, B2 4–4.5, C1 5–5.5, C2 6), with ETS's comparable 0–120 ranges. */
+  const IELTS = [[1, 2.5], [3, 3.5], [4, 5], [5.5, 6.5], [7, 8], [8.5, 9]];
+  const TOEFL = [[1, 1.5], [2, 2.5], [3, 3.5], [4, 4.5], [5, 5.5], [6, 6]];
+  const TOEFL_OLD = { 1: "0–11", 1.5: "12–23", 2: "24–33", 2.5: "34–43", 3: "44–57", 3.5: "58–71", 4: "72–85", 4.5: "86–94", 5: "95–106", 5.5: "107–113", 6: "114–120" };
+  function equiv(th) {
+    const i = SC.levelOf(th), pos = Math.max(0, Math.min(0.999, th + 3 - i));
+    const half = ([lo, hi]) => Math.min(hi, lo + Math.floor(pos * ((hi - lo) * 2 + 1)) / 2);
+    const ielts = half(IELTS[i]), toefl = half(TOEFL[i]);
+    const range = ([lo, hi], f) => (lo === hi ? f(lo) : `${f(lo)}–${f(hi)}`);
+    return {
+      ielts: ielts.toFixed(1), ieltsRange: range(IELTS[i], (n) => n.toFixed(1)),
+      toefl: String(toefl), toeflRange: range(TOEFL[i], String), toeflOld: TOEFL_OLD[toefl]
     };
-    requestAnimationFrame(draw);
   }
 
   function results(r) {
@@ -1137,92 +1111,114 @@
     const lv = LEVELS[r.idx];
     const pos = r.th + 3 - r.idx;
     const next = LEVELS[Math.min(5, r.idx + 1)];
-    const where = r.idx === 5 ? "You're at the very top of the scale." :
-      pos >= 0.7 ? `You're a <b>high ${lv.code}</b>, so ${next.code} is close!` :
-      pos <= 0.3 && r.idx > 0 ? `You're an <b>early ${lv.code}</b>: you've just moved up into this level.` :
-      `You're a <b>solid ${lv.code}</b>.`;
+    const where = r.idx === 5 ? "Your result is at the top of the scale." :
+      pos >= 0.7 ? `Your result is in the upper part of ${lv.code}, close to ${next.code}.` :
+      pos <= 0.3 && r.idx > 0 ? `Your result is in the lower part of ${lv.code}.` :
+      `Your result is in the middle of ${lv.code}.`;
     const marker = Math.max(1, Math.min(99, ((r.th + 3) / 6) * 100));
     const skillTxt = Object.keys(SKILLS).filter((k) => r.skills[k]).map((k) => `${SKILLS[k].toLowerCase()} ${r.skills[k].lvl}`).join(", ");
-    const msg = encodeURIComponent(`Hi! I took the advanced English test and got ${r.level}, score ${r.score} (${skillTxt}). I'd like to find the right class for me. Report ID: ${r.id}`);
+    const e = equiv(r.th);
+    const msg = encodeURIComponent(`Hi! I took the advanced English test and got ${r.level}, score ${r.score} (${skillTxt}); estimated IELTS ${e.ielts}, TOEFL iBT ${e.toefl}. I'd like to find the right class for me. Report ID: ${r.id}`);
     const contact = `contact?programme=Level%20assessment&level=${r.level}&message=${msg}#enquire`;
     const progs = recommend(r);
+    const scale = (min, max, lo, hi, v, ticks) => `
+      <div class="at-ex-scale" aria-hidden="true">
+        <span class="at-ex-band" style="left:${((lo - min) / (max - min)) * 100}%;width:${Math.max(1.2, ((hi - lo) / (max - min)) * 100)}%"></span>
+        <span class="at-ex-mark" style="left:${((v - min) / (max - min)) * 100}%"></span>
+        ${ticks.map((t) => `<span class="at-ex-tick" style="left:${((t - min) / (max - min)) * 100}%"><em>${t}</em></span>`).join("")}
+      </div>`;
+    const [il, ih] = e.ieltsRange.split("–").map(Number), [tl, th2] = e.toeflRange.split("–").map(Number);
     stage.innerHTML = `
-      <div class="lt-result">
-        <p class="eyebrow">Done! Here's your result</p>
-        <div class="at-res-hero">
-          <img class="at-res-lion" src="assets/img/lion-white.svg" alt="" aria-hidden="true">
-          <div class="at-gauge" style="--p:${Math.max(0.02, (r.score - 10) / 150)}">
-            <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="at-gauge-bg" cx="60" cy="60" r="52"/><circle class="at-gauge-fg" cx="60" cy="60" r="52" pathLength="100"/></svg>
-            <div><b class="at-count" data-to="${r.score}">${r.score}</b><span>York score</span><small>out of 160</small></div>
-          </div>
-          <div class="at-res-text">
-            <p class="at-res-level"><b>${lv.code}</b><span>${lv.name}</span></p>
-            <h2 class="at-res-h">Roar, ${esc(r.name)}! Nice one!</h2>
-            <p class="at-res-lead">${where}</p>
-          </div>
-        </div>
-        <p class="lt-lead at-res-can">${lv.can}</p>
+      <div class="at-report">
+        <header class="at-rep-head">
+          <p class="at-kicker">Score report</p>
+          <h2 class="at-title">${esc(r.name)}</h2>
+          <p class="at-meta">Advanced English Test · ${esc(r.date)} · Report ID ${esc(r.id)}</p>
+        </header>
 
-        <div class="lt-scale" aria-label="Your level on the A1 to C2 scale">
-          ${LEVELS.map((l, i) => `<span class="${i === r.idx ? "is-you" : ""}">${l.code}</span>`).join("")}
+        <div class="at-stats">
+          <div class="at-stat at-stat--main"><span>York score</span><b>${r.score}</b><small>of 160</small></div>
+          <div class="at-stat"><span>CEFR level</span><b>${lv.code}</b><small>${lv.name}</small></div>
+          <div class="at-stat"><span>IELTS (estimate)</span><b>${e.ielts}</b><small>${lv.code} range ${e.ieltsRange}</small></div>
+          <div class="at-stat"><span>TOEFL iBT (estimate)</span><b>${e.toefl}</b><small>≈ ${e.toeflOld} on 0–120</small></div>
+        </div>
+
+        <p class="at-desc">${where} ${lv.can}</p>
+
+        <div class="at-cefr" aria-label="Your level on the A1 to C2 scale">
+          ${LEVELS.map((l, i) => `<span class="${i === r.idx ? "is-you" : ""}"><b>${l.code}</b><small>${l.name}</small></span>`).join("")}
           <i style="left:${marker}%"></i>
         </div>
 
-        <div class="lt-grid">
-          <section class="lt-card at-skillcard">
-            <h3>Your skills</h3>
-            <div class="at-skillgrid">
-            ${Object.keys(SKILLS).map((k, i) => {
+        <section class="at-sec" aria-labelledby="at-h-skills">
+          <h3 id="at-h-skills">Results by skill</h3>
+          <table class="at-tbl at-skills">
+            <thead><tr><th scope="col">Skill</th><th scope="col" class="num">York score</th><th scope="col" class="at-col-bar"><span class="sr-only">Score bar</span></th><th scope="col" class="num">CEFR</th><th scope="col" class="num">IELTS*</th><th scope="col" class="num">TOEFL*</th></tr></thead>
+            <tbody>${Object.keys(SKILLS).map((k) => {
               const sk = r.skills[k];
-              return `<div class="at-sk${sk ? "" : " is-off"}" style="--c:${COLOR[k]};--i:${i};--f:${sk ? Math.max(0.05, (sk.score - 10) / 150) : 0}">
-                <span class="at-sk-ico">${icon(k)}</span>
-                <span class="at-sk-name">${SKILLS[k]}</span>
-                <b class="at-sk-score">${sk ? sk.score : "–"}</b>
-                <span class="at-sk-lvl">${sk ? sk.lvl : "Not tested"}</span>
-                <i class="at-sk-bar"><i></i></i>
-              </div>`;
-            }).join("")}
-            </div>
-            <p class="lt-small">Your York score is the average of the skills you took, from 10 to 160 (A1 10–55, A2 60–85, B1 90–115, B2 120–135, C1 140–155, C2 160).${r.words && r.words.length ? ` You wrote ${r.words.join(" and ")} words.` : ""}${r.wpm ? ` You spoke at about ${r.wpm} words a minute.` : ""}</p>
+              if (!sk) return `<tr class="is-off"><th scope="row"><i class="at-dot" style="--c:${COLOR[k]}"></i>${SKILLS[k]}</th><td class="num" colspan="5">Not taken</td></tr>`;
+              const q = equiv(sk.th);
+              return `<tr><th scope="row"><i class="at-dot" style="--c:${COLOR[k]}"></i>${SKILLS[k]}</th><td class="num"><b>${sk.score}</b></td><td class="at-col-bar"><span class="at-bar" style="--f:${Math.max(0.03, (sk.score - 10) / 150)};--c:${COLOR[k]}"><i></i></span></td><td class="num">${sk.lvl}</td><td class="num">${q.ielts}</td><td class="num">${q.toefl}</td></tr>`;
+            }).join("")}</tbody>
+          </table>
+          <p class="at-meta">York score bands: A1 10–55 · A2 60–85 · B1 90–115 · B2 120–135 · C1 140–155 · C2 160. The overall score is the average of the skills taken.${r.words && r.words.length ? ` Writing: ${r.words.join(" and ")} words.` : ""}${r.wpm ? ` Speaking: about ${r.wpm} words per minute.` : ""} *Estimates.</p>
+        </section>
+
+        <section class="at-sec at-ex" aria-labelledby="at-ex-h">
+          <h3 id="at-ex-h">IELTS and TOEFL equivalent</h3>
+          <div class="at-ex-row">
+            <div class="at-ex-name"><b>IELTS</b><span>Band 1–9</span></div>
+            ${scale(1, 9, il, ih || il, +e.ielts, [1, 2, 3, 4, 5, 6, 7, 8, 9])}
+            <div class="at-ex-val"><b>${e.ielts}</b><span>${r.level}: ${e.ieltsRange}</span></div>
+          </div>
+          <div class="at-ex-row">
+            <div class="at-ex-name"><b>TOEFL iBT</b><span>Scale 1–6</span></div>
+            ${scale(1, 6, tl, th2 || tl, +e.toefl, [1, 2, 3, 4, 5, 6])}
+            <div class="at-ex-val"><b>${e.toefl}</b><span>≈ ${e.toeflOld} (0–120)</span></div>
+          </div>
+          <p class="at-meta">Worked out from your CEFR level using the IELTS–CEFR table published by IELTS and the TOEFL iBT 1–6 scale introduced by ETS in January 2026 (0–120 figures from ETS's comparison table). Your position within the level sets the value. An estimate for planning, not an IELTS or TOEFL score.</p>
+        </section>
+
+        <div class="at-cols">
+          <section class="at-sec">
+            <h3>Strengths</h3>
+            <ul class="at-list">${(r.strong.length ? r.strong : ["No clear strengths yet in this attempt."]).map((t) => `<li>${esc(t.charAt(0).toUpperCase() + t.slice(1))}</li>`).join("")}</ul>
           </section>
-          <section class="lt-card">
-            <h3>You're good at</h3>
-            <ul class="lt-list lt-list--good">${(r.strong.length ? r.strong : ["giving it a go! Our free quizzes and library are a great next step"]).map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
-            <h3 class="mt-1">Work on next</h3>
-            <ul class="lt-list lt-list--next">${(r.tips.length ? r.tips : ["vocab"]).map((t) => `<li>${esc(TIP_TEXT[t] || t)}</li>`).join("")}</ul>
+          <section class="at-sec">
+            <h3>Areas to develop</h3>
+            <ul class="at-list">${(r.tips.length ? r.tips : ["vocab"]).map((t) => `<li>${esc(TIP_TEXT[t] || t)}</li>`).join("")}</ul>
           </section>
         </div>
 
-        <section class="lt-card lt-report" hidden>
+        <section class="at-sec" aria-labelledby="at-h-next">
+          <h3 id="at-h-next">Recommended courses</h3>
+          <ul class="at-courses">${progs.map((p) => `<li><a href="${p[1]}"><b>${p[0]}</b><span>${p[2]}</span></a></li>`).join("")}</ul>
+          <div class="btn-row">
+            <a class="btn at-btn" href="${contact}">Book a level check with a teacher ${arrow}</a>
+            <button type="button" class="btn btn--ghost" data-again>Take the test again</button>
+          </div>
+        </section>
+
+        <section class="at-sec lt-report" hidden>
           <div class="lt-report-img"><img alt="Your YORK ENGLISH advanced test score report"></div>
           <div>
-            <h3>Your score report</h3>
-            <p>Want to keep it? Download the picture or take a screenshot. Show it to our team when you join, and we'll know where to start.</p>
-            <button type="button" class="btn btn--navy" data-report>Download score report ${arrow}</button>
+            <h3>Score report</h3>
+            <p class="at-meta">Download your score report as an image to keep or show our team when you join.</p>
+            <button type="button" class="btn btn--ghost" data-report>Download score report</button>
           </div>
         </section>
 
-        <section class="lt-card lt-card--navy">
-          <h3>Classes that fit you</h3>
-          <div class="lt-progs">${progs.map((p) => `<a class="lt-prog" href="${p[1]}"><b>${p[0]}</b><span>${p[2]}</span></a>`).join("")}</div>
-          <div class="btn-row mt-2">
-            <a class="btn btn--white" href="${contact}">Book a level check with a teacher ${arrow}</a>
-            <button type="button" class="btn btn--ghost-light" data-again>Take the test again</button>
-          </div>
-        </section>
-
-        <p class="lt-note"><b>Good to know:</b> this result is for placing you in a YORK ENGLISH programme. It isn't an official qualification for schools, jobs or visas, and the York score is not a score from any other test. Writing and speaking are marked automatically from what you wrote and said (length, spelling, range of words, linking words and grammar patterns), so a teacher will confirm your level before you start a class.${r.speakFail ? " We couldn't hear you in the speaking part, so speaking isn't included in your score." : ""}${r.away ? ` You had ${r.away === 1 ? "1 warning" : r.away + " warnings"} during the test.` : ""}</p>
-        <p class="lt-note lt-privacy-note" data-saved-note></p>
+        <p class="at-note"><b>About this result.</b> For placement in a YORK ENGLISH programme. It is not an official qualification, and the York score is not a score from any other test. Writing and speaking are marked automatically from length, spelling, range of words, linking words and grammar patterns, so a teacher will confirm your level before you start a class.${r.speakFail ? " Speech could not be detected in the speaking part, so speaking is not included." : ""}${r.away ? ` Warnings during the test: ${r.away}.` : ""}</p>
+        <p class="at-note" data-saved-note></p>
       </div>`;
     $("[data-again]").addEventListener("click", () => { state = null; intro(); app.scrollIntoView({ behavior: "smooth", block: "start" }); });
-    celebrate(r);
     showReport(r);
     const note = $("[data-saved-note]");
     const savedNow = () => { const s = readSaved(); return !!(s && s.id === r.id); };
     const paint = () => {
       note.innerHTML = savedNow()
-        ? '<b>Privacy:</b> this result is saved on this device only. <button type="button" class="lt-link" data-delete>Delete it from this device</button>'
-        : "<b>Privacy:</b> this result isn't saved anywhere. When you close this page it's gone, so download your score report or take a screenshot if you want to keep it.";
+        ? '<b>Privacy.</b> This result is saved on this device only. <button type="button" class="lt-link" data-delete>Delete it from this device</button>'
+        : "<b>Privacy.</b> This result is not saved. Download the score report if you want to keep it.";
       const del = $("[data-delete]", note);
       if (del) del.addEventListener("click", () => { deleteSaved(); paint(); });
     };

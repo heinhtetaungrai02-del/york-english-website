@@ -220,7 +220,7 @@
       <div class="lt-intro">
         <p class="eyebrow">Step 1 of 3 · Before you start</p>
         <h2 class="lt-h">The full 4-skill test.</h2>
-        <p class="lt-lead">Reading, listening, writing and speaking, with tasks like the ones in popular online English tests. It adapts to you as you go, and at the end you get your CEFR level, a score from 10 to 160 and a result for each skill.</p>
+        <p class="lt-lead">Reading, listening, writing and speaking, with tasks like the ones in popular online English tests. It adapts to you as you go, and at the end you get your CEFR level, a score from 10 to 160, a result for each skill and an estimated IELTS and TOEFL range.</p>
         <ul class="at-skilltiles">
           ${[["r", "Reading", "3 tasks"], ["l", "Listening", "2 tasks"], ["w", "Writing", "2 tasks"], ["s", "Speaking", "2 tasks"]].map(([k, n, t], i) => `<li style="--c:${COLOR[k]};--i:${i}"><span class="at-tile-ico">${icon(k)}</span><b>${n}</b><span>${t}</span></li>`).join("")}
         </ul>
@@ -228,6 +228,7 @@
           <li>${icon("clock")}<span><b>About 30 min</b></span></li>
           <li><b>10–160</b><span>York score</span></li>
           <li><b>A1–C2</b><span>CEFR level</span></li>
+          <li><b>IELTS &amp; TOEFL</b><span>estimate</span></li>
         </ul>
 
         <section class="lt-box at-box--need" aria-labelledby="at-need-title">
@@ -1018,9 +1019,11 @@
     label("STUDENT", 100, 320, muted);
     text(r.name, 100, 440, '400 120px "Bebas Neue", Impact, sans-serif', navy, 1050, "left");
     text(`Taken on ${r.date}   ·   ${Object.keys(r.skills).length} skills   ·   Time: ${mmss(r.secs)}`, 100, 505, "400 30px Inter, Arial, sans-serif", ink, 1100, "left");
+    const eq = equiv(r.th);
+    text(`Estimated IELTS ${eq.ielts}   ·   TOEFL iBT ${eq.toefl} (1–6)   ·   rough guide only`, 100, 560, "600 30px Inter, Arial, sans-serif", red, 1100, "left");
     /* score and level */
     const cx = W - 520, cy = 390, rad = 130;
-    [[cx, String(r.score), "YORK SCORE (10–160)"], [cx + 310, r.level, "CEFR LEVEL"]].forEach(([px, big, cap], i) => {
+    [[cx, String(r.score), "YORK SCORE"], [cx + 310, r.level, "CEFR LEVEL"]].forEach(([px, big, cap], i) => {
       x.beginPath(); x.arc(px, cy, rad + 14, 0, Math.PI * 2); x.fillStyle = "#E9EEF4"; x.fill();
       x.beginPath(); x.arc(px, cy, rad, 0, Math.PI * 2); x.fillStyle = i ? red : navy; x.fill();
       x.textBaseline = "middle"; text(big, px, cy + 8, `400 ${i ? 150 : 130}px "Bebas Neue", Impact, sans-serif`, "#fff"); x.textBaseline = "alphabetic";
@@ -1095,6 +1098,25 @@
     return Array.from(new Set(out)).slice(0, 2).map((k) => P[k]);
   }
 
+  /* ---------- IELTS and TOEFL estimates ----------
+     A rough guide only, worked out from the CEFR level using the published
+     tables: IELTS (ielts.org: B1 4.0–5.0, B2 5.5–6.5, C1 7.0–8.0, C2 8.5–9.0)
+     and the TOEFL iBT 1–6 scale from January 2026 (ETS: A1 1–1.5, A2 2–2.5,
+     B1 3–3.5, B2 4–4.5, C1 5–5.5, C2 6), with ETS's comparable 0–120 ranges. */
+  const IELTS = [[1, 2.5], [3, 3.5], [4, 5], [5.5, 6.5], [7, 8], [8.5, 9]];
+  const TOEFL = [[1, 1.5], [2, 2.5], [3, 3.5], [4, 4.5], [5, 5.5], [6, 6]];
+  const TOEFL_OLD = { 1: "0–11", 1.5: "12–23", 2: "24–33", 2.5: "34–43", 3: "44–57", 3.5: "58–71", 4: "72–85", 4.5: "86–94", 5: "95–106", 5.5: "107–113", 6: "114–120" };
+  function equiv(th) {
+    const i = SC.levelOf(th), pos = Math.max(0, Math.min(0.999, th + 3 - i));
+    const half = ([lo, hi]) => Math.min(hi, lo + Math.floor(pos * ((hi - lo) * 2 + 1)) / 2);
+    const ielts = half(IELTS[i]), toefl = half(TOEFL[i]);
+    const range = ([lo, hi], f) => (lo === hi ? f(lo) : `${f(lo)}–${f(hi)}`);
+    return {
+      ielts: ielts.toFixed(1), ieltsRange: range(IELTS[i], (n) => n.toFixed(1)),
+      toefl: String(toefl), toeflRange: range(TOEFL[i], String), toeflOld: TOEFL_OLD[toefl]
+    };
+  }
+
   /* Score counts up, the gauge fills, and a little confetti (not when motion is reduced) */
   function celebrate(r) {
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -1143,7 +1165,8 @@
       `You're a <b>solid ${lv.code}</b>.`;
     const marker = Math.max(1, Math.min(99, ((r.th + 3) / 6) * 100));
     const skillTxt = Object.keys(SKILLS).filter((k) => r.skills[k]).map((k) => `${SKILLS[k].toLowerCase()} ${r.skills[k].lvl}`).join(", ");
-    const msg = encodeURIComponent(`Hi! I took the advanced English test and got ${r.level}, score ${r.score} (${skillTxt}). I'd like to find the right class for me. Report ID: ${r.id}`);
+    const eqm = equiv(r.th);
+    const msg = encodeURIComponent(`Hi! I took the advanced English test and got ${r.level}, score ${r.score} (${skillTxt}); estimated IELTS ${eqm.ielts}, TOEFL iBT ${eqm.toefl}. I'd like to find the right class for me. Report ID: ${r.id}`);
     const contact = `contact?programme=Level%20assessment&level=${r.level}&message=${msg}#enquire`;
     const progs = recommend(r);
     stage.innerHTML = `
@@ -1192,6 +1215,22 @@
             <ul class="lt-list lt-list--next">${(r.tips.length ? r.tips : ["vocab"]).map((t) => `<li>${esc(TIP_TEXT[t] || t)}</li>`).join("")}</ul>
           </section>
         </div>
+
+        ${(() => {
+          const e = equiv(r.th);
+          return `<section class="lt-card at-exam" aria-labelledby="at-exam-h">
+            <h3 id="at-exam-h">Compare with IELTS and TOEFL <span>estimate</span></h3>
+            <div class="at-exam-big">
+              <div class="at-exam-tile at-exam--ielts"><span class="at-exam-name">IELTS</span><b>${e.ielts}</b><span class="at-exam-sub">band · ${r.level} range ${e.ieltsRange}</span></div>
+              <div class="at-exam-tile at-exam--toefl"><span class="at-exam-name">TOEFL iBT</span><b>${e.toefl}</b><span class="at-exam-sub">on the 1–6 scale · about ${e.toeflOld} on the old 0–120</span></div>
+            </div>
+            <table class="at-exam-table">
+              <thead><tr><th scope="col">Skill</th><th scope="col">Level</th><th scope="col">IELTS</th><th scope="col">TOEFL iBT</th></tr></thead>
+              <tbody>${Object.keys(SKILLS).filter((k) => r.skills[k]).map((k) => { const q = equiv(r.skills[k].th); return `<tr style="--c:${COLOR[k]}"><th scope="row"><i></i>${SKILLS[k]}</th><td>${r.skills[k].lvl}</td><td>${q.ielts}</td><td>${q.toefl}</td></tr>`; }).join("")}</tbody>
+            </table>
+            <p class="lt-small">A rough guide only, worked out from your CEFR level using the published IELTS and TOEFL comparison tables (TOEFL iBT uses a 1–6 scale from January 2026). It is not an IELTS or TOEFL score: for an official score, take the real test. Our <a href="programmes#ielts">IELTS Preparation</a> course can help you get there.</p>
+          </section>`;
+        })()}
 
         <section class="lt-card lt-report" hidden>
           <div class="lt-report-img"><img alt="Your YORK ENGLISH advanced test score report"></div>

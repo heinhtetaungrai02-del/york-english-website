@@ -371,6 +371,23 @@
     .at-sk-bar i { display: block; height: 100%; width: calc(var(--f) * 100%); background: var(--c); border-radius: 99px; animation: atGrow 1.1s .5s var(--ease) both; transform-origin: left; }
     @keyframes atGrow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
+    /* IELTS and TOEFL estimate */
+    .at-exam { grid-column: 1 / -1; margin-top: 1rem; background: #fff; border: 2px solid var(--grey); }
+    .at-exam h3 span { margin-left: .4rem; padding: .15rem .55rem; border-radius: 99px; background: #FFF3D6; color: #8a6400; letter-spacing: .06em; font-size: .7rem; }
+    .at-exam-big { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; margin-bottom: 1rem; }
+    .at-exam-tile { position: relative; overflow: hidden; display: grid; gap: .15rem; padding: 1rem 1.1rem; border-radius: 16px; color: #fff; }
+    .at-exam--ielts { background: linear-gradient(135deg, #E50920, #9E0617); }
+    .at-exam--toefl { background: linear-gradient(135deg, #16386b, var(--navy)); }
+    .at-exam-name { font-family: var(--f-sub); font-weight: 800; font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; color: rgba(255,255,255,.85); }
+    .at-exam-tile b { font-family: var(--f-display); font-weight: 400; font-size: 3.2rem; line-height: 1; color: #fff; }
+    .at-exam-sub { font-size: .8rem; color: rgba(255,255,255,.85); line-height: 1.35; }
+    .at-exam-table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+    .at-exam-table th, .at-exam-table td { padding: .55rem .4rem; text-align: left; border-bottom: 1px solid var(--grey); }
+    .at-exam-table thead th { font-family: var(--f-sub); font-weight: 800; font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+    .at-exam-table tbody th { font-weight: 700; color: var(--navy); }
+    .at-exam-table tbody th i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--c); margin-right: .5rem; }
+    .at-exam-table td { font-family: var(--f-sub); font-weight: 800; color: var(--navy); }
+    .at-exam .lt-small a { color: var(--red); font-weight: 600; }
     @media (prefers-reduced-motion: reduce) {
       .at-skilltiles li, .at-word, .at-cheer, .at-sec-hero, .at-secintro .at-tasks li, .at-sk, .at-sk-bar i, .at-res-level { animation: none; }
       .at-steps li.is-now .at-step-ico, .at-ring.is-low, .at-mic:has(.is-on) .at-mic-halo, .at-wave i, .at-eq i { animation: none; }
@@ -395,7 +412,7 @@
             <span class="reveal-line" style="--d:.08s"><span class="text-red">English test.</span></span>
           </h1>
           <span class="dash reveal" style="--d:.2s;margin-top:1.6rem"></span>
-          <p class="lead reveal" style="--d:.25s">Reading, listening, writing and speaking in about 30 minutes. Free, adaptive, and marked on your device: get your level from A1 to C2, a score from 10 to 160 and a result for every skill.</p>
+          <p class="lead reveal" style="--d:.25s">Reading, listening, writing and speaking in about 30 minutes. Free, adaptive, and marked on your device: get your level from A1 to C2, a score from 10 to 160, a result for every skill and an estimated IELTS and TOEFL range.</p>
         </div>
       </div>
     </section>
@@ -426,6 +443,6 @@
   <script src="js/motion.js?v=20261210-2"></script>
   <script src="js/advanced-test-bank.js?v=20261220-1"></script>
   <script src="js/advanced-test-score.js?v=20261220-1"></script>
-  <script src="js/advanced-test.js?v=20261220-2"></script>
+  <script src="js/advanced-test.js?v=20261220-3"></script>
 </body>
 </html>

@@ -150,6 +150,7 @@ The site installs on phones as an app from the browser, with no app store.
 ## Watermarks & motion
 - **Faint lion / YORK watermarks:** add `data-wm` to any section, e.g. `<section data-wm="lion:left york:bottom-right">`.
   Positions: `left`, `right`, `top-left`, `top-right`, `bottom-left`, `bottom-right`.
+- **Screens on the home page** (`css/screens.css`, `js/screens.js`): a computer, laptop and phone that rise as you scroll, and a laptop with a line to drag between messy notes and the student portal. The pictures in `assets/img/screens` show a made-up student; take new ones if those pages change a lot. With "reduce motion" on, nothing is pinned or moves.
 - **Motion** (`js/motion.js`): a scroll progress bar and a gentle parallax on the watermarks. The custom cursor, magnetic buttons, 3D card tilt and mouse-follow pictures were removed in December 2026 because they overlapped; the drawings still float and twinkle.
   Cursor/tilt/magnet run only on mouse or trackpad devices; everything switches off for visitors who prefer reduced motion.
 

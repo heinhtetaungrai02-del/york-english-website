@@ -6,13 +6,13 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-qOhFsq0QMV2REqNwk5hGH5bZE9SkX6gt6yeyKdYPv+U=' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://rtxpdgqqhhicylzfoisu.supabase.co https://*.google-analytics.com https://*.googletagmanager.com; font-src 'self'; connect-src 'self' https://rtxpdgqqhhicylzfoisu.supabase.co https://formspree.io https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; media-src 'self' data: blob:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io; upgrade-insecure-requests">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Learning Experience — YORK ENGLISH</title>
+  <title>Learning — YORK ENGLISH</title>
   <meta name="description" content="A smart word trainer, interactive vocabulary quizzes, grammar challenges, general knowledge and world geography quizzes, plus learning games from YORK ENGLISH.">
   <meta name="theme-color" content="#071B3A">
   <link rel="canonical" href="https://www.yorkedu.study/learning">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="YORK ENGLISH">
-  <meta property="og:title" content="Learning Experience — YORK ENGLISH">
+  <meta property="og:title" content="Learning — YORK ENGLISH">
   <meta property="og:description" content="A smart word trainer, interactive vocabulary quizzes, grammar challenges, general knowledge and world geography quizzes, plus learning games from YORK ENGLISH.">
   <meta property="og:url" content="https://www.yorkedu.study/learning">
   <meta property="og:image" content="https://www.yorkedu.study/assets/img/og-image.jpg">
@@ -33,18 +33,12 @@
   <link rel="preload" href="assets/fonts/bebas-neue-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=20261217-1">
+  <link rel="stylesheet" href="css/style.css?v=20261220-2">
   <script>document.documentElement.classList.add("js")</script>
   <style>
     .arena-wrap { max-width: 900px; margin: 2.5rem auto 0; scroll-margin-top: calc(var(--header-h) + 16px); }
     .games { display: grid; gap: 1.4rem; }
     @media (min-width: 960px) { .games { grid-template-columns: 1fr 1fr; } }
-    .how { display: grid; gap: 1.2rem; counter-reset: how; }
-    @media (min-width: 800px) { .how { grid-template-columns: repeat(3, 1fr); } }
-    .how li { list-style: none; counter-increment: how; padding: 1.6rem; border-radius: var(--radius); background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.12); }
-    .how li::before { content: counter(how, decimal-leading-zero); display: block; font-family: var(--f-display); font-size: 2.4rem; color: var(--sun); line-height: 1; margin-bottom: .6rem; }
-    .how h3 { font-family: var(--f-display); font-weight: 400; font-size: 1.9rem; text-transform: uppercase; margin-bottom: .4rem; }
-    .how p { margin: 0; color: #B8C4D8; font-size: .95rem; }
   </style>
 </head>
 <body data-page="learning">
@@ -54,20 +48,19 @@
   <main id="main">
     <section class="page-hero" aria-labelledby="page-title">
       <div class="ghost" aria-hidden="true">PLAY</div>
+      <img class="lion-mark" src="assets/img/lion-white.svg" alt="" aria-hidden="true">
       <div class="wrap page-hero-grid">
         <div>
-          <p class="crumb reveal"><a href="/">Home</a> / Learning experience</p>
+          <p class="crumb reveal"><a href="/">Home</a> / Learning</p>
           <h1 id="page-title" class="display">
-            <span class="reveal-line"><span>Learn by</span></span>
-            <span class="reveal-line" style="--d:.08s"><span class="text-red">playing.</span></span>
+            <span class="reveal-line"><span>Learning</span></span>
+            <span class="reveal-line" style="--d:.08s"><span class="text-red">by playing</span></span>
           </h1>
           <span class="dash reveal" style="--d:.2s;margin-top:1.6rem"></span>
           <p class="lead reveal" style="--d:.25s">Vocabulary quizzes, grammar challenges, general knowledge, world geography and word games. Quick to play, built to help you remember.</p>
           <div class="btn-row reveal mt-2" style="--d:.3s">
             <a class="btn" href="#arena">Start a quiz</a>
-            <a class="btn btn--ghost-light" href="#games">Play word games</a>
             <a class="btn btn--ghost-light" href="library">York Library</a>
-            <a class="btn btn--ghost-light" href="games">York Games</a>
           </div>
         </div>
       </div>
@@ -116,27 +109,6 @@
       </div>
     </section>
 
-    <!-- ============ WORD TRAINER (js/words.js) ============ -->
-    <section class="section section--navy" id="words" aria-labelledby="words-title" data-wm="lion:left">
-      <div class="wrap">
-        <div class="sec-head">
-          <div>
-            <p class="eyebrow reveal">Smart word trainer</p>
-            <h2 id="words-title" class="display display--md reveal-line"><span>Words that stick.</span></h2>
-          </div>
-          <p class="lead reveal" style="color:#B8C4D8">A few minutes a day. The trainer remembers which words you find hard and brings each one back just before you'd forget it, so it moves into your long-term memory.</p>
-        </div>
-        <div class="wt reveal" id="word-trainer" aria-live="polite">
-          <noscript><p style="padding:2rem">The word trainer needs JavaScript.</p></noscript>
-        </div>
-        <ol class="wt-how">
-          <li><b>See the word</b> in a real sentence and try to remember what it means.</li>
-          <li><b>Check, then be honest:</b> Forgot, Hard, Got it or Easy.</li>
-          <li><b>Come back tomorrow.</b> Hard words return soon, easy ones in days or weeks.</li>
-        </ol>
-      </div>
-    </section>
-
     <!-- ============ LEARNING GAMES ============ -->
     <section class="section section--grey" id="games" aria-labelledby="games-title" data-wm="lion:bottom-left">
       <div class="wrap">
@@ -177,15 +149,36 @@
       </div>
     </section>
 
+    <!-- ============ WORD TRAINER (js/words.js) ============ -->
+    <section class="section section--navy" id="words" aria-labelledby="words-title" data-wm="lion:left">
+      <div class="wrap">
+        <div class="sec-head">
+          <div>
+            <p class="eyebrow reveal">Smart word trainer</p>
+            <h2 id="words-title" class="display display--md reveal-line"><span>Words that stick.</span></h2>
+          </div>
+          <p class="lead reveal" style="color:#B8C4D8">A few minutes a day. The trainer remembers which words you find hard and brings each one back just before you'd forget it, so it moves into your long-term memory.</p>
+        </div>
+        <div class="wt reveal" id="word-trainer" aria-live="polite">
+          <noscript><p style="padding:2rem">The word trainer needs JavaScript.</p></noscript>
+        </div>
+        <ol class="wt-how">
+          <li><b>See the word</b> in a real sentence and try to remember what it means.</li>
+          <li><b>Check, then be honest:</b> Forgot, Hard, Got it or Easy.</li>
+          <li><b>Come back tomorrow.</b> Hard words return soon, easy ones in days or weeks.</li>
+        </ol>
+      </div>
+    </section>
+
     <!-- ============ HOW IT WORKS ============ -->
-    <section class="section section--navy section--tight" aria-labelledby="how-title" data-wm="lion:right">
+    <section class="section" aria-labelledby="how-title" data-wm="lion:right">
       <div class="wrap">
         <p class="eyebrow reveal">How scoring works</p>
-        <h2 id="how-title" class="display display--sm reveal" style="margin-bottom:2rem">Practise. Improve. Track.</h2>
+        <h2 id="how-title" class="display display--md reveal-line" style="color:var(--navy)"><span>Practise. Improve. Track.</span></h2>
         <ol class="how" style="padding:0">
           <li class="reveal"><h3>Answer fast</h3><p>Every correct answer earns up to 1,000 points. The faster you answer, the more you earn.</p></li>
           <li class="reveal" style="--d:.08s"><h3>Build a streak</h3><p>Get answers right in a row for a growing streak bonus of up to 500 extra points.</p></li>
-          <li class="reveal" style="--d:.16s"><h3>Track progress</h3><p>Your scores are saved on this device. Visit <a href="progress" style="color:#fff">My Progress</a> to see how you're improving.</p></li>
+          <li class="reveal" style="--d:.16s"><h3>Track progress</h3><p>Your scores are saved on this device. Visit <a href="progress">My Progress</a> to see how you're improving.</p></li>
         </ol>
       </div>
     </section>
@@ -194,7 +187,7 @@
   </main>
 
   <footer id="site-footer"></footer>
-  <script src="js/components.js?v=20261220-1"></script>
+  <script src="js/components.js?v=20261220-2"></script>
   <script src="js/quiz.js?v=20261210-1"></script>
   <script src="js/main.js?v=20261214-1"></script>
   <script src="js/words.js?v=20261210-3"></script>

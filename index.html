@@ -33,7 +33,8 @@
   <link rel="preload" href="assets/fonts/bebas-neue-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=20261217-1">
+  <link rel="stylesheet" href="css/style.css?v=20261220-2">
+  <link rel="stylesheet" href="css/screens.css?v=2">
   <script>document.documentElement.classList.add("js")</script>
 </head>
 <body data-page="home">
@@ -84,6 +85,24 @@
     <!-- ============ YOUR PLAN TODAY (js/path.js; only shows for returning learners) ============ -->
     <div class="lp-home" data-path-mini hidden></div>
 
+    <!-- ============ EVERY SCREEN (css/screens.css, js/screens.js) ============ -->
+    <section class="dev" aria-labelledby="dev-title" data-dev>
+      <div class="dev__pin">
+        <div class="orbs" aria-hidden="true"><i></i><i></i><i></i></div>
+        <h2 id="dev-title" class="dev__words"><span>Learn English,</span> <span>everywhere.</span></h2>
+        <div class="dev__set">
+          <div class="mon"><div class="mon__screen"><img src="assets/img/screens/today.webp" width="1440" height="810" alt="The York English Today page on a computer, with the word of the day and a day streak." decoding="async"></div><div class="mon__foot"></div><div class="mon__base"></div></div>
+          <div class="lap"><div class="lap__screen"><img src="assets/img/screens/student-portal.webp" width="1920" height="1200" alt="The student portal on a laptop, with the next class, a Join class button and homework to do." decoding="async"></div><div class="lap__base"></div></div>
+          <div class="pho"><img src="assets/img/screens/student-portal-phone.webp" width="780" height="1688" alt="The same student portal on a phone." decoding="async"></div>
+        </div>
+        <ul class="dev__links">
+          <li><a href="today"><b>Today</b><span>A new word and a 3-minute lesson every day</span></a></li>
+          <li><a href="student"><b>Student portal</b><span>Join your class and hand in homework</span></a></li>
+          <li><a href="app"><b>Get the app</b><span>Put York English on your home screen</span></a></li>
+        </ul>
+      </div>
+    </section>
+
     <!-- ============ INTRO ============ -->
     <section class="section" aria-labelledby="intro-title" data-wm="lion:left">
       <div class="wrap split split--wide-left" style="position:relative;z-index:1">
@@ -109,6 +128,25 @@
           <div class="stat"><b>A1<i>→</i>C1</b><span>Programmes for every level</span></div>
           <div class="stat"><b>8</b><span>Core values that guide us</span></div>
           <div class="stat"><b>2</b><span>Offices: Myanmar &amp; Singapore</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ WHY CHOOSE ============ -->
+    <section class="section section--red" aria-labelledby="why-title" data-wm="lion:top-right">
+      <div class="wrap">
+        <div class="why-solo">
+          <div>
+            <p class="eyebrow reveal">Why choose YORK ENGLISH</p>
+            <h2 id="why-title" class="display display--md reveal-line"><span>More than a course.</span></h2>
+            <ol class="why-list mt-2">
+              <li class="why-item reveal"><h3>Structured for every level</h3><p>Clear programmes and progression from beginner to advanced, so you always know your next step.</p></li>
+              <li class="why-item reveal" style="--d:.05s"><h3>Practical and relevant</h3><p>English for everyday communication, academic study and professional life, not just for the test.</p></li>
+              <li class="why-item reveal" style="--d:.1s"><h3>Learning that builds character</h3><p>We nurture curiosity, critical thinking, integrity and respect alongside language skills.</p></li>
+              <li class="why-item reveal" style="--d:.15s"><h3>Interactive by design</h3><p>Quizzes, challenges and games make practice engaging, and progress easy to see.</p></li>
+              <li class="why-item reveal" style="--d:.2s"><h3>A global perspective</h3><p>With teams in Myanmar and Singapore, we prepare learners to understand and engage with the wider world.</p></li>
+            </ol>
+          </div>
         </div>
       </div>
     </section>
@@ -139,21 +177,30 @@
       </div>
     </section>
 
-    <!-- ============ WHY CHOOSE ============ -->
-    <section class="section section--red" aria-labelledby="why-title" data-wm="lion:top-right">
+    <!-- ============ DRAG TO COMPARE (css/screens.css, js/screens.js) ============ -->
+    <section class="cmp" aria-labelledby="cmp-title">
+      <div class="orbs" aria-hidden="true"><i></i><i></i><i></i></div>
       <div class="wrap">
-        <div class="why-solo">
-          <div>
-            <p class="eyebrow reveal">Why choose YORK ENGLISH</p>
-            <h2 id="why-title" class="display display--md reveal-line"><span>More than a course.</span></h2>
-            <ol class="why-list mt-2">
-              <li class="why-item reveal"><h3>Structured for every level</h3><p>Clear programmes and progression from beginner to advanced, so you always know your next step.</p></li>
-              <li class="why-item reveal" style="--d:.05s"><h3>Practical and relevant</h3><p>English for everyday communication, academic study and professional life, not just for the test.</p></li>
-              <li class="why-item reveal" style="--d:.1s"><h3>Learning that builds character</h3><p>We nurture curiosity, critical thinking, integrity and respect alongside language skills.</p></li>
-              <li class="why-item reveal" style="--d:.15s"><h3>Interactive by design</h3><p>Quizzes, challenges and games make practice engaging, and progress easy to see.</p></li>
-              <li class="why-item reveal" style="--d:.2s"><h3>A global perspective</h3><p>With teams in Myanmar and Singapore, we prepare learners to understand and engage with the wider world.</p></li>
-            </ol>
+        <div class="cmp__head">
+          <h2 id="cmp-title" class="display display--md">Less mess. More English.</h2>
+          <p>Your class link, homework, marks and receipts, together on one clear page. Drag the line to see the difference.</p>
+        </div>
+        <div class="cmp__tags" aria-hidden="true"><span>York English</span><span>Messy notes</span></div>
+        <div class="cmp__lap">
+          <div class="lap__screen">
+            <div class="cmp__view" data-cmp>
+              <img src="assets/img/screens/messy-notes.webp" width="1920" height="1200" alt="A messy laptop screen with lost class links, unclear homework notes and unread group messages." loading="lazy" decoding="async" draggable="false">
+              <img class="cmp__york" src="assets/img/screens/student-portal.webp" width="1920" height="1200" alt="The York English student portal: next class, Join class button and homework to do." loading="lazy" decoding="async" draggable="false">
+              <input class="cmp__range" type="range" min="0" max="100" step="any" value="56" aria-label="Compare messy notes with the York English student portal">
+              <span class="cmp__line" aria-hidden="true"><span class="cmp__grip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"/></svg></span></span>
+            </div>
           </div>
+          <div class="lap__base"></div>
+        </div>
+        <p class="cmp__note">The screens show a sample student.</p>
+        <div class="btn-row">
+          <a class="btn" href="programmes">Explore our programmes</a>
+          <a class="btn btn--ghost" href="student">Student login</a>
         </div>
       </div>
     </section>
@@ -427,12 +474,13 @@
 
   <footer id="site-footer"></footer>
 
-  <script src="js/components.js?v=20261220-1"></script>
+  <script src="js/components.js?v=20261220-2"></script>
   <script src="js/main.js?v=20261214-1"></script>
   <script src="js/words.js?v=20261210-3"></script>
   <script src="js/path.js?v=20261210-3"></script>
   <script src="js/motion.js?v=20261210-2"></script>
   <script src="js/logo-film.js"></script>
+  <script src="js/screens.js?v=1"></script>
   <script src="js/pages/home.js?v=1"></script>
 </body>
 </html>

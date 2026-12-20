@@ -33,12 +33,9 @@
   <link rel="preload" href="assets/fonts/bebas-neue-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=20261217-1">
+  <link rel="stylesheet" href="css/style.css?v=20261220-2">
   <script>document.documentElement.classList.add("js")</script>
   <style>
-    .page-hero.today-hero { padding: clamp(1.8rem, 5vw, 3.5rem) 0 clamp(3.2rem, 7vw, 5rem); }
-    .today-hero .display { font-size: clamp(3rem, 10vw, 5.5rem); }
-    .today-hero .lead { font-size: clamp(1rem, 2vw, 1.2rem); margin-top: .4rem; }
     .today-nav { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.1rem; }
     .today-nav a { font-family: var(--f-sub); font-weight: 700; font-size: .8rem; color: #fff; text-decoration: none; border: 1.5px solid rgba(255,255,255,.35); border-radius: 99px; padding: .4rem .85rem; }
     .today-nav a:hover { background: #fff; color: var(--navy); }
@@ -124,18 +121,20 @@
 
   <main id="main">
     <section class="page-hero today-hero" aria-labelledby="page-title">
+      <div class="ghost" aria-hidden="true">TODAY</div>
       <img class="lion-mark" src="assets/img/lion-white.svg" alt="" aria-hidden="true">
       <div class="wrap">
-        <p class="crumb reveal"><a href="/">Home</a> / Today</p>
+        <p class="crumb reveal"><a href="/">Home</a> / <a href="learning">Learning</a> / Today</p>
         <h1 id="page-title" class="display"><span class="reveal-line"><span data-greet>Hello!</span></span></h1>
-        <p class="lead reveal" style="--d:.15s"><span data-date></span>. Your daily English takes just 3 minutes.</p>
+        <span class="dash reveal" style="--d:.2s;margin-top:1.6rem"></span>
+        <p class="lead reveal" style="--d:.25s"><span data-date></span>. Your daily English takes just 3 minutes.</p>
         <nav class="today-nav reveal" style="--d:.2s" aria-label="On this page">
           <a href="#lesson">Today's lesson</a><a href="#cards">Flashcards</a><a href="#videos">Videos</a><a href="#reminder">Daily reminder</a>
         </nav>
       </div>
     </section>
 
-    <section class="section" style="padding-top:clamp(1.5rem,4vw,3rem)" data-wm="lion:right">
+    <section class="section" data-wm="lion:right">
       <div class="wrap">
         <div class="today-grid">
           <div class="t-card streak-card reveal" aria-labelledby="streak-title">
@@ -184,10 +183,12 @@
         <p class="t-note" style="text-align:center;margin-top:2rem">Your streak, points and flashcards are saved on this device only. Nothing is sent to us.</p>
       </div>
     </section>
+
+    <section data-cta data-title="Ready for<br>a real class?"></section>
   </main>
 
   <footer id="site-footer"></footer>
-  <script src="js/components.js?v=20261220-1"></script>
+  <script src="js/components.js?v=20261220-2"></script>
   <script src="js/main.js?v=20261214-1"></script>
   <script src="js/motion.js?v=20261210-2"></script>
   <script src="js/daily.js?v=20261212-4"></script>

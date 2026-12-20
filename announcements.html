@@ -6,13 +6,13 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-qOhFsq0QMV2REqNwk5hGH5bZE9SkX6gt6yeyKdYPv+U=' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://rtxpdgqqhhicylzfoisu.supabase.co https://*.google-analytics.com https://*.googletagmanager.com; font-src 'self'; connect-src 'self' https://rtxpdgqqhhicylzfoisu.supabase.co https://formspree.io https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; media-src 'self' data: blob:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io; upgrade-insecure-requests">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Announcements — YORK ENGLISH</title>
+  <title>News — YORK ENGLISH</title>
   <meta name="description" content="News and key dates from YORK ENGLISH. All classes start in the first week of January 2027, and registration opens on 16 December 2026.">
   <meta name="theme-color" content="#071B3A">
   <link rel="canonical" href="https://www.yorkedu.study/announcements">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="YORK ENGLISH">
-  <meta property="og:title" content="Announcements — YORK ENGLISH">
+  <meta property="og:title" content="News — YORK ENGLISH">
   <meta property="og:description" content="News and key dates from YORK ENGLISH. All classes start in the first week of January 2027, and registration opens on 16 December 2026.">
   <meta property="og:url" content="https://www.yorkedu.study/announcements">
   <meta property="og:image" content="https://www.yorkedu.study/assets/img/og-image.jpg">
@@ -33,28 +33,28 @@
   <link rel="preload" href="assets/fonts/bebas-neue-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=20261217-1">
+  <link rel="stylesheet" href="css/style.css?v=20261220-2">
   <script>document.documentElement.classList.add("js")</script>
   <style>
     /* Featured announcement */
     .feature-grid { display: grid; gap: 2.4rem; }
     @media (min-width: 960px) { .feature-grid { grid-template-columns: 1.15fr .85fr; gap: 4rem; align-items: start; } }
-    .status { display: flex; width: fit-content; align-items: center; gap: .55rem; font-family: var(--f-sub); font-weight: 800; font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.2); color: #fff; padding: .5rem 1rem; border-radius: 99px; margin-bottom: 1.4rem; }
+    .status { display: flex; width: fit-content; align-items: center; gap: .55rem; font-family: var(--f-sub); font-weight: 800; font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; background: #fff; border: 1px solid #CBD4E1; color: var(--navy); padding: .5rem 1rem; border-radius: 99px; margin-bottom: 1.4rem; }
     .status::before { content: ""; flex-shrink: 0; width: 9px; height: 9px; border-radius: 50%; background: var(--sun); box-shadow: 0 0 0 4px rgba(255,200,69,.2); }
     .status.is-open::before { background: var(--mint); box-shadow: 0 0 0 4px rgba(127,227,196,.22); }
-    .feature-text p { color: #C9D3E0; max-width: 34rem; }
-    .feature-text p strong { color: #fff; }
-    .feature-note { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); border-left: 5px solid var(--red); border-radius: var(--radius); padding: 1rem 1.2rem; font-size: .95rem; margin-top: 1.6rem; }
-    .dates-head { font-family: var(--f-sub); font-weight: 800; font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: #9FB0C9; margin-bottom: .8rem; }
-    .dates { list-style: none; padding: .45rem; margin: 0; display: grid; gap: .3rem; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); border-radius: var(--radius-lg); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+    .feature-text p:not(.eyebrow) { color: #2B3A52; max-width: 34rem; }
+    .feature-text p strong { color: var(--navy); }
+    .feature-note { background: var(--grey); border: 0; border-left: 5px solid var(--red); border-radius: var(--radius); padding: 1rem 1.2rem; font-size: .95rem; margin-top: 1.6rem; }
+    .dates-head { font-family: var(--f-sub); font-weight: 800; font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-bottom: .8rem; }
+    .dates { list-style: none; padding: .45rem; margin: 0; display: grid; gap: .3rem; background: #fff; border: 1px solid #D5DCE7; border-top: 5px solid var(--red); }
     .dates li { display: grid; grid-template-columns: 4.8rem 1fr; gap: 1rem; align-items: center; padding: .9rem 1rem; border-radius: var(--radius); transition: background .25s; }
-    .dates li + li { border-top: 1px solid rgba(255,255,255,.08); }
-    .dates li:hover { background: rgba(255,255,255,.06); }
-    .dates .day { text-align: center; background: var(--c, rgba(255,255,255,.12)); color: #fff; padding: .55rem .2rem .5rem; border-radius: 12px; }
+    .dates li + li { border-top: 1px solid var(--grey); }
+    .dates li:hover { background: var(--grey); }
+    .dates .day { text-align: center; background: var(--c, var(--navy)); color: #fff; padding: .55rem .2rem .5rem; border-radius: 12px; }
     .dates .day b { display: block; font-family: var(--f-display); font-size: 1.9rem; line-height: 1; }
     .dates .day span { font-family: var(--f-sub); font-weight: 800; font-size: .7rem; letter-spacing: .06em; text-transform: uppercase; }
-    .dates h3 { font-family: var(--f-sub); font-weight: 800; color: #fff; font-size: 1.05rem; margin: 0 0 .2rem; }
-    .dates p { margin: 0; color: #B8C4D8; font-size: .93rem; }
+    .dates h3 { font-family: var(--f-sub); font-weight: 800; color: var(--navy); font-size: 1.05rem; margin: 0 0 .2rem; }
+    .dates p { margin: 0; color: var(--muted); font-size: .93rem; }
 
     /* How to register */
     .reg-steps { list-style: none; padding: 0; margin: 2.2rem 0 0; display: grid; gap: 1.2rem; }
@@ -100,10 +100,10 @@
       <img class="lion-mark" src="assets/img/lion-white.svg" alt="" aria-hidden="true">
       <div class="wrap page-hero-grid">
         <div>
-          <p class="crumb reveal"><a href="/">Home</a> / Announcements</p>
+          <p class="crumb reveal"><a href="/">Home</a> / News</p>
           <h1 id="page-title" class="display">
-            <span class="reveal-line"><span>Announcements.</span></span>
-            <span class="reveal-line" style="--d:.08s"><span class="text-red">News &amp; key dates.</span></span>
+            <span class="reveal-line"><span>News &amp;</span></span>
+            <span class="reveal-line" style="--d:.08s"><span class="text-red">key dates</span></span>
           </h1>
           <span class="dash reveal" style="--d:.2s;margin-top:1.6rem"></span>
           <p class="lead reveal" style="--d:.25s">The latest news from YORK ENGLISH: new classes, registration dates, new courses and free learning resources.</p>
@@ -119,18 +119,18 @@
          ================================================================ -->
 
     <!-- ============ FEATURED: JANUARY 2027 INTAKE ============ -->
-    <section class="section section--navy" id="january-2027" aria-labelledby="intake-title" data-wm="lion:right">
+    <section class="section" id="january-2027" aria-labelledby="intake-title" data-wm="lion:right">
       <div class="wrap feature-grid">
         <div class="feature-text">
           <span class="status reveal" data-reg-status>Registration opens 16 December 2026</span>
           <p class="eyebrow reveal">January 2027 intake</p>
-          <h2 id="intake-title" class="display display--md reveal-line"><span>New classes start in January.</span></h2>
+          <h2 id="intake-title" class="display display--md reveal-line" style="color:var(--navy)"><span>New classes start in January.</span></h2>
           <p class="reveal">All our classes start in the <strong>first week of January 2027</strong>. Registration opens on <strong>16 December 2026</strong>, before the courses begin.</p>
           <p class="reveal">Classes are small, with a maximum of 10 students, so places are limited. Register early to secure your place in the course and level that suits you.</p>
           <p class="feature-note reveal"><strong>Please note:</strong> Business English for Finance starts in February or March 2027. Other courses start in the first week of January.</p>
           <div class="btn-row reveal" style="margin-top:2rem">
-            <a class="btn btn--white" href="contact#enquire" data-reg-btn>Enquire now</a>
-            <a class="btn btn--ghost-light" href="programmes">See our courses</a>
+            <a class="btn" href="contact#enquire" data-reg-btn>Enquire now</a>
+            <a class="btn btn--ghost" href="programmes">See our courses</a>
           </div>
         </div>
         <div class="reveal" style="--d:.15s">
@@ -154,7 +154,7 @@
     </section>
 
     <!-- ============ HOW TO REGISTER ============ -->
-    <section class="section section--navy" style="background:var(--navy-2)" aria-labelledby="reg-title" data-wm="york:bottom-left">
+    <section class="section section--navy" aria-labelledby="reg-title" data-wm="york:bottom-left">
       <div class="wrap">
         <p class="eyebrow reveal">How to register</p>
         <h2 id="reg-title" class="display display--md reveal-line"><span>Three simple steps.</span></h2>
@@ -172,6 +172,16 @@
         <p class="eyebrow reveal">Latest updates</p>
         <h2 id="updates-title" class="display display--md reveal-line" style="color:var(--navy)"><span>What's new.</span></h2>
         <ol class="updates">
+          <li class="update reveal" style="--c:var(--navy)">
+            <time datetime="2026-12-20">20 December 2026</time>
+            <div><span class="tag">Website</span><h3>One clear layout on every page</h3><p>Every page now starts with its name, and uses the same headings, colours and order. Menu names match the page names, so it's easier to find your way. Announcements is now called News.</p></div>
+            <a class="link-arrow" href="learning">See the Learning page</a>
+          </li>
+          <li class="update reveal" style="--c:var(--red)">
+            <time datetime="2026-12-20">20 December 2026</time>
+            <div><span class="tag">Website</span><h3>See York English on every screen</h3><p>Our home page has two new parts. Scroll down to see York English on a computer, a laptop and a phone. Then drag the line on the big laptop to compare messy notes with your student portal: your class link, homework, marks and receipts on one clear page.</p></div>
+            <a class="link-arrow" href="/">See the home page</a>
+          </li>
           <li class="update reveal" style="--c:var(--navy)">
             <time datetime="2026-12-17">17 December 2026</time>
             <div><span class="tag">Website</span><h3>A simpler footer</h3><p>We took the three small badges out of the bottom of every page to keep it clean. Our privacy policy and student safety pages are still there, in the footer links.</p></div>
@@ -270,17 +280,17 @@
           </li>
           <li class="update reveal" style="--c:var(--red)">
             <time datetime="2026-12-11">11 December 2026</time>
-            <div><span class="tag">School</span><h3>Portals are now for signed-in members only</h3><p>The teacher portal and the student portal no longer have a sample demo. They open only for York English teachers, office staff and students who have been invited, which keeps our school records private.</p></div>
+            <div><span class="tag">Portal</span><h3>Portals are now for signed-in members only</h3><p>The teacher portal and the student portal no longer have a sample demo. They open only for York English teachers, office staff and students who have been invited, which keeps our records private.</p></div>
             <a class="link-arrow" href="privacy#student-records">How we keep your records</a>
           </li>
           <li class="update reveal" style="--c:var(--navy)">
             <time datetime="2026-12-11">11 December 2026</time>
-            <div><span class="tag">School</span><h3>A student portal, term reports and certificates</h3><p>Our school now runs on one system, from your first question to your last class. Students can sign in to their own student portal to see their classes, next lessons, attendance, homework marks, school news and receipts. Each term your teacher writes you a short report, and when you finish a course you get a certificate with its own number. Ask us at nest@yorkedu.study to get your student portal sign-in.</p></div>
+            <div><span class="tag">Portal</span><h3>A student portal, term reports and certificates</h3><p>YORK ENGLISH now runs on one system, from your first question to your last class. Students can sign in to their own student portal to see their classes, next lessons, attendance, homework marks, news and receipts. Each term your teacher writes you a short report, and when you finish a course you get a certificate with its own number. Ask us at nest@yorkedu.study to get your student portal sign-in.</p></div>
             <a class="link-arrow" href="privacy#student-records">How we keep your records</a>
           </li>
           <li class="update reveal" style="--c:var(--red)">
             <time datetime="2026-12-11">11 December 2026</time>
-            <div><span class="tag">School</span><h3>Receipts for every course fee payment</h3><p>Our school office now records each course fee payment in our own system, whether you pay by cash, KBZPay, WavePay, AYA Pay, CB Pay or bank transfer. Every payment gets its own receipt number (like YE-000123), and we can print or send you a receipt. Ask us any time how much you have paid. Only our school admins and office staff can see payment records.</p></div>
+            <div><span class="tag">Portal</span><h3>Receipts for every course fee payment</h3><p>Our office now records each course fee payment in our own system, whether you pay by cash, KBZPay, WavePay, AYA Pay, CB Pay or bank transfer. Every payment gets its own receipt number (like YE-000123), and we can print or send you a receipt. Ask us any time how much you have paid. Only our admins and office staff can see payment records.</p></div>
             <a class="link-arrow" href="privacy#class-records">How we keep your records</a>
           </li>
           <li class="update reveal" style="--c:var(--navy)">
@@ -440,7 +450,7 @@
   </main>
 
   <footer id="site-footer"></footer>
-  <script src="js/components.js?v=20261220-1"></script>
+  <script src="js/components.js?v=20261220-2"></script>
   <script src="js/main.js?v=20261214-1"></script>
   <script src="js/motion.js?v=20261210-2"></script>
   <script src="js/pages/announcements.js?v=1"></script>

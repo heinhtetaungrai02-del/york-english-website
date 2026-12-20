@@ -26,13 +26,13 @@
     teacherPortal: { url: "https://rtxpdgqqhhicylzfoisu.supabase.co", key: "sb_publishable_LhlB23rLkS6UaKdmiZZdqQ_qPk1mWZ8" },
     nav: [
       { id: "home", label: "Home", href: "/" },
-      { id: "about", label: "About Us", href: "about" },
+      { id: "about", label: "About us", href: "about" },
       { id: "programmes", label: "Programmes", href: "programmes" },
       { id: "learning", label: "Learning", href: "learning" },
       { id: "games", label: "Games", href: "games" },
       { id: "resources", label: "Resources", href: "resources" },
-      { id: "announcements", label: "Announcements", short: "News", href: "announcements" },
-      { id: "progress", label: "My Progress", href: "progress" },
+      { id: "announcements", label: "News", href: "announcements" },
+      { id: "progress", label: "My progress", href: "progress" },
       { id: "contact", label: "Contact", href: "contact" }
     ]
   };
@@ -54,7 +54,7 @@
     return;
   }
 
-  const SECTION = { whiteboard: "games", play: "games", library: "learning" }; /* sub-pages light up their menu item */
+  const SECTION = { whiteboard: "games", play: "games", library: "learning", today: "learning", "level-test": "programmes", "advanced-test": "programmes", safety: "about", esg: "about" }; /* sub-pages light up their menu item */
   const cur = (id) => (id === (SECTION[page] || page) ? ' aria-current="page"' : "");
   const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
   window.YORK_ARROW = arrow;
@@ -79,7 +79,7 @@
             <div class="login-pop" id="login-pop" hidden>
               <p class="login-pop__title">Log in</p>
               <a href="student"${cur("student")}><span class="login-pop__icon" aria-hidden="true">🎓</span><span><b>Student login</b><small>Next class, Join class, homework, reports</small></span></a>
-              <a href="teachers"${cur("teachers")}><span class="login-pop__icon" aria-hidden="true">🦁</span><span><b>Teacher login</b><small>Classes, attendance, marks, school office</small></span></a>
+              <a href="teachers"${cur("teachers")}><span class="login-pop__icon" aria-hidden="true">🦁</span><span><b>Teacher login</b><small>Classes, attendance, marks, office</small></span></a>
             </div>
           </div>
           <a class="btn header-cta" href="contact#enquire">Enquire ${arrow}</a>
@@ -128,6 +128,7 @@
   document.querySelectorAll("[data-cta]").forEach((el) => {
     el.insertAdjacentHTML("beforebegin", scarf());
     const title = el.dataset.title || 'Start your<br>English journey.';
+    const alt = el.dataset.alt || "programmes", altLabel = el.dataset.altLabel || "View programmes"; /* second button: data-alt="page" data-alt-label="Words" */
     el.className = "section cta";
     el.innerHTML = `
       <img class="lion-mark" src="assets/img/lion-white.svg" alt="" aria-hidden="true">
@@ -138,7 +139,7 @@
           <p class="mt-2">Tell us about your goals and current level. Our team will recommend the right programme and next steps.</p>
           <div class="btn-row mt-2">
             <a class="btn btn--white" href="contact#enquire">Send an enquiry ${arrow}</a>
-            <a class="btn btn--ghost-light" href="programmes">View programmes</a>
+            <a class="btn btn--ghost-light" href="${alt}">${altLabel}</a>
           </div>
         </div>
         <div class="cta-contacts reveal" style="--d:.15s">
@@ -180,9 +181,9 @@
             </div>
           </div>
           ${[
-            ["Explore", [["/", "Home"], ["about", "About Us"], ["programmes", "Programmes"], ["instructors", "Our instructors"], ["level-test", "Free level test"], ["advanced-test", "Advanced 4-skill test"]]],
-            ["Learn", [["today", "Today's lesson"], ["learning", "Learning"], ["library", "York Library"], ["games", "York Games"], ["resources", "Resources"], ["resources#podcast", "Podcast: The York Lounge"], ["progress", "My Progress"], ["app", "Get the app"]]],
-            ["Help", [["announcements", "Announcements"], ["faq", "FAQ"], ["help", "Help Centre"], ["safety", "Student safety"], ["esg", "Our ESG commitments"], ["contact", "Contact"]]]
+            ["Explore", [["/", "Home"], ["about", "About us"], ["programmes", "Programmes"], ["instructors", "Our instructors"], ["level-test", "Free level test"], ["advanced-test", "Advanced English test"], ["announcements", "News"]]],
+            ["Learn", [["learning", "Learning"], ["today", "Today's lesson"], ["library", "York Library"], ["games", "Games"], ["resources", "Resources"], ["resources#podcast", "Podcast: The York Lounge"], ["progress", "My progress"], ["app", "Get the app"]]],
+            ["Help", [["help", "Help Centre"], ["faq", "FAQ"], ["contact", "Contact"], ["safety", "Student safety"], ["esg", "Our ESG commitments"]]]
           ].map(([title, links]) => `
           <div class="foot-col">
             <h3>${title}</h3>
@@ -323,7 +324,7 @@
   document.body.appendChild(veil);
 
   /* FAQ helper chat bubble (js/faq-helper.js) and site search (js/search.js), on every page */
-  ["js/faq-helper.js?v=20261210-2", "js/search.js?v=20261220-1"].forEach((src) => {
+  ["js/faq-helper.js?v=20261210-2", "js/search.js?v=20261220-2"].forEach((src) => {
     const s = document.createElement("script");
     s.src = src;
     s.defer = true;

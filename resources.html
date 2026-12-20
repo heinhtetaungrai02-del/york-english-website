@@ -33,7 +33,7 @@
   <link rel="preload" href="assets/fonts/bebas-neue-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=20261217-1">
+  <link rel="stylesheet" href="css/style.css?v=20261220-2">
   <script>document.documentElement.classList.add("js")</script>
 </head>
 <body data-page="resources">
@@ -46,10 +46,10 @@
       <img class="lion-mark" src="assets/img/lion-white.svg" alt="" aria-hidden="true">
       <div class="wrap page-hero-grid">
         <div>
-          <p class="crumb reveal"><a href="/">Home</a> / Learning resources</p>
+          <p class="crumb reveal"><a href="/">Home</a> / Resources</p>
           <h1 id="page-title" class="display">
             <span class="reveal-line"><span>Learning</span></span>
-            <span class="reveal-line" style="--d:.08s"><span>resources</span></span>
+            <span class="reveal-line" style="--d:.08s"><span class="text-red">resources</span></span>
           </h1>
           <span class="dash reveal" style="--d:.2s;margin-top:1.6rem"></span>
           <p class="lead reveal" style="--d:.25s">Guides, word lists, articles, videos and our podcast to support your learning between lessons.</p>
@@ -57,8 +57,15 @@
       </div>
     </section>
 
-    <section class="section" aria-label="Resource library" data-wm="york:top-right lion:bottom-left">
+    <section class="section" aria-labelledby="library-title" data-wm="york:top-right lion:bottom-left">
       <div class="wrap">
+        <div class="sec-head">
+          <div>
+            <p class="eyebrow reveal">Free for everyone</p>
+            <h2 id="library-title" class="display display--md reveal-line" style="color:var(--navy)"><span>Choose a topic.</span></h2>
+          </div>
+          <p class="lead reveal">Everything here is free to read, watch and use. No account needed.</p>
+        </div>
         <div class="tabs reveal" role="tablist" aria-label="Resource types" data-tabs>
           <button class="tab" role="tab" id="tab-materials" aria-controls="p-materials" aria-selected="true">Learning materials</button>
           <button class="tab" role="tab" id="tab-grammar" aria-controls="p-grammar" aria-selected="false" tabindex="-1">Grammar guides</button>
@@ -760,7 +767,7 @@
     <p>With practice, speaking English becomes less about fear and more about connection.</p></div></template>
 
   <footer id="site-footer"></footer>
-  <script src="js/components.js?v=20261220-1"></script>
+  <script src="js/components.js?v=20261220-2"></script>
   <script src="js/pages/resources.js?v=1"></script>
   <script src="js/main.js?v=20261214-1"></script>
   <script src="js/motion.js?v=20261210-2"></script>

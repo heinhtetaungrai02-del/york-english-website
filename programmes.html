@@ -33,7 +33,7 @@
   <link rel="preload" href="assets/fonts/bebas-neue-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=20261217-1">
+  <link rel="stylesheet" href="css/style.css?v=20261220-2">
   <link rel="stylesheet" href="css/timetable.css?v=3">
   <script>document.documentElement.classList.add("js")</script>
   <style>
@@ -70,9 +70,9 @@
         <div>
         <p class="crumb reveal"><a href="/">Home</a> / Programmes</p>
         <h1 id="page-title" class="display">
-          <span class="reveal-line"><span>Learning</span></span>
-          <span class="reveal-line" style="--d:.08s"><span>programmes</span></span>
-        </h1>
+            <span class="reveal-line"><span>Learning</span></span>
+            <span class="reveal-line" style="--d:.08s"><span class="text-red">programmes</span></span>
+          </h1>
         <span class="dash reveal" style="--d:.2s;margin-top:1.6rem"></span>
         <p class="lead reveal" style="--d:.25s">Structured programmes for every age, level and goal. Each one has clear objectives, practical outcomes and a clear next step.</p>
         </div>
@@ -85,7 +85,7 @@
         <div class="tt-head">
           <div>
             <p class="eyebrow reveal">January 2027 intake</p>
-            <h2 id="tt-title" class="display display--sm reveal">Class timetable</h2>
+            <h2 id="tt-title" class="display display--md reveal-line" style="color:var(--navy)"><span>Class timetable</span></h2>
             <p class="tt-intro reveal">Five live online classes, 90 minutes each, with a maximum of 10 students. Pick your days and book your place.</p>
           </div>
           <div class="tt-zone" role="group" aria-label="Show class times in">
@@ -108,7 +108,7 @@
         <div class="sec-head" style="margin-bottom:1.6rem">
           <div>
             <p class="eyebrow reveal">Courses now open</p>
-            <h2 id="courses-title" class="display display--sm reveal" style="color:var(--navy)">Courses &amp; fees</h2>
+            <h2 id="courses-title" class="display display--md reveal-line" style="color:var(--navy)"><span>Courses &amp; fees</span></h2>
           </div>
           <p class="note reveal" data-course-count aria-live="polite" style="text-align:right">8 courses</p>
         </div>
@@ -135,7 +135,7 @@
           <span><small>Meet our teachers</small><b>Stella &amp; David Chen</b><span>Senior English Language Instructor · English Language Instructor</span></span>
           <span class="link-arrow">View profiles <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
         </a>
-        <p class="std-link reveal"><a class="link-arrow" href="instructors">How we choose our instructors <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></p>
+        <p class="std-link reveal"><a class="link-arrow" href="instructors#standards">How we choose our instructors <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></p>
       </div>
     </section>
 
@@ -143,8 +143,8 @@
       <div class="wrap">
         <div class="sec-head" style="margin-bottom:1.6rem">
           <div>
-            <p class="eyebrow reveal">More programmes</p>
-            <h2 id="all-title" class="display display--sm reveal" style="color:var(--navy)">Filter by level or goal</h2>
+            <p class="eyebrow reveal">Find by level or goal</p>
+            <h2 id="all-title" class="display display--md reveal-line" style="color:var(--navy)"><span>All programmes</span></h2>
           </div>
           <p class="note reveal" data-filter-count aria-live="polite" style="text-align:right">8 programmes</p>
         </div>
@@ -186,11 +186,11 @@
       </div>
     </section>
 
-    <section data-cta data-title="Find the right<br>programme for you."></section>
+    <section data-cta data-alt="level-test" data-alt-label="Take the level test" data-title="Find the right<br>programme for you."></section>
   </main>
 
   <footer id="site-footer"></footer>
-  <script src="js/components.js?v=20261220-1"></script>
+  <script src="js/components.js?v=20261220-2"></script>
   <script src="js/programmes.js?v=20261211-2"></script>
   <script src="js/main.js?v=20261214-1"></script>
   <script src="js/motion.js?v=20261210-2"></script>

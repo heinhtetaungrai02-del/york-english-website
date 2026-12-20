@@ -214,17 +214,20 @@
   function intro() {
     const saved = readSaved();
     app.classList.remove("is-testing");
+    app.style.removeProperty("--sk");
     app.style.removeProperty("--lt-wm");
     stage.innerHTML = `
       <div class="lt-intro">
         <p class="eyebrow">Step 1 of 3 · Before you start</p>
         <h2 class="lt-h">The full 4-skill test.</h2>
         <p class="lt-lead">Reading, listening, writing and speaking, with tasks like the ones in popular online English tests. It adapts to you as you go, and at the end you get your CEFR level, a score from 10 to 160 and a result for each skill.</p>
-        <ul class="lt-facts at-facts">
-          <li><b>4</b><span>skills</span></li>
-          <li><b>30 min</b><span>about</span></li>
-          <li><b>10–160</b><span>your score</span></li>
-          <li><b>A1–C2</b><span>your level</span></li>
+        <ul class="at-skilltiles">
+          ${[["r", "Reading", "3 tasks"], ["l", "Listening", "2 tasks"], ["w", "Writing", "2 tasks"], ["s", "Speaking", "2 tasks"]].map(([k, n, t], i) => `<li style="--c:${COLOR[k]};--i:${i}"><span class="at-tile-ico">${icon(k)}</span><b>${n}</b><span>${t}</span></li>`).join("")}
+        </ul>
+        <ul class="at-strip">
+          <li>${icon("clock")}<span><b>About 30 min</b></span></li>
+          <li><b>10–160</b><span>York score</span></li>
+          <li><b>A1–C2</b><span>CEFR level</span></li>
         </ul>
 
         <section class="lt-box at-box--need" aria-labelledby="at-need-title">
@@ -425,6 +428,18 @@
   /* =========================================================
      The test
      ========================================================= */
+  /* Icons (24 × 24, drawn with the text colour) and one colour per skill */
+  const ICON = {
+    r: '<path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H20v15H5.5A1.5 1.5 0 0 0 4 19.5z"/><path d="M4 19.5A1.5 1.5 0 0 0 5.5 21H20v-3"/><path d="M8 7h8M8 11h6"/>',
+    l: '<path d="M3 15v-3a9 9 0 0 1 18 0v3"/><rect x="2.5" y="14" width="5" height="7" rx="2"/><rect x="16.5" y="14" width="5" height="7" rx="2"/>',
+    w: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+    s: '<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1M12 18v4M8 22h8"/>',
+    ok: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+    clock: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/>'
+  };
+  const icon = (k, cls = "") => `<svg class="at-ico ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
+  const COLOR = { r: "#E50920", l: "#3D8BFF", w: "#7B5CFF", s: "#12B5A6" };
+  const TASK_SECS = { select: 75, complete: 150, reading: 240, listenType: 50, listening: 150, writeShort: 180, writeEssay: 330, readAloud: 25, speak: 120 };
   const SECTIONS = [
     { key: "r", name: "Reading", mins: 10, steps: ["select", "complete", "complete", "reading"], about: "Find the real words, complete two texts and answer questions on a longer text." },
     { key: "l", name: "Listening", mins: 8, steps: ["listenType", "listenType", "listenType", "listenType", "listenType", "listenType", "listening", "listening"], about: "Type six sentences you hear, then answer questions on two recordings. Turn your sound up." },
@@ -457,9 +472,15 @@
     const s = secsLeft();
     const t = $(".lt-time");
     if (t) { t.textContent = mmss(s); t.classList.toggle("is-low", s <= 10); }
+    const ring = $(".at-ring");
+    if (ring) {
+      ring.classList.toggle("is-low", s <= 10);
+      const fg = $(".at-ring-fg", ring);
+      if (fg) fg.style.strokeDashoffset = String(100 - Math.max(0, Math.min(100, ((state.stepEnd - Date.now()) / (state.stepTotal * 1000)) * 100)));
+    }
     if (s <= 0 && state.onTimeUp) { const f = state.onTimeUp; state.onTimeUp = null; f(true); }
   }
-  function setTimer(secs, onTimeUp) { state.stepEnd = Date.now() + secs * 1000; state.onTimeUp = onTimeUp; tick(); }
+  function setTimer(secs, onTimeUp) { state.stepEnd = Date.now() + secs * 1000; state.stepTotal = secs; state.onTimeUp = onTimeUp; tick(); }
   const clearTimer = () => { state.stepEnd = 0; state.onTimeUp = null; };
 
   /* overall estimate so far (reading + listening + speaking items, plus writing) */
@@ -487,19 +508,43 @@
     clearTimer();
     const sec = state.plan[state.sec];
     const n = state.plan.length;
-    const skipped = SECTIONS.filter((s) => !state.plan.includes(s)).map((s) => s.name);
+    const prev = state.sec > 0 ? state.plan[state.sec - 1] : null;
+    const skipped = SECTIONS.filter((x) => !state.plan.includes(x)).map((x) => x.name);
+    app.style.setProperty("--sk", COLOR[sec.key]);
+    const kinds = Array.from(new Set(sec.steps));
+    const cheers = ["Lion power!", "Roar! Keep going.", "Nearly there!"];
     stage.innerHTML = `
+      ${stepper()}
       <div class="at-secintro lt-q">
-        <p class="eyebrow">Part ${state.sec + 1} of ${n}</p>
-        <h2 class="lt-h">${sec.name}</h2>
-        <p class="lt-lead">${sec.about}</p>
-        <ul class="at-tasks">${Array.from(new Set(sec.steps)).map((k) => `<li>${TASK_NAMES[k]}${sec.steps.filter((x) => x === k).length > 1 ? ` <span>× ${sec.steps.filter((x) => x === k).length}</span>` : ""}</li>`).join("")}</ul>
-        <p class="lt-small">About ${sec.mins} minutes. Each task has its own timer, which starts when you tap the button.${state.sec === 0 && skipped.length ? ` ${skipped.join(" and ")} will be skipped, as set up.` : ""}</p>
-        <button class="btn" type="button" data-go>Start ${sec.name.toLowerCase()} ${arrow}</button>
+        ${prev ? `<p class="at-cheer" style="--c:${COLOR[prev.key]}"><span>${icon("ok")}</span><b>${prev.name} done.</b> ${cheers[Math.min(cheers.length - 1, state.sec - 1)]}</p>` : ""}
+        <div class="at-sec-hero" style="--c:${COLOR[sec.key]}">
+          <img class="at-sec-lion" src="assets/img/lion-white.svg" alt="" aria-hidden="true">
+          <span class="at-sec-ico">${icon(sec.key)}</span>
+          <div>
+            <p class="at-sec-part">Part ${state.sec + 1} of ${n} · about ${sec.mins} min</p>
+            <h2 class="at-sec-name">${sec.name}</h2>
+            <p class="at-sec-about">${sec.about}</p>
+          </div>
+        </div>
+        <ol class="at-tasks">${kinds.map((k, i) => {
+          const c = sec.steps.filter((x) => x === k).length;
+          return `<li style="--i:${i}"><span class="at-task-n">${i + 1}</span><span class="at-task-name">${TASK_NAMES[k]}${c > 1 ? ` <em>× ${c}</em>` : ""}</span><span class="at-task-t">${icon("clock")}${Math.round(TASK_SECS[k] / 60 * 10) / 10 < 1 ? TASK_SECS[k] + " sec" : Math.round(TASK_SECS[k] / 6) / 10 + " min"}${c > 1 ? " each" : ""}</span></li>`;
+        }).join("")}</ol>
+        <p class="lt-small">Each task has its own timer, which starts when you tap the button.${state.sec === 0 && skipped.length ? ` ${skipped.join(" and ")} will be skipped, as set up.` : ""}</p>
+        <button class="btn at-go" type="button" data-go>Start ${sec.name.toLowerCase()} ${arrow}</button>
       </div>`;
     $("[data-go]").addEventListener("click", () => { state.step = 0; runStep(); });
     if (hover()) $("[data-go]").focus({ preventScroll: true });
     app.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  /* the four parts along the top: done ✓, now (with progress), still to come */
+  function stepper() {
+    return `<ol class="at-steps" aria-label="Test progress">${state.plan.map((x, i) => {
+      const st = i < state.sec ? "is-done" : i === state.sec ? "is-now" : "";
+      const f = i < state.sec ? 1 : i === state.sec ? state.step / x.steps.length : 0;
+      return `<li class="${st}" style="--c:${COLOR[x.key]};--f:${f}"${i === state.sec ? ' aria-current="step"' : ""}><span class="at-step-ico">${icon(i < state.sec ? "ok" : x.key)}</span><span class="at-step-name">${x.name}</span><i></i></li>`;
+    }).join("")}</ol>`;
   }
 
   function next() {
@@ -516,17 +561,18 @@
 
   function frame(kind, inner) {
     const sec = state.plan[state.sec];
-    const totalSteps = state.plan.reduce((s, x) => s + x.steps.length, 0);
-    const doneSteps = state.plan.slice(0, state.sec).reduce((s, x) => s + x.steps.length, 0) + state.step;
     const same = sec.steps.filter((x) => x === kind).length;
     const nth = sec.steps.slice(0, state.step + 1).filter((x) => x === kind).length;
+    app.style.setProperty("--sk", COLOR[sec.key]);
     stage.innerHTML = `
-      <div class="lt-bar">
-        <span class="lt-tag">${sec.name}</span>
-        <span class="lt-count"><b>${TASK_NAMES[kind]}</b>${same > 1 ? ` ${nth}/${same}` : ""}</span>
-        <span class="lt-time" aria-label="Time left for this task"></span>
+      ${stepper()}
+      <div class="at-head">
+        <span class="at-chip">${icon(sec.key)}<span>${TASK_NAMES[kind]}${same > 1 ? ` <em>${nth}/${same}</em>` : ""}</span></span>
+        <span class="at-ring" role="timer" aria-label="Time left for this task">
+          <svg viewBox="0 0 36 36" aria-hidden="true"><circle class="at-ring-bg" cx="18" cy="18" r="15.9"/><circle class="at-ring-fg" cx="18" cy="18" r="15.9" pathLength="100"/></svg>
+          <b class="lt-time"></b>
+        </span>
       </div>
-      <div class="lt-progress"><span style="width:${(doneSteps / totalSteps) * 100}%"></span></div>
       <div class="lt-q at-task at-task--${kind}">${inner}</div>`;
     app.scrollIntoView({ behavior: "smooth", block: "start" });
   }
@@ -547,12 +593,15 @@
     const words = shuffle(real.map((w) => ({ w: w[0], l: lv(w), real: true })).concat(fake.map((w) => ({ w: w[0], l: lv(w), real: false }))));
     frame("select", `
       <p class="lt-question" id="at-q">Select the <u>real</u> English words in this list.</p>
-      <p class="at-hint">Some of these words are made up. Tap only the words you know are real.</p>
+      <p class="at-hint">Some of these words are made up. Tap only the words you know are real. <b class="at-picked">0 picked</b></p>
       <div class="at-words" role="group" aria-labelledby="at-q">
-        ${words.map((x, i) => `<button type="button" class="at-word" aria-pressed="false" data-i="${i}">${esc(x.w)}</button>`).join("")}
+        ${words.map((x, i) => `<button type="button" class="at-word" aria-pressed="false" data-i="${i}" style="--i:${i}"><span class="at-word-ok">${icon("ok")}</span>${esc(x.w)}</button>`).join("")}
       </div>
       <div class="at-actions"><button type="button" class="btn" data-next>Next ${arrow}</button></div>`);
-    $$(".at-word").forEach((b) => b.addEventListener("click", () => b.setAttribute("aria-pressed", String(b.getAttribute("aria-pressed") !== "true"))));
+    $$(".at-word").forEach((b) => b.addEventListener("click", () => {
+      b.setAttribute("aria-pressed", String(b.getAttribute("aria-pressed") !== "true"));
+      $(".at-picked").textContent = `${$$('.at-word[aria-pressed="true"]').length} picked`;
+    }));
     const submit = () => {
       if (submit.done) return; submit.done = true;
       $$(".at-word").forEach((b, i) => {
@@ -655,7 +704,7 @@
 
   /* ---------- Listening: Listen and type ---------- */
   function playButton(label, max) {
-    return `<div class="at-play-row"><button type="button" class="at-play" data-play><span class="at-play-ico" aria-hidden="true"></span><span class="at-play-txt">${label}</span></button><span class="at-plays" aria-live="polite">You can play it ${max === 1 ? "once" : max === 2 ? "twice" : max + " times"}.</span></div>`;
+    return `<div class="at-play-row"><button type="button" class="at-play" data-play><span class="at-play-ico" aria-hidden="true"></span><span class="at-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="at-play-txt">${label}</span></button><span class="at-plays" aria-live="polite">You can play it ${max === 1 ? "once" : max === 2 ? "twice" : max + " times"}.</span></div>`;
   }
   function wirePlay(lines, max, rate, onFirstEnd) {
     const btn = $("[data-play]"), info = $(".at-plays");
@@ -759,7 +808,7 @@
 
   /* ---------- Speaking: Read aloud ---------- */
   function micUi(label) {
-    return `<div class="at-mic"><button type="button" class="at-micbtn" data-rec><span class="at-rec" aria-hidden="true"></span><span class="at-mic-txt">${label}</span></button><p class="at-heard" aria-live="polite"></p></div>`;
+    return `<div class="at-mic"><span class="at-mic-halo" aria-hidden="true"></span><button type="button" class="at-micbtn" data-rec><span class="at-micbtn-ico">${icon("s")}</span><span class="at-mic-txt">${label}</span></button><span class="at-wave" aria-hidden="true">${"<i></i>".repeat(12)}</span><p class="at-heard" aria-live="polite"></p></div>`;
   }
   function readAloud() {
     const it = pick(BANK.readAloud, (x) => x[1]);
@@ -1046,8 +1095,44 @@
     return Array.from(new Set(out)).slice(0, 2).map((k) => P[k]);
   }
 
+  /* Score counts up, the gauge fills, and a little confetti (not when motion is reduced) */
+  function celebrate(r) {
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const hero = $(".at-res-hero");
+    requestAnimationFrame(() => requestAnimationFrame(() => hero && hero.classList.add("is-in")));
+    const n = $(".at-count");
+    if (n && !still) {
+      const to = r.score, t0 = performance.now(), dur = 1400;
+      const step = (t) => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); n.textContent = Math.round(10 + (to - 10) * e); if (k < 1) requestAnimationFrame(step); };
+      n.textContent = "10";
+      requestAnimationFrame(step);
+    }
+    if (still || !hero) return;
+    const c = document.createElement("canvas");
+    c.className = "at-confetti";
+    c.setAttribute("aria-hidden", "true");
+    hero.appendChild(c);
+    const dpr = Math.min(2, window.devicePixelRatio || 1), W = hero.clientWidth, H = hero.clientHeight + 120;
+    c.width = W * dpr; c.height = H * dpr;
+    const x = c.getContext("2d"); x.scale(dpr, dpr);
+    const cols = ["#E50920", "#FFFFFF", "#FFC845", "#3D8BFF", "#12B5A6", "#7B5CFF"];
+    const bits = Array.from({ length: 110 }, () => ({ x: W * (0.2 + Math.random() * 0.6), y: H * 0.45, vx: (Math.random() - 0.5) * 9, vy: -4 - Math.random() * 8, r: Math.random() * Math.PI, vr: (Math.random() - 0.5) * 0.3, w: 5 + Math.random() * 6, h: 8 + Math.random() * 8, c: cols[Math.floor(Math.random() * cols.length)] }));
+    const t0 = performance.now();
+    const draw = (t) => {
+      const k = (t - t0) / 2600;
+      x.clearRect(0, 0, W, H);
+      bits.forEach((b) => {
+        b.vy += 0.22; b.vx *= 0.99; b.x += b.vx; b.y += b.vy; b.r += b.vr;
+        x.save(); x.globalAlpha = Math.max(0, 1 - k); x.translate(b.x, b.y); x.rotate(b.r); x.fillStyle = b.c; x.fillRect(-b.w / 2, -b.h / 2, b.w, b.h * Math.abs(Math.cos(b.r * 2))); x.restore();
+      });
+      if (k < 1) requestAnimationFrame(draw); else c.remove();
+    };
+    requestAnimationFrame(draw);
+  }
+
   function results(r) {
     app.classList.remove("is-testing");
+    app.style.removeProperty("--sk");
     app.style.removeProperty("--lt-wm");
     const lv = LEVELS[r.idx];
     const pos = r.th + 3 - r.idx;
@@ -1064,16 +1149,19 @@
     stage.innerHTML = `
       <div class="lt-result">
         <p class="eyebrow">Done! Here's your result</p>
-        <div class="lt-hero at-hero">
-          <div class="at-badges">
-            <div class="lt-badge at-badge-score"><b>${r.score}</b><span>York score</span></div>
-            <div class="lt-badge at-badge-level"><b>${lv.code}</b><span>${lv.name}</span></div>
+        <div class="at-res-hero">
+          <img class="at-res-lion" src="assets/img/lion-white.svg" alt="" aria-hidden="true">
+          <div class="at-gauge" style="--p:${Math.max(0.02, (r.score - 10) / 150)}">
+            <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="at-gauge-bg" cx="60" cy="60" r="52"/><circle class="at-gauge-fg" cx="60" cy="60" r="52" pathLength="100"/></svg>
+            <div><b class="at-count" data-to="${r.score}">${r.score}</b><span>York score</span><small>out of 160</small></div>
           </div>
-          <div>
-            <h2 class="lt-h">Roar, ${esc(r.name)}! Nice one!</h2>
-            <p class="lt-lead">${where} ${lv.can}</p>
+          <div class="at-res-text">
+            <p class="at-res-level"><b>${lv.code}</b><span>${lv.name}</span></p>
+            <h2 class="at-res-h">Roar, ${esc(r.name)}! Nice one!</h2>
+            <p class="at-res-lead">${where}</p>
           </div>
         </div>
+        <p class="lt-lead at-res-can">${lv.can}</p>
 
         <div class="lt-scale" aria-label="Your level on the A1 to C2 scale">
           ${LEVELS.map((l, i) => `<span class="${i === r.idx ? "is-you" : ""}">${l.code}</span>`).join("")}
@@ -1081,17 +1169,21 @@
         </div>
 
         <div class="lt-grid">
-          <section class="lt-card">
+          <section class="lt-card at-skillcard">
             <h3>Your skills</h3>
-            ${Object.keys(SKILLS).map((k) => {
-              const s = r.skills[k];
-              return `<div class="lt-skill at-skill">
-                <span>${SKILLS[k]}</span>
-                <span class="lt-meter"><i style="width:${s ? Math.max(6, Math.min(100, ((s.score - 10) / 150) * 100)) : 0}%"></i></span>
-                <b>${s ? `${s.score} <small>${s.lvl}</small>` : "<small>Not tested</small>"}</b>
+            <div class="at-skillgrid">
+            ${Object.keys(SKILLS).map((k, i) => {
+              const sk = r.skills[k];
+              return `<div class="at-sk${sk ? "" : " is-off"}" style="--c:${COLOR[k]};--i:${i};--f:${sk ? Math.max(0.05, (sk.score - 10) / 150) : 0}">
+                <span class="at-sk-ico">${icon(k)}</span>
+                <span class="at-sk-name">${SKILLS[k]}</span>
+                <b class="at-sk-score">${sk ? sk.score : "–"}</b>
+                <span class="at-sk-lvl">${sk ? sk.lvl : "Not tested"}</span>
+                <i class="at-sk-bar"><i></i></i>
               </div>`;
             }).join("")}
-            <p class="lt-small">Your York score is the average of the skills you took, on a scale from 10 to 160 (A1 10–55, A2 60–85, B1 90–115, B2 120–135, C1 140–155, C2 160).${r.words && r.words.length ? ` You wrote ${r.words.join(" and ")} words.` : ""}${r.wpm ? ` You spoke at about ${r.wpm} words a minute.` : ""}</p>
+            </div>
+            <p class="lt-small">Your York score is the average of the skills you took, from 10 to 160 (A1 10–55, A2 60–85, B1 90–115, B2 120–135, C1 140–155, C2 160).${r.words && r.words.length ? ` You wrote ${r.words.join(" and ")} words.` : ""}${r.wpm ? ` You spoke at about ${r.wpm} words a minute.` : ""}</p>
           </section>
           <section class="lt-card">
             <h3>You're good at</h3>
@@ -1123,6 +1215,7 @@
         <p class="lt-note lt-privacy-note" data-saved-note></p>
       </div>`;
     $("[data-again]").addEventListener("click", () => { state = null; intro(); app.scrollIntoView({ behavior: "smooth", block: "start" }); });
+    celebrate(r);
     showReport(r);
     const note = $("[data-saved-note]");
     const savedNow = () => { const s = readSaved(); return !!(s && s.id === r.id); };

@@ -33,10 +33,9 @@
   <link rel="preload" href="assets/fonts/bebas-neue-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=20261217-1">
+  <link rel="stylesheet" href="css/style.css?v=20261220-2">
   <script>document.documentElement.classList.add("js")</script>
   <style>
-    .policy { max-width: none; }
     .policy > p { max-width: 760px; }
     .policy-grid { display: grid; gap: 1rem; margin-top: 1.8rem; }
     @media (min-width: 900px) { .policy-grid { display: block; columns: 2; column-gap: 1.2rem; } .policy-card { break-inside: avoid; margin-bottom: 1.2rem; } }
@@ -63,11 +62,17 @@
 
   <main id="main">
     <section class="page-hero" aria-labelledby="page-title">
+      <div class="ghost" aria-hidden="true">SAFE</div>
       <img class="lion-mark" src="assets/img/lion-white.svg" alt="" aria-hidden="true">
       <div class="wrap page-hero-grid">
         <div>
-          <p class="crumb"><a href="/">Home</a> / Privacy</p>
-          <h1 id="page-title" class="display">Privacy <span class="text-red">policy</span></h1>
+          <p class="crumb reveal"><a href="/">Home</a> / Privacy policy</p>
+          <h1 id="page-title" class="display">
+            <span class="reveal-line"><span>Privacy</span></span>
+            <span class="reveal-line" style="--d:.08s"><span class="text-red">policy</span></span>
+          </h1>
+          <span class="dash reveal" style="--d:.2s;margin-top:1.6rem"></span>
+          <p class="lead reveal" style="--d:.25s">What we collect, why we collect it, and the choices you have.</p>
         </div>
       </div>
     </section>
@@ -99,16 +104,16 @@
         </div>
         <div class="policy-card">
         <h2 id="class-records">Class records kept by your teacher</h2>
-        <p>If you study in a YORK ENGLISH class, your teacher keeps class records in our teacher portal: your name, level, the contact details you gave us, attendance for each lesson, homework scores and short teacher comments or notes. These records are saved by <strong>Supabase</strong>, our database provider. Only your class teacher and YORK ENGLISH school staff can sign in and see them; they are never shown on the public website. We use them to plan lessons and follow your progress. If you pay a course fee, our school office also records the payment (amount, date, how you paid, the transaction number and any discount) and gives it a receipt number. Only YORK ENGLISH school admins and office staff can see payment records, not other teachers, and we keep them as our accounts. Each term your teacher may also write a short report (attendance, homework average, level reached and a comment) and, when you finish a course, a certificate. Each certificate has a QR code and a check code; anyone you show your certificate to (for example an employer or a university) can use them on our <a href="/verify">certificate check page</a> to see your name, course, level, term, teacher and date. Without the code, nobody can look up your certificate. To see or correct your records, or ask us to remove them, email <a href="mailto:nest@yorkedu.study">nest@yorkedu.study</a>.</p>
+        <p>If you study in a YORK ENGLISH class, your teacher keeps class records in our teacher portal: your name, level, the contact details you gave us, attendance for each lesson, homework scores and short teacher comments or notes. These records are saved by <strong>Supabase</strong>, our database provider. Only your class teacher and YORK ENGLISH staff can sign in and see them; they are never shown on the public website. We use them to plan lessons and follow your progress. If you pay a course fee, our office also records the payment (amount, date, how you paid, the transaction number and any discount) and gives it a receipt number. Only YORK ENGLISH admins and office staff can see payment records, not other teachers, and we keep them as our accounts. Each term your teacher may also write a short report (attendance, homework average, level reached and a comment) and, when you finish a course, a certificate. Each certificate has a QR code and a check code; anyone you show your certificate to (for example an employer or a university) can use them on our <a href="/verify">certificate check page</a> to see your name, course, level, term, teacher and date. Without the code, nobody can look up your certificate. To see or correct your records, or ask us to remove them, email <a href="mailto:nest@yorkedu.study">nest@yorkedu.study</a>.</p>
         </div>
         <div class="policy-card">
         <h2 id="student-records">Student records and the student portal</h2>
-        <p>When you ask about a course or join one, our school office keeps one student record for you: your name, the contact details you gave us, your level, the course you want, how you heard about us, the next step we agreed with you and short office notes. For students under 18 we also keep a parent or guardian's name and phone number. Office notes are seen only by our school admins and office staff, never by teachers. Records are saved by <strong>Supabase</strong>, our database provider, and are never shown on the public website.</p>
-        <p>If we give you access to the <strong>student portal</strong>, you sign in with your email and a password you choose (stored scrambled, so nobody can read it). There you see only your own classes, lessons, attendance, homework marks and comments, the reports your teacher shared, school announcements and your payment receipts. If your class meets online, a <strong>Join class</strong> button opens your class link (for example Zoom) at lesson time, and we record the time you joined so you are marked present or late; your teacher can change the mark. The video call itself is run by that provider (such as Zoom) under its own privacy policy. If your teacher gives your class an <strong>online course</strong>, we record which lessons you have finished, your best quiz score and how many times you tried each quiz, so you can carry on where you stopped and your teacher can see your progress; only your class teachers and school staff can see it. If you <strong>hand in homework</strong> in the portal (a photo of your work, a file or a voice recording), the file is kept in private storage at Supabase; only you, your class teachers and school staff can open it. You can remove a file until your teacher marks the homework. Our database also keeps a change log of who added, changed or deleted student records, reports and payments, so mistakes can be traced; only our school admins can see it. To see, correct or delete your student record, email <a href="mailto:nest@yorkedu.study">nest@yorkedu.study</a>. If you don't join a course, we delete your enquiry record when you ask us to.</p>
+        <p>When you ask about a course or join one, our office keeps one student record for you: your name, the contact details you gave us, your level, the course you want, how you heard about us, the next step we agreed with you and short office notes. For students under 18 we also keep a parent or guardian's name and phone number. Office notes are seen only by our admins and office staff, never by teachers. Records are saved by <strong>Supabase</strong>, our database provider, and are never shown on the public website.</p>
+        <p>If we give you access to the <strong>student portal</strong>, you sign in with your email and a password you choose (stored scrambled, so nobody can read it). There you see only your own classes, lessons, attendance, homework marks and comments, the reports your teacher shared, announcements and your payment receipts. If your class meets online, a <strong>Join class</strong> button opens your class link (for example Zoom) at lesson time, and we record the time you joined so you are marked present or late; your teacher can change the mark. The video call itself is run by that provider (such as Zoom) under its own privacy policy. If your teacher gives your class an <strong>online course</strong>, we record which lessons you have finished, your best quiz score and how many times you tried each quiz, so you can carry on where you stopped and your teacher can see your progress; only your class teachers and our staff can see it. If you <strong>hand in homework</strong> in the portal (a photo of your work, a file or a voice recording), the file is kept in private storage at Supabase; only you, your class teachers and our staff can open it. You can remove a file until your teacher marks the homework. Our database also keeps a change log of who added, changed or deleted student records, reports and payments, so mistakes can be traced; only our admins can see it. To see, correct or delete your student record, email <a href="mailto:nest@yorkedu.study">nest@yorkedu.study</a>. If you don't join a course, we delete your enquiry record when you ask us to.</p>
         </div>
         <div class="policy-card">
         <h2 id="teachers">Teachers using the teacher portal</h2>
-        <p>If you teach for YORK ENGLISH, we create your teacher portal account with your email address. Your account, your password (stored scrambled, so nobody can read it) and the class records you enter are saved by <strong>Supabase</strong>, our database provider. Invitation and password-reset emails are sent from our school address, nest@yorkedu.study. Your browser remembers that you are signed in and which class you opened last, until you sign out.</p>
+        <p>If you teach for YORK ENGLISH, we create your teacher portal account with your email address. Your account, your password (stored scrambled, so nobody can read it) and the class records you enter are saved by <strong>Supabase</strong>, our database provider. Invitation and password-reset emails are sent from our address, nest@yorkedu.study. Your browser remembers that you are signed in and which class you opened last, until you sign out.</p>
         <p>If you fill in <strong>My website profile</strong>, your name, photo, job title, location, "About me", qualifications and courses are shown to everyone on our <a href="instructors">Our instructors</a> page while <em>Show my profile on the website</em> is ticked. Untick it to hide your profile, or remove your photo at any time. To see, correct or delete your information (for example when you stop teaching with us), email <a href="mailto:nest@yorkedu.study">nest@yorkedu.study</a>.</p>
         </div>
         <div class="policy-card">
@@ -180,7 +185,7 @@
   </main>
 
   <footer id="site-footer"></footer>
-  <script src="js/components.js?v=20261220-1"></script>
+  <script src="js/components.js?v=20261220-2"></script>
   <script src="js/main.js?v=20261214-1"></script>
   <script src="js/motion.js?v=20261210-2"></script>
 </body>

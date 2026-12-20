@@ -39,7 +39,7 @@
     { t: "Articles", d: "Articles on learning, thinking and the world.", u: "resources#articles", k: "articles reading blog read" },
     { t: "Lesson videos", d: "Free English lesson videos.", u: "resources#videos", k: "videos video watch lessons youtube" },
     { t: "Podcast: The York Lounge", d: "Our podcast, coming soon.", u: "resources#podcast", k: "podcast audio listen episodes york lounge" },
-    { t: "Announcements", d: "News, the January 2027 intake and the latest website updates.", u: "announcements", k: "announcements news updates new latest what's whats" },
+    { t: "News", d: "News, the January 2027 intake and the latest website updates.", u: "announcements", k: "announcements news updates new latest what's whats" },
     { t: "January 2027 intake", d: "Registration opens 16 December 2026. Classes start in the first week of January.", u: "announcements#january-2027", k: "january 2027 intake register registration enrol enroll dates start new classes" },
     { t: "My Progress", d: "Your XP, level, accuracy, badges and weekly goals, saved in this browser.", u: "progress", k: "progress my score scores xp level badges goals stats results" },
     { t: "York Salon: create your avatar", d: "Style your own avatar and download it.", u: "progress#avatar", k: "avatar salon profile picture character animal create" },

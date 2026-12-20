@@ -2621,3 +2621,30 @@ body .section--navy :is(.principle, .mv-card, .tp-stats > div):nth-child(4n+2), 
   .foot-brand img { height: 52px; }
   .foot-contact .btn { padding-inline: 1rem; }
 }
+
+/* =========================================================
+   One layout for every page (December 2026)
+   1. Top banner: path, page name (second line navy), dash, one short intro.
+   2. Sections: first one white, then grey and white in turn, with one dark
+      highlight (navy or red) at most between two light ones.
+   3. Section head: label chip, then a .display--md title.
+   4. The enquiry band, then the footer.
+   The rules below let cards made for navy sections sit on white and grey.
+   ========================================================= */
+.section:not(.section--navy):not(.section--red) .principle { background: #fff; border-color: #D5DCE7; border-top-color: var(--acc); }
+.section:not(.section--navy):not(.section--red) .principle:hover { background: #fff; border-color: #B9C4D5; border-top-color: var(--acc); }
+.section:not(.section--navy):not(.section--red) .principle h3 { color: var(--navy); }
+.section:not(.section--navy):not(.section--red) .principle p { color: var(--muted); }
+.how { display: grid; gap: 1.2rem; margin: 2rem 0 0; counter-reset: how; }
+@media (min-width: 800px) { .how { grid-template-columns: repeat(3, 1fr); } }
+.how li { list-style: none; counter-increment: how; padding: 1.6rem; border-radius: var(--radius); background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.12); }
+.how li::before { content: counter(how, decimal-leading-zero); display: block; font-family: var(--f-display); font-size: 2.4rem; color: var(--sun); line-height: 1; margin-bottom: .6rem; }
+.how h3 { font-family: var(--f-display); font-weight: 400; font-size: 1.9rem; text-transform: uppercase; margin-bottom: .4rem; }
+.how p { margin: 0; color: #B8C4D8; font-size: .95rem; }
+.section:not(.section--navy) .how li { background: #fff; border-color: #D5DCE7; }
+.section:not(.section--navy) .how li::before { color: var(--red); }
+.section:not(.section--navy) .how h3 { color: var(--navy); }
+.section:not(.section--navy) .how p { color: var(--muted); }
+.section:not(.section--navy) .how a { color: var(--red); font-weight: 600; }
+.section--grey :is(.rules, .rules li, .esg-list, .esg-list li) { border-color: #CBD4E1; }
+.section:not(.section--grey) .tips .tip { border-block: 1px solid #D5DCE7; border-right: 1px solid #D5DCE7; }

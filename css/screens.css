@@ -95,3 +95,23 @@
   .cmp .btn-row .btn { flex: 1 1 100%; }
 }
 @media print { .dev, .cmp { display: none; } }
+
+/* =========================================================
+   White version (21 December 2026): both sections are now white,
+   with no glowing circles. Navy words, one red word, light cards.
+   ========================================================= */
+.dev, .cmp { color: var(--navy); background: #fff; }
+.orbs { display: none; }
+.dev__words { color: var(--navy); }
+.dev__words span:last-child { color: var(--red); }
+.dev__links a { border: 1px solid #E3E8EF; background: #F4F6FA; color: var(--navy); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.dev__links a:hover { background: #fff; border-color: var(--navy); }
+.dev__links span { color: #4A5A72; }
+.mon__screen, .lap__screen, .pho { box-shadow: 0 0 0 1.5px #566078, 0 24px 50px -24px rgba(7, 27, 58, .45); }
+.cmp { border-top: 1px solid #E3E8EF; }
+.cmp__head h2 { color: var(--navy); }
+.cmp__head p { color: #4A5A72; }
+.cmp__tags span { color: #fff; }
+.cmp .btn--ghost { color: var(--navy); border-color: var(--navy); }
+.cmp .btn--ghost:hover { background: var(--navy); color: #fff; }
+.cmp__note { color: #6B7A90; }

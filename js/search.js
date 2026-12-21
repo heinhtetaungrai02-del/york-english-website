@@ -3,7 +3,7 @@
    - Opens with the header button, "/" or Ctrl/⌘ + K.
    - Searches:
        PAGES below (pages and their main sections),
-       help.html topics, faq.html questions, resources.html cards
+       faq.html questions, resources.html cards
        and the courses and programmes in js/programmes.js.
      Help, FAQ, resources and courses are read from those files when
      search is first opened, so new ones are found automatically.
@@ -21,8 +21,7 @@
     { t: "Home", d: "Start here: our programmes, the logo film and a quick English challenge.", u: "/", k: "home start main welcome" },
     { t: "Student reviews", d: "Read 17 reviews from Teacher Stella's students, or write your own.", u: "/#reviews", k: "reviews review testimonials feedback rating stars rate opinion stella teacher students say" },
     { t: "About us", d: "Our story, mission, vision, values and the YORK promise.", u: "about", k: "about story mission vision who company school history" },
-    { t: "Our teaching philosophy", d: "How we encourage learners to think freely, globally and responsibly.", u: "about#philosophy", k: "philosophy values beliefs approach" },
-    { t: "Our values", d: "What YORK ENGLISH stands for.", u: "about#values", k: "values principles" },
+    { t: "Our values", d: "What YORK ENGLISH stands for.", u: "about#values", k: "values principles philosophy beliefs approach" },
     { t: "The YORK promise", d: "What every student can expect from us.", u: "about#promise", k: "promise guarantee quality" },
     { t: "Programmes", d: "All our programmes, with filters by level and goal.", u: "programmes", k: "programmes programs courses classes lessons study" },
     { t: "Courses & fees", d: "Courses now open with their length, fee, class size and teacher.", u: "programmes#courses", k: "courses fees fee price prices cost costs mmk tuition pay payment weeks duration class size open now" },
@@ -53,7 +52,6 @@
     { t: "York Library", d: "Free short stories and texts from A1 to C2. Tap a word for its meaning, listen, then take a quick quiz.", u: "library", k: "library reading read stories story books book texts graded readers reading practice listen a1 a2 b1 b2 c1 c2" },
     { t: "Our instructors", d: "Teacher profiles and our Instructor Selection and Quality Standards.", u: "instructors", k: "instructors teachers teacher tutors staff stella david chen standards quality" },
     { t: "FAQ", d: "Answers to common questions.", u: "faq", k: "faq questions answers frequently asked" },
-    { t: "Help Centre", d: "Step-by-step help for everything on this website.", u: "help", k: "help support how guide instructions problem trouble" },
     { t: "Student safety", d: "Our commitments, class rules, online safety and reporting a concern.", u: "safety", k: "safety safe rules bullying protection child safeguarding" },
     { t: "Our ESG commitments", d: "How we line up with environmental, social and governance (ESG) goals and UN SDG 4, Quality Education.", u: "esg", k: "esg environment environmental social governance sustainability sustainable sdg un goals green responsible csr" },
     { t: "Report a concern", d: "How to tell us if something feels wrong.", u: "safety#report", k: "report concern complaint bullying harassment emergency" },
@@ -62,7 +60,7 @@
   ];
 
   /* Shown before anything is typed */
-  const POPULAR = ["level-test", "programmes#courses", "contact#enquire", "announcements#january-2027", "help", "app"];
+  const POPULAR = ["level-test", "programmes#courses", "contact#enquire", "announcements#january-2027", "faq", "app"];
 
   /* Words people might use -> words the site uses */
   const SYNONYMS = {
@@ -119,14 +117,6 @@
   function loadMore() {
     if (loading) return loading;
     const jobs = [
-      getDoc("help").then((doc) => {
-        doc.querySelectorAll(".faq .acc-item[id]").forEach((it) => {
-          const inner = it.querySelector(".inner");
-          const group = it.closest(".faq-group");
-          const g = group && group.querySelector("h2");
-          add("Help", it.querySelector(".t").textContent, firstSentence(inner.textContent), "help#" + it.id, g ? g.textContent : "", inner.textContent);
-        });
-      }),
       getDoc("faq").then((doc) => {
         doc.querySelectorAll(".faq .acc-item[id]").forEach((it) => {
           const inner = it.querySelector(".inner");
@@ -246,7 +236,7 @@
         <ul class="search-results" id="search-results" role="listbox" aria-label="Search results"></ul>
         <p class="search-status sr-only" role="status" aria-live="polite"></p>
         <div class="search-foot">
-          <span>Can't find it? <a href="help">Help Centre</a> · <a href="faq">FAQ</a> · <a href="contact#enquire">Ask our team</a></span>
+          <span>Can't find it? <a href="faq">FAQ</a> · <a href="contact#enquire">Ask our team</a></span>
           <span class="search-keys" aria-hidden="true"><kbd>↑</kbd><kbd>↓</kbd> to move · <kbd>Enter</kbd> to open · <kbd>Esc</kbd> to close</span>
         </div>
       </div>`;
@@ -318,7 +308,7 @@
     active = q.trim() && results.length ? 0 : -1;
     input.setAttribute("aria-expanded", String(results.length > 0));
     if (!results.length) {
-      list.innerHTML = `<li class="search-empty"><strong>No results for “${esc(q.trim())}”.</strong> Try another word, such as <em>fees</em>, <em>level test</em> or <em>app</em>, or look in the <a href="help">Help Centre</a>.</li>`;
+      list.innerHTML = `<li class="search-empty"><strong>No results for “${esc(q.trim())}”.</strong> Try another word, such as <em>fees</em>, <em>level test</em> or <em>app</em>, or look in the <a href="faq">FAQ</a>.</li>`;
       status.textContent = "No results";
       paintActive();
       return;

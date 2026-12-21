@@ -34,7 +34,7 @@
   <link rel="preload" href="assets/fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/style.css?v=20261221-1">
-  <link rel="stylesheet" href="css/screens.css?v=2">
+  <link rel="stylesheet" href="css/screens.css?v=3">
   <script>document.documentElement.classList.add("js")</script>
 </head>
 <body data-page="home">
@@ -74,21 +74,12 @@
       </svg>
     </section>
 
-    <!-- ============ MARQUEE ============ -->
-    <div class="marquee" style="border-top:0" aria-hidden="true">
-      <div class="marquee-track">
-        <span>Connect with the world</span><span>Grow beyond borders</span><span>Think freely</span><span>Think globally</span><span>Speak confidently</span><span>Act with integrity</span>
-        <span>Connect with the world</span><span>Grow beyond borders</span><span>Think freely</span><span>Think globally</span><span>Speak confidently</span><span>Act with integrity</span>
-      </div>
-    </div>
-
     <!-- ============ YOUR PLAN TODAY (js/path.js; only shows for returning learners) ============ -->
     <div class="lp-home" data-path-mini hidden></div>
 
     <!-- ============ EVERY SCREEN (css/screens.css, js/screens.js) ============ -->
     <section class="dev" aria-labelledby="dev-title" data-dev>
       <div class="dev__pin">
-        <div class="orbs" aria-hidden="true"><i></i><i></i><i></i></div>
         <h2 id="dev-title" class="dev__words"><span>Learn English,</span> <span>everywhere.</span></h2>
         <div class="dev__set">
           <div class="mon"><div class="mon__screen"><img src="assets/img/screens/today.webp" width="1440" height="810" alt="The York English Today page on a computer, with the word of the day and a day streak." decoding="async"></div><div class="mon__foot"></div><div class="mon__base"></div></div>
@@ -151,60 +142,6 @@
       </div>
     </section>
 
-    <!-- ============ LOGO FILM ============ -->
-    <section class="section" aria-labelledby="film-title" data-wm="lion:bottom-right">
-      <div class="wrap">
-        <div class="sec-head">
-          <div>
-            <p class="eyebrow reveal">Watch</p>
-            <h2 id="film-title" class="display display--md reveal-line" style="color:var(--navy)"><span>This is YORK ENGLISH.</span></h2>
-          </div>
-          <div class="reveal" style="--d:.1s">
-            <p class="lead">Connect with the world. Grow beyond borders. Press play and turn your sound on.</p>
-          </div>
-        </div>
-        <figure class="logo-film reveal" data-logo-film>
-          <canvas role="img" aria-label="Animated YORK ENGLISH logo. The letters and the lion appear, followed by the slogan: Connect with the world. Grow beyond borders."></canvas>
-          <button class="logo-film__play" type="button" aria-label="Play the YORK ENGLISH logo film with sound">
-            <span class="logo-film__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg></span>
-            <span class="logo-film__label">Play with sound</span>
-          </button>
-          <button class="logo-film__mute" type="button" aria-pressed="false" aria-label="Turn sound off">
-            <svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>
-            <svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z" fill="currentColor"/><path d="M22 9l-6 6M16 9l6 6"/></svg>
-          </button>
-        </figure>
-      </div>
-    </section>
-
-    <!-- ============ DRAG TO COMPARE (css/screens.css, js/screens.js) ============ -->
-    <section class="cmp" aria-labelledby="cmp-title">
-      <div class="orbs" aria-hidden="true"><i></i><i></i><i></i></div>
-      <div class="wrap">
-        <div class="cmp__head">
-          <h2 id="cmp-title" class="display display--md">Less mess. More English.</h2>
-          <p>Your class link, homework, marks and receipts, together on one clear page. Drag the line to see the difference.</p>
-        </div>
-        <div class="cmp__tags" aria-hidden="true"><span>York English</span><span>Messy notes</span></div>
-        <div class="cmp__lap">
-          <div class="lap__screen">
-            <div class="cmp__view" data-cmp>
-              <img src="assets/img/screens/messy-notes.webp" width="1920" height="1200" alt="A messy laptop screen with lost class links, unclear homework notes and unread group messages." loading="lazy" decoding="async" draggable="false">
-              <img class="cmp__york" src="assets/img/screens/student-portal.webp" width="1920" height="1200" alt="The York English student portal: next class, Join class button and homework to do." loading="lazy" decoding="async" draggable="false">
-              <input class="cmp__range" type="range" min="0" max="100" step="any" value="56" aria-label="Compare messy notes with the York English student portal">
-              <span class="cmp__line" aria-hidden="true"><span class="cmp__grip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"/></svg></span></span>
-            </div>
-          </div>
-          <div class="lap__base"></div>
-        </div>
-        <p class="cmp__note">The screens show a sample student.</p>
-        <div class="btn-row">
-          <a class="btn" href="programmes">Explore our programmes</a>
-          <a class="btn btn--ghost" href="student">Student login</a>
-        </div>
-      </div>
-    </section>
-
     <!-- ============ STUDENT REVIEWS ============ -->
     <section class="section section--grey" id="reviews" aria-labelledby="reviews-title" data-wm="lion:right">
       <div class="wrap">
@@ -263,7 +200,6 @@
               </ol>
             </details>
           </div>
-          <div class="ship" data-ship hidden></div>
           <div class="review-grid">
             <figure data-review="zyrra" class="review-card" style="--c:var(--red)">
               <blockquote>
@@ -474,12 +410,11 @@
 
   <footer id="site-footer"></footer>
 
-  <script src="js/components.js?v=20261221-1"></script>
+  <script src="js/components.js?v=20261221-2"></script>
   <script src="js/main.js?v=20261214-1"></script>
   <script src="js/words.js?v=20261210-3"></script>
   <script src="js/path.js?v=20261210-3"></script>
   <script src="js/motion.js?v=20261210-2"></script>
-  <script src="js/logo-film.js"></script>
   <script src="js/screens.js?v=1"></script>
   <script src="js/pages/home.js?v=1"></script>
 </body>

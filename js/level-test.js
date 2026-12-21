@@ -592,14 +592,14 @@
   function recommend(r) {
     const L = r.idx, out = [];
     const P = {
-      general: ["General English", "programmes#general", "All four skills, step by step, from your level to the next."],
-      speaking: ["Speaking & Pronunciation", "programmes#speaking", "Build fluency and confidence when you speak."],
-      ielts: ["IELTS Preparation", "programmes#ielts", "All four parts of the test, with real practice."],
-      academic: ["Academic English", "programmes#academic", "Essays, research and seminar skills for university."],
-      business: ["Business English", "programmes#business", "Meetings, emails and presentations at work."],
-      young: ["Young Learners", "programmes#young", "Fun, active English for ages 7 to 12."],
-      teens: ["Teens English", "programmes#teens", "English for school, exams and friends, for ages 13 to 17."],
-      grammar: ["Grammar & Writing Foundations", "programmes#grammar", "A strong base in grammar and clear writing."]
+      general: ["General English", "programmes#courses", "All four skills, step by step, from your level to the next."],
+      speaking: ["Speaking & Pronunciation", "programmes#courses", "Build fluency and confidence when you speak."],
+      ielts: ["IELTS Preparation", "programmes#courses", "All four parts of the test, with real practice."],
+      academic: ["Academic English", "programmes#courses", "Essays, research and seminar skills for university."],
+      business: ["Business English", "programmes#courses", "Meetings, emails and presentations at work."],
+      young: ["Young Learners", "programmes#courses", "Fun, active English for ages 7 to 12."],
+      teens: ["Teens English", "programmes#courses", "English for school, exams and friends, for ages 13 to 17."],
+      grammar: ["Grammar & Writing Foundations", "programmes#courses", "A strong base in grammar and clear writing."]
     };
     if (r.age === "kid") out.push("young");
     else if (r.age === "teen") out.push("teens");

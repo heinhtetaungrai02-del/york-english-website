@@ -294,6 +294,9 @@
       return { cls: "is-done", text: "Finished" };
     };
     const enquire = (c) => `contact?programme=${encodeURIComponent(c.course.name || c.title)}#enquire`;
+    /* "Book a place" opens a chat with our Facebook page in Messenger, with the class already typed in. */
+    const MESSENGER = "https://m.me/yorkenglish.mm";
+    const book = (c) => `${MESSENGER}?text=${encodeURIComponent(`Hi York English! I'd like to book a place in ${c.title} (starts ${dayName(c.firstDay)}).`)}`;
 
     function kickoff() {
       const next = classes.filter((c) => c.kick > Date.now()).sort((a, b) => a.kick - b.kick)[0];
@@ -337,7 +340,7 @@
           <p class="tt-meta">${c.days.length * c.weeks} classes of 90 minutes · last class ${dayName(c.lastDay, { weekday: "short", day: "numeric", month: "short", year: "numeric" })} (planned)${c.course.fee ? ` · <b>${mmk(c.course.fee)}</b>` : ""}</p>
           <div class="tt-actions">
             ${c.course.id ? `<button class="btn btn--navy" type="button" data-tt-open="${c.course.id}" aria-haspopup="dialog">Course details</button>` : ""}
-            <a class="btn" href="${enquire(c)}">Book a place</a>
+            <a class="btn" href="${book(c)}" target="_blank" rel="noopener" data-book="${c.course.id || ""}" aria-label="Book a place in ${c.title}: chat with us on Facebook Messenger (opens in a new tab)">Book a place</a>
           </div>
         </article>`;
       }).join("");

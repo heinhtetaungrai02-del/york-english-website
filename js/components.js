@@ -97,7 +97,7 @@
       <div class="mm-foot">
         <a class="mm-app" href="app"><img src="assets/img/icon-192.png" alt="" width="22" height="22"> Get the app</a>
         <a class="mm-today" href="today"><span aria-hidden="true">🔥</span> Today's lesson</a>
-        <a href="help"${cur("help")}>Help Centre</a>
+        <a href="faq"${cur("faq")}>FAQ</a>
         <a href="student"${cur("student")}>Student login</a>
         <a href="teachers"${cur("teachers")}>Teacher login</a>
         <a href="mailto:${SITE.email}">${SITE.email}</a>
@@ -172,9 +172,9 @@
             </div>
           </div>
           ${[
-            ["Explore", [["/", "Home"], ["about", "About us"], ["programmes", "Programmes"], ["instructors", "Our instructors"], ["level-test", "Free level test"], ["advanced-test", "Advanced English test"], ["announcements", "News"]]],
-            ["Learn", [["learning", "Learning"], ["today", "Today's lesson"], ["library", "York Library"], ["games", "Games"], ["resources", "Resources"], ["resources#podcast", "Podcast: The York Lounge"], ["progress", "My progress"], ["app", "Get the app"]]],
-            ["Help", [["help", "Help Centre"], ["faq", "FAQ"], ["contact", "Contact"], ["safety", "Student safety"], ["esg", "Our ESG commitments"]]]
+            ["Explore", [["/", "Home"], ["about", "About us"], ["programmes", "Programmes"], ["instructors", "Our instructors"], ["announcements", "News"]]],
+            ["Learn", [["level-test", "Free level test"], ["learning", "Learning"], ["today", "Today's lesson"], ["games", "Games"], ["resources", "Resources"]]],
+            ["Help", [["faq", "FAQ"], ["contact", "Contact"], ["safety", "Student safety"]]]
           ].map(([title, links]) => `
           <div class="foot-col">
             <h3>${title}</h3>
@@ -315,7 +315,7 @@
   document.body.appendChild(veil);
 
   /* Site search (js/search.js), on every page. The FAQ chat bubble (js/faq-helper.js) was removed on 21 Dec 2026. */
-  ["js/search.js?v=20261220-2"].forEach((src) => {
+  ["js/search.js?v=20261221-1"].forEach((src) => {
     const s = document.createElement("script");
     s.src = src;
     s.defer = true;

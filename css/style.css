@@ -2376,7 +2376,7 @@ body { line-height: 1.6; }
 
 /* =========================================================
    Supporters' touches (December 2026)
-   A knitted scarf above every enquiry band, built in js/components.js.
+   The knitted scarf band was removed on 21 Dec 2026 (these styles are no longer used).
    ========================================================= */
 .scarf {
   position: relative; overflow: hidden; height: 74px;
@@ -2648,3 +2648,41 @@ body .section--navy :is(.principle, .mv-card, .tp-stats > div):nth-child(4n+2), 
 .section:not(.section--navy) .how a { color: var(--red); font-weight: 600; }
 .section--grey :is(.rules, .rules li, .esg-list, .esg-list li) { border-color: #CBD4E1; }
 .section:not(.section--grey) .tips .tip { border-block: 1px solid #D5DCE7; border-right: 1px solid #D5DCE7; }
+
+/* =========================================================
+   White footer, no chat bubble (21 December 2026)
+   A plain white footer: navy headings, grey links that turn red,
+   thin grey lines, and no patterns or lion watermark.
+   ========================================================= */
+.to-top { bottom: 1rem; }
+.site-footer {
+  background: #fff; background-image: none; color: #4A5A72;
+  border-top: 1px solid #E3E8EF; padding: clamp(3rem, 6vw, 4.5rem) 0 2rem;
+}
+.site-footer .lion-mark { display: none; }
+.site-footer h3 { color: var(--navy); }
+.site-footer a, .site-footer .foot-legal button { color: #4A5A72; }
+.site-footer a:hover, .foot-legal a:hover, .foot-legal button:hover { color: var(--red); }
+.foot-brand { border-bottom: 1px solid #E3E8EF; }
+.foot-brand img { height: 56px; }
+.foot-slogan { color: var(--navy); font-size: 1.45rem; line-height: 1; }
+.foot-slogan span { color: var(--red); }
+.site-footer .foot-mail { color: var(--navy); font-weight: 700; }
+.site-footer .foot-mail:hover { color: var(--red); text-decoration: none; }
+.site-footer .foot-contact .btn { color: #fff; }
+.foot-bottom { border-top: 1px solid #E3E8EF; color: #6B7A90; padding-right: 4.4rem; }
+.foot-news { background: #F4F6FA; border: 1px solid #E3E8EF; border-top: 4px solid var(--red); }
+.foot-news__text p { color: #4A5A72; }
+.foot-news__form input[type="email"] { border: 1.5px solid #CBD4E1; }
+.foot-news__form input[type="email"]:focus { border-color: var(--navy); }
+.foot-news__note, .foot-news__status { color: #6B7A90; }
+.foot-news__note a { color: #4A5A72; }
+.foot-news__status:not(:empty) { background: #fff; border: 1px solid #E3E8EF; }
+.foot-news__status.wait { color: var(--navy); }
+.foot-news__status.ok { color: #0B7A6F; }
+.foot-news__status.bad { color: #C40818; }
+@media (max-width: 639px) {
+  .foot-brand img { height: 44px; }
+  .foot-slogan { font-size: 1.2rem; }
+  .foot-bottom { padding: 1.4rem 4rem 1.5rem 0; }
+}

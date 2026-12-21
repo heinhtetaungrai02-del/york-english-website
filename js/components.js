@@ -118,15 +118,8 @@
     loginPop.addEventListener("focusout", (e) => { if (!loginPop.hidden && !e.currentTarget.closest(".login-menu").contains(e.relatedTarget)) setLogin(false); });
   }
 
-  /* Knitted supporters' scarf, shown just above every enquiry band */
-  const scarf = () => {
-    const unit = '<span>YORK</span><img src="assets/img/lion-white.svg" alt=""><span class="r">ENGLISH</span><i></i><span>LION POWER</span><i></i><span class="r">COME ON YORK!</span><i></i>';
-    return `<div class="scarf" aria-hidden="true"><div class="scarf-knit">${unit.repeat(6)}</div></div>`;
-  };
-
   /* Enquiry CTA band (pages include <section data-cta></section>) */
   document.querySelectorAll("[data-cta]").forEach((el) => {
-    el.insertAdjacentHTML("beforebegin", scarf());
     const title = el.dataset.title || 'Start your<br>English journey.';
     const alt = el.dataset.alt || "programmes", altLabel = el.dataset.altLabel || "View programmes"; /* second button: data-alt="page" data-alt-label="Words" */
     el.className = "section cta";
@@ -154,7 +147,6 @@
     footer.className = "site-footer";
     const year = new Date().getFullYear();
     footer.innerHTML = `
-      <img class="lion-mark" src="assets/img/lion-white.svg" alt="" aria-hidden="true">
       <div class="wrap">
         ${SITE.newsletter ? `
         <form class="foot-news" id="newsletter-form" data-endpoint="${SITE.newsletter}" novalidate>
@@ -174,10 +166,9 @@
         </form>` : ""}
         <div class="foot-grid">
           <div class="foot-brand">
-            <img src="assets/img/logo-white.svg" alt="York English" width="128" height="64">
+            <img src="assets/img/logo.svg" alt="York English" width="128" height="64">
             <div>
               <p class="foot-slogan">Connect with the world.<br><span>Grow beyond borders.</span></p>
-              <p class="foot-roar">Lion power. Every learner, every day.</p>
             </div>
           </div>
           ${[
@@ -323,8 +314,8 @@
   veil.setAttribute("aria-hidden", "true");
   document.body.appendChild(veil);
 
-  /* FAQ helper chat bubble (js/faq-helper.js) and site search (js/search.js), on every page */
-  ["js/faq-helper.js?v=20261210-2", "js/search.js?v=20261220-2"].forEach((src) => {
+  /* Site search (js/search.js), on every page. The FAQ chat bubble (js/faq-helper.js) was removed on 21 Dec 2026. */
+  ["js/search.js?v=20261220-2"].forEach((src) => {
     const s = document.createElement("script");
     s.src = src;
     s.defer = true;
